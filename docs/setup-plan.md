@@ -28,7 +28,7 @@ Aichat and its config are excluded from the repository.
 
 Other existing config directories that were intentionally left out remain excluded. This includes configurations for Glow, htop, lftp, mpv, Neofetch, rclone, sdcv, and unrelated applications. Installing a utility does not automatically mean tracking its config.
 
-User data, generated state, caches, and credentials are never dotfiles. In particular, do not track Fish universal variables, GitHub authentication data, ELinks bookmarks/cookies/history, Kew's library database, Concord logs, downloaded dictionaries, or Termux authentication files.
+User data, generated state, caches, and credentials are never dotfiles. In particular, do not track Fish universal variables, GitHub authentication data, ELinks bookmarks/cookies/history, Kew's library database or runtime state, Concord logs, downloaded dictionaries, or Termux authentication files.
 
 ## Proposed repository layout
 
@@ -61,7 +61,7 @@ Keep portable Fish functions, aliases, plugin declarations, Neovim Lua configura
 - Preserve the existing `termux-chroot` startup behavior.
 - Keep Termux:API integrations, Android clipboard commands, notification behavior, and Android SDK environment settings in the Termux layer.
 - Keep Termux properties and color settings separate from generic Linux configuration.
-- Do not bundle the current Termux font until its family and redistribution license have been checked.
+- Do not bundle the current Termux font binary. Its metadata identifies it as JetBrainsMono Nerd Font, but the exact Nerd Fonts source/release is not established. Fetch a distributable Nerd Font release with its license during setup instead.
 - Preserve the current `allow-external-apps=true` choice only with a note explaining its security implications.
 
 ### Generic Linux
@@ -86,8 +86,8 @@ Keep portable Fish functions, aliases, plugin declarations, Neovim Lua configura
 - Start a clean configuration in this repository; do not import the old repository's Git history.
 - Keep the existing configuration intact until the replacement has been tested.
 - The audited Lua files contain no explicit Android paths or Termux-specific references.
+- The metadata and lock files have also been reviewed: `lazy-lock.json`, `lazyvim.json`, `.neoconf.json`, `README.md`, and `stylua.toml`.
 - The current language-server configuration includes Pyright, clangd, TypeScript (`ts_ls`), CSS, and Java (JDTLS). Their executable installation must be handled separately from the Neovim plugin bootstrap.
-- Review the remaining metadata and lock files before copying: `lazy-lock.json`, `lazyvim.json`, `.neoconf.json`, `README.md`, and `stylua.toml`.
 
 ### tmux
 
@@ -105,6 +105,7 @@ Keep portable Fish functions, aliases, plugin declarations, Neovim Lua configura
 - Keep relevant `screen-256color` and `xterm-256color` terminal settings.
 - Reduce generated comments and default-only settings where this can be done without changing behavior.
 - Exclude bookmarks, cookies, and browsing history.
+- The existing config has been inspected; a compact replacement still needs to be prepared and tested.
 
 ### Concord
 
@@ -116,10 +117,16 @@ Keep portable Fish functions, aliases, plugin declarations, Neovim Lua configura
 - On generic Linux, leave upstream Concord source unchanged.
 - Ask for the clone destination; support both a new clone and an existing checkout.
 - Do not stage or alter the user's Concord working tree as part of dotfiles setup.
+- The current diff was reviewed: it changes `Cargo.toml` and `src/tui/clipboard.rs` for Termux clipboard support. Patch generation and clean-checkout validation remain pending.
 
 ### Other utility configs
 
-Only include files that contain portable preferences worth carrying over. Do not include authentication, databases, history, or downloaded data. The status of the Kew, Ranger, lazygit, Qalculate, and GitHub CLI config files remains under audit.
+- Keep the Kew preferences, but move the Android music-library path into the Termux overlay. Exclude `kewstaterc` and library data.
+- Keep the Qalculate preferences; do not include calculation history or other runtime state.
+- Keep the GitHub CLI's non-secret `config.yml`; exclude `hosts.yml` because it contains authentication data.
+- Omit Ranger's default-heavy config unless a smaller file of intentional overrides is needed.
+- Omit lazygit's empty config.
+- Do not add Aichat, Endcord, or other intentionally excluded application configs.
 
 ## Packages
 
@@ -134,8 +141,9 @@ Fish, Neovim, tmux, Git, and the required build tools are treated as setup depen
 - Target location on Termux: `$PREFIX/opt/android-sdk`.
 - Ask before installing or migrating the SDK.
 - Detect and reuse the existing SDK when possible.
-- The current SDK is under `~/android-sdk`; offer a safe migration that preserves the original until the new location is verified.
-- Preserve installed platform-tools, command-line tools, Build Tools, platforms, and NDK components where present.
+- The current SDK is under `~/android-sdk` and is approximately 3 GB. It contains Build Tools 34.0.0, 35.0.0, and 36.0.0; Android platforms 33, 35, and 36; platform-tools; command-line tools; and NDK 27.0.12077973.
+- Offer a safe migration that preserves the original until the new location is verified.
+- Preserve installed components where present.
 - Do not redownload working SDK components unnecessarily.
 
 ## Installer behavior
@@ -161,25 +169,24 @@ Fish, Neovim, tmux, Git, and the required build tools are treated as setup depen
 
 | Area | Status |
 | --- | --- |
-| Repository bootstrap | Complete |
+| Repository bootstrap | Complete; private repository and planning PR exist |
 | Fish inventory and portability split | Audited; migration plan pending |
 | tmux config and plugin inventory | Audited; XDG migration planned |
-| ELinks config | Main preferences identified; compact config still to prepare and test |
-| Concord config | No apparent secret in reviewed output; final check pending |
-| Concord Termux source diff | Previously reviewed; patch generation and validation pending |
+| ELinks config | Inspected; compact config still to prepare and test |
+| Concord config | Reviewed; no apparent credentials in the supplied config; final secret check before tracking |
+| Concord Termux source diff | Reviewed; patch generation and clean-checkout validation pending |
 | Neovim Lua files | Audited; no Android-specific references found |
-| Neovim metadata and lock files | Pending |
-| Kew and Ranger packages | Available in Termux repositories; installer integration pending |
-| Other utility configs | Pending |
-| Android SDK migration details | Pending |
-| Termux properties and font license | Pending |
+| Neovim metadata and lock files | Audited |
+| Utility configs | Audited; Kew, Qalculate and GitHub CLI selected; Ranger and lazygit configs excluded |
+| Android SDK inventory | Audited; safe migration and verification pending |
+| Termux properties and colors | Audited; preserve in Termux overlay |
+| Termux font | Identified as JetBrainsMono Nerd Font; exact source/release still unverified, so fetch a licensed release during setup |
 
 ## Next steps
 
-1. Finish auditing utility configs and the remaining Neovim metadata.
-2. Confirm the ELinks compact config preserves the current appearance and behavior.
-3. Finalize the exact shared/platform directory layout.
-4. Generate and validate the Concord patch from the real source diff.
-5. Implement the installer and config deployment on a feature branch.
-6. Test a rerun and a backup/restore path on Termux before opening the implementation PR.
-7. Test the generic Linux path once a target distro or test environment is available.
+1. Finalize the exact shared/platform directory layout and the config deployment approach.
+2. Prepare the compact ELinks config and compare/test its appearance and behavior against the current one.
+3. Generate the Concord patch from the actual Termux working-tree diff and validate it against a clean upstream checkout. This requires access to the live Termux source directory.
+4. Implement the installer and config deployment on a feature branch.
+5. Test a rerun and a backup/restore path on Termux before treating the implementation as complete.
+6. Test the generic Linux path once a target distro or test environment is available.
