@@ -3,7 +3,7 @@ index 2b093c5..ba8b772 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
 @@ -14,7 +14,6 @@ exclude = ["docs/", ".github/", "dist-workspace.toml"]
-
+ 
  [dependencies]
  aes-gcm = "0.11.1"
 -arboard = { version = "3.6.1", features = ["wayland-data-control"] }
@@ -13,7 +13,7 @@ index 2b093c5..ba8b772 100644
 @@ -111,6 +110,9 @@ wreq-util = { version = "=0.2.0", default-features = false, features = [
  rustls-native-certs = "0.8.5"
  url = "2.5.8"
-
+ 
 +[target.'cfg(not(target_os = "android"))'.dependencies]
 +arboard = { version = "3.6.1", features = ["wayland-data-control"] }
 +
@@ -36,25 +36,25 @@ index 12ae054..e47387a 100644
 +    io::Write,
 +    process::{Command, Stdio},
 +};
-
+ 
  use crossterm::clipboard::CopyToClipboard;
 +#[cfg(any(not(target_os = "android"), test))]
  use image::{ExtendedColorType, ImageEncoder, codecs::png::PngEncoder};
-
+ 
  use crate::discord::MessageAttachmentUpload;
-
+ 
 +#[cfg(not(target_os = "android"))]
  const CLIPBOARD_IMAGE_FILENAME: &str = "clipboard-image.png";
-
+ 
  #[derive(Default)]
  pub(super) struct ClipboardService {
 +    #[cfg(not(target_os = "android"))]
      native: Option<arboard::Clipboard>,
  }
-
+ 
 @@ -49,14 +61,54 @@ impl ClipboardService {
      }
-
+ 
      fn copy_text_native(&mut self, content: &str) -> Result<(), String> {
 -        let clipboard = self.native_clipboard()?;
 -        if let Err(error) = clipboard.set_text(content) {
@@ -107,7 +107,7 @@ index 12ae054..e47387a 100644
          }
 -        Ok(())
      }
-
+ 
 +    #[cfg(not(target_os = "android"))]
      fn read_image_attachment() -> Result<MessageAttachmentUpload, ClipboardError> {
          let mut clipboard = arboard::Clipboard::new().map_err(|error| {
@@ -115,21 +115,21 @@ index 12ae054..e47387a 100644
 @@ -73,6 +125,13 @@ impl ClipboardService {
          ))
      }
-
+ 
 +    #[cfg(target_os = "android")]
 +    fn read_image_attachment() -> Result<MessageAttachmentUpload, ClipboardError> {
 +        Err(ClipboardError::new(
 +            "Android clipboard image access is not supported",
 +        ))
 +    }
-
++
      pub(super) fn read_paste_data_with_progress(
          on_attachment_processing: impl FnOnce(),
      ) -> Result<ClipboardPasteData, ClipboardError> {
 @@ -92,6 +151,7 @@ impl ClipboardService {
          paste_data_from_parts(None, None, text)
      }
-
+ 
 +    #[cfg(not(target_os = "android"))]
      fn read_file_attachments() -> Result<Vec<MessageAttachmentUpload>, ClipboardError> {
          let paths = clipboard_file_paths()?;
@@ -137,14 +137,14 @@ index 12ae054..e47387a 100644
 @@ -106,15 +166,46 @@ impl ClipboardService {
          Ok(attachments)
      }
-
+ 
 +    #[cfg(target_os = "android")]
 +    fn read_file_attachments() -> Result<Vec<MessageAttachmentUpload>, ClipboardError> {
 +        Err(ClipboardError::new(
 +            "Android clipboard file attachments are not supported",
 +        ))
 +    }
-
++
      fn read_text_once() -> Result<String, ClipboardError> {
 -        let mut clipboard = arboard::Clipboard::new().map_err(|error| {
 -            ClipboardError::new(format!("native clipboard unavailable: {error}"))
@@ -171,7 +171,7 @@ index 12ae054..e47387a 100644
 +                ClipboardError::new(format!("Termux clipboard text is not UTF-8: {error}"))
 +            })
 +        }
-
++
 +        #[cfg(not(target_os = "android"))]
 +        {
 +            let mut clipboard = arboard::Clipboard::new().map_err(|error| {
@@ -182,7 +182,7 @@ index 12ae054..e47387a 100644
 +            })
 +        }
      }
-
+ 
 +    #[cfg(not(target_os = "android"))]
      fn native_clipboard(&mut self) -> Result<&mut arboard::Clipboard, String> {
          if self.native.is_none() {
@@ -190,15 +190,15 @@ index 12ae054..e47387a 100644
 @@ -183,6 +274,7 @@ fn copy_text_osc52(content: &str) -> Result<(), String> {
          .map_err(|error| format!("OSC52 clipboard write failed: {error}"))
  }
-
+ 
 +#[cfg(not(target_os = "android"))]
  fn attachment_from_path(path: PathBuf) -> Result<MessageAttachmentUpload, ClipboardError> {
      if !path.is_file() {
          return Err(ClipboardError::new(format!(
-@@ -199,6 +291,7 @@ fn attachment_from_path(path: PathBuf) -> Result<MessageAttachmentUpload, ClipboardError> {
+@@ -199,6 +291,7 @@ fn attachment_from_path(path: PathBuf) -> Result<MessageAttachmentUpload, Clipbo
      })
  }
-
+ 
 +#[cfg(not(target_os = "android"))]
  fn arboard_file_paths() -> Result<Vec<PathBuf>, ClipboardError> {
      let mut clipboard = arboard::Clipboard::new()
@@ -206,7 +206,7 @@ index 12ae054..e47387a 100644
 @@ -207,6 +300,7 @@ fn arboard_file_paths() -> Result<Vec<PathBuf>, ClipboardError> {
      })
  }
-
+ 
 +#[cfg(not(target_os = "android"))]
  fn clipboard_file_paths() -> Result<Vec<PathBuf>, ClipboardError> {
      match arboard_file_paths() {
@@ -214,7 +214,7 @@ index 12ae054..e47387a 100644
 @@ -237,7 +331,7 @@ fn fallback_clipboard_file_paths() -> Result<Vec<PathBuf>, ClipboardError> {
      Ok(paths)
  }
-
+ 
 -#[cfg(not(target_os = "macos"))]
 +#[cfg(all(not(target_os = "macos"), not(target_os = "android")))]
  fn fallback_clipboard_file_paths() -> Result<Vec<PathBuf>, ClipboardError> {
@@ -223,7 +223,7 @@ index 12ae054..e47387a 100644
 @@ -254,6 +348,7 @@ fn macos_furl_output_paths(output: &str) -> Vec<PathBuf> {
          .collect()
  }
-
+ 
 +#[cfg(any(not(target_os = "android"), test))]
  fn encode_image_as_png(width: usize, height: usize, rgba: &[u8]) -> Result<Vec<u8>, String> {
      let expected_len = width
