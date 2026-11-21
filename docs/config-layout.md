@@ -29,12 +29,12 @@ dotfiles/
 │   │   └── config.yml
 │   ├── qalculate/
 │   │   └── qalc.cfg
-│   └── kew/
-│       └── kewrc
 ├── home/                           # Shared files mapped relative to $HOME
 ├── platform/
 │   ├── termux/
 │   │   ├── config/                 # Termux files mapped into $XDG_CONFIG_HOME
+│   │   │   └── kew/
+│   │   │       └── kewrc
 │   │   └── home/                   # Termux files mapped relative to $HOME
 │   └── linux/
 │       ├── config/
