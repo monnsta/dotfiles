@@ -97,7 +97,10 @@ The core rules are:
 - Track the user config at `config/concord/config.toml` only after a final secret check.
 - Never track logs or authentication state.
 - Generate `patches/concord/termux.patch` from the actual modified source checkout. Do not reconstruct it manually or maintain a fork.
-- The reviewed patch changes `Cargo.toml` and `src/tui/clipboard.rs` for Termux clipboard support.
+- The patch changes `Cargo.toml` and `src/tui/clipboard.rs` for Termux clipboard support.
+- The patch was captured from the actual working-tree diff and confirmed byte-for-byte against it.
+- It passed reverse-apply and whitespace checks, then applied cleanly to an untouched `v2.7.0` worktree, changing only the intended two files.
+- The user has previously built and run the patched version successfully on Termux.
 - Ask for the checkout destination; support a new clone or existing checkout.
 - Apply/build on Termux only. Leave upstream source unchanged on generic Linux.
 - Do not stage or alter the user's Concord working tree during patch capture.
@@ -152,7 +155,7 @@ Final package names and platform availability must be checked during implementat
 | tmux config and plugin inventory | Audited; XDG migration and platform split documented |
 | ELinks config | Inspected; compact replacement and comparison test pending |
 | Concord config | Reviewed; final secret check before tracking |
-| Concord Termux source diff | Reviewed; patch capture and clean-checkout validation pending |
+| Concord Termux source diff | Patch captured; exact diff and clean-checkout apply verified; prior Termux build/run confirmed |
 | Neovim Lua files and metadata | Audited; no explicit Android-specific references found |
 | Utility configs | Audited; Kew, Qalculate, GitHub CLI selected; Ranger and lazygit excluded |
 | Android SDK inventory | Audited; safe migration and verification pending |
@@ -161,9 +164,9 @@ Final package names and platform availability must be checked during implementat
 
 ## Next steps
 
-1. Prepare the compact ELinks config and compare its options against the inspected current config.
-2. Capture the Concord patch from the live Termux checkout and validate it against a clean upstream checkout.
-3. Finish the remaining source/config checks, then implement the installer and file deployment on a feature branch.
+1. Test the compact ELinks config against the current Termux ELinks binary and compare its appearance and behavior with the existing config.
+2. Finish the remaining source/config checks, update the audit status, and review the documentation PRs.
+3. Implement the installer and file deployment on a feature branch.
 4. Test preview mode, conflicts/backups, reruns, and restore behavior on Termux.
 5. Test the generic Linux path in a Linux environment.
 6. Perform the SDK migration only after the installer and path changes are tested and the user confirms the operation.
