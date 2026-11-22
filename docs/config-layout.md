@@ -21,8 +21,8 @@ dotfiles/
 │   │   └── lua/
 │   ├── tmux/
 │   │   └── tmux.conf
-│   ├── elinks/
-│   │   └── elinks.conf
+│   ├── browsh/
+│   │   └── config.toml
 │   ├── concord/
 │   │   └── config.toml
 │   ├── gh/
@@ -107,11 +107,11 @@ The installer should record enough ownership information to distinguish its own 
 - Keep the TPM bootstrap path rooted at `~/.config/tmux/plugins/tpm/tpm`.
 - Do not deploy the unused Catppuccin checkouts.
 
-### ELinks
+### Browsh
 
-- Store the compact shared configuration at `config/elinks/elinks.conf`.
-- Preserve the black background, readable foreground, selected-item colors, tabs, and relevant terminal capabilities.
-- Keep bookmarks, cookies, history, and other browser state outside the repository.
+- Store the shared configuration at `config/browsh/config.toml`, which deploys to `${XDG_CONFIG_HOME:-$HOME/.config}/browsh/config.toml`.
+- Keep Browsh's Firefox profile, browsing history, cache, and session state outside the repository.
+- Check the current Termux Firefox executable path and terminal true-colour support before finalizing shared settings.
 
 ### Concord
 
@@ -157,5 +157,5 @@ The following belong to implementation and testing, not this layout specificatio
 - backup naming and retention details;
 - Android SDK copy/verification/migration procedure;
 - Concord patch application and build commands;
-- exact ELinks option list after visual comparison;
+- exact Browsh option list after reviewing the current configuration;
 - validation on a generic Linux environment.
