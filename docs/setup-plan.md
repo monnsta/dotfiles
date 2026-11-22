@@ -20,13 +20,13 @@ Configurations selected for the repository:
 - Fish
 - Neovim
 - tmux
-- ELinks
+- Browsh
 - Concord
 - Selected utility configs: Kew, Qalculate, and GitHub CLI
 
 Aichat and its config are excluded. Other intentionally excluded application configs include Glow, htop, lftp, mpv, Neofetch, rclone, sdcv, Endcord, Ranger's default-heavy config, and lazygit's empty config. Installing a utility does not automatically mean tracking its config.
 
-Never track user data, generated state, caches, or credentials. This includes Fish universal variables, GitHub authentication data, ELinks bookmarks/cookies/history, Kew's library database and runtime state, Concord logs, downloaded dictionaries, and Termux authentication files.
+Never track user data, generated state, caches, or credentials. This includes Fish universal variables, GitHub authentication data, Browsh's Firefox profile, browsing history, cache, and session state, Kew's library database and runtime state, Concord logs, downloaded dictionaries, and Termux authentication files.
 
 ## Configuration architecture
 
@@ -85,12 +85,12 @@ The core rules are:
 - The shared config conditionally sources `platform.conf` from the same config directory. Termux supplies its Fish path and clipboard commands; Linux can supply its own platform behavior.
 - Preserve existing window, pane, status bar, and navigation preferences.
 
-### ELinks
+### Browsh
 
-- Use a compact shared config.
-- Preserve the black background, readable foreground, selected-item colors, tabs, browsing preferences, and relevant terminal capabilities.
-- Exclude bookmarks, cookies, and browsing history.
-- The current config has been inspected; replacement preparation and comparison testing remain.
+- Store the shared config at `config/browsh/config.toml`, deployed to `${XDG_CONFIG_HOME:-$HOME/.config}/browsh/config.toml`.
+- Keep Browsh's Firefox profile, browsing history, cache, and session state outside the repository.
+- Browsh requires Firefox and a terminal with true-colour support; verify the Termux executable paths and package mapping during implementation.
+- Review the current Browsh config before deciding which settings belong in the shared file.
 
 ### Concord
 
@@ -114,7 +114,7 @@ The core rules are:
 
 ## Packages
 
-Planned utilities include GitHub CLI, lazygit, fzf, fd, jq, ripgrep, rsync, lsd, Starship, htop, lsof, uv, Ruff, scc, ffmpeg, exiftool, mpv, Qalculate, sdcv, translate-shell, rclone, ELinks, Kew, and Ranger.
+Planned utilities include GitHub CLI, lazygit, fzf, fd, jq, ripgrep, rsync, lsd, Starship, htop, lsof, uv, Ruff, scc, ffmpeg, exiftool, mpv, Qalculate, sdcv, translate-shell, rclone, Browsh, Kew, and Ranger.
 
 Final package names and platform availability must be checked during implementation. Fish, Neovim, tmux, Git, and required build tools are setup dependencies. Other packages should be individually skippable, with useful category skips.
 
@@ -153,7 +153,7 @@ Final package names and platform availability must be checked during implementat
 | Repository bootstrap | Complete; private repository and planning PR exist |
 | Fish inventory and portability split | Audited; deployment plan documented |
 | tmux config and plugin inventory | Audited; XDG migration and platform split documented |
-| ELinks config | Inspected; compact replacement and comparison test pending |
+| Browsh config | Selected; current config review pending |
 | Concord config | Reviewed; final secret check before tracking |
 | Concord Termux source diff | Patch captured; exact diff and clean-checkout apply verified; prior Termux build/run confirmed |
 | Neovim Lua files and metadata | Audited; no explicit Android-specific references found |
@@ -164,9 +164,8 @@ Final package names and platform availability must be checked during implementat
 
 ## Next steps
 
-1. Test the compact ELinks config against the current Termux ELinks binary and compare its appearance and behavior with the existing config.
-2. Finish the remaining source/config checks, update the audit status, and review the documentation PRs.
-3. Implement the installer and file deployment on a feature branch.
-4. Test preview mode, conflicts/backups, reruns, and restore behavior on Termux.
-5. Test the generic Linux path in a Linux environment.
-6. Perform the SDK migration only after the installer and path changes are tested and the user confirms the operation.
+1. Finish the remaining source/config checks, including the current Browsh config, update the audit status, and review the documentation PRs.
+2. Implement the installer and file deployment on a feature branch.
+3. Test preview mode, conflicts/backups, reruns, and restore behavior on Termux.
+4. Test the generic Linux path in a Linux environment.
+5. Perform the SDK migration only after the installer and path changes are tested and the user confirms the operation.
