@@ -90,7 +90,9 @@ The core rules are:
 - Store the shared config at `config/browsh/config.toml`, deployed to `${XDG_CONFIG_HOME:-$HOME/.config}/browsh/config.toml`.
 - Keep Browsh's Firefox profile, browsing history, cache, and session state outside the repository.
 - Browsh requires Firefox and a terminal with true-colour support; verify the Termux executable paths and package mapping during implementation.
-- Review the current Browsh config before deciding which settings belong in the shared file.
+- The current Termux setup has Browsh 1.8.3 and Firefox available on `PATH`; its config uses `path = "firefox"` and the `browsh-default` profile.
+- The current config's HTTP server bind address is `0.0.0.0`, which listens on all interfaces. Review whether this should be changed to loopback before tracking the config.
+- Review the existing config for user-specific values before copying it into the repository.
 
 ### Concord
 
@@ -153,7 +155,7 @@ Final package names and platform availability must be checked during implementat
 | Repository bootstrap | Complete; private repository and planning PR exist |
 | Fish inventory and portability split | Audited; deployment plan documented |
 | tmux config and plugin inventory | Audited; XDG migration and platform split documented |
-| Browsh config | Selected; current config review pending |
+| Browsh config | Existing config reviewed; path and executables verified; secret/network-bind review before tracking |
 | Concord config | Reviewed; final secret check before tracking |
 | Concord Termux source diff | Patch captured; exact diff and clean-checkout apply verified; prior Termux build/run confirmed |
 | Neovim Lua files and metadata | Audited; no explicit Android-specific references found |
@@ -164,7 +166,7 @@ Final package names and platform availability must be checked during implementat
 
 ## Next steps
 
-1. Finish the remaining source/config checks, including the current Browsh config, update the audit status, and review the documentation PRs.
+1. Finish remaining source/config checks and review the documentation PRs.
 2. Implement the installer and file deployment on a feature branch.
 3. Test preview mode, conflicts/backups, reruns, and restore behavior on Termux.
 4. Test the generic Linux path in a Linux environment.
