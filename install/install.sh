@@ -72,7 +72,7 @@ state_dir=$state_root/dotfiles
 manifest=$state_dir/managed-links
 backup_root=$state_dir/backups
 timestamp=$(date '+%Y%m%d-%H%M%S')
-backup_dir=$backup_root/$timestamp
+backup_dir=$backup_root/$timestamp-$
 manifest_tmp=
 plan_tmp=
 
@@ -82,10 +82,8 @@ cleanup() {
 }
 trap cleanup EXIT HUP INT TERM
 
-mkdir -p "$state_dir"
-manifest_tmp=$(mktemp "$state_dir/managed-links.XXXXXX")
-plan_tmp=$(mktemp "$state_dir/deploy-plan.XXXXXX")
-[ -f "$manifest" ] || : > "$manifest"
+manifest_tmp=$(mktemp "${TMPDIR:-/tmp}/dotfiles-manifest.XXXXXX")
+plan_tmp=$(mktemp "${TMPDIR:-/tmp}/dotfiles-plan.XXXXXX")
 
 # Store one planned entry per line. Repository paths containing line breaks or
 # tabs are intentionally unsupported because the ownership manifest is TSV.
@@ -139,7 +137,9 @@ manifest_source_for() {
 			printf '%s\n' "$old_source"
 			return 0
 		fi
-	done < "$manifest"
+	if [ -f "$manifest" ]; then
+		done < "$manifest"
+	fi
 	return 1
 }
 
@@ -230,6 +230,7 @@ if [ "$dry_run" -eq 1 ]; then
 fi
 
 if [ "$failed" -eq 0 ]; then
+	mkdir -p "$state_dir"
 	mv "$manifest_tmp" "$manifest"
 	manifest_tmp=
 	printf 'Deployment complete. Ownership manifest: %s\n' "$manifest"
