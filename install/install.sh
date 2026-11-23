@@ -132,14 +132,13 @@ plan_overlay_only "$repo_root/platform/$platform/home" home
 manifest_source_for() {
 	search_kind=$1
 	search_rel=$2
-	while IFS="$(printf '\t')" read -r old_kind old_rel old_source; do
+	[ -f "$manifest" ] || return 1
+	while IFS="$(printf '\\t')" read -r old_kind old_rel old_source; do
 		if [ "$old_kind" = "$search_kind" ] && [ "$old_rel" = "$search_rel" ]; then
-			printf '%s\n' "$old_source"
+			printf '%s\\n' "$old_source"
 			return 0
 		fi
-	if [ -f "$manifest" ]; then
-		done < "$manifest"
-	fi
+	done < "$manifest"
 	return 1
 }
 
