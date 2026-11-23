@@ -72,7 +72,11 @@ state_dir=$state_root/dotfiles
 manifest=$state_dir/managed-links
 backup_root=$state_dir/backups
 timestamp=$(date '+%Y%m%d-%H%M%S')
-backup_dir=$backup_root/$timestamp-$
+backup_dir=$backup_root/$timestamp
+backup_suffix=0
+while [ -e "$backup_dir" ]; do
+	backup_suffix=$((backup_suffix + 1))	backup_dir=$backup_root/$timestamp-$backup_suffix
+done
 manifest_tmp=
 plan_tmp=
 
