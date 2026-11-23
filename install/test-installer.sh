@@ -9,6 +9,8 @@ trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 repo=$tmp/repo
 home=$tmp/home
 mkdir -p "$repo/install" "$repo/config/demo" "$repo/platform/linux/config/demo" "$repo/home/.local/bin" "$home/Downloads"
+# Match the installer, which canonicalizes its repository root with pwd -P.
+repo=$(CDPATH= cd -- "$repo" && pwd -P)
 cp "$source_installer" "$repo/install/install.sh"
 
 printf 'shared\n' > "$repo/config/demo/shared.conf"
