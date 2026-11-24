@@ -1,10 +1,10 @@
 function copy
-    if test (count $argv) -eq 0
-        termux-clipboard-set
-        return
-    end
+	if test (count $argv) -eq 0
+		termux-clipboard-set
+		return
+	end
 
-    python3 -c '
+	python3 -c '
 import sys, os, glob, fnmatch
 
 args = sys.argv[1:]
