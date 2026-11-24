@@ -1,6 +1,6 @@
 # Setup plan
 
-Status: configuration deployment implementation in progress; machine validation pending.
+Status: installer merged; Termux fixture tests passed; configuration imports and deployment validation remain in progress.
 
 This document records decisions made during the Termux and dotfiles audit. It is a working plan; implementation and test status must remain distinct from inspection status.
 
@@ -128,6 +128,14 @@ Final package names and platform availability must be checked during implementat
 - Reuse the existing installation. Copy/migrate only after checking space and permissions, verify the new location, update environment references, and retain the original until the new SDK has been tested.
 - Do not redownload working components unnecessarily.
 
+## Installer status and requirements
+
+The first installer stage is merged at `install/install.sh`. It deploys individual symlinks from `config/`, `home/`, and the selected platform overlay. It resolves XDG config and state roots, supports dry-run, records managed links, backs up conflicts when explicitly requested, and preflights unmanaged conflicts in noninteractive mode.
+
+The shell syntax checks and installer fixture tests passed in the Termux environment on November 24, 2026. A real configuration deployment has not been performed. Generic Linux validation is also pending.
+
+The following stages are not implemented yet: package installation and package-manager mapping, Android SDK migration, and Concord checkout/patch/build automation.
+
 ## Installer requirements
 
 - Detect Termux versus generic Linux.
@@ -152,22 +160,25 @@ Final package names and platform availability must be checked during implementat
 
 | Area | Status |
 | --- | --- |
-| Repository bootstrap | Complete; configuration layout merged |
-| Fish inventory and portability split | Audited; deployment plan documented |
+| Repository bootstrap | Complete; repository structure and base documentation merged |
+| Fish inventory and portability split | Audited; configuration import pending |
 | tmux config and plugin inventory | Audited; XDG migration and platform split documented |
-| Installer | Initial file-level symlink deployer and isolated safety tests implemented; Termux validation pending |\n| Browsh config | Existing config reviewed; path and executables verified; secret/network-bind review before tracking |
+| Installer | Merged; shell syntax and fixture tests passed on Termux; live deployment and generic Linux validation pending |
+| Browsh config | Existing config reviewed; not yet tracked; HTTP bind address review remains pending |
 | Concord config | Reviewed; final secret check before tracking |
-| Concord Termux source diff | Patch captured; exact diff and clean-checkout apply verified; prior Termux build/run confirmed |
+| Concord Termux source diff | Captured, validated against a clean checkout, stored in `patches/concord/termux.patch`; prior Termux build/run confirmed |
 | Neovim Lua files and metadata | Audited; no explicit Android-specific references found |
-| Utility configs | Audited; Kew, Qalculate, GitHub CLI selected; Ranger and lazygit excluded |
+| Utility configs | Audited; Kew, Qalculate, and GitHub CLI selected; import pending |
 | Android SDK inventory | Audited; safe migration and verification pending |
-| Termux properties and colors | Audited; overlay placement documented |
+| Termux properties and colors | Audited; overlay placement documented; import pending |
 | Termux font | Family identified; exact upstream Nerd Fonts release unverified |
 
 ## Next steps
 
-1. Finish remaining source/config checks and review the documentation PRs.
-2. Implement the installer and file deployment on a feature branch.
-3. Test preview mode, conflicts/backups, reruns, and restore behavior on Termux.
-4. Test the generic Linux path in a Linux environment.
-5. Perform the SDK migration only after the installer and path changes are tested and the user confirms the operation.
+1. Import the audited configuration files in small application-focused changes, starting with Fish and its Termux-specific snippets. Exclude credentials, runtime data, caches, and generated state.
+2. Review the installer dry-run against the imported files and resolve each destination conflict deliberately.
+3. Deploy the reviewed configuration set on Termux, then verify the affected applications before expanding the set.
+4. Add package installation as a separate stage after checking current package names and availability on Termux and supported Linux distributions.
+5. Validate the generic Linux path in a Linux environment.
+6. Plan Android SDK migration as a separate operation. Reuse the existing SDK, verify the new location, and retain the original until testing succeeds.
+7. Add Concord checkout, patch application, and build steps separately. Do not modify an existing checkout with unrelated working-tree changes.
