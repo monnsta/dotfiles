@@ -225,7 +225,7 @@ apply_entry() {
 # This prevents a failed deployment from leaving newly created links untracked.
 if [ "$non_interactive" -eq 1 ] && [ "$backup_replace" -eq 0 ]; then
 	conflicts=0
-	while IFS="$(printf '\\t')" read -r kind rel source_rel; do
+	while IFS="$(printf '\t')" read -r kind rel source_rel; do
 		[ -n "$kind" ] || continue
 		case "$kind" in
 			config) destination=$config_root/$rel ;;
@@ -243,7 +243,7 @@ if [ "$non_interactive" -eq 1 ] && [ "$backup_replace" -eq 0 ]; then
 		if [ -n "$old_source" ] && [ "$current_target" = "$repo_root/$old_source" ]; then
 			continue
 		fi
-		printf 'CONFLICT: %s (use --backup-and-replace to back up and replace)\\n' "$destination" >&2
+		printf 'CONFLICT: %s (use --backup-and-replace to back up and replace)\n' "$destination" >&2
 		conflicts=1
 	done < "$plan_tmp"
 	if [ "$conflicts" -eq 1 ]; then
