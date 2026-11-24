@@ -40,14 +40,18 @@ grep -q 'OK link' "$tmp/second-run.log"
 
 printf 'user content\n' > "$home/config/demo/conflict.conf"
 printf 'repo content\n' > "$repo/config/demo/conflict.conf"
+printf 'new config\n' > "$repo/config/demo/new-file.conf"
 if run_installer --non-interactive > "$tmp/conflict.log" 2>&1; then
 	printf 'Expected an unmanaged conflict to stop deployment.\n' >&2
 	exit 1
 fi
 [ "$(cat "$home/config/demo/conflict.conf")" = 'user content' ]
+[ ! -e "$home/config/demo/new-file.conf" ]
+grep -q 'no files were changed' "$tmp/conflict.log"
 
 run_installer --non-interactive --backup-and-replace > "$tmp/backup.log"
 [ -L "$home/config/demo/conflict.conf" ]
+[ -L "$home/config/demo/new-file.conf" ]
 [ "$(cat "$home/config/demo/conflict.conf")" = 'repo content' ]
 [ "$(cat "$home/Downloads/keep.txt")" = 'keep me' ]
 find "$home/state/dotfiles/backups" -type f -name conflict.conf | grep -q .
