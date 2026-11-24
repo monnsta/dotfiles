@@ -221,6 +221,36 @@ apply_entry() {
 	printf '%s\t%s\t%s\n' "$kind" "$rel" "$source_rel" >> "$manifest_tmp"
 }
 
+# In unattended mode, detect unmanaged conflicts before creating any links.
+# This prevents a failed deployment from leaving newly created links untracked.
+if [ "$non_interactive" -eq 1 ] && [ "$backup_replace" -eq 0 ]; then
+	conflicts=0
+	while IFS="$(printf '\\t')" read -r kind rel source_rel; do
+		[ -n "$kind" ] || continue
+		case "$kind" in
+			config) destination=$config_root/$rel ;;
+			home) destination=$HOME/$rel ;;
+		esac
+		[ -e "$destination" ] || [ -L "$destination" ] || continue
+		current_target=
+		if [ -L "$destination" ]; then
+			current_target=$(readlink "$destination")
+		fi
+		if [ "$current_target" = "$repo_root/$source_rel" ]; then
+			continue
+		fi
+		old_source=$(manifest_source_for "$kind" "$rel" || true)
+		if [ -n "$old_source" ] && [ "$current_target" = "$repo_root/$old_source" ]; then
+			continue
+		fi
+		printf 'CONFLICT: %s (use --backup-and-replace to back up and replace)\\n' "$destination" >&2
+		conflicts=1
+	done < "$plan_tmp"
+	if [ "$conflicts" -eq 1 ]; then
+		die "unmanaged conflicts found; no files were changed"
+	fi
+fi
+
 printf 'Platform: %s\nConfig root: %s\nHome root: %s\n' "$platform" "$config_root" "$HOME"
 failed=0
 while IFS="$(printf '\t')" read -r kind rel source_rel; do
