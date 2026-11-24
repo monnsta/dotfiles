@@ -152,11 +152,22 @@ apply_entry() {
 	rel=$2
 	source_rel=$3
 	source=$repo_root/$source_rel
+	link_source=$source
 	case "$kind" in
 		config) destination=$config_root/$rel ;;
 		home) destination=$HOME/$rel ;;
 		*) die "invalid destination root: $kind" ;;
 	esac
+
+	# Fish must read this file before termux-chroot makes /home available.
+	if [ "$platform" = termux ] && [ "$kind" = config ] && [ "$rel" = fish/conf.d/00-termux-chroot.fish ] && [ -n "${PREFIX:-}" ]; then
+		case "$repo_root" in
+			/home/*)
+				termux_home=$(CDPATH= cd -- "$PREFIX/../home" && pwd -P)
+				link_source=$termux_home/${repo_root#/home/}/$source_rel
+				;;
+		esac
+	fi
 
 	[ -f "$source" ] || {
 		printf 'SKIP missing source: %s\n' "$source_rel"
@@ -165,7 +176,7 @@ apply_entry() {
 
 	if [ -L "$destination" ]; then
 		current_target=$(readlink "$destination")
-		if [ "$current_target" = "$source" ]; then
+		if [ "$current_target" = "$link_source" ]; then
 			printf '%s\t%s\t%s\n' "$kind" "$rel" "$source_rel" >> "$manifest_tmp"
 			printf 'OK link: %s\n' "$destination"
 			return 0
@@ -173,10 +184,10 @@ apply_entry() {
 		old_source=$(manifest_source_for "$kind" "$rel" || true)
 		if [ -n "$old_source" ] && [ "$current_target" = "$repo_root/$old_source" ]; then
 			if [ "$dry_run" -eq 1 ]; then
-				printf 'UPDATE link: %s -> %s\n' "$destination" "$source"
+				printf 'UPDATE link: %s -> %s\n' "$destination" "$link_source"
 			else
-				ln -sfn "$source" "$destination"
-				printf 'UPDATE link: %s -> %s\n' "$destination" "$source"
+				ln -sfn "$link_source" "$destination"
+				printf 'UPDATE link: %s -> %s\n' "$destination" "$link_source"
 			fi
 			printf '%s\t%s\t%s\n' "$kind" "$rel" "$source_rel" >> "$manifest_tmp"
 			return 0
@@ -209,14 +220,14 @@ apply_entry() {
 		fi
 	else
 		if [ "$dry_run" -eq 1 ]; then
-			printf 'LINK: %s -> %s\n' "$destination" "$source"
+			printf 'LINK: %s -> %s\n' "$destination" "$link_source"
 		else
 			mkdir -p "$(dirname "$destination")"
 		fi
 	fi
 
 	if [ "$dry_run" -eq 0 ]; then
-		ln -s "$source" "$destination"
+		ln -s "$link_source" "$destination"
 	fi
 	printf '%s\t%s\t%s\n' "$kind" "$rel" "$source_rel" >> "$manifest_tmp"
 }
