@@ -1,6 +1,6 @@
 # Setup plan
 
-Status: planning and environment audit in progress.
+Status: configuration deployment implementation in progress; machine validation pending.
 
 This document records decisions made during the Termux and dotfiles audit. It is a working plan; implementation and test status must remain distinct from inspection status.
 
@@ -152,10 +152,10 @@ Final package names and platform availability must be checked during implementat
 
 | Area | Status |
 | --- | --- |
-| Repository bootstrap | Complete; private repository and planning PR exist |
+| Repository bootstrap | Complete; configuration layout merged |
 | Fish inventory and portability split | Audited; deployment plan documented |
 | tmux config and plugin inventory | Audited; XDG migration and platform split documented |
-| Browsh config | Existing config reviewed; path and executables verified; secret/network-bind review before tracking |
+| Installer | Initial file-level symlink deployer and isolated safety tests implemented; Termux validation pending |\n| Browsh config | Existing config reviewed; path and executables verified; secret/network-bind review before tracking |
 | Concord config | Reviewed; final secret check before tracking |
 | Concord Termux source diff | Patch captured; exact diff and clean-checkout apply verified; prior Termux build/run confirmed |
 | Neovim Lua files and metadata | Audited; no explicit Android-specific references found |
