@@ -253,10 +253,11 @@ fi
 
 printf 'Platform: %s\nConfig root: %s\nHome root: %s\n' "$platform" "$config_root" "$HOME"
 failed=0
-while IFS="$(printf '\t')" read -r kind rel source_rel; do
+# Read the plan on a separate descriptor so confirmations still come from the terminal.
+while IFS="$(printf '\t')" read -r kind rel source_rel <&3; do
 	[ -n "$kind" ] || continue
 	apply_entry "$kind" "$rel" "$source_rel" || failed=1
-done < "$plan_tmp"
+done 3< "$plan_tmp"
 
 if [ "$dry_run" -eq 1 ]; then
 	printf 'Dry run complete. No files changed.\n'
