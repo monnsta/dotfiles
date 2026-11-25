@@ -40,7 +40,7 @@ run_installer --non-interactive > "$tmp/first-run.log"
 [ "$(cat "$home/config/demo/shared.conf")" = 'linux override' ]
 
 run_installer --non-interactive > "$tmp/second-run.log"
-grep -q 'OK link' "$tmp/second-run.log"
+grep -q 'Already linked' "$tmp/second-run.log"
 
 run_installer --component fish --non-interactive > "$tmp/fish-only.log"
 [ -L "$home/config/fish/config.fish" ]
