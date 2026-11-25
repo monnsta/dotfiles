@@ -80,7 +80,7 @@ print_task_tree() (
 	branch=$3
 	if [ -n "$branch" ]; then
 		first_prefix="$prefix$branch "
-		if [ "$branch" = '\\--' ]; then
+		if [ "$branch" = '\--' ]; then
 			next_prefix="$prefix    "
 		else
 			next_prefix="$prefix|   "
@@ -97,7 +97,7 @@ print_task_tree() (
 	for child in $children; do
 		index=$((index + 1))
 		if [ "$index" -eq "$count" ]; then
-			child_branch='\\--'
+			child_branch='\--'
 		else
 			child_branch='|--'
 		fi
