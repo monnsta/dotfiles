@@ -196,7 +196,7 @@ ui_log() (
 		guide="${guide}│  "
 	fi
 	width=$(ui_width)
-	visible_prefix=$(("${#guide}" + 4))
+	visible_prefix=$((${#guide} + 4))
 	available=$((width - visible_prefix))
 	[ "$available" -ge 1 ] || available=1
 	printf '%s\n' "$message" | fold -s -w "$available" | {
