@@ -154,6 +154,11 @@ if grep -q 'Set up tmux' "$tmp/task-fish"; then
 	exit 1
 fi
 sh "$runner" --task config.tmux --dry-run > "$tmp/task-tmux"
+if ! grep -q '^│  \[i\] Platform:' "$tmp/task-tmux"; then
+	printf 'Selected root task logs should retain their own vertical guide.\n' >&2
+	cat "$tmp/task-tmux" >&2
+	exit 1
+fi
 if ! grep -q '^\[1/5\] Check prerequisites' "$tmp/task-tmux"; then
 	printf 'Selected tmux task dependencies should start at the output root.\n' >&2
 	cat "$tmp/task-tmux" >&2
