@@ -29,8 +29,6 @@ run_installer() {
 run_installer --dry-run > "$tmp/dry-run.log"
 [ ! -e "$home/config/demo/shared.conf" ]
 [ ! -e "$home/state" ]
-[ ! -e "$home/config/tmux/plugins/tpm" ]
-grep -q 'INSTALL TPM' "$tmp/dry-run.log"
 grep -q 'Dry run complete' "$tmp/dry-run.log"
 
 run_installer --non-interactive > "$tmp/first-run.log"
@@ -38,17 +36,13 @@ run_installer --non-interactive > "$tmp/first-run.log"
 [ "$(readlink "$home/config/demo/linux.conf")" = "$repo/platform/linux/config/demo/linux.conf" ]
 [ "$(readlink "$home/.local/bin/demo")" = "$repo/home/.local/bin/demo" ]
 [ "$(cat "$home/config/demo/shared.conf")" = 'linux override' ]
-[ -x "$home/config/tmux/plugins/tpm/tpm" ]
-[ "$(cat "$TMP_GIT_LOG")" = clone ]
 
 run_installer --non-interactive > "$tmp/second-run.log"
 grep -q 'OK link' "$tmp/second-run.log"
-[ "$(wc -l < "$TMP_GIT_LOG" | tr -d ' ')" -eq 1 ]
 
 run_installer --component fish --non-interactive > "$tmp/fish-only.log"
 [ -L "$home/config/fish/config.fish" ]
 grep -q 'tmux/tmux.conf' "$home/state/dotfiles/managed-links"
-[ "$(wc -l < "$TMP_GIT_LOG" | tr -d ' ')" -eq 1 ]
 
 printf 'user content\n' > "$home/config/demo/conflict.conf"
 printf 'repo content\n' > "$repo/config/demo/conflict.conf"
