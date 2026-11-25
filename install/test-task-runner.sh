@@ -154,6 +154,21 @@ if grep -q 'Set up tmux' "$tmp/task-fish"; then
 	exit 1
 fi
 sh "$runner" --task config.tmux --dry-run > "$tmp/task-tmux"
+if ! grep -q '^\[1/5\] Check prerequisites' "$tmp/task-tmux"; then
+	printf 'Selected tmux task dependencies should start at the output root.\n' >&2
+	cat "$tmp/task-tmux" >&2
+	exit 1
+fi
+if ! grep -q '^\[3/5\] Set up tmux' "$tmp/task-tmux"; then
+	printf 'Selected tmux parent task should not retain an ancestor guide.\n' >&2
+	cat "$tmp/task-tmux" >&2
+	exit 1
+fi
+if ! grep -q '^│  \[4/5\] Install or verify TPM' "$tmp/task-tmux"; then
+	printf 'Selected tmux child tasks should remain nested one level beneath their parent.\n' >&2
+	cat "$tmp/task-tmux" >&2
+	exit 1
+fi
 grep -q 'Set up tmux' "$tmp/task-tmux"
 grep -q 'Would install TPM' "$tmp/task-tmux"
 grep -q 'Deploy tmux configuration' "$tmp/task-tmux"
