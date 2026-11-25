@@ -75,7 +75,16 @@ deploy_config() {
 	[ "$non_interactive" -eq 0 ] || set -- "$@" --non-interactive
 	sh "$repo_root/install/deploy-config.sh" "$@"
 }
-is_skipped() { case "$skip_list" in *" $1 "*) return 0 ;; esac; return 1; }
+is_skipped() (
+	task=$1
+	while [ -n "$task" ]; do
+		case "$skip_list" in
+			*" $task "*) return 0 ;;
+		esac
+		task=$(task_parent "$task" || true)
+	done
+	return 1
+)
 resolve_task() {
 	task=$1
 	ancestors=$2
