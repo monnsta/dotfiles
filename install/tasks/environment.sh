@@ -95,7 +95,7 @@ task_environment_preflight() {
 	[ -n "$manager" ] || manager='not detected'
 	ui_info "Platform: $platform"
 	ui_info "Package manager: $manager"
-	ui_detail "Repository: $repo_root"
+	ui_info "Repository: $repo_root"
 }
 
 task_environment_install_fish() {
