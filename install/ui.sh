@@ -208,7 +208,7 @@ ui_log() (
 				printf '%s%s%s%s[%s%s%s]%s %s\n' "$UI_CYAN" "$guide" "$UI_RESET" "$UI_WHITE$UI_BOLD" "$level_color" "$level" "$UI_WHITE$UI_BOLD" "$UI_RESET" "$line"
 				first_line=0
 			else
-				printf '%s    %s\n' "$guide" "$line"
+				printf '%s%s%s    %s\n' "$UI_CYAN" "$guide" "$UI_RESET" "$line"
 			fi
 		done
 	}
@@ -223,7 +223,7 @@ ui_detail() {
 	if [ -n "$guide" ]; then
 		guide="${guide}│  "
 	fi
-	ui_wrapped "$guide    " "$guide    " "$UI_DIM" "$*"
+	ui_wrapped "$guide    " "$guide    " "$UI_CYAN" "$*"
 }
 
 ui_success() {
@@ -264,7 +264,7 @@ ui_task_status() (
 				printf '%s%s%s%s[%s%s%s]%s %s\n' "$UI_CYAN" "$guide" "$UI_RESET" "$UI_WHITE$UI_BOLD" "$status_color" "$label" "$UI_WHITE$UI_BOLD" "$UI_RESET" "$line"
 				first_line=0
 			else
-				printf '%s%*s%s\n' "$guide" "$((${#label} + 4))" '' "$line"
+				printf '%s%s%s%*s%s\n' "$UI_CYAN" "$guide" "$UI_RESET" "$((${#label} + 4))" '' "$line"
 			fi
 		done
 	}
