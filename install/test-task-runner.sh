@@ -162,6 +162,7 @@ if [ -z "$parent_status" ] || [ -z "$child_status" ] || [ "$parent_status" -le "
 	cat "$tmp/task-tmux" >&2
 	exit 1
 fi
+sh "$runner" --task config.tmux --skip config.tmux.tpm --dry-run > "$tmp/task-tmux-no-tpm"
 grep -q 'Deploy tmux configuration' "$tmp/task-tmux-no-tpm"
 if grep -q 'Would install TPM' "$tmp/task-tmux-no-tpm"; then
 	printf 'Skipped TPM task was executed.\n' >&2
