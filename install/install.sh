@@ -247,7 +247,7 @@ while [ "$#" -gt 0 ]; do
 		blocked=$((blocked + 1))
 		failed_tasks="$failed_tasks$task "
 		blocked_tasks="$blocked_tasks$task "
-		ui_task_blocked "$task (blocked by $blocked_dependency)"
+		ui_error "Blocked by dependency: $blocked_dependency"
 	elif task_run "$task"; then
 		completed=$((completed + 1))
 	else
