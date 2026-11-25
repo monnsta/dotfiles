@@ -21,13 +21,18 @@ ui_workflow() {
 	printf '%s%s%s' "$command_prefix" "$UI_BLUE" "$command_text"
 	column=$((${#command_prefix} + ${#command_text}))
 	for argument in "$@"; do
+		if [ $((column + 1 + ${#argument})) -gt "$width" ]; then
+			printf '\n    '
+			column=4
+		else
+			printf ' '
+			column=$((column + 1))
+		fi
 		case "$argument" in
-			--*)
-				printf ' %s%s%s' "$UI_CYAN" "$argument" "$UI_RESET"
-				;;
-			*) printf ' %s' "$argument" ;;
+			--*) printf '%s%s%s' "$UI_CYAN" "$argument" "$UI_RESET" ;;
+			*) printf '%s' "$argument" ;;
 		esac
-		column=$((column + 1 + ${#argument}))
+		column=$((column + ${#argument}))
 	done
 	printf '%s\n' "$UI_RESET"
 }
