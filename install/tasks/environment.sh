@@ -57,6 +57,9 @@ install_packages() {
 		return 1
 	}
 
+	ui_section "Package installation"
+	ui_info "Package manager: $manager"
+	for package do ui_detail "$package"; done
 	case "$manager" in
 		pkg) pkg install -y "$@" ;;
 		apt-get)
