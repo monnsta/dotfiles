@@ -9,4 +9,4 @@ Start with:
 - [Configuration layout](docs/config-layout.md)
 - [Installer instructions](install/README.md)
 
-List setup tasks with `sh install/install.sh --list`. Run all tasks with `sh install/install.sh`, a group with `--group config`, or one task with `--task config.fish`. The environment group prepares Fish and tmux before their configuration tasks run.
+List setup tasks with `sh install/install.sh --list`. Run all root tasks with `sh install/install.sh`, or run a task and its descendants with `--task config`. Nested tasks can be skipped independently with `--skip`, such as `--task config.tmux --skip config.tmux.tpm`.
