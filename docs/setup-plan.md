@@ -130,7 +130,7 @@ Final package names and platform availability must be checked during implementat
 
 ## Installer status and requirements
 
-The configuration deployment engine is maintained at `install/deploy-config.sh` and is invoked by the task-oriented CLI in `install/install.sh`. The initial task tree has a `config` group with independent `config.fish` and `config.tmux` tasks. Each task deploys only its own component while preserving ownership records for other components. Deployment retains XDG path resolution, platform overlays, dry-run, managed-link tracking, explicit conflict backups, and noninteractive conflict preflight.
+The configuration deployment engine is maintained at `install/deploy-config.sh` and is invoked by the task-oriented CLI in `install/install.sh`. The installer uses a recursive tree of executable tasks. `config` contains `config.fish` and `config.tmux`; `config.tmux` contains independent `config.tmux.tpm` and `config.tmux.config` tasks. Parent tasks run their own action and then their descendants. Every node can be selected or skipped with `--task` and `--skip`, and dependencies are resolved automatically. Deployment retains XDG path resolution, platform overlays, dry-run, managed-link tracking, explicit conflict backups, and noninteractive conflict preflight.
 
 The shell syntax checks and installer fixture tests passed in the Termux environment on November 24, 2026. A real configuration deployment has not been performed. Generic Linux validation is also pending.
 
