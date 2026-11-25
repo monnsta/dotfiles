@@ -30,6 +30,7 @@ def run_listing(width):
 	def acquire_terminal():
 		os.setsid()
 		fcntl.ioctl(slave, termios.TIOCSCTTY, 0)
+		fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 24, width, 0, 0))
 
 	process = subprocess.Popen(
 		["sh", runner, "--list"],
