@@ -131,8 +131,38 @@ finally:
 	os.close(master)
 
 if return_code != 0 or answers != 2 or b"\x1b[" not in output:
-	sys.stderr.write("Interactive installer did not prompt for both conflicts.\n")
+	sys.stderr.write("Interactive installer did not prompt for both conflicts with terminal colors.\n")
 	sys.stderr.buffer.write(output)
+	sys.exit(1)
+
+no_color_environment = environment.copy()
+no_color_environment["NO_COLOR"] = "1"
+master, slave = pty.openpty()
+process = subprocess.Popen(
+	["sh", "-c", '. "$1"; ui_init; ui_success "NO_COLOR test"', "sh", os.path.join(repo, "install", "ui.sh")],
+	stdin=slave,
+	stdout=slave,
+	stderr=slave,
+	env=no_color_environment,
+)
+os.close(slave)
+no_color_output = bytearray()
+try:
+	while True:
+		try:
+			chunk = os.read(master, 4096)
+		except OSError as error:
+			if error.errno == errno.EIO:
+				break
+			raise
+		if not chunk:
+			break
+		no_color_output.extend(chunk)
+finally:
+	os.close(master)
+if process.wait(timeout=5) != 0 or b"\\x1b[" in no_color_output:
+	sys.stderr.write("NO_COLOR did not disable terminal colors.\\n")
+	sys.stderr.buffer.write(no_color_output)
 	sys.exit(1)
 
 for name in ("a.conf", "b.conf"):
