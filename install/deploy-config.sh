@@ -311,8 +311,8 @@ if [ "$non_interactive" -eq 1 ] && [ "$backup_replace" -eq 0 ]; then
 fi
 
 ui_info "Platform: $platform"
-ui_detail "Config root: $config_root"
-ui_detail "Home root: $HOME"
+ui_info "Config root: $config_root"
+ui_info "Home root: $HOME"
 failed=0
 # Read the plan on a separate descriptor so confirmations still come from the terminal.
 while IFS="$(printf '\t')" read -r kind rel source_rel <&3; do
@@ -331,7 +331,7 @@ if [ "$failed" -eq 0 ]; then
 	mv "$manifest_tmp" "$manifest"
 	manifest_tmp=
 	ui_success 'Configuration deployment complete.'
-	ui_detail "Ownership manifest: $manifest"
+	ui_info "Ownership manifest: $manifest"
 else
 	ui_error 'Deployment finished with conflicts. Ownership manifest was not updated.'
 	exit 1
