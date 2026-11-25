@@ -23,60 +23,105 @@ ui_init() {
 	fi
 }
 
+ui_width() {
+	width=${COLUMNS:-}
+	case "$width" in
+		''|*[!0-9]*) width= ;;
+	esac
+	if [ -z "$width" ] && [ -t 1 ]; then
+		width=$(tput cols 2>/dev/null || true)
+	fi
+	case "$width" in
+		''|*[!0-9]*) width=80 ;;
+	esac
+	[ "$width" -ge 20 ] || width=20
+	printf '%s\n' "$width"
+}
+
+ui_wrapped() {
+	first_prefix=$1
+	next_prefix=$2
+	color=$3
+	message=$4
+	width=$(ui_width)
+	available=$((width - ${#first_prefix}))
+	[ "$available" -ge 8 ] || available=8
+	printf '%s\n' "$message" | fold -s -w "$available" | {
+		first_line=1
+		while IFS= read -r line || [ -n "$line" ]; do
+			if [ "$first_line" -eq 1 ]; then
+				prefix=$first_prefix
+				first_line=0
+			else
+				prefix=$next_prefix
+			fi
+			printf '%s%s%s%s\n' "$color" "$prefix" "$line" "$UI_RESET"
+		done
+	}
+}
+
 ui_banner() {
 	printf '\n%s%s  DOTFILES SETUP%s\n' "$UI_BOLD" "$UI_CYAN" "$UI_RESET"
-	printf '%s  ───────────────────────────────────────────────────────────────%s\n' "$UI_DIM" "$UI_RESET"
-	[ -z "${1:-}" ] || printf '  %s%s%s\n' "$UI_DIM" "$1" "$UI_RESET"
+	width=$(ui_width)
+	rule_width=$((width - 2))
+	[ "$rule_width" -ge 1 ] || rule_width=1
+	printf '  '
+	printf '%*s\n' "$rule_width" '' | tr ' ' '-'
+	if [ -n "${1:-}" ]; then
+		ui_wrapped '  ' '  ' "$UI_DIM" "$1"
+	fi
 	printf '\n'
 }
 
 ui_section() {
-	printf '\n%s%s▸ %s%s\n' "$UI_BOLD" "$UI_BLUE" "$1" "$UI_RESET"
+	ui_wrapped '' '' "$UI_BOLD$UI_BLUE" "▸ $1"
 }
 
 ui_info() {
-	printf '  %s•%s %s\n' "$UI_CYAN" "$UI_RESET" "$*"
+	ui_wrapped '  • ' '    ' "$UI_CYAN" "$*"
 }
 
 ui_detail() {
-	printf '    %s%s%s\n' "$UI_DIM" "$*" "$UI_RESET"
+	ui_wrapped '    ' '    ' "$UI_DIM" "$*"
 }
 
 ui_success() {
-	printf '  %s✓%s %s\n' "$UI_GREEN" "$UI_RESET" "$*"
+	ui_wrapped '  ✓ ' '    ' "$UI_GREEN" "$*"
 }
 
 ui_warning() {
-	printf '  %s!%s %s\n' "$UI_YELLOW" "$UI_RESET" "$*" >&2
+	ui_wrapped '  ! ' '    ' "$UI_YELLOW" "$*" >&2
 }
 
 ui_error() {
-	printf '  %s✗%s %s\n' "$UI_RED" "$UI_RESET" "$*" >&2
+	ui_wrapped '  ✗ ' '    ' "$UI_RED" "$*" >&2
 }
 
 ui_task_start() {
-	printf '\n%s%s┌─ [%s/%s] %s%s\n' "$UI_BOLD" "$UI_MAGENTA" "$1" "$2" "$3" "$UI_RESET"
+	ui_wrapped "\n  ┌─ [$1/$2] " '     ' "$UI_BOLD$UI_MAGENTA" "$3"
 }
 
 ui_task_success() {
-	printf '%s%s└─ ✓ %s%s\n' "$UI_GREEN" "$UI_BOLD" "$1" "$UI_RESET"
+	ui_wrapped '  └─ ✓ ' '     ' "$UI_GREEN$UI_BOLD" "$1"
 }
 
 ui_task_failure() {
-	printf '%s%s└─ ✗ %s%s\n' "$UI_RED" "$UI_BOLD" "$1" "$UI_RESET" >&2
+	ui_wrapped '  └─ ✗ ' '     ' "$UI_RED$UI_BOLD" "$1" >&2
 }
 
 ui_task_blocked() {
-	printf '%s%s└─ ↷ %s%s\n' "$UI_YELLOW" "$UI_BOLD" "$1" "$UI_RESET"
+	ui_wrapped '  └─ ↷ ' '     ' "$UI_YELLOW$UI_BOLD" "$1"
 }
 
 ui_summary() {
 	printf '\n%s%s╭─ Setup summary%s\n' "$UI_BOLD" "$UI_CYAN" "$UI_RESET"
-	printf '  %s✓%s %s completed   %s✗%s %s failed   %s↷%s %s blocked\n' \
-		"$UI_GREEN" "$UI_RESET" "$1" "$UI_RED" "$UI_RESET" "$2" "$UI_YELLOW" "$UI_RESET" "$3"
+	ui_wrapped '  ' '  ' "$UI_GREEN" "$1 completed"
+	ui_wrapped '  ' '  ' "$UI_RED" "$2 failed"
+	ui_wrapped '  ' '  ' "$UI_YELLOW" "$3 blocked"
 	if [ "$2" -eq 0 ]; then
-		printf '%s%s╰─ All selected tasks finished successfully%s\n\n' "$UI_GREEN" "$UI_BOLD" "$UI_RESET"
+		ui_wrapped '' '' "$UI_GREEN$UI_BOLD" '╰─ All selected tasks finished successfully'
 	else
-		printf '%s%s╰─ Setup finished with errors%s\n\n' "$UI_RED" "$UI_BOLD" "$UI_RESET"
+		ui_wrapped '' '' "$UI_RED$UI_BOLD" '╰─ Setup finished with errors'
 	fi
+	printf '\n'
 }
