@@ -130,11 +130,11 @@ Final package names and platform availability must be checked during implementat
 
 ## Installer status and requirements
 
-The first installer stage is merged at `install/install.sh`. It deploys individual symlinks from `config/`, `home/`, and the selected platform overlay. It resolves XDG config and state roots, supports dry-run, records managed links, backs up conflicts when explicitly requested, and preflights unmanaged conflicts in noninteractive mode.
+The configuration deployment engine is maintained at `install/deploy-config.sh` and is invoked by the task-oriented CLI in `install/install.sh`. The initial task tree has a `config` group with independent `config.fish` and `config.tmux` tasks. Each task deploys only its own component while preserving ownership records for other components. Deployment retains XDG path resolution, platform overlays, dry-run, managed-link tracking, explicit conflict backups, and noninteractive conflict preflight.
 
 The shell syntax checks and installer fixture tests passed in the Termux environment on November 24, 2026. A real configuration deployment has not been performed. Generic Linux validation is also pending.
 
-The following stages are not implemented yet: package installation and package-manager mapping, Android SDK migration, and Concord checkout/patch/build automation.
+The following stages are not implemented yet: fresh-environment bootstrap, package installation and package-manager mapping, Android SDK migration, and Concord checkout/patch/build automation.
 
 ## Installer requirements
 
@@ -163,7 +163,7 @@ The following stages are not implemented yet: package installation and package-m
 | Repository bootstrap | Complete; repository structure and base documentation merged |
 | Fish inventory and portability split | Audited; configuration import pending |
 | tmux config and plugin inventory | Imported in PR; TPM bootstrap added; live deployment and plugin installation test pending |
-| Installer | Merged; shell syntax and fixture tests passed on Termux; live deployment and generic Linux validation pending |
+| Installer and task CLI | Task runner and component deployment split in PR; fixture and live Termux validation pending |
 | Browsh config | Existing config reviewed; not yet tracked; HTTP bind address review remains pending |
 | Concord config | Reviewed; final secret check before tracking |
 | Concord Termux source diff | Captured, validated against a clean checkout, stored in `patches/concord/termux.patch`; prior Termux build/run confirmed |
@@ -175,7 +175,7 @@ The following stages are not implemented yet: package installation and package-m
 
 ## Next steps
 
-1. Continue importing audited configuration files in small application-focused changes. Exclude credentials, runtime data, caches, and generated state.
+1. Add fresh-environment preparation tasks in a separate change, beginning with prerequisite checks and Git/repository bootstrap before shell and configuration tasks. Exclude credentials, runtime data, caches, and generated state.
 2. Review the installer dry-run against the imported files, including the tmux destinations, and resolve each destination conflict deliberately.
 3. Deploy the reviewed configuration set on Termux, then verify the affected applications before expanding the set.
 4. Add package installation as a separate stage after checking current package names and availability on Termux and supported Linux distributions.
