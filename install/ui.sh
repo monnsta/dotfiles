@@ -24,13 +24,10 @@ ui_init() {
 }
 
 ui_width() {
-	width=
-	if [ -t 1 ]; then
-		width=$(stty size < /dev/tty 2>/dev/null | awk '{print $2}')
-		case "$width" in
-			''|*[!0-9]*) width=$(tput cols 2>/dev/null || true) ;;
-		esac
-	fi
+	width=$(stty size < /dev/tty 2>/dev/null | awk '{print $2}')
+	case "$width" in
+		''|*[!0-9]*) width=$(tput cols 2>/dev/null || true) ;;
+	esac
 	case "$width" in
 		''|*[!0-9]*) width=${COLUMNS:-} ;;
 	esac
