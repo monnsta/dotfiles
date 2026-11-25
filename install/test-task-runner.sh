@@ -112,8 +112,12 @@ grep -q -- '--task \[ID\]' "$tmp/help"
 grep -q -- '--platform \[NAME\]' "$tmp/help"
 grep -q 'Alias for --task' "$tmp/help"
 grep -q 'Alias for --help' "$tmp/help"
-if ! grep -q '^
-	printf 'Non-interactive task listing unexpectedly contains ANSI colors.\n' >&2
+if ! grep -q '^$' "$tmp/task-list"; then
+	printf 'Task tree root groups are missing a blank separator.\\n' >&2
+	exit 1
+fi
+if grep -q "$(printf '\\033')" "$tmp/task-list"; then
+	printf 'Non-interactive task listing unexpectedly contains ANSI colors.\\n' >&2
 	exit 1
 fi
 grep -q '^environment  Prepare the operating environment' "$tmp/task-list"
