@@ -26,12 +26,18 @@ def run_listing(width):
 	fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 24, width, 0, 0))
 	environment = os.environ.copy()
 	environment.update({"COLUMNS": "80", "TERM": "dumb"})
+
+	def acquire_terminal():
+		os.setsid()
+		fcntl.ioctl(slave, termios.TIOCSCTTY, 0)
+
 	process = subprocess.Popen(
 		["sh", runner, "--list"],
 		stdin=slave,
 		stdout=slave,
 		stderr=slave,
 		env=environment,
+		preexec_fn=acquire_terminal,
 	)
 	os.close(slave)
 	output = bytearray()
