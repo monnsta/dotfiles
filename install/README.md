@@ -1,6 +1,6 @@
 # Installer
 
-The installer deploys repository configuration as individual symlinks and bootstraps TPM when the repository includes the tmux config. It does not install general packages, migrate the Android SDK, or clone/build Concord yet.
+The installer deploys repository configuration as individual symlinks and bootstraps TPM when the repository includes the tmux config. TPM is kept available for optional plugins; no plugins are installed automatically. It does not install general packages, migrate the Android SDK, or clone/build Concord yet.
 
 From the repository root:
 
