@@ -99,6 +99,7 @@ ui_help_option() (
 		*) flag_color=$UI_CYAN ;;
 	esac
 	if [ "$width" -lt 52 ]; then
+		column=$((${#tree_prefix} + connector_width + 2))
 		printf '    %s%s%s' "$flag_color" "$flag" "$UI_RESET"
 		if [ -n "$placeholder" ]; then
 			printf ' %s%s%s' "$UI_YELLOW" "$placeholder" "$UI_RESET"
@@ -140,7 +141,7 @@ ui_task_tree_line() (
 	column=$((${#tree_prefix} + connector_width + id_width + 2))
 	if [ "$width" -lt 52 ]; then
 		printf '%s%s%s%s%s%s\n' "$UI_DIM$UI_CYAN" "$tree_prefix" "$branch" "$UI_RESET" "$UI_BOLD$UI_CYAN" "$task$UI_RESET"
-		available=$((width - ${#tree_prefix} - connector_width + 2))
+		available=$((width - column))
 		[ "$available" -ge 1 ] || available=1
 		printf '%s\n' "$description" | fold -s -w "$available" | while IFS= read -r line; do
 			printf '%*s%s%s%s\n' "$column" '' "$UI_DIM" "$line" "$UI_RESET"
