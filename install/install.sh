@@ -198,10 +198,31 @@ completed=0
 failed=0
 blocked=0
 failed_tasks=' '
+blocked_tasks=' '
+pending_tasks=
+is_descendant_of() {
+	candidate=$1
+	ancestor=$2
+	while candidate_parent=$(task_parent "$candidate" || true) && [ -n "$candidate_parent" ]; do
+		[ "$candidate_parent" = "$ancestor" ] && return 0
+		candidate=$candidate_parent
+	done
+	return 1
+}
+set -- $resolved_tasks
 step=0
-for task in $resolved_tasks; do
+while [ "$#" -gt 0 ]; do
+	task=$1
+	shift
+	next_task=\${1:-}
 	step=$((step + 1))
 	description=$(task_description "$task")
+	depth=0
+	parent=$(task_parent "$task" || true)
+	while [ -n "$parent" ]; do
+		depth=$((depth + 1))
+		parent=$(task_parent "$parent" || true)
+	done
 	blocked_dependency=
 	for dependency in $(task_dependencies "$task"); do
 		case "$failed_tasks" in *" $dependency "*) blocked_dependency=$dependency; break ;; esac
@@ -211,21 +232,53 @@ for task in $resolved_tasks; do
 		case "$failed_tasks" in *" $parent "*) blocked_dependency=$parent; break ;; esac
 		parent=$(task_parent "$parent" || true)
 	done
+	ui_task_start "$step" "$selected_count" "$description" "$depth"
 	if [ -n "$blocked_dependency" ]; then
 		blocked=$((blocked + 1))
 		failed_tasks="$failed_tasks$task "
+		blocked_tasks="$blocked_tasks$task "
 		ui_task_blocked "$task (blocked by $blocked_dependency)"
-		continue
-	fi
-	ui_task_start "$step" "$selected_count" "$description"
-	if task_run "$task"; then
+	elif task_run "$task"; then
 		completed=$((completed + 1))
-		ui_task_success "$task"
 	else
 		failed=$((failed + 1))
 		failed_tasks="$failed_tasks$task "
-		ui_task_failure "$task"
 	fi
+	if [ -n "$(task_children "$task")" ]; then
+		pending_tasks="\${pending_tasks}\${pending_tasks:+ }$task"
+	else
+		case "$blocked_tasks" in
+			*" $task "*) ui_task_blocked "$task" ;;
+			*)
+				case "$failed_tasks" in
+					*" $task "*) ui_task_failed "$task" ;;
+					*) ui_task_complete "$task" ;;
+				esac
+				;;
+		esac
+	fi
+	while [ -n "$pending_tasks" ]; do
+		pending=\${pending_tasks##* }
+		if [ -n "$next_task" ] && is_descendant_of "$next_task" "$pending"; then
+			break
+		fi
+		if [ "$pending_tasks" = "$pending" ]; then
+			pending_tasks=
+		else
+			pending_tasks=\${pending_tasks% "$pending"}
+		fi
+		UI_TASK_GUIDE=$(ui_task_guide "$(task_depth "$pending")")
+		export UI_TASK_GUIDE
+		case "$blocked_tasks" in
+			*" $pending "*) ui_task_blocked "$pending" ;;
+			*)
+				case "$failed_tasks" in
+					*" $pending "*) ui_task_failed "$pending" ;;
+					*) ui_task_complete "$pending" ;;
+				esac
+				;;
+		esac
+	done
 done
 ui_summary "$completed" "$failed" "$blocked"
 [ "$failed" -eq 0 ]
