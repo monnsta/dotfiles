@@ -1,5 +1,5 @@
 #!/bin/sh
-set -eux
+set -eu
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
 runner=$script_dir/install.sh
 tmp=$(mktemp -d)
