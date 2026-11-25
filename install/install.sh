@@ -37,7 +37,9 @@ Execution:
 
 Examples:
   sh install/install.sh
+  sh install/install.sh --group environment
   sh install/install.sh --group config
+  sh install/install.sh --task environment.set-shell
   sh install/install.sh --task config.fish
   sh install/install.sh --task config.tmux --dry-run
   sh install/install.sh --group config --skip config.tmux
