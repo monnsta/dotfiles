@@ -18,7 +18,7 @@ ui_workflow() {
 	width=$(ui_width)
 	command_prefix='  $ '
 	command_text='sh install/install.sh'
-	column=$(${#command_prefix} + ${#command_text})
+	column=$((${#command_prefix} + ${#command_text}))
 	printf '%s%s%s' "$command_prefix" "$UI_BLUE" "$command_text"
 	while [ "$#" -gt 0 ]; do
 		argument=$1
