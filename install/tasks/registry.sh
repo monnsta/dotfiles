@@ -82,7 +82,7 @@ print_task_tree() (
 	ui_task_tree_line "$prefix" "$branch" "$task"
 	children=$(task_children "$task")
 	[ -n "$children" ] || exit 0
-	count=$(printf '%s\\n' "$children" | wc -w | tr -d ' ')
+	count=$(printf '%s\n' "$children" | wc -w | tr -d ' ')
 	index=0
 	for child in $children; do
 		index=$((index + 1))
