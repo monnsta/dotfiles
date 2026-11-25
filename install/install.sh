@@ -34,49 +34,7 @@ Examples:
   sh install/install.sh --task config.tmux.config --dry-run
 EOF
 }
-die() { printf 'dotfiles: %s
-' "$*" >&2; exit 2; }
-while [ "$#" -gt 0 ]; do
-	case "$1" in
-		--list|list) list_only=1 ;;
-		--all) selected_tasks=' ' ;;
-		--dry-run) dry_run=1 ;;
-		--task|--only)
-			[ "$#" -ge 2 ] || die "$1 requires a task ID"
-			case " $(task_ids) " in *" $2 "*) ;; *) die "unknown task: $2" ;; esac
-			selected_tasks="$selected_tasks$2 "
-			shift ;;
-		--skip)
-			[ "$#" -ge 2 ] || die "--skip requires a task ID"
-			case " $(task_ids) " in *" $2 "*) ;; *) die "unknown task: $2" ;; esac
-			skip_list="$skip_list$2 "
-			shift ;;
-		--platform)
-			[ "$#" -ge 2 ] || die "--platform requires a value"
-			platform=$2
-			shift ;;
-		--backup-and-replace) backup_replace=1 ;;
-		--non-interactive) non_interactive=1 ;;
-		--help|-h) usage; exit 0 ;;
-		*) die "unknown option: $1" ;;
-	esac
-	shift
-done
-if [ "$list_only" -eq 1 ]; then
-	printf 'Available tasks:
-'
-	for root in $(task_roots); do print_task_tree "$root" 0; done
-	exit 0
-fi
-deploy_config() {
-	component=$1
-	set -- --component "$component"
-	[ "$dry_run" -eq 0 ] || set -- "$@" --dry-run
-	[ -z "$platform" ] || set -- "$@" --platform "$platform"
-	[ "$backup_replace" -eq 0 ] || set -- "$@" --backup-and-replace
-	[ "$non_interactive" -eq 0 ] || set -- "$@" --non-interactive
-	sh "$repo_root/install/deploy-config.sh" "$@"
-}
+die() { ui_error "$*"; exit 2; }
 is_skipped() (
 	task=$1
 	while [ -n "$task" ]; do
@@ -120,11 +78,8 @@ done
 set -- $resolved_tasks
 selected_count=$#
 [ "$selected_count" -gt 0 ] || die "no tasks selected"
-printf 'dotfiles setup | platform: %s
-' "${platform:-auto-detect}"
-printf 'Selected tasks: %s
-
-' "$selected_count"
+ui_banner "Platform: ${platform:-auto-detect}"
+ui_info "Selected $selected_count task actions"
 completed=0
 failed=0
 blocked=0
@@ -145,26 +100,18 @@ for task in $resolved_tasks; do
 	if [ -n "$blocked_dependency" ]; then
 		blocked=$((blocked + 1))
 		failed_tasks="$failed_tasks$task "
-		printf '[%s/%s] SKIP %s (blocked by %s)
-
-' "$step" "$selected_count" "$task" "$blocked_dependency"
+		ui_task_blocked "$task (blocked by $blocked_dependency)"
 		continue
 	fi
-	printf '[%s/%s] %s
-' "$step" "$selected_count" "$description"
+	ui_task_start "$step" "$selected_count" "$description"
 	if task_run "$task"; then
 		completed=$((completed + 1))
-		printf '  OK  %s
-
-' "$task"
+		ui_task_success "$task"
 	else
 		failed=$((failed + 1))
 		failed_tasks="$failed_tasks$task "
-		printf '  FAIL %s
-
-' "$task" >&2
+		ui_task_failure "$task"
 	fi
 done
-printf 'Summary: %s completed, %s failed, %s blocked.
-' "$completed" "$failed" "$blocked"
+ui_summary "$completed" "$failed" "$blocked"
 [ "$failed" -eq 0 ]
