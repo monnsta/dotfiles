@@ -83,7 +83,7 @@ print_task_tree() (
 	children=$(task_children "$task")
 	[ -n "$children" ] || exit 0
 	case "$branch" in
-		'└── ') children_prefix="$prefix    " ;;
+		'╰── ') children_prefix="$prefix    " ;;
 		'├── ') children_prefix="$prefix│   " ;;
 		*) children_prefix=$prefix ;;
 	esac
@@ -92,7 +92,7 @@ print_task_tree() (
 	for child in $children; do
 		index=$((index + 1))
 		if [ "$index" -eq "$count" ]; then
-			child_branch='└── '
+			child_branch='╰── '
 		else
 			child_branch='├── '
 		fi
