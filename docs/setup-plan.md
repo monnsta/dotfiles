@@ -81,8 +81,8 @@ The core rules are:
 
 - Primary config: `~/.config/tmux/tmux.conf`.
 - TPM and its plugins: `~/.config/tmux/plugins/`. The installer bootstraps TPM from its official Git repository when deploying the tmux config.
-- Keep `tmux-yank`; do not deploy the unused Catppuccin checkouts.
-- The shared config conditionally sources `platform.conf` from the same config directory. Termux supplies its Fish path and clipboard commands; Linux can supply its own platform behavior.
+- Keep TPM available for future plugins; do not deploy tmux-yank or the unused Catppuccin checkouts.
+- The shared config conditionally sources `platform.conf` from the same config directory. Termux supplies its Fish path and built-in clipboard integration; Linux can supply its own platform behavior.
 - Preserve existing window, pane, status bar, and navigation preferences.
 
 ### Browsh
