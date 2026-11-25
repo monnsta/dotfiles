@@ -176,7 +176,7 @@ ui_task_guide() {
 	depth=$1
 	guide=
 	while [ "$depth" -gt 0 ]; do
-		guide="\${guide}│  "
+		guide="${guide}│  "
 		depth=$((depth - 1))
 	done
 	printf '%s' "$guide"
@@ -191,12 +191,12 @@ ui_log() (
 		s) level_color=$UI_GREEN ;;
 		*) level_color=$UI_RESET ;;
 	esac
-	guide=\${UI_TASK_GUIDE:-}
+	guide=${UI_TASK_GUIDE:-}
 	if [ -n "$guide" ]; then
-		guide="\${guide}│  "
+		guide="${guide}│  "
 	fi
 	width=$(ui_width)
-	visible_prefix=$(("\${#guide}" + 4))
+	visible_prefix=$(("${#guide}" + 4))
 	available=$((width - visible_prefix))
 	[ "$available" -ge 1 ] || available=1
 	printf '%s\n' "$message" | fold -s -w "$available" | {
@@ -217,9 +217,9 @@ ui_info() {
 }
 
 ui_detail() {
-	guide=\${UI_TASK_GUIDE:-}
+	guide=${UI_TASK_GUIDE:-}
 	if [ -n "$guide" ]; then
-		guide="\${guide}│  "
+		guide="${guide}│  "
 	fi
 	ui_wrapped "$guide    " "$guide    " "$UI_DIM" "$*"
 }
