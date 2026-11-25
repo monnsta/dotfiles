@@ -52,7 +52,7 @@ die() {
 while [ "$#" -gt 0 ]; do
 	case "$1" in
 		--list|list) list_only=1 ;;
-		--all) selected_task=; selected_group=;
+		--all) selected_task=; selected_group= ;;
 		--dry-run) dry_run=1 ;;
 		--task|--only)
 			[ "$#" -ge 2 ] || die "$1 requires a task ID"
@@ -97,14 +97,14 @@ while [ "$#" -gt 0 ]; do
 done
 
 if [ "$list_only" -eq 1 ]; then
-	printf 'Available task groups and tasks:\\n'
+	printf 'Available task groups and tasks:\n'
 	for group in $(task_group_ids); do
-		printf '\\n%s  %s\\n' "$group" "$(task_description "$group")"
+		printf '\n%s  %s\n' "$group" "$(task_description "$group")"
 		for task in $(task_ids); do
 			[ "$(task_parent "$task")" = "$group" ] || continue
-			printf '  %-26s %s\\n' "$task" "$(task_description "$task")"
+			printf '  %-26s %s\n' "$task" "$(task_description "$task")"
 			for dependency in $(task_dependencies "$task"); do
-				printf '    requires: %s\\n' "$dependency"
+				printf '    requires: %s\n' "$dependency"
 			done
 		done
 	done
@@ -210,19 +210,19 @@ for task in $resolved_tasks; do
 	if [ -n "$blocked_dependency" ]; then
 		skipped=$((skipped + 1))
 		failed_tasks="$failed_tasks$task "
-		printf '[%s/%s] SKIP %s (dependency failed: %s)\\n\\n' "$step" "$selected_count" "$task" "$blocked_dependency"
+		printf '[%s/%s] SKIP %s (dependency failed: %s)\n\n' "$step" "$selected_count" "$task" "$blocked_dependency"
 		continue
 	fi
-	printf '[%s/%s] %s\\n' "$step" "$selected_count" "$description"
+	printf '[%s/%s] %s\n' "$step" "$selected_count" "$description"
 	if task_run "$task"; then
 		completed=$((completed + 1))
-		printf '  OK  %s\\n\\n' "$task"
+		printf '  OK  %s\n\n' "$task"
 	else
 		failed=$((failed + 1))
 		failed_tasks="$failed_tasks$task "
-		printf '  FAIL %s\\n\\n' "$task" >&2
+		printf '  FAIL %s\n\n' "$task" >&2
 	fi
 done
 
-printf 'Summary: %s completed, %s failed, %s blocked.\\n' "$completed" "$failed" "$skipped"
+printf 'Summary: %s completed, %s failed, %s blocked.\n' "$completed" "$failed" "$skipped"
 [ "$failed" -eq 0 ]
