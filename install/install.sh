@@ -13,25 +13,77 @@ backup_replace=0
 non_interactive=0
 usage() {
 	cat <<'EOF'
-Usage: sh install/install.sh [options]
-Run a task and all of its nested tasks, or run every root task.
-Selection:
-  --list                    List the task tree
-  --all                     Run every root task (the default)
-  --task ID                 Run a task and its descendants (repeatable)
+DOTFILES SETUP
+
+Usage
+  sh install/install.sh [options]
+
+The default run executes every root task. Each task performs its own action
+and then includes its nested tasks. Dependencies run before the tasks that
+need them. A task selected more than once is executed only once.
+
+Task discovery
+  --list                    Show every task and its nested tasks
+  --task ID                 Select a task and all of its descendants
+  --only ID                 Alias for --task (repeatable)
   --skip ID                 Skip a task and its entire subtree (repeatable)
-Execution:
+  --all                     Select all root tasks (the default)
+
+Execution options
   --dry-run                 Preview actions without changing files
-  --platform NAME           Select termux or linux (auto-detected)
-  --backup-and-replace      Back up unmanaged config conflicts
-  --non-interactive         Stop on conflicts unless backup is explicit
-  --help                    Show this help
-Examples:
-  sh install/install.sh
-  sh install/install.sh --task config
-  sh install/install.sh --task config.tmux
-  sh install/install.sh --task config.tmux --skip config.tmux.tpm
-  sh install/install.sh --task config.tmux.config --dry-run
+  --platform NAME           Force termux or linux instead of auto-detection
+  --backup-and-replace      Back up conflicting files before replacing them
+  --non-interactive         Do not prompt; fail on conflicts unless backup
+                            replacement was explicitly enabled
+  --help, -h                Show this help
+
+How task selection works
+  Selecting a parent includes its descendants. For example, selecting
+  config.tmux runs the tmux task, its TPM task, and its config deployment
+  task. Skipping config.tmux.tpm leaves the other tmux tasks selected.
+
+  Dependencies are added automatically. For example, selecting config.fish
+  also runs the environment checks and installs Fish if it is missing.
+  A task cannot run when a required dependency is explicitly skipped or
+  has failed.
+
+Common workflows
+  Run the complete setup:
+    sh install/install.sh
+
+  Inspect the available tasks:
+    sh install/install.sh --list
+
+  Set up only tmux:
+    sh install/install.sh --task config.tmux
+
+  Set up tmux without installing TPM:
+    sh install/install.sh --task config.tmux --skip config.tmux.tpm
+
+  Preview Fish setup:
+    sh install/install.sh --task config.fish --dry-run
+
+  Run environment preparation only:
+    sh install/install.sh --task environment
+
+  Force Linux platform detection:
+    sh install/install.sh --platform linux
+
+Notes
+  --task and --skip can each be repeated. Skipping a parent skips every
+  descendant. The installer never cleans Downloads. Configuration conflicts
+  are preserved unless you explicitly approve replacement or use
+  --backup-and-replace.
+
+Environment
+  The environment tasks support Termux and common Linux package managers.
+  Linux package installation may require root or sudo. Changing the login
+  shell may require authentication.
+
+Color and terminal layout
+  Output adapts to the terminal width and wraps continuation lines with
+  matching indentation. Colors are used only in interactive terminals.
+  Set NO_COLOR=1 to disable colors.
 EOF
 }
 die() { ui_error "$*"; exit 2; }
