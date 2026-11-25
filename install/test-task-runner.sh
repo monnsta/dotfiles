@@ -125,7 +125,296 @@ fi
 grep -q '^environment *Prepare the operating environment' "$tmp/task-list"
 grep -q 'environment.preflight' "$tmp/task-list"
 grep -q '^config *Set up application configurations' "$tmp/task-list"
-grep -q '^│                           environment
+grep -q '^│                           environmentgrep -q '├── environment.preflight' "$tmp/task-list"
+grep -q '╰── config.tmux.config' "$tmp/task-list"
+grep -q '    ├── config.tmux.tpm' "$tmp/task-list"
+grep -q 'config.tmux.tpm' "$tmp/task-list"
+grep -q 'config.tmux.config' "$tmp/task-list"
+sh "$runner" --task config.fish --dry-run > "$tmp/task-fish"
+grep -q 'Selected 3 task actions' "$tmp/task-fish"
+grep -q 'Deploy Fish configuration' "$tmp/task-fish"
+if grep -q 'Set up tmux' "$tmp/task-fish"; then
+	printf 'Fish task unexpectedly ran the tmux task.\n' >&2
+	exit 1
+fi
+sh "$runner" --task config.tmux --dry-run > "$tmp/task-tmux"
+grep -q 'Set up tmux' "$tmp/task-tmux"
+grep -q 'Would install TPM' "$tmp/task-tmux"
+grep -q 'Deploy tmux configuration' "$tmp/task-tmux"
+sh "$runner" --task config.tmux --skip config.tmux.tpm --dry-run > "$tmp/task-tmux-no-tpm"
+grep -q 'Deploy tmux configuration' "$tmp/task-tmux-no-tpm"
+if grep -q 'Would install TPM' "$tmp/task-tmux-no-tpm"; then
+	printf 'Skipped TPM task was executed.\n' >&2
+	exit 1
+fi
+sh "$runner" --task config.tmux.config --dry-run > "$tmp/task-tmux-config"
+grep -q 'Deploy tmux configuration' "$tmp/task-tmux-config"
+if grep -q 'Would install TPM' "$tmp/task-tmux-config"; then
+	printf 'Selecting the config leaf unexpectedly ran TPM.\n' >&2
+	exit 1
+fi
+sh "$runner" --task environment.set-shell --dry-run > "$tmp/task-shell"
+grep -q 'Dry run: set the login shell to Fish' "$tmp/task-shell"
+if sh "$runner" --task config.fish --skip environment.install-fish --dry-run > /dev/null 2>&1; then
+	printf 'A task with an explicitly skipped dependency should fail.\n' >&2
+	exit 1
+fi
+if sh "$runner" --group config > /dev/null 2>&1; then
+	printf 'Removed --group option should be rejected.\n' >&2
+	exit 1
+fi
+if sh "$runner" --skip-tpm > /dev/null 2>&1; then
+	printf 'Removed --skip-tpm option should be rejected.\n' >&2
+	exit 1
+fi
+if sh "$runner" --task unknown.task > /dev/null 2>&1; then
+	printf 'Unknown task should have failed.\n' >&2
+	exit 1
+fi
+printf 'Task runner tests passed.\n'
+ "$tmp/task-list"
+grep -q '^│                           configurations
+grep -q '├── environment.preflight' "$tmp/task-list"
+grep -q '╰── config.tmux.config' "$tmp/task-list"
+grep -q '    ├── config.tmux.tpm' "$tmp/task-list"
+grep -q 'config.tmux.tpm' "$tmp/task-list"
+grep -q 'config.tmux.config' "$tmp/task-list"
+sh "$runner" --task config.fish --dry-run > "$tmp/task-fish"
+grep -q 'Selected 3 task actions' "$tmp/task-fish"
+grep -q 'Deploy Fish configuration' "$tmp/task-fish"
+if grep -q 'Set up tmux' "$tmp/task-fish"; then
+	printf 'Fish task unexpectedly ran the tmux task.\n' >&2
+	exit 1
+fi
+sh "$runner" --task config.tmux --dry-run > "$tmp/task-tmux"
+grep -q 'Set up tmux' "$tmp/task-tmux"
+grep -q 'Would install TPM' "$tmp/task-tmux"
+grep -q 'Deploy tmux configuration' "$tmp/task-tmux"
+sh "$runner" --task config.tmux --skip config.tmux.tpm --dry-run > "$tmp/task-tmux-no-tpm"
+grep -q 'Deploy tmux configuration' "$tmp/task-tmux-no-tpm"
+if grep -q 'Would install TPM' "$tmp/task-tmux-no-tpm"; then
+	printf 'Skipped TPM task was executed.\n' >&2
+	exit 1
+fi
+sh "$runner" --task config.tmux.config --dry-run > "$tmp/task-tmux-config"
+grep -q 'Deploy tmux configuration' "$tmp/task-tmux-config"
+if grep -q 'Would install TPM' "$tmp/task-tmux-config"; then
+	printf 'Selecting the config leaf unexpectedly ran TPM.\n' >&2
+	exit 1
+fi
+sh "$runner" --task environment.set-shell --dry-run > "$tmp/task-shell"
+grep -q 'Dry run: set the login shell to Fish' "$tmp/task-shell"
+if sh "$runner" --task config.fish --skip environment.install-fish --dry-run > /dev/null 2>&1; then
+	printf 'A task with an explicitly skipped dependency should fail.\n' >&2
+	exit 1
+fi
+if sh "$runner" --group config > /dev/null 2>&1; then
+	printf 'Removed --group option should be rejected.\n' >&2
+	exit 1
+fi
+if sh "$runner" --skip-tpm > /dev/null 2>&1; then
+	printf 'Removed --skip-tpm option should be rejected.\n' >&2
+	exit 1
+fi
+if sh "$runner" --task unknown.task > /dev/null 2>&1; then
+	printf 'Unknown task should have failed.\n' >&2
+	exit 1
+fi
+printf 'Task runner tests passed.\n'
+ "$tmp/task-list"
+grep -q '├── environment.preflight' "$tmp/task-list"
+grep -q '╰── config.tmux.config' "$tmp/task-list"
+grep -q '    ├── config.tmux.tpm' "$tmp/task-list"
+grep -q 'config.tmux.tpm' "$tmp/task-list"
+grep -q 'config.tmux.config' "$tmp/task-list"
+sh "$runner" --task config.fish --dry-run > "$tmp/task-fish"
+grep -q 'Selected 3 task actions' "$tmp/task-fish"
+grep -q 'Deploy Fish configuration' "$tmp/task-fish"
+if grep -q 'Set up tmux' "$tmp/task-fish"; then
+	printf 'Fish task unexpectedly ran the tmux task.\n' >&2
+	exit 1
+fi
+sh "$runner" --task config.tmux --dry-run > "$tmp/task-tmux"
+grep -q 'Set up tmux' "$tmp/task-tmux"
+grep -q 'Would install TPM' "$tmp/task-tmux"
+grep -q 'Deploy tmux configuration' "$tmp/task-tmux"
+sh "$runner" --task config.tmux --skip config.tmux.tpm --dry-run > "$tmp/task-tmux-no-tpm"
+grep -q 'Deploy tmux configuration' "$tmp/task-tmux-no-tpm"
+if grep -q 'Would install TPM' "$tmp/task-tmux-no-tpm"; then
+	printf 'Skipped TPM task was executed.\n' >&2
+	exit 1
+fi
+sh "$runner" --task config.tmux.config --dry-run > "$tmp/task-tmux-config"
+grep -q 'Deploy tmux configuration' "$tmp/task-tmux-config"
+if grep -q 'Would install TPM' "$tmp/task-tmux-config"; then
+	printf 'Selecting the config leaf unexpectedly ran TPM.\n' >&2
+	exit 1
+fi
+sh "$runner" --task environment.set-shell --dry-run > "$tmp/task-shell"
+grep -q 'Dry run: set the login shell to Fish' "$tmp/task-shell"
+if sh "$runner" --task config.fish --skip environment.install-fish --dry-run > /dev/null 2>&1; then
+	printf 'A task with an explicitly skipped dependency should fail.\n' >&2
+	exit 1
+fi
+if sh "$runner" --group config > /dev/null 2>&1; then
+	printf 'Removed --group option should be rejected.\n' >&2
+	exit 1
+fi
+if sh "$runner" --skip-tpm > /dev/null 2>&1; then
+	printf 'Removed --skip-tpm option should be rejected.\n' >&2
+	exit 1
+fi
+if sh "$runner" --task unknown.task > /dev/null 2>&1; then
+	printf 'Unknown task should have failed.\n' >&2
+	exit 1
+fi
+printf 'Task runner tests passed.\n'
+ "$tmp/task-list"
+grep -q '^│                           configurationsgrep -q '├── environment.preflight' "$tmp/task-list"
+grep -q '╰── config.tmux.config' "$tmp/task-list"
+grep -q '    ├── config.tmux.tpm' "$tmp/task-list"
+grep -q 'config.tmux.tpm' "$tmp/task-list"
+grep -q 'config.tmux.config' "$tmp/task-list"
+sh "$runner" --task config.fish --dry-run > "$tmp/task-fish"
+grep -q 'Selected 3 task actions' "$tmp/task-fish"
+grep -q 'Deploy Fish configuration' "$tmp/task-fish"
+if grep -q 'Set up tmux' "$tmp/task-fish"; then
+	printf 'Fish task unexpectedly ran the tmux task.\n' >&2
+	exit 1
+fi
+sh "$runner" --task config.tmux --dry-run > "$tmp/task-tmux"
+grep -q 'Set up tmux' "$tmp/task-tmux"
+grep -q 'Would install TPM' "$tmp/task-tmux"
+grep -q 'Deploy tmux configuration' "$tmp/task-tmux"
+sh "$runner" --task config.tmux --skip config.tmux.tpm --dry-run > "$tmp/task-tmux-no-tpm"
+grep -q 'Deploy tmux configuration' "$tmp/task-tmux-no-tpm"
+if grep -q 'Would install TPM' "$tmp/task-tmux-no-tpm"; then
+	printf 'Skipped TPM task was executed.\n' >&2
+	exit 1
+fi
+sh "$runner" --task config.tmux.config --dry-run > "$tmp/task-tmux-config"
+grep -q 'Deploy tmux configuration' "$tmp/task-tmux-config"
+if grep -q 'Would install TPM' "$tmp/task-tmux-config"; then
+	printf 'Selecting the config leaf unexpectedly ran TPM.\n' >&2
+	exit 1
+fi
+sh "$runner" --task environment.set-shell --dry-run > "$tmp/task-shell"
+grep -q 'Dry run: set the login shell to Fish' "$tmp/task-shell"
+if sh "$runner" --task config.fish --skip environment.install-fish --dry-run > /dev/null 2>&1; then
+	printf 'A task with an explicitly skipped dependency should fail.\n' >&2
+	exit 1
+fi
+if sh "$runner" --group config > /dev/null 2>&1; then
+	printf 'Removed --group option should be rejected.\n' >&2
+	exit 1
+fi
+if sh "$runner" --skip-tpm > /dev/null 2>&1; then
+	printf 'Removed --skip-tpm option should be rejected.\n' >&2
+	exit 1
+fi
+if sh "$runner" --task unknown.task > /dev/null 2>&1; then
+	printf 'Unknown task should have failed.\n' >&2
+	exit 1
+fi
+printf 'Task runner tests passed.\n'
+ "$tmp/task-list"
+grep -q '^│                           configurations
+grep -q '├── environment.preflight' "$tmp/task-list"
+grep -q '╰── config.tmux.config' "$tmp/task-list"
+grep -q '    ├── config.tmux.tpm' "$tmp/task-list"
+grep -q 'config.tmux.tpm' "$tmp/task-list"
+grep -q 'config.tmux.config' "$tmp/task-list"
+sh "$runner" --task config.fish --dry-run > "$tmp/task-fish"
+grep -q 'Selected 3 task actions' "$tmp/task-fish"
+grep -q 'Deploy Fish configuration' "$tmp/task-fish"
+if grep -q 'Set up tmux' "$tmp/task-fish"; then
+	printf 'Fish task unexpectedly ran the tmux task.\n' >&2
+	exit 1
+fi
+sh "$runner" --task config.tmux --dry-run > "$tmp/task-tmux"
+grep -q 'Set up tmux' "$tmp/task-tmux"
+grep -q 'Would install TPM' "$tmp/task-tmux"
+grep -q 'Deploy tmux configuration' "$tmp/task-tmux"
+sh "$runner" --task config.tmux --skip config.tmux.tpm --dry-run > "$tmp/task-tmux-no-tpm"
+grep -q 'Deploy tmux configuration' "$tmp/task-tmux-no-tpm"
+if grep -q 'Would install TPM' "$tmp/task-tmux-no-tpm"; then
+	printf 'Skipped TPM task was executed.\n' >&2
+	exit 1
+fi
+sh "$runner" --task config.tmux.config --dry-run > "$tmp/task-tmux-config"
+grep -q 'Deploy tmux configuration' "$tmp/task-tmux-config"
+if grep -q 'Would install TPM' "$tmp/task-tmux-config"; then
+	printf 'Selecting the config leaf unexpectedly ran TPM.\n' >&2
+	exit 1
+fi
+sh "$runner" --task environment.set-shell --dry-run > "$tmp/task-shell"
+grep -q 'Dry run: set the login shell to Fish' "$tmp/task-shell"
+if sh "$runner" --task config.fish --skip environment.install-fish --dry-run > /dev/null 2>&1; then
+	printf 'A task with an explicitly skipped dependency should fail.\n' >&2
+	exit 1
+fi
+if sh "$runner" --group config > /dev/null 2>&1; then
+	printf 'Removed --group option should be rejected.\n' >&2
+	exit 1
+fi
+if sh "$runner" --skip-tpm > /dev/null 2>&1; then
+	printf 'Removed --skip-tpm option should be rejected.\n' >&2
+	exit 1
+fi
+if sh "$runner" --task unknown.task > /dev/null 2>&1; then
+	printf 'Unknown task should have failed.\n' >&2
+	exit 1
+fi
+printf 'Task runner tests passed.\n'
+ "$tmp/task-list"
+grep -q '├── environment.preflight' "$tmp/task-list"
+grep -q '╰── config.tmux.config' "$tmp/task-list"
+grep -q '    ├── config.tmux.tpm' "$tmp/task-list"
+grep -q 'config.tmux.tpm' "$tmp/task-list"
+grep -q 'config.tmux.config' "$tmp/task-list"
+sh "$runner" --task config.fish --dry-run > "$tmp/task-fish"
+grep -q 'Selected 3 task actions' "$tmp/task-fish"
+grep -q 'Deploy Fish configuration' "$tmp/task-fish"
+if grep -q 'Set up tmux' "$tmp/task-fish"; then
+	printf 'Fish task unexpectedly ran the tmux task.\n' >&2
+	exit 1
+fi
+sh "$runner" --task config.tmux --dry-run > "$tmp/task-tmux"
+grep -q 'Set up tmux' "$tmp/task-tmux"
+grep -q 'Would install TPM' "$tmp/task-tmux"
+grep -q 'Deploy tmux configuration' "$tmp/task-tmux"
+sh "$runner" --task config.tmux --skip config.tmux.tpm --dry-run > "$tmp/task-tmux-no-tpm"
+grep -q 'Deploy tmux configuration' "$tmp/task-tmux-no-tpm"
+if grep -q 'Would install TPM' "$tmp/task-tmux-no-tpm"; then
+	printf 'Skipped TPM task was executed.\n' >&2
+	exit 1
+fi
+sh "$runner" --task config.tmux.config --dry-run > "$tmp/task-tmux-config"
+grep -q 'Deploy tmux configuration' "$tmp/task-tmux-config"
+if grep -q 'Would install TPM' "$tmp/task-tmux-config"; then
+	printf 'Selecting the config leaf unexpectedly ran TPM.\n' >&2
+	exit 1
+fi
+sh "$runner" --task environment.set-shell --dry-run > "$tmp/task-shell"
+grep -q 'Dry run: set the login shell to Fish' "$tmp/task-shell"
+if sh "$runner" --task config.fish --skip environment.install-fish --dry-run > /dev/null 2>&1; then
+	printf 'A task with an explicitly skipped dependency should fail.\n' >&2
+	exit 1
+fi
+if sh "$runner" --group config > /dev/null 2>&1; then
+	printf 'Removed --group option should be rejected.\n' >&2
+	exit 1
+fi
+if sh "$runner" --skip-tpm > /dev/null 2>&1; then
+	printf 'Removed --skip-tpm option should be rejected.\n' >&2
+	exit 1
+fi
+if sh "$runner" --task unknown.task > /dev/null 2>&1; then
+	printf 'Unknown task should have failed.\n' >&2
+	exit 1
+fi
+printf 'Task runner tests passed.\n'
+ "$tmp/task-list"
 grep -q '├── environment.preflight' "$tmp/task-list"
 grep -q '╰── config.tmux.config' "$tmp/task-list"
 grep -q '    ├── config.tmux.tpm' "$tmp/task-list"
