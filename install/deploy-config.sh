@@ -248,6 +248,8 @@ apply_entry() {
 				mkdir -p "$(dirname "$backup")"
 				mkdir -p "$(dirname "$destination")"
 				mv "$destination" "$backup"
+				ui_success "Backed up existing file: $destination"
+				ui_detail "Saved to: $backup"
 			fi
 		fi
 	else
@@ -261,6 +263,7 @@ apply_entry() {
 
 	if [ "$dry_run" -eq 0 ]; then
 		ln -s "$link_source" "$destination"
+		ui_success "Linked: $destination"
 	fi
 	printf '%s\t%s\t%s\n' "$kind" "$rel" "$source_rel" >> "$manifest_tmp"
 }
