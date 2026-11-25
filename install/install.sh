@@ -22,6 +22,7 @@ Run setup tasks individually or by group.
 
 Selection:
   --list                    List available tasks and groups
+  --all                     Run every available task (the default)
   --task ID                 Run one task (repeatable)
   --group ID                Run every task in a group
   --skip ID                 Skip a task or an entire group (repeatable)
@@ -51,6 +52,7 @@ die() {
 while [ "$#" -gt 0 ]; do
 	case "$1" in
 		--list|list) list_only=1 ;;
+		--all) selected_task=; selected_group=;
 		--dry-run) dry_run=1 ;;
 		--task|--only)
 			[ "$#" -ge 2 ] || die "$1 requires a task ID"
@@ -95,12 +97,15 @@ while [ "$#" -gt 0 ]; do
 done
 
 if [ "$list_only" -eq 1 ]; then
-	printf 'Available task groups and tasks:\n'
+	printf 'Available task groups and tasks:\\n'
 	for group in $(task_group_ids); do
-		printf '\n%s  %s\n' "$group" "$(task_description "$group")"
+		printf '\\n%s  %s\\n' "$group" "$(task_description "$group")"
 		for task in $(task_ids); do
 			[ "$(task_parent "$task")" = "$group" ] || continue
-			printf '  %-18s %s\n' "$task" "$(task_description "$task")"
+			printf '  %-26s %s\\n' "$task" "$(task_description "$task")"
+			for dependency in $(task_dependencies "$task"); do
+				printf '    requires: %s\\n' "$dependency"
+			done
 		done
 	done
 	exit 0
@@ -147,12 +152,43 @@ should_run() {
 	return 0
 }
 
-selected_count=0
+resolved_tasks=
+resolving_tasks=
+
+resolve_task() {
+	task=$1
+	case " $resolved_tasks " in
+		*" $task "*) return 0 ;;
+	esac
+	case " $resolving_tasks " in
+		*" $task "*) die "dependency cycle detected at $task" ;;
+	esac
+	resolving_tasks="$resolving_tasks$task "
+
+	for dependency in $(task_dependencies "$task"); do
+		case " $(task_ids) " in
+			*" $dependency "*) ;;
+			*) die "task $task declares unknown dependency: $dependency" ;;
+		esac
+		dependency_parent=$(task_parent "$dependency")
+		if is_skipped "$dependency" "$dependency_parent"; then
+			die "task $task requires skipped dependency $dependency"
+		fi
+		resolve_task "$dependency"
+	done
+
+	resolving_tasks=${resolving_tasks%"$task "}
+	resolved_tasks="$resolved_tasks$task "
+}
+
 for task in $(task_ids); do
 	if should_run "$task"; then
-		selected_count=$((selected_count + 1))
+		resolve_task "$task"
 	fi
 done
+
+set -- $resolved_tasks
+selected_count=$#
 [ "$selected_count" -gt 0 ] || die "no tasks selected"
 
 printf 'dotfiles setup | platform: %s\n' "${platform:-auto-detect}"
@@ -160,21 +196,33 @@ printf 'Selected tasks: %s\n\n' "$selected_count"
 completed=0
 failed=0
 skipped=0
-for task in $(task_ids); do
-	if ! should_run "$task"; then
+failed_tasks=' '
+step=0
+for task in $resolved_tasks; do
+	step=$((step + 1))
+	description=$(task_description "$task")
+	blocked_dependency=
+	for dependency in $(task_dependencies "$task"); do
+		case "$failed_tasks" in
+			*" $dependency "*) blocked_dependency=$dependency; break ;;
+		esac
+	done
+	if [ -n "$blocked_dependency" ]; then
 		skipped=$((skipped + 1))
+		failed_tasks="$failed_tasks$task "
+		printf '[%s/%s] SKIP %s (dependency failed: %s)\\n\\n' "$step" "$selected_count" "$task" "$blocked_dependency"
 		continue
 	fi
-	description=$(task_description "$task")
-	printf '[%s/%s] %s\n' "$((completed + failed + 1))" "$selected_count" "$description"
+	printf '[%s/%s] %s\\n' "$step" "$selected_count" "$description"
 	if task_run "$task"; then
 		completed=$((completed + 1))
-		printf '  OK  %s\n\n' "$task"
+		printf '  OK  %s\\n\\n' "$task"
 	else
 		failed=$((failed + 1))
-		printf '  FAIL %s\n\n' "$task" >&2
+		failed_tasks="$failed_tasks$task "
+		printf '  FAIL %s\\n\\n' "$task" >&2
 	fi
 done
 
-printf 'Summary: %s completed, %s failed, %s skipped.\n' "$completed" "$failed" "$skipped"
+printf 'Summary: %s completed, %s failed, %s blocked.\\n' "$completed" "$failed" "$skipped"
 [ "$failed" -eq 0 ]
