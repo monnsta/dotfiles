@@ -14,6 +14,23 @@ non_interactive=0
 usage_option() {
 	ui_help_option "$1" "$2" "${3:-primary}"
 }
+ui_workflow() {
+	width=$(ui_width)
+	command_prefix='  $ '
+	command_text='sh install/install.sh'
+	printf '%s%s%s' "$command_prefix" "$UI_BLUE" "$command_text"
+	column=$((${#command_prefix} + ${#command_text}))
+	for argument in "$@"; do
+		case "$argument" in
+			--*)
+				printf ' %s%s%s' "$UI_CYAN" "$argument" "$UI_RESET"
+				;;
+			*) printf ' %s' "$argument" ;;
+		esac
+		column=$((column + 1 + ${#argument}))
+	done
+	printf '%s\n' "$UI_RESET"
+}
 usage() {
 	ui_banner 'Command-line reference'
 	ui_section 'Usage'
@@ -21,11 +38,9 @@ usage() {
 	ui_wrapped '  ' '  ' "$UI_DIM" 'Runs every root task by default. Selecting a task includes its descendants.'
 	ui_section 'Task selection'
 	usage_option '--list' 'Show the recursive task tree'
-	usage_option '--task [ID]' 'Run a task and all descendants'
-	ui_detail '(repeatable)'
+	usage_option '--task [ID]' 'Run a task and all descendants (repeatable)'
 	usage_option '--only [ID]' 'Alias for --task' alias
-	usage_option '--skip [ID]' 'Skip a task and its entire subtree'
-	ui_detail '(repeatable)'
+	usage_option '--skip [ID]' 'Skip a task and its entire subtree (repeatable)'
 	usage_option '--all' 'Run every root task (the default)'
 	ui_section 'Execution'
 	usage_option '--dry-run' 'Preview actions without changing files'
@@ -38,12 +53,12 @@ usage() {
 	ui_wrapped '  ' '  ' "$UI_RESET" 'Selecting a parent includes its descendants. For example, selecting config.tmux runs the tmux task, its TPM task, and its configuration deployment task. Skipping config.tmux.tpm leaves the other tmux tasks selected.'
 	ui_wrapped '  ' '  ' "$UI_RESET" 'Dependencies are added automatically. Selecting config.fish also checks the environment and installs Fish if it is missing. A task cannot run when a required dependency is explicitly skipped or has failed.'
 	ui_section 'Common workflows'
-	ui_wrapped '  $ ' '    ' "$UI_CYAN" 'sh install/install.sh'
-	ui_wrapped '  $ ' '    ' "$UI_CYAN" 'sh install/install.sh --list'
-	ui_wrapped '  $ ' '    ' "$UI_CYAN" 'sh install/install.sh --task config.tmux'
-	ui_wrapped '  $ ' '    ' "$UI_CYAN" 'sh install/install.sh --task config.tmux --skip config.tmux.tpm'
-	ui_wrapped '  $ ' '    ' "$UI_CYAN" 'sh install/install.sh --task config.fish --dry-run'
-	ui_wrapped '  $ ' '    ' "$UI_CYAN" 'sh install/install.sh --task environment'
+	ui_workflow
+	ui_workflow --list
+	ui_workflow --task config.tmux
+	ui_workflow --task config.tmux --skip config.tmux.tpm
+	ui_workflow --task config.fish --dry-run
+	ui_workflow --task environment
 	ui_section 'Notes'
 	ui_wrapped '  ' '  ' "$UI_RESET" 'The --task and --skip options can be repeated. Skipping a parent skips every descendant. The installer never cleans Downloads. Configuration conflicts are preserved unless you explicitly approve replacement or use --backup-and-replace.'
 	ui_wrapped '  ' '  ' "$UI_RESET" 'Linux package installation may require root or sudo. Changing the login shell may require authentication.'
