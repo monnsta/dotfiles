@@ -110,7 +110,7 @@ ui_help_option() (
 	option_width=26
 	padding=$((option_width - ${#option}))
 	[ "$padding" -ge 1 ] || padding=1
-	prefix_width=$((4 + option_width + padding))
+	prefix_width=$((4 + option_width))
 	available=$((width - prefix_width))
 	[ "$available" -ge 1 ] || available=1
 	printf '    %s%s%s' "$flag_color" "$flag" "$UI_RESET"
