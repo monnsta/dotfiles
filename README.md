@@ -9,6 +9,6 @@ Start with:
 - [Configuration layout](docs/config-layout.md)
 - [Installer instructions](install/README.md)
 
-The installer provides a styled terminal interface with task progress and a final summary, without adding a runtime dependency. Set `NO_COLOR=1` to disable ANSI colors.
+The installer provides a terminal-aware interface with task progress, width-aware wrapping, aligned continuation lines, and a final summary, without adding a runtime dependency. Set `NO_COLOR=1` to disable ANSI colors.
 
 List setup tasks with `sh install/install.sh --list`. Run all root tasks with `sh install/install.sh`, or run a task and its descendants with `--task config`. Nested tasks can be skipped independently with `--skip`, such as `--task config.tmux --skip config.tmux.tpm`.
