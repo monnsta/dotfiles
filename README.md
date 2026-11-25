@@ -9,4 +9,4 @@ Start with:
 - [Configuration layout](docs/config-layout.md)
 - [Installer instructions](install/README.md)
 
-List available setup tasks with `sh install/install.sh --list`. Run all tasks with `sh install/install.sh`, a group with `--group config`, or one task with `--task config.fish`. Fresh-environment bootstrap tasks are planned separately.
+List setup tasks with `sh install/install.sh --list`. Run all tasks with `sh install/install.sh`, a group with `--group config`, or one task with `--task config.fish`. The environment group prepares Fish and tmux before their configuration tasks run.
