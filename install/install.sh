@@ -242,6 +242,9 @@ while [ "$#" -gt 0 ]; do
 		case "$failed_tasks" in *" $parent "*) blocked_dependency=$parent; break ;; esac
 		parent=$(task_parent "$parent" || true)
 	done
+	if [ "$step" -gt 1 ]; then
+		ui_task_separator "$depth"
+	fi
 	ui_task_start "$step" "$selected_count" "$description" "$depth"
 	if [ -n "$blocked_dependency" ]; then
 		blocked=$((blocked + 1))
