@@ -155,7 +155,13 @@ sh "$runner" --task config.tmux --dry-run > "$tmp/task-tmux"
 grep -q 'Set up tmux' "$tmp/task-tmux"
 grep -q 'Would install TPM' "$tmp/task-tmux"
 grep -q 'Deploy tmux configuration' "$tmp/task-tmux"
-parent_status=$(grep -n '\[complete\] config.tmuxsh "$runner" --task config.tmux --skip config.tmux.tpm --dry-run > "$tmp/task-tmux-no-tpm"
+parent_status=$(grep -nF '[complete] config.tmux' "$tmp/task-tmux" | cut -d: -f1)
+child_status=$(grep -nF '[complete] config.tmux.config' "$tmp/task-tmux" | cut -d: -f1)
+if [ -z "$parent_status" ] || [ -z "$child_status" ] || [ "$parent_status" -le "$child_status" ]; then
+	printf 'Parent task status should appear after its child task status.\n' >&2
+	cat "$tmp/task-tmux" >&2
+	exit 1
+fi
 grep -q 'Deploy tmux configuration' "$tmp/task-tmux-no-tpm"
 if grep -q 'Would install TPM' "$tmp/task-tmux-no-tpm"; then
 	printf 'Skipped TPM task was executed.\n' >&2
