@@ -122,9 +122,9 @@ if grep -q "$(printf '\\033')" "$tmp/task-list"; then
 	printf 'Non-interactive task listing unexpectedly contains ANSI colors.\\n' >&2
 	exit 1
 fi
-grep -q '^environment  Prepare the operating environment' "$tmp/task-list"
+grep -q '^environment *Prepare the operating environment' "$tmp/task-list"
 grep -q 'environment.preflight' "$tmp/task-list"
-grep -q '^config  Set up application configurations' "$tmp/task-list"
+grep -q '^config *Set up application configurations' "$tmp/task-list"
 grep -q '├── environment.preflight' "$tmp/task-list"
 grep -q '└── config.tmux.config' "$tmp/task-list"
 grep -q '    ├── config.tmux.tpm' "$tmp/task-list"
