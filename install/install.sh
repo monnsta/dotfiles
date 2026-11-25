@@ -18,28 +18,55 @@ ui_workflow() {
 	width=$(ui_width)
 	command_prefix='  $ '
 	command_text='sh install/install.sh'
+	column=$(${#command_prefix} + ${#command_text})
 	printf '%s%s%s' "$command_prefix" "$UI_BLUE" "$command_text"
-	column=$((${#command_prefix} + ${#command_text}))
-	for argument in "$@"; do
-		if [ $((column + 1 + ${#argument})) -gt "$width" ]; then
+	while [ "$#" -gt 0 ]; do
+		argument=$1
+		case "$argument" in
+			--task|--only|--skip|--platform)
+				[ "$#" -ge 2 ] || break
+				group="$argument $2"
+				shift 2
+				;;
+			*)
+				group=$argument
+				shift
+				;;
+		esac
+		if [ $((column + 1 + ${#group})) -gt "$width" ]; then
 			printf '\n    '
 			column=4
 		else
 			printf ' '
 			column=$((column + 1))
 		fi
-		case "$argument" in
-			--*) printf '%s%s%s' "$UI_CYAN" "$argument" "$UI_RESET" ;;
-			*) printf '%s' "$argument" ;;
+		case "$group" in
+			--only*|-h*) color=$UI_MAGENTA ;;
+			--*) color=$UI_CYAN ;;
+			*) color=$UI_YELLOW ;;
 		esac
-		column=$((column + ${#argument}))
+		case "$group" in
+			*' '*)
+				flag=${group%% *}
+				value=${group#* }
+				case "$flag" in
+					--only) flag_color=$UI_MAGENTA ;;
+					*) flag_color=$UI_CYAN ;;
+				esac
+				printf '%s%s%s %s%s%s' "$flag_color" "$flag" "$UI_RESET" "$UI_YELLOW" "$value" "$UI_RESET"
+				;;
+			*)
+				printf '%s%s%s' "$color" "$group" "$UI_RESET"
+				;;
+		esac
+		column=$((column + ${#group}))
 	done
 	printf '%s\n' "$UI_RESET"
 }
 usage() {
 	ui_banner 'Command-line reference'
 	ui_section 'Usage'
-	ui_wrapped '  ' '  ' "$UI_BOLD" 'sh install/install.sh [OPTIONS]'
+	printf '  %ssh install/install.sh%s %s[OPTIONS]%s\n' "$UI_BLUE" "$UI_RESET" "$UI_YELLOW" "$UI_RESET"
 	ui_wrapped '  ' '  ' "$UI_DIM" 'Runs every root task by default. Selecting a task includes its descendants.'
 	ui_section 'Task selection'
 	usage_option '--list' 'Show the recursive task tree'
