@@ -27,6 +27,12 @@ if ! sed -n '2p' "$tmp/narrow-status" | grep -q '^       '; then
 	exit 1
 fi
 sh "$runner" --help > "$tmp/help"
+COLUMNS=32 sh "$runner" --help > "$tmp/narrow-help"
+if awk 'length($0) > 32 { exit 1 }' "$tmp/narrow-help"; then :; else
+	printf 'Help output exceeded the configured terminal width.\\n' >&2
+	cat "$tmp/narrow-help" >&2
+	exit 1
+fi
 grep -q 'How task selection works' "$tmp/help"
 grep -q 'Common workflows' "$tmp/help"
 grep -q 'NO_COLOR=1' "$tmp/help"
