@@ -162,7 +162,7 @@ The following stages are not implemented yet: package installation and package-m
 | --- | --- |
 | Repository bootstrap | Complete; repository structure and base documentation merged |
 | Fish inventory and portability split | Audited; configuration import pending |
-| tmux config and plugin inventory | Audited; XDG migration and platform split documented |
+| tmux config and plugin inventory | Imported in PR; live deployment and plugin path migration pending |
 | Installer | Merged; shell syntax and fixture tests passed on Termux; live deployment and generic Linux validation pending |
 | Browsh config | Existing config reviewed; not yet tracked; HTTP bind address review remains pending |
 | Concord config | Reviewed; final secret check before tracking |
@@ -175,8 +175,8 @@ The following stages are not implemented yet: package installation and package-m
 
 ## Next steps
 
-1. Import the audited configuration files in small application-focused changes, starting with Fish and its Termux-specific snippets. Exclude credentials, runtime data, caches, and generated state.
-2. Review the installer dry-run against the imported files and resolve each destination conflict deliberately.
+1. Continue importing audited configuration files in small application-focused changes. Exclude credentials, runtime data, caches, and generated state.
+2. Review the installer dry-run against the imported files, including the tmux destinations, and resolve each destination conflict deliberately.
 3. Deploy the reviewed configuration set on Termux, then verify the affected applications before expanding the set.
 4. Add package installation as a separate stage after checking current package names and availability on Termux and supported Linux distributions.
 5. Validate the generic Linux path in a Linux environment.
