@@ -105,6 +105,7 @@ ui_help_option() (
 		fi
 		printf '\n'
 		ui_wrapped '      ' '      ' "$UI_RESET" "$description"
+		printf '\n'
 		exit 0
 	fi
 	option_width=26
@@ -124,6 +125,7 @@ ui_help_option() (
 	printf '%s\n' "$lines" | sed -n '2,$p' | while IFS= read -r line; do
 		printf '%*s%s\n' "$prefix_width" '' "$line"
 	done
+	printf '\n'
 )
 ui_info() {
 	ui_wrapped '  [i] ' '      ' "$UI_CYAN" "$*"
