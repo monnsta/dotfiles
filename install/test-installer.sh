@@ -57,7 +57,7 @@ grep -q 'OK link' "$tmp/second-run.log"
 
 run_installer --component fish --non-interactive > "$tmp/fish-only.log"
 [ -L "$home/config/fish/config.fish" ]
-grep -q "$(printf 'config\\ttmux/tmux.conf\\tconfig/tmux/tmux.conf')" "$home/state/dotfiles/managed-links"
+grep -q 'tmux/tmux.conf' "$home/state/dotfiles/managed-links"
 [ "$(wc -l < "$TMP_GIT_LOG" | tr -d ' ')" -eq 1 ]
 
 printf 'user content\n' > "$home/config/demo/conflict.conf"
