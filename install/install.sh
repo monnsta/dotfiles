@@ -130,9 +130,15 @@ done
 if [ "$list_only" -eq 1 ]; then
 	ui_banner 'Available setup tasks'
 	root_index=0
+	root_count=$(task_roots | wc -w | tr -d ' ')
 	for root in $(task_roots); do
 		[ "$root_index" -eq 0 ] || printf '\n'
-		print_task_tree "$root" '' ''
+		if [ "$((root_index + 1))" -lt "$root_count" ]; then
+			continuation_prefix='│'
+		else
+			continuation_prefix=' '
+		fi
+		print_task_tree "$root" '' '' "$continuation_prefix"
 		root_index=$((root_index + 1))
 	done
 	exit 0
