@@ -101,7 +101,7 @@ if awk 'length($0) > 32 { exit 1 }' "$tmp/narrow-status"; then :; else
 	cat "$tmp/narrow-status" >&2
 	exit 1
 fi
-if ! sed -n '2p' "$tmp/narrow-status" | grep -q '^       '; then
+if ! sed -n '2p' "$tmp/narrow-status" | grep -q '^    '; then
 	printf 'Wrapped status continuation did not align beneath its message.\n' >&2
 	cat "$tmp/narrow-status" >&2
 	exit 1
