@@ -58,7 +58,7 @@ while [ "$#" -gt 0 ]; do
 				*" $2 "*) ;;
 				*) die "unknown task: $2" ;;
 			esac
-			selected_task="$selected_task $2"
+			selected_task="$selected_task $2 "
 			shift
 			;;
 		--group)
