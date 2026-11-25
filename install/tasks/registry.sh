@@ -79,6 +79,7 @@ print_task_tree() (
 	task=$1
 	prefix=$2
 	branch=$3
+	continuation_prefix=$4
 	case "$branch" in
 		'├── '*) continuation_prefix="$prefix│   " ;;
 		'╰── '*) continuation_prefix="$prefix    " ;;
