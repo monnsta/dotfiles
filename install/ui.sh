@@ -24,13 +24,13 @@ ui_init() {
 }
 
 ui_width() {
-	width=${COLUMNS:-}
-	case "$width" in
-		''|*[!0-9]*) width= ;;
-	esac
-	if [ -z "$width" ] && [ -t 1 ]; then
+	width=
+	if [ -t 1 ]; then
 		width=$(tput cols 2>/dev/null || true)
 	fi
+	case "$width" in
+		''|*[!0-9]*) width=${COLUMNS:-} ;;
+	esac
 	case "$width" in
 		''|*[!0-9]*) width=80 ;;
 	esac
