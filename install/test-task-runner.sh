@@ -9,36 +9,195 @@ export XDG_CONFIG_HOME=$tmp/config
 export XDG_STATE_HOME=$tmp/state
 mkdir -p "$HOME"
 sh "$runner" --list > "$tmp/task-list"
-grep -q '^environment  Prepare the operating environment' "$tmp/task-list"
-grep -q '^  environment.preflight' "$tmp/task-list"
-grep -q '^config  Set up application configurations' "$tmp/task-list"
-grep -q '^    config.tmux.tpm' "$tmp/task-list"
-grep -q '^    config.tmux.config' "$tmp/task-list"
+python3 - "$runner" <<'PY'
+import errno
+import fcntl
+import os
+import pty
+import re
+import select
+import struct
+import subprocess
+import sys
+import termios
+
+runner = sys.argv[1]
+
+def run_listing(width, term="dumb"):
+	master, slave = pty.openpty()
+	fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 24, width, 0, 0))
+	environment = os.environ.copy()
+	environment.update({"COLUMNS": "80", "TERM": term})
+
+	def acquire_terminal():
+		os.setsid()
+		fcntl.ioctl(slave, termios.TIOCSCTTY, 0)
+		fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 24, width, 0, 0))
+
+	process = subprocess.Popen(
+		["sh", runner, "--list"],
+		stdin=slave,
+		stdout=slave,
+		stderr=slave,
+		env=environment,
+		preexec_fn=acquire_terminal,
+	)
+	os.close(slave)
+	output = bytearray()
+	try:
+		while True:
+			readable, _, _ = select.select([master], [], [], 0.1)
+			if readable:
+				try:
+					chunk = os.read(master, 4096)
+				except OSError as error:
+					if error.errno == errno.EIO:
+						break
+					raise
+				if not chunk:
+					break
+				output.extend(chunk)
+			elif process.poll() is not None:
+				break
+		return_code = process.wait(timeout=5)
+	finally:
+		os.close(master)
+	if return_code != 0:
+		raise SystemExit("PTY task listing failed at width " + str(width))
+	raw = output.decode().replace("\r", "")
+	plain = re.sub(r"\x1b\[[0-9;]*m", "", raw)
+	lines = plain.splitlines()
+	overlong = [line for line in lines if len(line) > width]
+	if overlong:
+		raise SystemExit(
+			"Task listing exceeded PTY width "
+			+ str(width)
+			+ ": "
+			+ repr(overlong[0])
+		)
+	return raw, lines
+
+narrow_raw, narrow = run_listing(32)
+wide_raw, wide = run_listing(52)
+colored_raw, _ = run_listing(52, "xterm")
+if max(map(len, narrow)) != 32 or max(map(len, wide)) != 52:
+	raise SystemExit("Task listing did not adapt to the live PTY width")
+if not any(re.match(r"^│\s+environment$", line) for line in wide):
+	raise SystemExit("Wrapped environment description lost its continuing tree guide: " + repr(wide))
+if not any(re.match(r"^│\s+configurations$", line) for line in wide):
+	raise SystemExit("Wrapped config description lost its continuing tree guide")
+if "\x1b[2m\x1b[36m│\x1b[0m" not in colored_raw:
+	raise SystemExit("Wrapped tree guides should use the same dim cyan styling as tree branches")
+PY
+COLUMNS=32 sh "$runner" --list > "$tmp/narrow-task-list"
+if awk 'length($0) > 32 { exit 1 }' "$tmp/narrow-task-list"; then :; else
+	printf 'Task tree output exceeded the configured terminal width.\n' >&2
+	cat "$tmp/narrow-task-list" >&2
+	exit 1
+fi
+COLUMNS=32 sh -c '. "$1"; ui_init; ui_success "This status message is intentionally long enough to wrap onto multiple lines without crossing the terminal edge or losing its indentation."', sh "$script_dir/ui.sh" > "$tmp/narrow-status"
+if awk 'length($0) > 32 { exit 1 }' "$tmp/narrow-status"; then :; else
+	printf 'Wrapped status output exceeded the configured terminal width.\n' >&2
+	cat "$tmp/narrow-status" >&2
+	exit 1
+fi
+if ! sed -n '2p' "$tmp/narrow-status" | grep -q '^    '; then
+	printf 'Wrapped status continuation did not align beneath its message.\n' >&2
+	cat "$tmp/narrow-status" >&2
+	exit 1
+fi
+sh "$runner" --help > "$tmp/help"
+COLUMNS=32 sh "$runner" --help > "$tmp/narrow-help"
+if awk 'length($0) > 32 { exit 1 }' "$tmp/narrow-help"; then :; else
+	printf 'Help output exceeded the configured terminal width.\n' >&2
+	cat "$tmp/narrow-help" >&2
+	exit 1
+fi
+grep -q 'How task selection works' "$tmp/help"
+grep -q 'Common workflows' "$tmp/help"
+grep -q 'NO_COLOR=1' "$tmp/help"
+grep -q '\[OPTIONS\]' "$tmp/help"
+grep -q -- '--task \[ID\]' "$tmp/help"
+grep -q -- '--platform \[NAME\]' "$tmp/help"
+grep -q 'Alias for --task' "$tmp/help"
+grep -q 'Alias for --help' "$tmp/help"
+grep -q '^    --only \[ID\]' "$tmp/help"
+grep -q '^    --task \[ID\]' "$tmp/help"
+if ! grep -q '^$' "$tmp/task-list"; then
+	printf 'Task tree root groups are missing a blank separator.\n' >&2
+	exit 1
+fi
+if grep -q "$(printf '\033')" "$tmp/task-list"; then
+	printf 'Non-interactive task listing unexpectedly contains ANSI colors.\n' >&2
+	exit 1
+fi
+grep -q '^environment *Prepare the operating environment' "$tmp/task-list"
+grep -q 'environment.preflight' "$tmp/task-list"
+grep -q '^config *Set up application configurations' "$tmp/task-list"
+grep -q '├── environment.preflight' "$tmp/task-list"
+grep -q '╰── config.tmux.config' "$tmp/task-list"
+grep -q '    ├── config.tmux.tpm' "$tmp/task-list"
 sh "$runner" --task config.fish --dry-run > "$tmp/task-fish"
-grep -q 'Selected tasks: 3' "$tmp/task-fish"
+grep -q 'Selected 3 task actions' "$tmp/task-fish"
+grep -Fq '│  ' "$tmp/task-fish"
 grep -q 'Deploy Fish configuration' "$tmp/task-fish"
+grep -q '\[1/3\] Check prerequisites' "$tmp/task-fish"
+grep -q '\[complete\] config.fish' "$tmp/task-fish"
+grep -Fq '[completed 3]  [failed 0]  [blocked 0]' "$tmp/task-fish"
+grep -q '│  \[i\]' "$tmp/task-fish"
+if grep -q '╭─ \[' "$tmp/task-fish" || grep -q '╰─ \[ok\]' "$tmp/task-fish"; then
+	printf 'Task progress still uses the old box-style connectors.\n' >&2
+	exit 1
+fi
 if grep -q 'Set up tmux' "$tmp/task-fish"; then
 	printf 'Fish task unexpectedly ran the tmux task.\n' >&2
 	exit 1
 fi
 sh "$runner" --task config.tmux --dry-run > "$tmp/task-tmux"
+if ! grep -q '^│  \[i\] Platform:' "$tmp/task-tmux"; then
+	printf 'Selected root task logs should retain their own vertical guide.\n' >&2
+	cat "$tmp/task-tmux" >&2
+	exit 1
+fi
+if ! grep -q '^\[1/5\] Check prerequisites' "$tmp/task-tmux"; then
+	printf 'Selected tmux task dependencies should start at the output root.\n' >&2
+	cat "$tmp/task-tmux" >&2
+	exit 1
+fi
+if ! grep -q '^\[3/5\] Set up tmux' "$tmp/task-tmux"; then
+	printf 'Selected tmux parent task should not retain an ancestor guide.\n' >&2
+	cat "$tmp/task-tmux" >&2
+	exit 1
+fi
+if ! grep -q '^│  \[4/5\] Install or verify TPM' "$tmp/task-tmux"; then
+	printf 'Selected tmux child tasks should remain nested one level beneath their parent.\n' >&2
+	cat "$tmp/task-tmux" >&2
+	exit 1
+fi
 grep -q 'Set up tmux' "$tmp/task-tmux"
-grep -q 'INSTALL TPM' "$tmp/task-tmux"
+grep -q 'Would install TPM' "$tmp/task-tmux"
 grep -q 'Deploy tmux configuration' "$tmp/task-tmux"
+parent_status=$(grep -nF '[complete] config.tmux' "$tmp/task-tmux" | cut -d: -f1)
+child_status=$(grep -nF '[complete] config.tmux.config' "$tmp/task-tmux" | cut -d: -f1)
+if [ -z "$parent_status" ] || [ -z "$child_status" ] || [ "$parent_status" -le "$child_status" ]; then
+	printf 'Parent task status should appear after its child task status.\n' >&2
+	cat "$tmp/task-tmux" >&2
+	exit 1
+fi
 sh "$runner" --task config.tmux --skip config.tmux.tpm --dry-run > "$tmp/task-tmux-no-tpm"
 grep -q 'Deploy tmux configuration' "$tmp/task-tmux-no-tpm"
-if grep -q 'INSTALL TPM' "$tmp/task-tmux-no-tpm"; then
+if grep -q 'Would install TPM' "$tmp/task-tmux-no-tpm"; then
 	printf 'Skipped TPM task was executed.\n' >&2
 	exit 1
 fi
 sh "$runner" --task config.tmux.config --dry-run > "$tmp/task-tmux-config"
 grep -q 'Deploy tmux configuration' "$tmp/task-tmux-config"
-if grep -q 'INSTALL TPM' "$tmp/task-tmux-config"; then
+if grep -q 'Would install TPM' "$tmp/task-tmux-config"; then
 	printf 'Selecting the config leaf unexpectedly ran TPM.\n' >&2
 	exit 1
 fi
 sh "$runner" --task environment.set-shell --dry-run > "$tmp/task-shell"
-grep -q 'DRY-RUN set the login shell to Fish' "$tmp/task-shell"
+grep -q 'Dry run: set the login shell to Fish' "$tmp/task-shell"
 if sh "$runner" --task config.fish --skip environment.install-fish --dry-run > /dev/null 2>&1; then
 	printf 'A task with an explicitly skipped dependency should fail.\n' >&2
 	exit 1
