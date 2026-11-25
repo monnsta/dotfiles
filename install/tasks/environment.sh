@@ -89,10 +89,8 @@ task_environment_preflight() {
 		printf 'dotfiles: unsupported operating system: %s\n' "$(uname -s)" >&2
 		return 1
 	}
-	manager=$(detect_package_manager) || {
-		printf 'dotfiles: no supported package manager found for %s.\n' "$platform" >&2
-		return 1
-	}
+	manager=$(detect_package_manager || true)
+	[ -n "$manager" ] || manager='not detected'
 	printf '  Platform: %s\n  Package manager: %s\n  Repository: %s\n' "$platform" "$manager" "$repo_root"
 }
 
