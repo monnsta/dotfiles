@@ -9,6 +9,10 @@ export XDG_CONFIG_HOME=$tmp/config
 export XDG_STATE_HOME=$tmp/state
 mkdir -p "$HOME"
 sh "$runner" --list > "$tmp/task-list"
+if grep -q "$(printf '\\033')" "$tmp/task-list"; then
+	printf 'Non-interactive task listing unexpectedly contains ANSI colors.\\n' >&2
+	exit 1
+fi
 grep -q '^environment  Prepare the operating environment' "$tmp/task-list"
 grep -q 'environment.preflight' "$tmp/task-list"
 grep -q '^config  Set up application configurations' "$tmp/task-list"
