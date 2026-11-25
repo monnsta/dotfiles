@@ -1,335 +1,168 @@
 #!/bin/sh
 set -eu
-
-usage() {
-	cat <<'EOF'
-Usage: install/install.sh [options]
-
-Deploy configuration files as individual symlinks.
-
-Options:
-  --dry-run                 Show actions without changing files
-  --platform NAME           Use termux or linux (auto-detected by default)
-  --backup-and-replace      Back up unmanaged conflicts before replacing them
-  --non-interactive         Stop on conflicts unless backup-and-replace is set
-  --help                    Show this help
-EOF
-}
-
-die() {
-	printf 'dotfiles: %s\n' "$*" >&2
-	exit 1
-}
-
 repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
-platform=
+. "$repo_root/install/tasks/registry.sh"
 dry_run=0
+list_only=0
+platform=
+selected_tasks=' '
+skip_list=' '
 backup_replace=0
 non_interactive=0
-skip_tpm=0
-
+usage() {
+	cat <<'EOF'
+Usage: sh install/install.sh [options]
+Run a task and all of its nested tasks, or run every root task.
+Selection:
+  --list                    List the task tree
+  --all                     Run every root task (the default)
+  --task ID                 Run a task and its descendants (repeatable)
+  --skip ID                 Skip a task and its entire subtree (repeatable)
+Execution:
+  --dry-run                 Preview actions without changing files
+  --platform NAME           Select termux or linux (auto-detected)
+  --backup-and-replace      Back up unmanaged config conflicts
+  --non-interactive         Stop on conflicts unless backup is explicit
+  --help                    Show this help
+Examples:
+  sh install/install.sh
+  sh install/install.sh --task config
+  sh install/install.sh --task config.tmux
+  sh install/install.sh --task config.tmux --skip config.tmux.tpm
+  sh install/install.sh --task config.tmux.config --dry-run
+EOF
+}
+die() { printf 'dotfiles: %s
+' "$*" >&2; exit 2; }
 while [ "$#" -gt 0 ]; do
 	case "$1" in
+		--list|list) list_only=1 ;;
+		--all) selected_tasks=' ' ;;
 		--dry-run) dry_run=1 ;;
+		--task|--only)
+			[ "$#" -ge 2 ] || die "$1 requires a task ID"
+			case " $(task_ids) " in *" $2 "*) ;; *) die "unknown task: $2" ;; esac
+			selected_tasks="$selected_tasks$2 "
+			shift ;;
+		--skip)
+			[ "$#" -ge 2 ] || die "--skip requires a task ID"
+			case " $(task_ids) " in *" $2 "*) ;; *) die "unknown task: $2" ;; esac
+			skip_list="$skip_list$2 "
+			shift ;;
 		--platform)
 			[ "$#" -ge 2 ] || die "--platform requires a value"
 			platform=$2
-			shift
-			;;
+			shift ;;
 		--backup-and-replace) backup_replace=1 ;;
 		--non-interactive) non_interactive=1 ;;
-		--skip-tpm) skip_tpm=1 ;;
 		--help|-h) usage; exit 0 ;;
 		*) die "unknown option: $1" ;;
 	esac
 	shift
 done
-
-case "$platform" in
-	"") if [ -n "${PREFIX:-}" ] && [ -d "${PREFIX:-}/etc" ]; then
-		platform=termux
-	elif [ "$(uname -s)" = Linux ]; then
-		platform=linux
-	else
-		die "unsupported platform: $(uname -s)"
-	fi ;;
-	termux|linux) ;;
-	*) die "unsupported platform: $platform" ;;
-esac
-
-[ -n "${HOME:-}" ] || die "HOME is not set"
-config_root=${XDG_CONFIG_HOME:-"$HOME/.config"}
-case "$config_root" in
-	/*) ;;
-	*) die "XDG_CONFIG_HOME must be an absolute path" ;;
-esac
-
-state_root=${XDG_STATE_HOME:-"$HOME/.local/state"}
-case "$state_root" in
-	/*) ;;
-	*) die "XDG_STATE_HOME must be an absolute path" ;;
-esac
-
-state_dir=$state_root/dotfiles
-manifest=$state_dir/managed-links
-backup_root=$state_dir/backups
-timestamp=$(date '+%Y%m%d-%H%M%S')
-backup_dir=$backup_root/$timestamp
-backup_suffix=0
-while [ -e "$backup_dir" ]; do
-	backup_suffix=$((backup_suffix + 1))
-	backup_dir=$backup_root/$timestamp-$backup_suffix
+if [ "$list_only" -eq 1 ]; then
+	printf 'Available tasks:
+'
+	for root in $(task_roots); do print_task_tree "$root" 0; done
+	exit 0
+fi
+deploy_config() {
+	component=$1
+	set -- --component "$component"
+	[ "$dry_run" -eq 0 ] || set -- "$@" --dry-run
+	[ -z "$platform" ] || set -- "$@" --platform "$platform"
+	[ "$backup_replace" -eq 0 ] || set -- "$@" --backup-and-replace
+	[ "$non_interactive" -eq 0 ] || set -- "$@" --non-interactive
+	sh "$repo_root/install/deploy-config.sh" "$@"
+}
+is_skipped() (
+	task=$1
+	while [ -n "$task" ]; do
+		case "$skip_list" in
+			*" $task "*) return 0 ;;
+		esac
+		task=$(task_parent "$task" || true)
+	done
+	return 1
+)
+resolve_task() {
+	task=$1
+	ancestors=$2
+	case " $ancestors " in *" $task "*) die "dependency cycle detected at $task" ;; esac
+	ancestors="$ancestors $task"
+	output=
+	for dependency in $(task_dependencies "$task"); do
+		case " $(task_ids) " in *" $dependency "*) ;; *) die "task $task declares unknown dependency: $dependency" ;; esac
+		is_skipped "$dependency" && die "task $task requires skipped dependency $dependency"
+		dependency_output=$(resolve_task "$dependency" "$ancestors") || return 1
+		output="$output $dependency_output"
+	done
+	printf '%s %s' "$output" "$task"
+}
+expand_task() {
+	task=$1
+	is_skipped "$task" && return 0
+	resolved=$(resolve_task "$task" '')
+	printf '%s
+' "$resolved"
+	for child in $(task_children "$task"); do expand_task "$child"; done
+}
+roots=$selected_tasks
+[ "$roots" != ' ' ] || roots=" $(task_roots) "
+resolved_tasks=' '
+for root in $roots; do
+	for task in $(expand_task "$root"); do
+		case "$resolved_tasks" in *" $task "*) ;; *) resolved_tasks="$resolved_tasks$task " ;; esac
+	done
 done
-manifest_tmp=
-plan_tmp=
+set -- $resolved_tasks
+selected_count=$#
+[ "$selected_count" -gt 0 ] || die "no tasks selected"
+printf 'dotfiles setup | platform: %s
+' "${platform:-auto-detect}"
+printf 'Selected tasks: %s
 
-cleanup() {
-	[ -z "$manifest_tmp" ] || rm -f "$manifest_tmp"
-	[ -z "$plan_tmp" ] || rm -f "$plan_tmp"
-}
-trap cleanup EXIT HUP INT TERM
-
-manifest_tmp=$(mktemp "${TMPDIR:-/tmp}/dotfiles-manifest.XXXXXX")
-plan_tmp=$(mktemp "${TMPDIR:-/tmp}/dotfiles-plan.XXXXXX")
-
-# Store one planned entry per line. Repository paths containing line breaks or
-# tabs are intentionally unsupported because the ownership manifest is TSV.
-append_plan() {
-	kind=$1
-	rel=$2
-	source_rel=$3
-	case "$rel$source_rel" in
-		*"
-"*|*"	"*) die "path contains a newline or tab: $rel" ;;
-	esac
-	printf '%s\t%s\t%s\n' "$kind" "$rel" "$source_rel" >> "$plan_tmp"
-}
-
-plan_tree() {
-	tree=$1
-	kind=$2
-	[ -d "$tree" ] || return 0
-	find "$tree" -type f -print | while IFS= read -r source; do
-		rel=${source#"$tree"/}
-		overlay=$repo_root/platform/$platform/$kind/$rel
-		if [ -f "$overlay" ]; then
-			append_plan "$kind" "$rel" "platform/$platform/$kind/$rel"
-		else
-			append_plan "$kind" "$rel" "${source#"$repo_root"/}"
-		fi
-	done
-}
-
-plan_overlay_only() {
-	tree=$1
-	kind=$2
-	shared=$repo_root/$kind
-	[ -d "$tree" ] || return 0
-	find "$tree" -type f -print | while IFS= read -r source; do
-		rel=${source#"$tree"/}
-		[ -f "$shared/$rel" ] || append_plan "$kind" "$rel" "platform/$platform/$kind/$rel"
-	done
-}
-
-plan_tree "$repo_root/config" config
-plan_overlay_only "$repo_root/platform/$platform/config" config
-plan_tree "$repo_root/home" home
-plan_overlay_only "$repo_root/platform/$platform/home" home
-
-manifest_source_for() {
-	search_kind=$1
-	search_rel=$2
-	[ -f "$manifest" ] || return 1
-	while IFS="$(printf '\t')" read -r old_kind old_rel old_source; do
-		if [ "$old_kind" = "$search_kind" ] && [ "$old_rel" = "$search_rel" ]; then
-			printf '%s\n' "$old_source"
-			return 0
-		fi
-	done < "$manifest"
-	return 1
-}
-
-apply_entry() {
-	kind=$1
-	rel=$2
-	source_rel=$3
-	source=$repo_root/$source_rel
-	link_source=$source
-	case "$kind" in
-		config) destination=$config_root/$rel ;;
-		home) destination=$HOME/$rel ;;
-		*) die "invalid destination root: $kind" ;;
-	esac
-
-	# Fish must read this file before termux-chroot makes /home available.
-	if [ "$platform" = termux ] && [ "$kind" = config ] && [ "$rel" = fish/conf.d/00-termux-chroot.fish ] && [ -n "${PREFIX:-}" ]; then
-		case "$repo_root" in
-			/home/*)
-				termux_home=$(CDPATH= cd -- "$PREFIX/../home" && pwd -P)
-				link_source=$termux_home/${repo_root#/home/}/$source_rel
-				;;
-		esac
-	fi
-
-	[ -f "$source" ] || {
-		printf 'SKIP missing source: %s\n' "$source_rel"
-		return 0
-	}
-
-	if [ -L "$destination" ]; then
-		current_target=$(readlink "$destination")
-		if [ "$current_target" = "$link_source" ]; then
-			printf '%s\t%s\t%s\n' "$kind" "$rel" "$source_rel" >> "$manifest_tmp"
-			printf 'OK link: %s\n' "$destination"
-			return 0
-		fi
-		old_source=$(manifest_source_for "$kind" "$rel" || true)
-		if [ -n "$old_source" ] && [ "$current_target" = "$repo_root/$old_source" ]; then
-			if [ "$dry_run" -eq 1 ]; then
-				printf 'UPDATE link: %s -> %s\n' "$destination" "$link_source"
-			else
-				ln -sfn "$link_source" "$destination"
-				printf 'UPDATE link: %s -> %s\n' "$destination" "$link_source"
-			fi
-			printf '%s\t%s\t%s\n' "$kind" "$rel" "$source_rel" >> "$manifest_tmp"
-			return 0
-		fi
-	fi
-
-	if [ -e "$destination" ] || [ -L "$destination" ]; then
-		if [ "$backup_replace" -eq 1 ]; then
-			replace=1
-		elif [ "$non_interactive" -eq 1 ] || [ ! -t 0 ]; then
-			printf 'CONFLICT: %s (use --backup-and-replace to back up and replace)\n' "$destination" >&2
-			return 1
-		else
-			printf 'Conflict at %s. Back up and replace? [y/N] ' "$destination" >&2
-			IFS= read -r answer || answer=
-			case "$answer" in
-				y|Y|yes|YES) replace=1 ;;
-				*) printf 'SKIP conflict: %s\n' "$destination"; return 0 ;;
-			esac
-		fi
-		if [ "$replace" -eq 1 ]; then
-			backup=$backup_dir/$kind/$rel
-			if [ "$dry_run" -eq 1 ]; then
-				printf 'BACKUP: %s -> %s\n' "$destination" "$backup"
-			else
-				mkdir -p "$(dirname "$backup")"
-				mkdir -p "$(dirname "$destination")"
-				mv "$destination" "$backup"
-			fi
-		fi
-	else
-		if [ "$dry_run" -eq 1 ]; then
-			printf 'LINK: %s -> %s\n' "$destination" "$link_source"
-		else
-			mkdir -p "$(dirname "$destination")"
-		fi
-	fi
-
-	if [ "$dry_run" -eq 0 ]; then
-		ln -s "$link_source" "$destination"
-	fi
-	printf '%s\t%s\t%s\n' "$kind" "$rel" "$source_rel" >> "$manifest_tmp"
-}
-
-install_tpm() {
-	[ -f "$repo_root/config/tmux/tmux.conf" ] || return 0
-	if [ "$skip_tpm" -eq 1 ]; then
-		printf 'SKIP TPM installation (--skip-tpm)\n'
-		return 0
-	fi
-
-	plugin_root=$config_root/tmux/plugins
-	tpm_dir=$plugin_root/tpm
-	if [ -x "$tpm_dir/tpm" ]; then
-		printf 'OK TPM: %s\n' "$tpm_dir"
-		return 0
-	fi
-	if [ -e "$tpm_dir" ] || [ -L "$tpm_dir" ]; then
-		printf 'ERROR: TPM destination exists but is incomplete: %s\n' "$tpm_dir" >&2
-		printf 'Move it aside or remove it after checking its contents, then rerun the installer.\n' >&2
-		return 1
-	fi
-	if [ "$dry_run" -eq 1 ]; then
-		printf 'INSTALL TPM: %s\n' "$tpm_dir"
-		return 0
-	fi
-	command -v git >/dev/null 2>&1 || {
-		printf 'ERROR: git is required to install TPM.\n' >&2
-		return 1
-	}
-
-	mkdir -p "$plugin_root"
-	staging_dir=$(mktemp -d "$plugin_root/.tpm-install.XXXXXX") || return 1
-	if git clone --depth 1 https://github.com/tmux-plugins/tpm "$staging_dir/tpm"; then
-		if mv "$staging_dir/tpm" "$tpm_dir"; then
-			rmdir "$staging_dir"
-			printf 'INSTALLED TPM: %s\n' "$tpm_dir"
-			return 0
-		fi
-	fi
-	printf 'ERROR: TPM installation failed; temporary checkout retained at %s\n' "$staging_dir" >&2
-	return 1
-}
-
-# In unattended mode, detect unmanaged conflicts before creating any links.
-# This prevents a failed deployment from leaving newly created links untracked.
-if [ "$non_interactive" -eq 1 ] && [ "$backup_replace" -eq 0 ]; then
-	conflicts=0
-	while IFS="$(printf '\t')" read -r kind rel source_rel; do
-		[ -n "$kind" ] || continue
-		case "$kind" in
-			config) destination=$config_root/$rel ;;
-			home) destination=$HOME/$rel ;;
-		esac
-		[ -e "$destination" ] || [ -L "$destination" ] || continue
-		current_target=
-		if [ -L "$destination" ]; then
-			current_target=$(readlink "$destination")
-		fi
-		if [ "$current_target" = "$repo_root/$source_rel" ]; then
-			continue
-		fi
-		old_source=$(manifest_source_for "$kind" "$rel" || true)
-		if [ -n "$old_source" ] && [ "$current_target" = "$repo_root/$old_source" ]; then
-			continue
-		fi
-		printf 'CONFLICT: %s (use --backup-and-replace to back up and replace)\n' "$destination" >&2
-		conflicts=1
-	done < "$plan_tmp"
-	if [ "$conflicts" -eq 1 ]; then
-		die "unmanaged conflicts found; no files were changed"
-	fi
-fi
-
-printf 'Platform: %s\nConfig root: %s\nHome root: %s\n' "$platform" "$config_root" "$HOME"
+' "$selected_count"
+completed=0
 failed=0
-# Read the plan on a separate descriptor so confirmations still come from the terminal.
-while IFS="$(printf '\t')" read -r kind rel source_rel <&3; do
-	[ -n "$kind" ] || continue
-	apply_entry "$kind" "$rel" "$source_rel" || failed=1
-done 3< "$plan_tmp"
+blocked=0
+failed_tasks=' '
+step=0
+for task in $resolved_tasks; do
+	step=$((step + 1))
+	description=$(task_description "$task")
+	blocked_dependency=
+	for dependency in $(task_dependencies "$task"); do
+		case "$failed_tasks" in *" $dependency "*) blocked_dependency=$dependency; break ;; esac
+	done
+	parent=$(task_parent "$task" || true)
+	while [ -n "$parent" ] && [ -z "$blocked_dependency" ]; do
+		case "$failed_tasks" in *" $parent "*) blocked_dependency=$parent; break ;; esac
+		parent=$(task_parent "$parent" || true)
+	done
+	if [ -n "$blocked_dependency" ]; then
+		blocked=$((blocked + 1))
+		failed_tasks="$failed_tasks$task "
+		printf '[%s/%s] SKIP %s (blocked by %s)
 
-if [ "$dry_run" -eq 1 ]; then
-	if [ "$failed" -eq 0 ]; then
-		install_tpm || failed=1
+' "$step" "$selected_count" "$task" "$blocked_dependency"
+		continue
 	fi
-	printf 'Dry run complete. No files changed.\n'
-	exit "$failed"
-fi
+	printf '[%s/%s] %s
+' "$step" "$selected_count" "$description"
+	if task_run "$task"; then
+		completed=$((completed + 1))
+		printf '  OK  %s
 
-if [ "$failed" -eq 0 ]; then
-	install_tpm || failed=1
-fi
+' "$task"
+	else
+		failed=$((failed + 1))
+		failed_tasks="$failed_tasks$task "
+		printf '  FAIL %s
 
-if [ "$failed" -eq 0 ]; then
-	mkdir -p "$state_dir"
-	mv "$manifest_tmp" "$manifest"
-	manifest_tmp=
-	printf 'Deployment complete. Ownership manifest: %s\n' "$manifest"
-else
-	printf 'Deployment finished with conflicts. Ownership manifest was not updated.\n' >&2
-	exit 1
-fi
+' "$task" >&2
+	fi
+done
+printf 'Summary: %s completed, %s failed, %s blocked.
+' "$completed" "$failed" "$blocked"
+[ "$failed" -eq 0 ]

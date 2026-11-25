@@ -2,44 +2,33 @@
 set -eu
 
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
-source_installer=$script_dir/install.sh
+source_installer=$script_dir/deploy-config.sh
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 
 repo=$tmp/repo
 home=$tmp/home
-mkdir -p "$repo/install" "$repo/config/demo" "$repo/config/tmux" "$repo/platform/linux/config/demo" "$repo/home/.local/bin" "$home/Downloads" "$tmp/bin"
+mkdir -p "$repo/install" "$repo/config/demo" "$repo/config/tmux" "$repo/config/fish" "$repo/platform/linux/config/demo" "$repo/home/.local/bin" "$home/Downloads"
 # Match the installer, which canonicalizes its repository root with pwd -P.
 repo=$(CDPATH= cd -- "$repo" && pwd -P)
 cp "$source_installer" "$repo/install/install.sh"
 
 printf 'shared\n' > "$repo/config/demo/shared.conf"
 printf 'tmux config\n' > "$repo/config/tmux/tmux.conf"
-cat > "$tmp/bin/git" <<'GIT'
-#!/bin/sh
-[ "$1" = clone ] || exit 2
-mkdir -p "$5"
-printf '#!/bin/sh\n' > "$5/tpm"
-chmod +x "$5/tpm"
-printf 'clone\n' >> "$TMP_GIT_LOG"
-GIT
-chmod +x "$tmp/bin/git"
-export TMP_GIT_LOG=$tmp/git.log
+printf 'fish config\n' > "$repo/config/fish/config.fish"
 printf 'linux override\n' > "$repo/platform/linux/config/demo/shared.conf"
 printf 'overlay only\n' > "$repo/platform/linux/config/demo/linux.conf"
 printf 'home file\n' > "$repo/home/.local/bin/demo"
 printf 'keep me\n' > "$home/Downloads/keep.txt"
 
 run_installer() {
-	HOME=$home XDG_CONFIG_HOME=$home/config XDG_STATE_HOME=$home/state PATH=$tmp/bin:$PATH \
+	HOME=$home XDG_CONFIG_HOME=$home/config XDG_STATE_HOME=$home/state \
 		PREFIX= sh "$repo/install/install.sh" --platform linux "$@"
 }
 
 run_installer --dry-run > "$tmp/dry-run.log"
 [ ! -e "$home/config/demo/shared.conf" ]
 [ ! -e "$home/state" ]
-[ ! -e "$home/config/tmux/plugins/tpm" ]
-grep -q 'INSTALL TPM' "$tmp/dry-run.log"
 grep -q 'Dry run complete' "$tmp/dry-run.log"
 
 run_installer --non-interactive > "$tmp/first-run.log"
@@ -47,12 +36,13 @@ run_installer --non-interactive > "$tmp/first-run.log"
 [ "$(readlink "$home/config/demo/linux.conf")" = "$repo/platform/linux/config/demo/linux.conf" ]
 [ "$(readlink "$home/.local/bin/demo")" = "$repo/home/.local/bin/demo" ]
 [ "$(cat "$home/config/demo/shared.conf")" = 'linux override' ]
-[ -x "$home/config/tmux/plugins/tpm/tpm" ]
-[ "$(cat "$TMP_GIT_LOG")" = clone ]
 
 run_installer --non-interactive > "$tmp/second-run.log"
 grep -q 'OK link' "$tmp/second-run.log"
-[ "$(wc -l < "$TMP_GIT_LOG" | tr -d ' ')" -eq 1 ]
+
+run_installer --component fish --non-interactive > "$tmp/fish-only.log"
+[ -L "$home/config/fish/config.fish" ]
+grep -q 'tmux/tmux.conf' "$home/state/dotfiles/managed-links"
 
 printf 'user content\n' > "$home/config/demo/conflict.conf"
 printf 'repo content\n' > "$repo/config/demo/conflict.conf"
