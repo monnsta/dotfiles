@@ -44,7 +44,10 @@ ui_wrapped() (
 	color=$3
 	message=$4
 	width=$(ui_width)
-	available=$((width - ${#first_prefix}))
+	first_width=${#first_prefix}
+	next_width=${#next_prefix}
+	[ "$next_width" -le "$first_width" ] || first_width=$next_width
+	available=$((width - first_width))
 	[ "$available" -ge 1 ] || available=1
 	printf '%s\n' "$message" | fold -s -w "$available" | {
 		first_line=1
