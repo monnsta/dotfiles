@@ -54,7 +54,7 @@ def run_listing(width):
 		os.close(master)
 	if return_code != 0:
 		raise SystemExit("PTY task listing failed at width " + str(width))
-	lines = output.decode().replace("\\r", "").splitlines()
+	lines = output.decode().replace("\r", "").splitlines()
 	overlong = [line for line in lines if len(line) > width]
 	if overlong:
 		raise SystemExit(
