@@ -147,7 +147,10 @@ ui_task_tree_line() (
 		printf '%s\n' "$description" | fold -s -w "$available" | while IFS= read -r line; do
 			continuation_padding=$((column - ${#continuation_prefix}))
 			[ "$continuation_padding" -ge 0 ] || continuation_padding=0
-			printf '%s%*s%s%s%s\n' "$continuation_prefix" "$continuation_padding" '' "$UI_DIM" "$line" "$UI_RESET"
+			if [ -n "$continuation_prefix" ]; then
+				printf '%s%s%s' "$UI_DIM$UI_CYAN" "$continuation_prefix" "$UI_RESET"
+			fi
+			printf '%*s%s%s%s\n' "$continuation_padding" '' "$UI_DIM" "$line" "$UI_RESET"
 		done
 		exit 0
 	fi
@@ -161,8 +164,11 @@ ui_task_tree_line() (
 	printf '  %s%s%s\n' "$UI_DIM" "$first_line" "$UI_RESET"
 	printf '%s\n' "$lines" | sed -n '2,$p' | while IFS= read -r line; do
 		continuation_padding=$((column - ${#continuation_prefix}))
-			[ "$continuation_padding" -ge 0 ] || continuation_padding=0
-			printf '%s%*s%s%s%s\n' "$continuation_prefix" "$continuation_padding" '' "$UI_DIM" "$line" "$UI_RESET"
+		[ "$continuation_padding" -ge 0 ] || continuation_padding=0
+		if [ -n "$continuation_prefix" ]; then
+			printf '%s%s%s' "$UI_DIM$UI_CYAN" "$continuation_prefix" "$UI_RESET"
+		fi
+		printf '%*s%s%s%s\n' "$continuation_padding" '' "$UI_DIM" "$line" "$UI_RESET"
 	done
 )
 
