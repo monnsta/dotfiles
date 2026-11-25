@@ -205,7 +205,9 @@ task_depth() {
 	candidate=$1
 	parent=$(task_parent "$candidate" || true)
 	while [ -n "$parent" ]; do
-		depth=$((depth + 1))
+		case "$resolved_tasks" in
+			*" $parent "*) depth=$((depth + 1)) ;;
+		esac
 		parent=$(task_parent "$parent" || true)
 	done
 	printf '%s' "$depth"
@@ -227,12 +229,7 @@ while [ "$#" -gt 0 ]; do
 	next_task=${1:-}
 	step=$((step + 1))
 	description=$(task_description "$task")
-	depth=0
-	parent=$(task_parent "$task" || true)
-	while [ -n "$parent" ]; do
-		depth=$((depth + 1))
-		parent=$(task_parent "$parent" || true)
-	done
+	depth=$(task_depth "$task")
 	blocked_dependency=
 	for dependency in $(task_dependencies "$task"); do
 		case "$failed_tasks" in *" $dependency "*) blocked_dependency=$dependency; break ;; esac
