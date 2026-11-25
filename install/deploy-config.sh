@@ -18,11 +18,13 @@ EOF
 }
 
 die() {
-	printf 'dotfiles: %s\n' "$*" >&2
+	ui_error "$*"
 	exit 1
 }
 
 repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
+. "$repo_root/install/ui.sh"
+ui_init
 platform=
 dry_run=0
 backup_replace=0
@@ -196,7 +198,7 @@ apply_entry() {
 	fi
 
 	[ -f "$source" ] || {
-		printf 'SKIP missing source: %s\n' "$source_rel"
+		ui_warning "Skipped missing source: $source_rel"
 		return 0
 	}
 
@@ -204,16 +206,17 @@ apply_entry() {
 		current_target=$(readlink "$destination")
 		if [ "$current_target" = "$link_source" ]; then
 			printf '%s\t%s\t%s\n' "$kind" "$rel" "$source_rel" >> "$manifest_tmp"
-			printf 'OK link: %s\n' "$destination"
+			ui_success "Already linked: $destination"
 			return 0
 		fi
 		old_source=$(manifest_source_for "$kind" "$rel" || true)
 		if [ -n "$old_source" ] && [ "$current_target" = "$repo_root/$old_source" ]; then
 			if [ "$dry_run" -eq 1 ]; then
-				printf 'UPDATE link: %s -> %s\n' "$destination" "$link_source"
+				ui_info "Update link: $destination"
+				ui_detail "Target: $link_source"
 			else
 				ln -sfn "$link_source" "$destination"
-				printf 'UPDATE link: %s -> %s\n' "$destination" "$link_source"
+				ui_success "Updated link: $destination"
 			fi
 			printf '%s\t%s\t%s\n' "$kind" "$rel" "$source_rel" >> "$manifest_tmp"
 			return 0
@@ -224,20 +227,23 @@ apply_entry() {
 		if [ "$backup_replace" -eq 1 ]; then
 			replace=1
 		elif [ "$non_interactive" -eq 1 ] || [ ! -t 0 ]; then
-			printf 'CONFLICT: %s (use --backup-and-replace to back up and replace)\n' "$destination" >&2
+			ui_error "Conflict: $destination"
+			ui_detail 'Use --backup-and-replace to back up and replace it.'
 			return 1
 		else
-			printf 'Conflict at %s. Back up and replace? [y/N] ' "$destination" >&2
+			printf '%sConflict:%s %s\n' "$UI_YELLOW" "$UI_RESET" "$destination" >&2
+			printf '  Back up and replace? [y/N] ' >&2
 			IFS= read -r answer || answer=
 			case "$answer" in
 				y|Y|yes|YES) replace=1 ;;
-				*) printf 'SKIP conflict: %s\n' "$destination"; return 0 ;;
+				*) ui_warning "Kept existing file: $destination"; return 0 ;;
 			esac
 		fi
 		if [ "$replace" -eq 1 ]; then
 			backup=$backup_dir/$kind/$rel
 			if [ "$dry_run" -eq 1 ]; then
-				printf 'BACKUP: %s -> %s\n' "$destination" "$backup"
+				ui_info "Back up: $destination"
+				ui_detail "Saved to: $backup"
 			else
 				mkdir -p "$(dirname "$backup")"
 				mkdir -p "$(dirname "$destination")"
@@ -246,7 +252,8 @@ apply_entry() {
 		fi
 	else
 		if [ "$dry_run" -eq 1 ]; then
-			printf 'LINK: %s -> %s\n' "$destination" "$link_source"
+			ui_info "Create link: $destination"
+			ui_detail "Target: $link_source"
 		else
 			mkdir -p "$(dirname "$destination")"
 		fi
@@ -291,7 +298,8 @@ if [ "$non_interactive" -eq 1 ] && [ "$backup_replace" -eq 0 ]; then
 		if [ -n "$old_source" ] && [ "$current_target" = "$repo_root/$old_source" ]; then
 			continue
 		fi
-		printf 'CONFLICT: %s (use --backup-and-replace to back up and replace)\n' "$destination" >&2
+		ui_error "Conflict: $destination"
+		ui_detail 'Use --backup-and-replace to back up and replace it.'
 		conflicts=1
 	done < "$plan_tmp"
 	if [ "$conflicts" -eq 1 ]; then
@@ -299,7 +307,10 @@ if [ "$non_interactive" -eq 1 ] && [ "$backup_replace" -eq 0 ]; then
 	fi
 fi
 
-printf 'Platform: %s\nConfig root: %s\nHome root: %s\n' "$platform" "$config_root" "$HOME"
+ui_section 'Configuration deployment'
+ui_info "Platform: $platform"
+ui_detail "Config root: $config_root"
+ui_detail "Home root: $HOME"
 failed=0
 # Read the plan on a separate descriptor so confirmations still come from the terminal.
 while IFS="$(printf '\t')" read -r kind rel source_rel <&3; do
@@ -308,7 +319,7 @@ while IFS="$(printf '\t')" read -r kind rel source_rel <&3; do
 done 3< "$plan_tmp"
 
 if [ "$dry_run" -eq 1 ]; then
-	printf 'Dry run complete. No files changed.\n'
+	ui_success 'Dry run complete. No files changed.'
 	exit "$failed"
 fi
 
@@ -317,8 +328,9 @@ if [ "$failed" -eq 0 ]; then
 	mkdir -p "$state_dir"
 	mv "$manifest_tmp" "$manifest"
 	manifest_tmp=
-	printf 'Deployment complete. Ownership manifest: %s\n' "$manifest"
+	ui_success 'Configuration deployment complete.'
+	ui_detail "Ownership manifest: $manifest"
 else
-	printf 'Deployment finished with conflicts. Ownership manifest was not updated.\n' >&2
+	ui_error 'Deployment finished with conflicts. Ownership manifest was not updated.'
 	exit 1
 fi
