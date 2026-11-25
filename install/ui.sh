@@ -38,7 +38,7 @@ ui_width() {
 	printf '%s\n' "$width"
 }
 
-ui_wrapped() {
+ui_wrapped() (
 	first_prefix=$1
 	next_prefix=$2
 	color=$3
@@ -58,7 +58,7 @@ ui_wrapped() {
 			printf '%s%s%s%s\n' "$color" "$prefix" "$line" "$UI_RESET"
 		done
 	}
-}
+)
 
 ui_banner() {
 	printf '\n%s%s  DOTFILES SETUP%s\n' "$UI_BOLD" "$UI_CYAN" "$UI_RESET"
