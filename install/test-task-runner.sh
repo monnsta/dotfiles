@@ -9,6 +9,27 @@ export XDG_CONFIG_HOME=$tmp/config
 export XDG_STATE_HOME=$tmp/state
 mkdir -p "$HOME"
 sh "$runner" --list > "$tmp/task-list"
+COLUMNS=32 sh "$runner" --list > "$tmp/narrow-task-list"
+if awk 'length($0) > 32 { exit 1 }' "$tmp/narrow-task-list"; then :; else
+	printf 'Task tree output exceeded the configured terminal width.\\n' >&2
+	cat "$tmp/narrow-task-list" >&2
+	exit 1
+fi
+COLUMNS=32 sh -c '. "$1"; ui_init; ui_success "This status message is intentionally long enough to wrap onto multiple lines without crossing the terminal edge or losing its indentation."', sh "$script_dir/ui.sh" > "$tmp/narrow-status"
+if awk 'length($0) > 32 { exit 1 }' "$tmp/narrow-status"; then :; else
+	printf 'Wrapped status output exceeded the configured terminal width.\\n' >&2
+	cat "$tmp/narrow-status" >&2
+	exit 1
+fi
+if ! sed -n '2p' "$tmp/narrow-status" | grep -q '^       '; then
+	printf 'Wrapped status continuation did not align beneath its message.\\n' >&2
+	cat "$tmp/narrow-status" >&2
+	exit 1
+fi
+sh "$runner" --help > "$tmp/help"
+grep -q 'How task selection works' "$tmp/help"
+grep -q 'Common workflows' "$tmp/help"
+grep -q 'NO_COLOR=1' "$tmp/help"
 if grep -q "$(printf '\033')" "$tmp/task-list"; then
 	printf 'Non-interactive task listing unexpectedly contains ANSI colors.\n' >&2
 	exit 1
