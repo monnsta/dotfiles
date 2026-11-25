@@ -84,8 +84,8 @@ if max(map(len, narrow)) != 32 or max(map(len, wide)) != 52:
 	raise SystemExit("Task listing did not adapt to the live PTY width")
 if not any(re.match(r"^│\s+environment$", line) for line in wide):
 	raise SystemExit("Wrapped environment description lost its continuing tree guide: " + repr(wide))
-if any(re.match(r"^│\s+configurations$", line) for line in wide):
-	raise SystemExit("Final root description should not continue the root tree guide")
+if not any(re.match(r"^│\s+configurations$", line) for line in wide):
+	raise SystemExit("Wrapped config description lost its continuing tree guide")
 if "\x1b[2m\x1b[36m│\x1b[0m" not in colored_raw:
 	raise SystemExit("Wrapped tree guides should use the same dim cyan styling as tree branches")
 PY
