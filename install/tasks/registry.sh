@@ -82,17 +82,20 @@ print_task_tree() (
 	ui_task_tree_line "$prefix" "$branch" "$task"
 	children=$(task_children "$task")
 	[ -n "$children" ] || exit 0
+	case "$branch" in
+		'└── ') children_prefix="$prefix    " ;;
+		'├── ') children_prefix="$prefix│   " ;;
+		*) children_prefix=$prefix ;;
+	esac
 	count=$(printf '%s\n' "$children" | wc -w | tr -d ' ')
 	index=0
 	for child in $children; do
 		index=$((index + 1))
 		if [ "$index" -eq "$count" ]; then
 			child_branch='└── '
-			next_prefix="$prefix    "
 		else
 			child_branch='├── '
-			next_prefix="$prefix│   "
 		fi
-		print_task_tree "$child" "$next_prefix" "$child_branch"
+		print_task_tree "$child" "$children_prefix" "$child_branch"
 	done
 )
