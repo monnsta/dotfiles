@@ -160,8 +160,8 @@ try:
 		no_color_output.extend(chunk)
 finally:
 	os.close(master)
-if process.wait(timeout=5) != 0 or b"\\x1b[" in no_color_output:
-	sys.stderr.write("NO_COLOR did not disable terminal colors.\\n")
+if process.wait(timeout=5) != 0 or b"\x1b[" in no_color_output:
+	sys.stderr.write("NO_COLOR did not disable terminal colors.\n")
 	sys.stderr.buffer.write(no_color_output)
 	sys.exit(1)
 
