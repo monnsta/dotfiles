@@ -142,7 +142,7 @@ grep -q 'Selected 3 task actions' "$tmp/task-fish"
 grep -q 'Deploy Fish configuration' "$tmp/task-fish"
 grep -q '╭─ \[1/3\]' "$tmp/task-fish"
 grep -q '╰─ \[ok\] config.fish' "$tmp/task-fish"
-if grep -q '+-- \\\\--' "$tmp/task-fish"; then
+if grep -q '+--' "$tmp/task-fish" || grep -Fq '\\--' "$tmp/task-fish"; then
 	printf 'Task progress still uses the old ASCII connectors.\n' >&2
 	exit 1
 fi
