@@ -127,6 +127,38 @@ ui_help_option() (
 	done
 	printf '\n'
 )
+
+ui_task_tree_line() (
+	tree_prefix=$1
+	branch=$2
+	task=$3
+	description=$(task_description "$task")
+	width=$(ui_width)
+	connector_width=${#branch}
+	id_width=20
+	column=$((@#tree_prefix + connector_width + id_width + 2))
+	if [ "$width" -lt 52 ]; then
+		printf '%s%s%s%s%s%s\\n' "$UI_DIM$UI_CYAN" "$tree_prefix" "$branch" "$UI_RESET" "$UI_BOLD$UI_CYAN" "$task$UI_RESET"
+		available=$((width - ${#tree_prefix} - connector_width + 2))
+		[ "$available" -ge 1 ] || available=1
+		printf '%s\\n' "$description" | fold -s -w "$available" | while IFS= read -r line; do
+			printf '%*s%s%s%s\\n' "$column" '' "$UI_DIM" "$line" "$UI_RESET"
+		done
+		exit 0
+	fi
+	padding=$((id_width - ${#task}))
+	[ "$padding" -ge 1 ] || padding=1
+	available=$((width - column))
+	[ "$available" -ge 1 ] || available=1
+	printf '%s%s%s%s%s%s%*s' "$UI_DIM$UI_CYAN" "$tree_prefix" "$branch" "$UI_RESET" "$UI_BOLD$UI_CYAN" "$task$UI_RESET" "$padding" ''
+	lines=$(printf '%s\\n' "$description" | fold -s -w "$available")
+	first_line=$(printf '%s\\n' "$lines" | sed -n '1p')
+	printf '  %s%s%s\\n' "$UI_DIM" "$first_line" "$UI_RESET"
+	printf '%s\\n' "$lines" | sed -n '2,$p' | while IFS= read -r line; do
+		printf '%*s%s%s%s\\n' "$column" '' "$UI_DIM" "$line" "$UI_RESET"
+	done
+)
+
 ui_info() {
 	ui_wrapped '  [i] ' '      ' "$UI_CYAN" "$*"
 }
