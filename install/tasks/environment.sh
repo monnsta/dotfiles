@@ -105,20 +105,24 @@ task_environment_install_fish() {
 }
 
 task_environment_install_tmux() {
-	packages=
-	if ! command -v tmux >/dev/null 2>&1; then
-		packages='tmux'
-	fi
+	need_tmux=0
+	need_proot=0
+	command -v tmux >/dev/null 2>&1 || need_tmux=1
 	if [ "$platform" = termux ] && ! command -v termux-chroot >/dev/null 2>&1; then
-		packages="$packages proot"
+		need_proot=1
 	fi
-	if [ -z "$packages" ]; then
+	if [ "$need_tmux" -eq 0 ] && [ "$need_proot" -eq 0 ]; then
 		printf '  OK tmux and Termux shell integration are already available.\n'
 		return 0
 	fi
-	install_packages $packages
+	if [ "$platform" = termux ] && [ "$need_tmux" -eq 1 ] && [ "$need_proot" -eq 1 ]; then
+		install_packages tmux proot
+	elif [ "$need_tmux" -eq 1 ]; then
+		install_packages tmux
+	else
+		install_packages proot
+	fi
 }
-
 task_environment_set_shell() {
 	fish_path=$(command -v fish || true)
 	if [ -z "$fish_path" ] && [ "$dry_run" -eq 0 ]; then
