@@ -23,6 +23,11 @@ jobs:
       - name: Check shell syntax
         run: |
           sh -n install/install.sh
+          sh -n install/deploy-config.sh
+          sh -n install/tasks/registry.sh
           sh -n install/test-installer.sh
+          sh -n install/test-task-runner.sh
       - name: Test installer safety and overlay behavior
-        run: sh install/test-installer.sh
+        run: |
+          sh install/test-installer.sh
+          sh install/test-task-runner.sh
