@@ -77,8 +77,47 @@ ui_banner() {
 }
 
 ui_section() {
+	printf '\n'
 	ui_wrapped '' '' "$UI_BOLD$UI_BLUE" "▸ $1"
 }
+
+ui_help_option() (
+	option=$1
+	description=$2
+	kind=$3
+	flag=$option
+	placeholder=
+	case "$option" in
+		*' ['*']')
+			flag=${option%% \[*}
+			placeholder=${option#"$flag "}
+			;;
+	esac
+	option_width=26
+	padding=$((option_width - ${#option}))
+	[ "$padding" -ge 1 ] || padding=1
+	case "$kind" in
+		alias) flag_color=$UI_MAGENTA ;;
+		*) flag_color=$UI_CYAN ;;
+	esac
+	width=$(ui_width)
+	first_prefix='    '
+	next_prefix='                              '
+	available=$((width - ${#next_prefix}))
+	[ "$available" -ge 1 ] || available=1
+	if [ -n "$placeholder" ]; then
+		left="$flag_color$flag$UI_RESET $UI_YELLOW$placeholder$UI_RESET"
+	else
+		left="$flag_color$flag$UI_RESET"
+	fi
+	printf '%s%s' "$first_prefix" "$left"
+	printf '%*s' "$padding" ''
+	printf '%s' "$description"
+	printf '\n'
+	case "$description" in
+		'') ;;
+	esac
+)
 
 ui_info() {
 	ui_wrapped '  [i] ' '      ' "$UI_CYAN" "$*"
