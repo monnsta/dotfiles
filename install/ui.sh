@@ -10,6 +10,7 @@ ui_init() {
 	UI_YELLOW=
 	UI_RED=
 	UI_MAGENTA=
+	UI_WHITE=
 	if [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ "${TERM:-dumb}" != dumb ]; then
 		UI_RESET=$(printf '\033[0m')
 		UI_BOLD=$(printf '\033[1m')
@@ -20,6 +21,7 @@ ui_init() {
 		UI_YELLOW=$(printf '\033[33m')
 		UI_RED=$(printf '\033[31m')
 		UI_MAGENTA=$(printf '\033[35m')
+		UI_WHITE=$(printf '\033[97m')
 	fi
 }
 
@@ -203,7 +205,7 @@ ui_log() (
 		first_line=1
 		while IFS= read -r line || [ -n "$line" ]; do
 			if [ "$first_line" -eq 1 ]; then
-				printf '%s%s[%s%s%s]%s %s\n' "$guide" "$UI_DIM" "$level_color" "$level" "$UI_DIM" "$UI_RESET" "$line"
+				printf '%s%s%s%s[%s%s%s]%s %s\n' "$UI_CYAN" "$guide" "$UI_RESET" "$UI_WHITE$UI_BOLD" "$level_color" "$level" "$UI_WHITE$UI_BOLD" "$UI_RESET" "$line"
 				first_line=0
 			else
 				printf '%s    %s\n' "$guide" "$line"
@@ -259,7 +261,7 @@ ui_task_status() (
 		first_line=1
 		while IFS= read -r line || [ -n "$line" ]; do
 			if [ "$first_line" -eq 1 ]; then
-				printf '%s%s[%s%s%s]%s %s\n' "$guide" "$UI_DIM" "$status_color" "$label" "$UI_DIM" "$UI_RESET" "$line"
+				printf '%s%s%s%s[%s%s%s]%s %s\n' "$UI_CYAN" "$guide" "$UI_RESET" "$UI_WHITE$UI_BOLD" "$status_color" "$label" "$UI_WHITE$UI_BOLD" "$UI_RESET" "$line"
 				first_line=0
 			else
 				printf '%s%*s%s\n' "$guide" "$((${#label} + 4))" '' "$line"
@@ -281,14 +283,8 @@ ui_task_blocked() {
 }
 
 ui_summary() {
-	printf '\n%s%s╭─ Setup summary%s\n' "$UI_BOLD" "$UI_CYAN" "$UI_RESET"
-	ui_wrapped '  ' '  ' "$UI_GREEN" "$1 completed"
-	ui_wrapped '  ' '  ' "$UI_RED" "$2 failed"
-	ui_wrapped '  ' '  ' "$UI_YELLOW" "$3 blocked"
-	if [ "$2" -eq 0 ]; then
-		ui_wrapped '' '' "$UI_GREEN$UI_BOLD" '╰─ All selected tasks finished successfully'
-	else
-		ui_wrapped '' '' "$UI_RED$UI_BOLD" '╰─ Setup finished with errors'
-	fi
 	printf '\n'
+	printf '%s[%scompleted %s%s]%s  ' "$UI_WHITE$UI_BOLD" "$UI_GREEN" "$1" "$UI_WHITE$UI_BOLD" "$UI_RESET"
+	printf '%s[%sfailed %s%s]%s  ' "$UI_WHITE$UI_BOLD" "$UI_RED" "$2" "$UI_WHITE$UI_BOLD" "$UI_RESET"
+	printf '%s[%sblocked %s%s]%s\n' "$UI_WHITE$UI_BOLD" "$UI_YELLOW" "$3" "$UI_WHITE$UI_BOLD" "$UI_RESET"
 }
