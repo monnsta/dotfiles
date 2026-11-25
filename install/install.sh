@@ -66,7 +66,11 @@ ui_workflow() {
 usage() {
 	ui_banner 'Command-line reference'
 	ui_section 'Usage'
-	printf '  %ssh install/install.sh%s %s[OPTIONS]%s\n' "$UI_BLUE" "$UI_RESET" "$UI_YELLOW" "$UI_RESET"
+	if [ "$(ui_width)" -lt 36 ]; then
+		printf '  %ssh install/install.sh%s\n    %s[OPTIONS]%s\n' "$UI_BLUE" "$UI_RESET" "$UI_YELLOW" "$UI_RESET"
+	else
+		printf '  %ssh install/install.sh%s %s[OPTIONS]%s\n' "$UI_BLUE" "$UI_RESET" "$UI_YELLOW" "$UI_RESET"
+	fi
 	ui_wrapped '  ' '  ' "$UI_DIM" 'Runs every root task by default. Selecting a task includes its descendants.'
 	ui_section 'Task selection'
 	usage_option '--list' 'Show the recursive task tree'
