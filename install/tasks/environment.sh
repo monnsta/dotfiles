@@ -37,7 +37,7 @@ run_privileged() {
 	elif command -v sudo >/dev/null 2>&1; then
 		sudo "$@"
 	else
-		printf 'dotfiles: package installation requires root or sudo.\n' >&2
+		ui_error 'Package installation requires root or sudo.'
 		return 1
 	fi
 }
@@ -47,14 +47,13 @@ install_packages() {
 		return 0
 	fi
 	if [ "$dry_run" -eq 1 ]; then
-		printf '  DRY-RUN install packages:'
-		printf ' %s' "$@"
-		printf '\n'
+		ui_info 'Would install packages:'
+		for package do ui_detail "$package"; done
 		return 0
 	fi
 
 	manager=$(detect_package_manager) || {
-		printf 'dotfiles: no supported package manager found.\n' >&2
+		ui_error 'No supported package manager found.'
 		return 1
 	}
 
@@ -74,29 +73,31 @@ install_packages() {
 
 task_environment_preflight() {
 	[ -n "${HOME:-}" ] || {
-		printf 'dotfiles: HOME is not set.\n' >&2
+		ui_error 'HOME is not set.'
 		return 1
 	}
 	[ -d "$repo_root" ] || {
-		printf 'dotfiles: repository root is unavailable: %s\n' "$repo_root" >&2
+		ui_error "Repository root is unavailable: $repo_root"
 		return 1
 	}
 	command -v git >/dev/null 2>&1 || {
-		printf 'dotfiles: Git is required. Install Git and clone this repository first.\n' >&2
+		ui_error 'Git is required. Install Git and clone this repository first.'
 		return 1
 	}
 	platform=$(detect_platform) || {
-		printf 'dotfiles: unsupported operating system: %s\n' "$(uname -s)" >&2
+		ui_error "Unsupported operating system: $(uname -s)"
 		return 1
 	}
 	manager=$(detect_package_manager || true)
 	[ -n "$manager" ] || manager='not detected'
-	printf '  Platform: %s\n  Package manager: %s\n  Repository: %s\n' "$platform" "$manager" "$repo_root"
+	ui_info "Platform: $platform"
+	ui_info "Package manager: $manager"
+	ui_detail "Repository: $repo_root"
 }
 
 task_environment_install_fish() {
 	if command -v fish >/dev/null 2>&1; then
-		printf '  OK Fish is already installed: %s\n' "$(command -v fish)"
+		ui_success "Fish is already installed: $(command -v fish)"
 		return 0
 	fi
 	install_packages fish
@@ -110,7 +111,7 @@ task_environment_install_tmux() {
 		need_proot=1
 	fi
 	if [ "$need_tmux" -eq 0 ] && [ "$need_proot" -eq 0 ]; then
-		printf '  OK tmux and Termux shell integration are already available.\n'
+		ui_success 'tmux and Termux shell integration are already available.'
 		return 0
 	fi
 	if [ "$platform" = termux ] && [ "$need_tmux" -eq 1 ] && [ "$need_proot" -eq 1 ]; then
@@ -124,11 +125,11 @@ task_environment_install_tmux() {
 task_environment_set_shell() {
 	fish_path=$(command -v fish || true)
 	if [ -z "$fish_path" ] && [ "$dry_run" -eq 0 ]; then
-		printf 'dotfiles: Fish is not installed; run environment.install-fish first.\n' >&2
+		ui_error 'Fish is not installed; run environment.install-fish first.'
 		return 1
 	fi
 	if [ "$dry_run" -eq 1 ]; then
-		printf '  DRY-RUN set the login shell to Fish.\n'
+		ui_info 'Dry run: set the login shell to Fish.'
 		return 0
 	fi
 
@@ -136,11 +137,11 @@ task_environment_set_shell() {
 		current_shell=
 		[ ! -L "$HOME/.termux/shell" ] || current_shell=$(readlink "$HOME/.termux/shell")
 		if [ "$current_shell" = "$fish_path" ]; then
-			printf '  OK Fish is already the Termux login shell.\n'
+			ui_success 'Fish is already the Termux login shell.'
 			return 0
 		fi
 		command -v chsh >/dev/null 2>&1 || {
-			printf 'dotfiles: Termux chsh is unavailable; install termux-tools.\n' >&2
+			ui_error 'Termux chsh is unavailable; install termux-tools.'
 			return 1
 		}
 		chsh -s fish
@@ -150,18 +151,18 @@ task_environment_set_shell() {
 			current_shell=$(getent passwd "$(id -un)" | cut -d: -f7)
 		fi
 		if [ "$current_shell" = "$fish_path" ]; then
-			printf '  OK Fish is already the login shell.\n'
+			ui_success 'Fish is already the login shell.'
 			return 0
 		fi
 		command -v chsh >/dev/null 2>&1 || {
-			printf 'dotfiles: chsh is unavailable. Set your login shell to %s manually.\n' "$fish_path" >&2
+			ui_error "chsh is unavailable. Set your login shell to $fish_path manually."
 			return 1
 		}
 		if [ "$non_interactive" -eq 1 ]; then
-			printf 'dotfiles: changing the login shell may require authentication. Run: chsh -s %s\n' "$fish_path" >&2
+			ui_warning "Changing the login shell may require authentication. Run: chsh -s $fish_path"
 			return 1
 		fi
 		chsh -s "$fish_path"
 	fi
-	printf '  Login shell set to Fish. Restart the terminal session to use it.\n'
+	ui_success 'Login shell set to Fish. Restart the terminal session to use it.'
 }
