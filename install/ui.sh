@@ -194,20 +194,19 @@ ui_error() {
 }
 
 ui_task_start() {
-	printf '\n'
-	ui_wrapped '  +-- ' '      ' "$UI_BOLD$UI_MAGENTA" "[$1/$2] $3"
+	ui_wrapped '  ╭─ ' '  │  ' "$UI_BOLD$UI_MAGENTA" "[$1/$2] $3"
 }
 
 ui_task_success() {
-	ui_wrapped '  \-- [ok] ' '           ' "$UI_GREEN$UI_BOLD" "$1"
+	ui_wrapped '  ╰─ [ok] ' '       ' "$UI_GREEN$UI_BOLD" "$1"
 }
 
 ui_task_failure() {
-	ui_wrapped '  \-- [x] ' '          ' "$UI_RED$UI_BOLD" "$1" >&2
+	ui_wrapped '  ╰─ [x] ' '      ' "$UI_RED$UI_BOLD" "$1" >&2
 }
 
 ui_task_blocked() {
-	ui_wrapped '  \-- [skip] ' '             ' "$UI_YELLOW$UI_BOLD" "$1"
+	ui_wrapped '  ╰─ [skip] ' '           ' "$UI_YELLOW$UI_BOLD" "$1"
 }
 
 ui_summary() {
