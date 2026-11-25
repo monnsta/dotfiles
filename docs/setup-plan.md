@@ -80,7 +80,7 @@ The core rules are:
 ### tmux
 
 - Primary config: `~/.config/tmux/tmux.conf`.
-- TPM plugins: `~/.config/tmux/plugins/`.
+- TPM and its plugins: `~/.config/tmux/plugins/`. The installer bootstraps TPM from its official Git repository when deploying the tmux config.
 - Keep `tmux-yank`; do not deploy the unused Catppuccin checkouts.
 - The shared config conditionally sources `platform.conf` from the same config directory. Termux supplies its Fish path and clipboard commands; Linux can supply its own platform behavior.
 - Preserve existing window, pane, status bar, and navigation preferences.
@@ -162,7 +162,7 @@ The following stages are not implemented yet: package installation and package-m
 | --- | --- |
 | Repository bootstrap | Complete; repository structure and base documentation merged |
 | Fish inventory and portability split | Audited; configuration import pending |
-| tmux config and plugin inventory | Imported in PR; live deployment and plugin path migration pending |
+| tmux config and plugin inventory | Imported in PR; TPM bootstrap added; live deployment and plugin installation test pending |
 | Installer | Merged; shell syntax and fixture tests passed on Termux; live deployment and generic Linux validation pending |
 | Browsh config | Existing config reviewed; not yet tracked; HTTP bind address review remains pending |
 | Concord config | Reviewed; final secret check before tracking |
