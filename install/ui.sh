@@ -172,40 +172,86 @@ ui_task_tree_line() (
 	done
 )
 
+ui_task_guide() {
+	depth=$1
+	guide=
+	while [ "$depth" -gt 0 ]; do
+		guide="\${guide}│  "
+		depth=$((depth - 1))
+	done
+	printf '%s' "$guide"
+}
+
+ui_log() (
+	level=$1
+	message=$2
+	case "$level" in
+		i) level_color=$UI_CYAN ;;
+		e) level_color=$UI_RED ;;
+		s) level_color=$UI_GREEN ;;
+		*) level_color=$UI_RESET ;;
+	esac
+	guide=\${UI_TASK_GUIDE:-}
+	if [ -n "$guide" ]; then
+		guide="\${guide}│  "
+	fi
+	width=$(ui_width)
+	visible_prefix=$(("\${#guide}" + 4))
+	available=$((width - visible_prefix))
+	[ "$available" -ge 1 ] || available=1
+	printf '%s\n' "$message" | fold -s -w "$available" | {
+		first_line=1
+		while IFS= read -r line || [ -n "$line" ]; do
+			if [ "$first_line" -eq 1 ]; then
+				printf '%s%s[%s%s%s]%s %s\n' "$guide" "$UI_DIM" "$level_color" "$level" "$UI_DIM" "$UI_RESET" "$line"
+				first_line=0
+			else
+				printf '%s    %s\n' "$guide" "$line"
+			fi
+		done
+	}
+)
+
 ui_info() {
-	ui_wrapped '  [i] ' '      ' "$UI_CYAN" "$*"
+	ui_log i "$*"
 }
 
 ui_detail() {
-	ui_wrapped '    ' '    ' "$UI_DIM" "$*"
+	guide=\${UI_TASK_GUIDE:-}
+	if [ -n "$guide" ]; then
+		guide="\${guide}│  "
+	fi
+	ui_wrapped "$guide    " "$guide    " "$UI_DIM" "$*"
 }
 
 ui_success() {
-	ui_wrapped '  [ok] ' '       ' "$UI_GREEN" "$*"
+	ui_log s "$*"
 }
 
 ui_warning() {
-	ui_wrapped '  [!] ' '      ' "$UI_YELLOW" "$*" >&2
+	ui_log e "$*" >&2
 }
 
 ui_error() {
-	ui_wrapped '  [x] ' '      ' "$UI_RED" "$*" >&2
+	ui_log e "$*" >&2
 }
 
 ui_task_start() {
-	ui_wrapped '  ╭─ ' '  │  ' "$UI_BOLD$UI_MAGENTA" "[$1/$2] $3"
+	UI_TASK_GUIDE=$(ui_task_guide "$4")
+	export UI_TASK_GUIDE
+	ui_wrapped "$UI_TASK_GUIDE[$1/$2] " "$UI_TASK_GUIDE    " "$UI_BOLD$UI_CYAN" "$3"
 }
 
-ui_task_success() {
-	ui_wrapped '  ╰─ [ok] ' '       ' "$UI_GREEN$UI_BOLD" "$1"
+ui_task_complete() {
+	ui_wrapped "$UI_TASK_GUIDE[$UI_GREEN complete$UI_RESET] " "$UI_TASK_GUIDE    " "$UI_RESET" "$1"
 }
 
-ui_task_failure() {
-	ui_wrapped '  ╰─ [x] ' '      ' "$UI_RED$UI_BOLD" "$1" >&2
+ui_task_failed() {
+	ui_wrapped "$UI_TASK_GUIDE[$UI_RED failed$UI_RESET] " "$UI_TASK_GUIDE    " "$UI_RESET" "$1" >&2
 }
 
 ui_task_blocked() {
-	ui_wrapped '  ╰─ [skip] ' '           ' "$UI_YELLOW$UI_BOLD" "$1"
+	ui_wrapped "$UI_TASK_GUIDE[$UI_YELLOW blocked$UI_RESET] " "$UI_TASK_GUIDE    " "$UI_RESET" "$1"
 }
 
 ui_summary() {
