@@ -144,7 +144,7 @@ grep -q 'Deploy Fish configuration' "$tmp/task-fish"
 grep -q '\[1/3\] Check prerequisites' "$tmp/task-fish"
 grep -q '\[complete\] config.fish' "$tmp/task-fish"
 grep -Fq '[completed 3]  [failed 0]  [blocked 0]' "$tmp/task-fish"
-grep -q '│  │  \[i\]' "$tmp/task-fish"
+grep -q '│  \[i\]' "$tmp/task-fish"
 if grep -q '╭─ \[' "$tmp/task-fish" || grep -q '╰─ \[ok\]' "$tmp/task-fish"; then
 	printf 'Task progress still uses the old box-style connectors.\n' >&2
 	exit 1
