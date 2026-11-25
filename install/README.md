@@ -2,6 +2,8 @@
 
 The setup CLI is built around one recursive task tree. Every node is an executable task and can contain nested tasks. Running a task runs its own action followed by its descendants. Dependencies are resolved automatically before the task that needs them.
 
+The installer uses a compact terminal interface with colored task states, nested task-tree output, clear deployment messages, and a final summary. It uses built-in shell and ANSI terminal sequences, so no presentation package is required. Color is enabled only for interactive terminals and can be disabled with `NO_COLOR=1`.
+
 List the task tree:
 
 ```sh
