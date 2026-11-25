@@ -133,11 +133,7 @@ if [ "$list_only" -eq 1 ]; then
 	root_count=$(task_roots | wc -w | tr -d ' ')
 	for root in $(task_roots); do
 		[ "$root_index" -eq 0 ] || printf '\n'
-		if [ "$((root_index + 1))" -lt "$root_count" ]; then
-			continuation_prefix='│'
-		else
-			continuation_prefix=' '
-		fi
+		continuation_prefix='│'
 		print_task_tree "$root" '' '' "$continuation_prefix"
 		root_index=$((root_index + 1))
 	done
