@@ -140,10 +140,11 @@ grep -q '    ├── config.tmux.tpm' "$tmp/task-list"
 sh "$runner" --task config.fish --dry-run > "$tmp/task-fish"
 grep -q 'Selected 3 task actions' "$tmp/task-fish"
 grep -q 'Deploy Fish configuration' "$tmp/task-fish"
-grep -q '╭─ \[1/3\]' "$tmp/task-fish"
-grep -q '╰─ \[ok\] config.fish' "$tmp/task-fish"
-if grep -q '+--' "$tmp/task-fish" || grep -Fq '\--' "$tmp/task-fish"; then
-	printf 'Task progress still uses the old ASCII connectors.\n' >&2
+grep -q '\[1/3\] Check prerequisites' "$tmp/task-fish"
+grep -q '\[complete\] config.fish' "$tmp/task-fish"
+grep -q '│  │  \[i\]' "$tmp/task-fish"
+if grep -q '╭─' "$tmp/task-fish" || grep -q '╰─ \[ok\]' "$tmp/task-fish"; then
+	printf 'Task progress still uses the old box-style connectors.\n' >&2
 	exit 1
 fi
 if grep -q 'Set up tmux' "$tmp/task-fish"; then
