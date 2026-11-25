@@ -74,32 +74,24 @@ task_run() {
 		*) return 2 ;;
 	esac
 }
+
 print_task_tree() (
 	task=$1
 	prefix=$2
 	branch=$3
-	if [ -n "$branch" ]; then
-		first_prefix="$prefix$branch "
-		if [ "$branch" = '\--' ]; then
-			next_prefix="$prefix    "
-		else
-			next_prefix="$prefix|   "
-		fi
-	else
-		first_prefix=$prefix
-		next_prefix=$prefix
-	fi
-	ui_wrapped "$first_prefix" "$next_prefix" "$UI_BOLD$UI_CYAN" "$task  $(task_description "$task")"
+	ui_task_tree_line "$prefix" "$branch" "$task"
 	children=$(task_children "$task")
 	[ -n "$children" ] || exit 0
-	count=$(printf '%s\n' "$children" | wc -w | tr -d ' ')
+	count=$(printf '%s\\n' "$children" | wc -w | tr -d ' ')
 	index=0
 	for child in $children; do
 		index=$((index + 1))
 		if [ "$index" -eq "$count" ]; then
-			child_branch='\--'
+			child_branch='└── '
+			next_prefix="$prefix    "
 		else
-			child_branch='|--'
+			child_branch='├── '
+			next_prefix="$prefix│   "
 		fi
 		print_task_tree "$child" "$next_prefix" "$child_branch"
 	done
