@@ -303,12 +303,12 @@ install_tpm() {
 
 # Preserve ownership records belonging to components outside this deployment.
 if [ -f "$manifest" ] && [ "$component" != all ]; then
-	while IFS="$(printf '\\t')" read -r old_kind old_rel old_source; do
+	while IFS="$(printf '\t')" read -r old_kind old_rel old_source; do
 		[ -n "$old_kind" ] || continue
 		case "$old_kind:$old_rel" in
 			config:"$component"/*) continue ;;
 		esac
-		printf '%s\\t%s\\t%s\\n' "$old_kind" "$old_rel" "$old_source" >> "$manifest_tmp"
+		printf '%s\t%s\t%s\n' "$old_kind" "$old_rel" "$old_source" >> "$manifest_tmp"
 	done < "$manifest"
 fi
 
