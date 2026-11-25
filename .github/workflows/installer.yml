@@ -23,6 +23,7 @@ jobs:
       - name: Check shell syntax
         run: |
           sh -n install/install.sh
+          sh -n install/ui.sh
           sh -n install/deploy-config.sh
           sh -n install/tasks/registry.sh
           sh -n install/tasks/environment.sh
