@@ -99,7 +99,6 @@ ui_help_option() (
 		*) flag_color=$UI_CYAN ;;
 	esac
 	if [ "$width" -lt 52 ]; then
-		column=$((${#tree_prefix} + connector_width + 2))
 		printf '    %s%s%s' "$flag_color" "$flag" "$UI_RESET"
 		if [ -n "$placeholder" ]; then
 			printf ' %s%s%s' "$UI_YELLOW" "$placeholder" "$UI_RESET"
