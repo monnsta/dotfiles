@@ -12,7 +12,7 @@ skip_list=' '
 backup_replace=0
 non_interactive=0
 usage_item() {
-	ui_wrapped "$1" "$2" "$UI_RESET" "$3"
+	ui_wrapped '  ' '  ' "$UI_RESET" "$1"
 }
 usage() {
 	ui_banner 'Command-line reference'
@@ -20,17 +20,17 @@ usage() {
 	ui_wrapped '  ' '  ' "$UI_BOLD" 'sh install/install.sh [options]'
 	ui_wrapped '  ' '  ' "$UI_DIM" 'Runs every root task by default. Selecting a task includes its descendants.'
 	ui_section 'Task selection'
-	usage_item '  --list                 ' '                         ' 'Show the recursive task tree'
-	usage_item '  --task ID              ' '                         ' 'Run a task and all descendants (repeatable)'
-	usage_item '  --only ID              ' '                         ' 'Alias for --task'
-	usage_item '  --skip ID              ' '                         ' 'Skip a task and its entire subtree (repeatable)'
-	usage_item '  --all                  ' '                         ' 'Run every root task (the default)'
+	usage_item '  --list  Show the recursive task tree'
+	usage_item '  --task ID  Run a task and all descendants (repeatable)'
+	usage_item '  --only ID  Alias for --task'
+	usage_item '  --skip ID  Skip a task and its entire subtree (repeatable)'
+	usage_item '  --all  Run every root task (the default)'
 	ui_section 'Execution'
-	usage_item '  --dry-run              ' '                         ' 'Preview actions without changing files'
-	usage_item '  --platform NAME        ' '                         ' 'Force termux or linux instead of auto-detection'
-	usage_item '  --backup-and-replace   ' '                         ' 'Back up conflicting files before replacing them'
-	usage_item '  --non-interactive      ' '                         ' 'Never prompt; fail on conflicts unless backup replacement is enabled'
-	usage_item '  --help, -h             ' '                         ' 'Show this help'
+	usage_item '  --dry-run  Preview actions without changing files'
+	usage_item '  --platform NAME  Force termux or linux instead of auto-detection'
+	usage_item '  --backup-and-replace  Back up conflicting files before replacing them'
+	usage_item '  --non-interactive  Never prompt; fail on conflicts unless backup replacement is enabled'
+	usage_item '  --help, -h  Show this help'
 	ui_section 'How task selection works'
 	ui_wrapped '  ' '  ' "$UI_RESET" 'Selecting a parent includes its descendants. For example, selecting config.tmux runs the tmux task, its TPM task, and its configuration deployment task. Skipping config.tmux.tpm leaves the other tmux tasks selected.'
 	ui_wrapped '  ' '  ' "$UI_RESET" 'Dependencies are added automatically. Selecting config.fish also checks the environment and installs Fish if it is missing. A task cannot run when a required dependency is explicitly skipped or has failed.'
