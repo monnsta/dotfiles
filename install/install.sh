@@ -158,29 +158,29 @@ resolved_tasks=
 resolving_tasks=
 
 resolve_task() {
-	task=$1
 	case " $resolved_tasks " in
-		*" $task "*) return 0 ;;
+		*" $1 "*) return 0 ;;
 	esac
 	case " $resolving_tasks " in
-		*" $task "*) die "dependency cycle detected at $task" ;;
+		*" $1 "*) die "dependency cycle detected at $1" ;;
 	esac
-	resolving_tasks="$resolving_tasks$task "
+	resolving_tasks="$resolving_tasks$1 "
 
-	for dependency in $(task_dependencies "$task"); do
+	set -- "$1" $(task_dependencies "$1")
+	for dependency do
+		[ "$dependency" = "$1" ] && continue
 		case " $(task_ids) " in
 			*" $dependency "*) ;;
-			*) die "task $task declares unknown dependency: $dependency" ;;
+			*) die "task $1 declares unknown dependency: $dependency" ;;
 		esac
-		dependency_parent=$(task_parent "$dependency")
-		if is_skipped "$dependency" "$dependency_parent"; then
-			die "task $task requires skipped dependency $dependency"
+		if is_skipped "$dependency" "$(task_parent "$dependency")"; then
+			die "task $1 requires skipped dependency $dependency"
 		fi
 		resolve_task "$dependency"
 	done
 
-	resolving_tasks=${resolving_tasks%"$task "}
-	resolved_tasks="$resolved_tasks$task "
+	resolving_tasks=${resolving_tasks%"$1 "}
+	resolved_tasks="$resolved_tasks$1 "
 }
 
 for task in $(task_ids); do
