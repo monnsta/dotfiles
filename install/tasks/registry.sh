@@ -1,11 +1,11 @@
 #!/bin/sh
 
 task_ids() {
-	printf '%s\n' config.fish config.tmux
+	printf '%s ' config.fish config.tmux
 }
 
 task_group_ids() {
-	printf '%s\n' config
+	printf '%s ' config
 }
 
 task_description() {
