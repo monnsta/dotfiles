@@ -9,6 +9,69 @@ export XDG_CONFIG_HOME=$tmp/config
 export XDG_STATE_HOME=$tmp/state
 mkdir -p "$HOME"
 sh "$runner" --list > "$tmp/task-list"
+python3 - "$runner" <<'PY'
+import errno
+import fcntl
+import os
+import pty
+import select
+import struct
+import subprocess
+import sys
+
+runner = sys.argv[1]
+
+def run_listing(width):
+	master, slave = pty.openpty()
+	fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 24, width, 0, 0))
+	environment = os.environ.copy()
+	environment.update({"COLUMNS": "80", "TERM": "dumb"})
+	process = subprocess.Popen(
+		["sh", runner, "--list"],
+		stdin=slave,
+		stdout=slave,
+		stderr=slave,
+		env=environment,
+	)
+	os.close(slave)
+	output = bytearray()
+	try:
+		while process.poll() is None:
+			readable, _, _ = select.select([master], [], [], 0.1)
+			if not readable:
+				continue
+			try:
+				chunk = os.read(master, 4096)
+			except OSError as error:
+				if error.errno == errno.EIO:
+					break
+				raise
+			if not chunk:
+				break
+			output.extend(chunk)
+		return_code = process.wait(timeout=5)
+	finally:
+		os.close(master)
+	if return_code != 0:
+		raise SystemExit("PTY task listing failed at width " + str(width))
+	lines = output.decode().replace("\\r", "").splitlines()
+	overlong = [line for line in lines if len(line) > width]
+	if overlong:
+		raise SystemExit(
+			"Task listing exceeded PTY width "
+			+ str(width)
+			+ ": "
+			+ repr(overlong[0])
+		)
+	return lines
+
+import termios
+
+narrow = run_listing(32)
+wide = run_listing(52)
+if max(map(len, narrow)) != 32 or max(map(len, wide)) != 52:
+	raise SystemExit("Task listing did not adapt to the live PTY width")
+PY
 COLUMNS=32 sh "$runner" --list > "$tmp/narrow-task-list"
 if awk 'length($0) > 32 { exit 1 }' "$tmp/narrow-task-list"; then :; else
 	printf 'Task tree output exceeded the configured terminal width.\\n' >&2
