@@ -98,7 +98,8 @@ ui_error() {
 }
 
 ui_task_start() {
-	ui_wrapped "\n  ┌─ [$1/$2] " '     ' "$UI_BOLD$UI_MAGENTA" "$3"
+	printf '\n'
+	ui_wrapped '  +-- ' '       ' "$UI_BOLD$UI_MAGENTA" "[$1/$2] $3"
 }
 
 ui_task_success() {
