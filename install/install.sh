@@ -35,6 +35,46 @@ Examples:
 EOF
 }
 die() { ui_error "$*"; exit 2; }
+while [ "$#" -gt 0 ]; do
+	case "$1" in
+		--list|list) list_only=1 ;;
+		--all) selected_tasks=' ' ;;
+		--dry-run) dry_run=1 ;;
+		--task|--only)
+			[ "$#" -ge 2 ] || die "$1 requires a task ID"
+			case " $(task_ids) " in *" $2 "*) ;; *) die "unknown task: $2" ;; esac
+			selected_tasks="$selected_tasks$2 "
+			shift ;;
+		--skip)
+			[ "$#" -ge 2 ] || die "--skip requires a task ID"
+			case " $(task_ids) " in *" $2 "*) ;; *) die "unknown task: $2" ;; esac
+			skip_list="$skip_list$2 "
+			shift ;;
+		--platform)
+			[ "$#" -ge 2 ] || die "--platform requires a value"
+			platform=$2
+			shift ;;
+		--backup-and-replace) backup_replace=1 ;;
+		--non-interactive) non_interactive=1 ;;
+		--help|-h) usage; exit 0 ;;
+		*) die "unknown option: $1" ;;
+	esac
+	shift
+done
+if [ "$list_only" -eq 1 ]; then
+	ui_banner 'Available setup tasks'
+	for root in $(task_roots); do print_task_tree "$root" '' ''; done
+	exit 0
+fi
+deploy_config() {
+	component=$1
+	set -- --component "$component"
+	[ "$dry_run" -eq 0 ] || set -- "$@" --dry-run
+	[ -z "$platform" ] || set -- "$@" --platform "$platform"
+	[ "$backup_replace" -eq 0 ] || set -- "$@" --backup-and-replace
+	[ "$non_interactive" -eq 0 ] || set -- "$@" --non-interactive
+	sh "$repo_root/install/deploy-config.sh" "$@"
+}
 is_skipped() (
 	task=$1
 	while [ -n "$task" ]; do
