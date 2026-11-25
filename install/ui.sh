@@ -184,6 +184,12 @@ ui_task_guide() {
 	printf '%s' "$guide"
 }
 
+ui_task_separator() {
+	depth=$1
+	guide=$(ui_task_guide "$depth")
+	printf '%s%s%s\n' "$UI_CYAN" "$guide" "$UI_RESET"
+}
+
 ui_log() (
 	level=$1
 	message=$2
