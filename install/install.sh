@@ -84,6 +84,7 @@ resolve_task() {
 	output=
 	for dependency in $(task_dependencies "$task"); do
 		case " $(task_ids) " in *" $dependency "*) ;; *) die "task $task declares unknown dependency: $dependency" ;; esac
+		is_skipped "$dependency" && die "task $task requires skipped dependency $dependency"
 		dependency_output=$(resolve_task "$dependency" "$ancestors") || return 1
 		output="$output $dependency_output"
 	done
