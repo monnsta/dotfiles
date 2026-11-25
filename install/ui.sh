@@ -200,7 +200,7 @@ ui_log() (
 		*) level_color=$UI_RESET ;;
 	esac
 	guide=${UI_TASK_GUIDE:-}
-	if [ -n "$guide" ]; then
+	if [ "${UI_TASK_GUIDE+x}" = x ]; then
 		guide="${guide}│  "
 	fi
 	width=$(ui_width)
