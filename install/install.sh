@@ -200,6 +200,16 @@ blocked=0
 failed_tasks=' '
 blocked_tasks=' '
 pending_tasks=
+task_depth() {
+	depth=0
+	candidate=$1
+	parent=$(task_parent "$candidate" || true)
+	while [ -n "$parent" ]; do
+		depth=$((depth + 1))
+		parent=$(task_parent "$parent" || true)
+	done
+	printf '%s' "$depth"
+}
 is_descendant_of() {
 	candidate=$1
 	ancestor=$2
@@ -214,7 +224,7 @@ step=0
 while [ "$#" -gt 0 ]; do
 	task=$1
 	shift
-	next_task=\${1:-}
+	next_task=${1:-}
 	step=$((step + 1))
 	description=$(task_description "$task")
 	depth=0
@@ -245,7 +255,7 @@ while [ "$#" -gt 0 ]; do
 		failed_tasks="$failed_tasks$task "
 	fi
 	if [ -n "$(task_children "$task")" ]; then
-		pending_tasks="\${pending_tasks}\${pending_tasks:+ }$task"
+		pending_tasks="${pending_tasks}${pending_tasks:+ }$task"
 	else
 		case "$blocked_tasks" in
 			*" $task "*) ui_task_blocked "$task" ;;
@@ -258,14 +268,14 @@ while [ "$#" -gt 0 ]; do
 		esac
 	fi
 	while [ -n "$pending_tasks" ]; do
-		pending=\${pending_tasks##* }
+		pending=${pending_tasks##* }
 		if [ -n "$next_task" ] && is_descendant_of "$next_task" "$pending"; then
 			break
 		fi
 		if [ "$pending_tasks" = "$pending" ]; then
 			pending_tasks=
 		else
-			pending_tasks=\${pending_tasks% "$pending"}
+			pending_tasks=${pending_tasks% "$pending"}
 		fi
 		UI_TASK_GUIDE=$(ui_task_guide "$(task_depth "$pending")")
 		export UI_TASK_GUIDE
