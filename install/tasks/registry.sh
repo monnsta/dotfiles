@@ -76,8 +76,26 @@ task_run() {
 }
 print_task_tree() (
 	task=$1
-	depth=$2
-	printf '%*s%s  %s
-' "$((depth * 2))" '' "$task" "$(task_description "$task")"
-	for child in $(task_children "$task"); do print_task_tree "$child" "$((depth + 1))"; done
+	prefix=$2
+	branch=$3
+	if [ -n "$branch" ]; then
+		printf '%s%s%s%s  %s\n' "$prefix" "$UI_DIM$branch$UI_RESET " "$UI_BOLD$UI_CYAN" "$task" "$UI_RESET$UI_DIM$(task_description "$task")$UI_RESET"
+	else
+		printf '%s%s%s  %s\n' "$UI_BOLD$UI_CYAN" "$task" "$UI_RESET$UI_DIM" "$(task_description "$task")$UI_RESET"
+	fi
+	children=$(task_children "$task")
+	[ -n "$children" ] || exit 0
+	count=$(printf '%s\n' "$children" | wc -w | tr -d ' ')
+	index=0
+	for child in $children; do
+		index=$((index + 1))
+		if [ "$index" -eq "$count" ]; then
+			child_branch='└──'
+			child_prefix="$prefix    "
+		else
+			child_branch='├──'
+			child_prefix="$prefix│   "
+		fi
+		print_task_tree "$child" "$child_prefix" "$child_branch"
+	done
 )
