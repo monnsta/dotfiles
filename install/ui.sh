@@ -242,16 +242,42 @@ ui_task_start() {
 	ui_wrapped "$UI_TASK_GUIDE[$1/$2] " "$UI_TASK_GUIDE    " "$UI_BOLD$UI_CYAN" "$3"
 }
 
+ui_task_status() (
+	status=$1
+	task=$2
+	case "$status" in
+		complete) label=complete; status_color=$UI_GREEN ;;
+		failed) label=failed; status_color=$UI_RED ;;
+		blocked) label=blocked; status_color=$UI_YELLOW ;;
+	esac
+	guide=${UI_TASK_GUIDE:-}
+	visible_prefix=$((${#guide} + ${#label} + 4))
+	width=$(ui_width)
+	available=$((width - visible_prefix))
+	[ "$available" -ge 1 ] || available=1
+	printf '%s\n' "$task" | fold -s -w "$available" | {
+		first_line=1
+		while IFS= read -r line || [ -n "$line" ]; do
+			if [ "$first_line" -eq 1 ]; then
+				printf '%s%s[%s%s%s]%s %s\n' "$guide" "$UI_DIM" "$status_color" "$label" "$UI_DIM" "$UI_RESET" "$line"
+				first_line=0
+			else
+				printf '%s%*s%s\n' "$guide" "$((${#label} + 4))" '' "$line"
+			fi
+		done
+	}
+)
+
 ui_task_complete() {
-	ui_wrapped "$UI_TASK_GUIDE[$UI_GREEN complete$UI_RESET] " "$UI_TASK_GUIDE    " "$UI_RESET" "$1"
+	ui_task_status complete "$1"
 }
 
 ui_task_failed() {
-	ui_wrapped "$UI_TASK_GUIDE[$UI_RED failed$UI_RESET] " "$UI_TASK_GUIDE    " "$UI_RESET" "$1" >&2
+	ui_task_status failed "$1" >&2
 }
 
 ui_task_blocked() {
-	ui_wrapped "$UI_TASK_GUIDE[$UI_YELLOW blocked$UI_RESET] " "$UI_TASK_GUIDE    " "$UI_RESET" "$1"
+	ui_task_status blocked "$1"
 }
 
 ui_summary() {
