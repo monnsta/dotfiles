@@ -3,6 +3,7 @@ set -eu
 
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
 source_installer=$script_dir/deploy-config.sh
+source_ui=$script_dir/ui.sh
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 
@@ -12,6 +13,7 @@ mkdir -p "$repo/install" "$repo/config/demo" "$repo/config/tmux" "$repo/config/f
 # Match the installer, which canonicalizes its repository root with pwd -P.
 repo=$(CDPATH= cd -- "$repo" && pwd -P)
 cp "$source_installer" "$repo/install/install.sh"
+cp "$source_ui" "$repo/install/ui.sh"
 
 printf 'shared\n' > "$repo/config/demo/shared.conf"
 printf 'tmux config\n' > "$repo/config/tmux/tmux.conf"
@@ -68,6 +70,7 @@ interactive_home=$tmp/interactive-home
 mkdir -p "$interactive_repo/install" "$interactive_repo/config/demo" "$interactive_home/config/demo"
 interactive_repo=$(CDPATH= cd -- "$interactive_repo" && pwd -P)
 cp "$source_installer" "$interactive_repo/install/install.sh"
+cp "$source_ui" "$interactive_repo/install/ui.sh"
 printf 'a config\n' > "$interactive_repo/config/demo/a.conf"
 printf 'b config\n' > "$interactive_repo/config/demo/b.conf"
 printf 'user a\n' > "$interactive_home/config/demo/a.conf"
@@ -126,7 +129,7 @@ try:
 finally:
 	os.close(master)
 
-if return_code != 0 or answers != 2:
+if return_code != 0 or answers != 2 or b"\\x1b[" not in output:
 	sys.stderr.write("Interactive installer did not prompt for both conflicts.\n")
 	sys.stderr.buffer.write(output)
 	sys.exit(1)
