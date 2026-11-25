@@ -244,7 +244,7 @@ install_tpm() {
 	plugin_root=$config_root/tmux/plugins
 	tpm_dir=$plugin_root/tpm
 	if [ -x "$tpm_dir/tpm" ]; then
-		printf 'OK TPM: %s\n' "$tp m_dir"
+		printf 'OK TPM: %s\n' "$tpm_dir"
 		return 0
 	fi
 	if [ -e "$tpm_dir" ] || [ -L "$tpm_dir" ]; then
@@ -253,7 +253,7 @@ install_tpm() {
 		return 1
 	fi
 	if [ "$dry_run" -eq 1 ]; then
-		printf 'INSTALL TPM: %s\n' "$tp m_dir"
+		printf 'INSTALL TPM: %s\n' "$tpm_dir"
 		return 0
 	fi
 	command -v git >/dev/null 2>&1 || {
