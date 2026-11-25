@@ -1,6 +1,6 @@
 # Setup plan
 
-Status: installer merged; Termux fixture tests passed; configuration imports and deployment validation remain in progress.
+Status: recursive task runner and environment bootstrap merged; installer visual upgrade in progress; configuration imports and deployment validation remain in progress.
 
 This document records decisions made during the Termux and dotfiles audit. It is a working plan; implementation and test status must remain distinct from inspection status.
 
@@ -163,7 +163,7 @@ The following stages are not implemented yet: broader package installation and p
 | Repository bootstrap | Complete; repository structure and base documentation merged |
 | Fish inventory and portability split | Audited; configuration import pending |
 | tmux config and plugin inventory | Imported in PR; TPM bootstrap added; live deployment and plugin installation test pending |
-| Installer and task CLI | Task runner, dependency resolution, environment preparation, and component deployment in PR; fixture and live Termux validation pending |
+| Installer and task CLI | Recursive task runner, dependency resolution, environment preparation, and component deployment merged; visual output upgrade in progress |
 | Browsh config | Existing config reviewed; not yet tracked; HTTP bind address review remains pending |
 | Concord config | Reviewed; final secret check before tracking |
 | Concord Termux source diff | Captured, validated against a clean checkout, stored in `patches/concord/termux.patch`; prior Termux build/run confirmed |
