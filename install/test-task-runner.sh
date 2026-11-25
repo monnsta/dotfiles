@@ -36,19 +36,20 @@ def run_listing(width):
 	os.close(slave)
 	output = bytearray()
 	try:
-		while process.poll() is None:
+		while True:
 			readable, _, _ = select.select([master], [], [], 0.1)
-			if not readable:
-				continue
-			try:
-				chunk = os.read(master, 4096)
-			except OSError as error:
-				if error.errno == errno.EIO:
+			if readable:
+				try:
+					chunk = os.read(master, 4096)
+				except OSError as error:
+					if error.errno == errno.EIO:
+						break
+					raise
+				if not chunk:
 					break
-				raise
-			if not chunk:
+				output.extend(chunk)
+			elif process.poll() is not None:
 				break
-			output.extend(chunk)
 		return_code = process.wait(timeout=5)
 	finally:
 		os.close(master)
