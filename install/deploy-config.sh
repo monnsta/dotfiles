@@ -310,7 +310,6 @@ if [ "$non_interactive" -eq 1 ] && [ "$backup_replace" -eq 0 ]; then
 	fi
 fi
 
-ui_section 'Configuration deployment'
 ui_info "Platform: $platform"
 ui_detail "Config root: $config_root"
 ui_detail "Home root: $HOME"
