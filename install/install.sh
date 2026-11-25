@@ -26,6 +26,7 @@ platform=
 dry_run=0
 backup_replace=0
 non_interactive=0
+skip_tpm=0
 
 while [ "$#" -gt 0 ]; do
 	case "$1" in
@@ -37,6 +38,7 @@ while [ "$#" -gt 0 ]; do
 			;;
 		--backup-and-replace) backup_replace=1 ;;
 		--non-interactive) non_interactive=1 ;;
+		--skip-tpm) skip_tpm=1 ;;
 		--help|-h) usage; exit 0 ;;
 		*) die "unknown option: $1" ;;
 	esac
@@ -232,6 +234,46 @@ apply_entry() {
 	printf '%s\t%s\t%s\n' "$kind" "$rel" "$source_rel" >> "$manifest_tmp"
 }
 
+install_tpm() {
+	[ -f "$repo_root/config/tmux/tmux.conf" ] || return 0
+	if [ "$skip_tpm" -eq 1 ]; then
+		printf 'SKIP TPM installation (--skip-tpm)\n'
+		return 0
+	fi
+
+	plugin_root=$config_root/tmux/plugins
+	tpm_dir=$plugin_root/tpm
+	if [ -x "$tpm_dir/tpm" ]; then
+		printf 'OK TPM: %s\n' "$tp m_dir"
+		return 0
+	fi
+	if [ -e "$tpm_dir" ] || [ -L "$tpm_dir" ]; then
+		printf 'ERROR: TPM destination exists but is incomplete: %s\n' "$tpm_dir" >&2
+		printf 'Move it aside or remove it after checking its contents, then rerun the installer.\n' >&2
+		return 1
+	fi
+	if [ "$dry_run" -eq 1 ]; then
+		printf 'INSTALL TPM: %s\n' "$tp m_dir"
+		return 0
+	fi
+	command -v git >/dev/null 2>&1 || {
+		printf 'ERROR: git is required to install TPM.\n' >&2
+		return 1
+	}
+
+	mkdir -p "$plugin_root"
+	staging_dir=$(mktemp -d "$plugin_root/.tpm-install.XXXXXX") || return 1
+	if git clone --depth 1 https://github.com/tmux-plugins/tpm "$staging_dir/tpm"; then
+		if mv "$staging_dir/tpm" "$tpm_dir"; then
+			rmdir "$staging_dir"
+			printf 'INSTALLED TPM: %s\n' "$tpm_dir"
+			return 0
+		fi
+	fi
+	printf 'ERROR: TPM installation failed; temporary checkout retained at %s\n' "$staging_dir" >&2
+	return 1
+}
+
 # In unattended mode, detect unmanaged conflicts before creating any links.
 # This prevents a failed deployment from leaving newly created links untracked.
 if [ "$non_interactive" -eq 1 ] && [ "$backup_replace" -eq 0 ]; then
@@ -271,8 +313,15 @@ while IFS="$(printf '\t')" read -r kind rel source_rel <&3; do
 done 3< "$plan_tmp"
 
 if [ "$dry_run" -eq 1 ]; then
+	if [ "$failed" -eq 0 ]; then
+		install_tpm || failed=1
+	fi
 	printf 'Dry run complete. No files changed.\n'
 	exit "$failed"
+fi
+
+if [ "$failed" -eq 0 ]; then
+	install_tpm || failed=1
 fi
 
 if [ "$failed" -eq 0 ]; then
