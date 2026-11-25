@@ -137,7 +137,7 @@ ui_task_tree_line() (
 	description=$(task_description "$task")
 	width=$(ui_width)
 	connector_width=${#branch}
-	id_width=20
+	id_width=26
 	column=$((${#tree_prefix} + connector_width + id_width + 2))
 	if [ "$width" -lt 52 ]; then
 		printf '%s%s%s%s%s%s\n' "$UI_DIM$UI_CYAN" "$tree_prefix" "$branch" "$UI_RESET" "$UI_BOLD$UI_CYAN" "$task$UI_RESET"
