@@ -1,39 +1,40 @@
 # Installer
 
-The installer deploys repository configuration as individual symlinks and bootstraps TPM when the repository includes the tmux config. TPM is kept available for optional plugins; no plugins are installed automatically. It does not install general packages, migrate the Android SDK, or clone/build Concord yet.
+The setup CLI runs individual tasks or complete task groups. Configuration deployment is currently split into Fish and tmux tasks. TPM is bootstrapped only by the tmux task and remains available for optional plugins.
 
-From the repository root:
+List tasks:
 
 ```sh
-sh install/install.sh --dry-run
-sh install/test-installer.sh
+sh install/install.sh --list
 ```
 
-The dry run lists intended changes, including a missing TPM checkout, without creating destination directories, links, backups, plugin checkouts, or the ownership manifest.
-
-To deploy interactively:
+Run all available tasks (the default):
 
 ```sh
 sh install/install.sh
 ```
 
-Unmanaged destination files cause a confirmation prompt. For an unattended run, conflicts stop deployment:
+Run a group, one task, or a group with an individual task skipped:
 
 ```sh
-sh install/install.sh --non-interactive
+sh install/install.sh --group config
+sh install/install.sh --task config.fish
+sh install/install.sh --group config --skip config.tmux
 ```
 
-Only use backup-and-replace after reviewing the dry-run output:
+Preview a selection before changing files:
 
 ```sh
-sh install/install.sh --non-interactive --backup-and-replace
+sh install/install.sh --group config --dry-run
 ```
 
-Backups and the ownership manifest are stored under `$XDG_STATE_HOME/dotfiles`, or `$HOME/.local/state/dotfiles` when XDG state is unset. Backups are never placed in Downloads.
+Configuration deployment supports individual file symlinks, platform overlays, conflict preflight, explicit backup-and-replace, and a persistent ownership manifest. Deploying one component preserves ownership records for the others. Backups and the manifest live under `$XDG_STATE_HOME/dotfiles`, or `$HOME/.local/state/dotfiles` when XDG state is unset. Backups are never placed in Downloads.
 
-The installer records links it creates so it can update a managed link when a platform overlay changes. It never removes links merely because a source file disappeared from the repository.
+The tmux task bootstraps TPM from the official `tmux-plugins/tpm` repository into `$XDG_CONFIG_HOME/tmux/plugins/tpm` (or `$HOME/.config/tmux/plugins/tpm`). It leaves a working checkout alone and refuses to overwrite an incomplete destination. Use `--skip-tpm` to skip this step.
 
-TPM is cloned from the official `tmux-plugins/tpm` repository into
-`$XDG_CONFIG_HOME/tmux/plugins/tpm` (or `$HOME/.config/tmux/plugins/tpm`).
-The installer leaves an existing working checkout alone and refuses to overwrite
-an incomplete destination. Use `--skip-tpm` to skip this bootstrap stage.
+Run the test suites with:
+
+```sh
+sh install/test-installer.sh
+sh install/test-task-runner.sh
+```
