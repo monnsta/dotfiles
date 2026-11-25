@@ -91,6 +91,7 @@ environment.update({
 	"XDG_CONFIG_HOME": os.path.join(home, "config"),
 	"XDG_STATE_HOME": os.path.join(home, "state"),
 	"PREFIX": "",
+	"TERM": "xterm-256color",
 })
 
 master, slave = pty.openpty()
@@ -129,7 +130,7 @@ try:
 finally:
 	os.close(master)
 
-if return_code != 0 or answers != 2 or b"\\x1b[" not in output:
+if return_code != 0 or answers != 2 or b"\x1b[" not in output:
 	sys.stderr.write("Interactive installer did not prompt for both conflicts.\n")
 	sys.stderr.buffer.write(output)
 	sys.exit(1)
