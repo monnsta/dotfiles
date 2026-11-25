@@ -107,11 +107,11 @@ ui_task_success() {
 }
 
 ui_task_failure() {
-	ui_wrapped '  \\-- [x] ' '         ' "$UI_RED$UI_BOLD" "$1" >&2
+	ui_wrapped '  \\-- [x] ' '          ' "$UI_RED$UI_BOLD" "$1" >&2
 }
 
 ui_task_blocked() {
-	ui_wrapped '  \\-- [skip] ' '            ' "$UI_YELLOW$UI_BOLD" "$1"
+	ui_wrapped '  \\-- [skip] ' '             ' "$UI_YELLOW$UI_BOLD" "$1"
 }
 
 ui_summary() {
