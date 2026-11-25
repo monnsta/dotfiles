@@ -3,7 +3,6 @@ set -eu
 repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
 . "$repo_root/install/ui.sh"
 ui_init
-ui_section "Tmux Plugin Manager"
 config_root=${XDG_CONFIG_HOME:-"$HOME/.config"}
 tpm_dir=$config_root/tmux/plugins/tpm
 if [ -x "$tpm_dir/tpm" ]; then
