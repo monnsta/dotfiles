@@ -26,6 +26,7 @@ jobs:
           sh -n install/deploy-config.sh
           sh -n install/tasks/registry.sh
           sh -n install/tasks/environment.sh
+          sh -n install/install-tpm.sh
           sh -n install/test-installer.sh
           sh -n install/test-task-runner.sh
       - name: Test installer safety and overlay behavior
