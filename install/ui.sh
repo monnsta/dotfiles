@@ -45,7 +45,7 @@ ui_wrapped() (
 	message=$4
 	width=$(ui_width)
 	available=$((width - ${#first_prefix}))
-	[ "$available" -ge 8 ] || available=8
+	[ "$available" -ge 1 ] || available=1
 	printf '%s\n' "$message" | fold -s -w "$available" | {
 		first_line=1
 		while IFS= read -r line || [ -n "$line" ]; do
