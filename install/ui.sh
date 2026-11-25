@@ -93,32 +93,38 @@ ui_help_option() (
 			placeholder=${option#"$flag "}
 			;;
 	esac
-	option_width=26
-	padding=$((option_width - ${#option}))
-	[ "$padding" -ge 1 ] || padding=1
+	width=$(ui_width)
 	case "$kind" in
 		alias) flag_color=$UI_MAGENTA ;;
 		*) flag_color=$UI_CYAN ;;
 	esac
-	width=$(ui_width)
-	first_prefix='    '
-	next_prefix='                              '
-	available=$((width - ${#next_prefix}))
-	[ "$available" -ge 1 ] || available=1
-	if [ -n "$placeholder" ]; then
-		left="$flag_color$flag$UI_RESET $UI_YELLOW$placeholder$UI_RESET"
-	else
-		left="$flag_color$flag$UI_RESET"
+	if [ "$width" -lt 52 ]; then
+		printf '    %s%s%s' "$flag_color" "$flag" "$UI_RESET"
+		if [ -n "$placeholder" ]; then
+			printf ' %s%s%s' "$UI_YELLOW" "$placeholder" "$UI_RESET"
+		fi
+		printf '\n'
+		ui_wrapped '      ' '      ' "$UI_RESET" "$description"
+		exit 0
 	fi
-	printf '%s%s' "$first_prefix" "$left"
+	option_width=26
+	padding=$((option_width - ${#option}))
+	[ "$padding" -ge 1 ] || padding=1
+	prefix_width=$((4 + option_width + padding))
+	available=$((width - prefix_width))
+	[ "$available" -ge 1 ] || available=1
+	printf '    %s%s%s' "$flag_color" "$flag" "$UI_RESET"
+	if [ -n "$placeholder" ]; then
+		printf ' %s%s%s' "$UI_YELLOW" "$placeholder" "$UI_RESET"
+	fi
 	printf '%*s' "$padding" ''
-	printf '%s' "$description"
-	printf '\n'
-	case "$description" in
-		'') ;;
-	esac
+	lines=$(printf '%s\n' "$description" | fold -s -w "$available")
+	first_line=$(printf '%s\n' "$lines" | sed -n '1p')
+	printf '%s\n' "$first_line"
+	printf '%s\n' "$lines" | sed -n '2,$p' | while IFS= read -r line; do
+		printf '%*s%s\n' "$prefix_width" '' "$line"
+	done
 )
-
 ui_info() {
 	ui_wrapped '  [i] ' '      ' "$UI_CYAN" "$*"
 }
