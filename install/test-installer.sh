@@ -8,13 +8,14 @@ trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 
 repo=$tmp/repo
 home=$tmp/home
-mkdir -p "$repo/install" "$repo/config/demo" "$repo/config/tmux" "$repo/platform/linux/config/demo" "$repo/home/.local/bin" "$home/Downloads" "$tmp/bin"
+mkdir -p "$repo/install" "$repo/config/demo" "$repo/config/tmux" "$repo/config/fish" "$repo/platform/linux/config/demo" "$repo/home/.local/bin" "$home/Downloads" "$tmp/bin"
 # Match the installer, which canonicalizes its repository root with pwd -P.
 repo=$(CDPATH= cd -- "$repo" && pwd -P)
 cp "$source_installer" "$repo/install/install.sh"
 
 printf 'shared\n' > "$repo/config/demo/shared.conf"
 printf 'tmux config\n' > "$repo/config/tmux/tmux.conf"
+printf 'fish config\n' > "$repo/config/fish/config.fish"
 cat > "$tmp/bin/git" <<'GIT'
 #!/bin/sh
 [ "$1" = clone ] || exit 2
@@ -52,6 +53,11 @@ run_installer --non-interactive > "$tmp/first-run.log"
 
 run_installer --non-interactive > "$tmp/second-run.log"
 grep -q 'OK link' "$tmp/second-run.log"
+[ "$(wc -l < "$TMP_GIT_LOG" | tr -d ' ')" -eq 1 ]
+
+run_installer --component fish --non-interactive > "$tmp/fish-only.log"
+[ -L "$home/config/fish/config.fish" ]
+grep -q "$(printf 'config\\ttmux/tmux.conf\\tconfig/tmux/tmux.conf')" "$home/state/dotfiles/managed-links"
 [ "$(wc -l < "$TMP_GIT_LOG" | tr -d ' ')" -eq 1 ]
 
 printf 'user content\n' > "$home/config/demo/conflict.conf"
