@@ -77,6 +77,10 @@ import termios
 
 narrow = run_listing(32)
 wide = run_listing(52)
+if "│" + " " * 27 + "environment" not in wide:
+	raise SystemExit("Wrapped root description lost its continuing tree guide")
+if "│" + " " * 27 + "configurations" not in wide:
+	raise SystemExit("Wrapped second root description lost its continuing tree guide")
 if max(map(len, narrow)) != 32 or max(map(len, wide)) != 52:
 	raise SystemExit("Task listing did not adapt to the live PTY width")
 PY
