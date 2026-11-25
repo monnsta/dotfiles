@@ -1,7 +1,9 @@
 #!/bin/sh
 set -eu
 repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
+. "$repo_root/install/ui.sh"
 . "$repo_root/install/tasks/registry.sh"
+ui_init
 dry_run=0
 list_only=0
 platform=
