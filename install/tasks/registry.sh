@@ -78,7 +78,12 @@ print_task_tree() (
 	task=$1
 	prefix=$2
 	branch=$3
-	ui_wrapped "$prefix$branch " "$prefix    " "$UI_BOLD$UI_CYAN" "$task  $(task_description "$task")"
+	if [ -n "$branch" ]; then
+		first_prefix="$prefix$branch "
+	else
+		first_prefix=$prefix
+	fi
+	ui_wrapped "$first_prefix" "$prefix    " "$UI_BOLD$UI_CYAN" "$task  $(task_description "$task")"
 	children=$(task_children "$task")
 	[ -n "$children" ] || exit 0
 	count=$(printf '%s\n' "$children" | wc -w | tr -d ' ')
