@@ -85,6 +85,33 @@ test_manager_detection xbps-install linux
 test_manager_detection emerge linux
 test_manager_detection brew linux
 
+termux_firefox=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_lookup firefox pkg' sh "$install_root/lib/packages.sh" "$repo_root")
+linux_firefox=$(sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup firefox apt-get' sh "$install_root/lib/packages.sh" "$repo_root")
+macos_firefox=$(sh -c '. "$1"; repo_root=$2; platform=macos; package_catalog_lookup firefox brew' sh "$install_root/lib/packages.sh" "$repo_root")
+freebsd_firefox=$(sh -c '. "$1"; repo_root=$2; platform=freebsd; package_catalog_lookup firefox pkg' sh "$install_root/lib/packages.sh" "$repo_root")
+openbsd_firefox=$(sh -c '. "$1"; repo_root=$2; platform=openbsd; package_catalog_lookup firefox pkg_add' sh "$install_root/lib/packages.sh" "$repo_root")
+termux_browsh=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_lookup browsh pkg' sh "$install_root/lib/packages.sh" "$repo_root")
+macos_browsh=$(sh -c '. "$1"; repo_root=$2; platform=macos; package_catalog_lookup browsh brew' sh "$install_root/lib/packages.sh" "$repo_root")
+[ "$termux_firefox" = firefox ]
+[ "$linux_firefox" = firefox ]
+[ "$macos_firefox" = "--cask firefox" ]
+[ "$freebsd_firefox" = firefox ]
+[ "$openbsd_firefox" = firefox ]
+[ "$termux_browsh" = browsh ]
+[ "$macos_browsh" = browsh ]
+if sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup browsh apt-get' sh "$install_root/lib/packages.sh" "$repo_root"; then
+	printf "Browsh should not claim native apt support without a package mapping.\n" >&2
+	exit 1
+fi
+if sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup browsh brew' sh "$install_root/lib/packages.sh" "$repo_root"; then
+	printf "Browsh should not claim Linuxbrew support.\n" >&2
+	exit 1
+fi
+grep -q "tools.firefox" "$tmp/task-list"
+grep -q "tools.browsh" "$tmp/task-list"
+grep -q "config.browsh" "$tmp/task-list"
+
+
 test_platform_detection() {
 	system=$1
 	expected=$2

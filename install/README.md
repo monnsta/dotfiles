@@ -36,6 +36,9 @@ Preview before making changes:
 
 ```sh
 sh install/install.sh --dry-run
+sh install/install.sh --task tools.firefox
+sh install/install.sh --task tools.browsh
+sh install/install.sh --task config.browsh
 sh install/install.sh --task config.tmux --dry-run
 ```
 
@@ -55,6 +58,8 @@ Supported package managers are:
 - OpenBSD: `pkg_add`
 
 Package managers that require elevated access use root, `sudo`, or `doas`. Homebrew must run as the installing user. Package names can differ by distribution, so add explicit catalog rows when a package manager uses a different name.
+
+Browsh setup installs Firefox first. On Termux, it enables the X11 repository for Firefox and the Termux User Repository for Browsh. On macOS, it adds the official Browsh Homebrew tap. Other platforms need Browsh installed using the upstream package or binary instructions before deploying its config. Firefox is available through the platform package catalog.
 
 The tmux task has separate TPM and configuration children. TPM can be skipped independently with `--skip config.tmux.tpm`.
 
@@ -104,6 +109,8 @@ The entry point handles command-line options and delegates task selection and ex
 Add task metadata to `tasks/registry.tsv` rather than adding parallel task-ID, hierarchy, dependency, and description cases. Use an existing handler when possible:
 
 - `task_install_tool` installs a logical tool using `data/package-catalog.tsv`.
+- `task_install_firefox` installs the Firefox runtime required by Browsh.
+- `task_install_browsh` prepares the relevant repository or Homebrew tap before installing Browsh.
 - The `config.sdcv.dictionary` task downloads and installs dictionary data under the user's config directory; keep large or generated data out of Git.
 - Add new tool tasks under the `tools` group, then make the related config task depend on its tool task.
 - `task_deploy_config` deploys a component directory from `config/` or the selected platform overlay.

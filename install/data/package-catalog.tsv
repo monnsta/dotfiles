@@ -57,3 +57,12 @@ sdcv	macos	port	sdcv	sdcv
 sdcv	freebsd	pkg	sdcv	sdcv
 sdcv	openbsd	pkg_add	sdcv	sdcv
 proot	termux	pkg	termux-chroot	proot
+firefox	termux	pkg	firefox	firefox
+firefox	linux	*	firefox	firefox
+firefox	linux	emerge	firefox	www-client/firefox
+firefox	macos	brew	firefox	--cask firefox
+firefox	macos	port	firefox	firefox
+firefox	freebsd	pkg	firefox	firefox
+firefox	openbsd	pkg_add	firefox	firefox
+browsh	termux	pkg	browsh	browsh
+browsh	macos	brew	browsh	browsh
