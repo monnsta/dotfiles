@@ -17,6 +17,18 @@ termux_chroot=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_co
 [ "$termux_proot" = proot ]
 [ "$linux_fish" = fish ]
 [ "$termux_chroot" = termux-chroot ]
+termux_neovim=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_lookup neovim pkg' sh "$install_root/lib/packages.sh" "$repo_root")
+linux_neovim=$(sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup neovim apt-get' sh "$install_root/lib/packages.sh" "$repo_root")
+macos_neovim=$(sh -c '. "$1"; repo_root=$2; platform=macos; package_catalog_lookup neovim brew' sh "$install_root/lib/packages.sh" "$repo_root")
+freebsd_neovim=$(sh -c '. "$1"; repo_root=$2; platform=freebsd; package_catalog_lookup neovim pkg' sh "$install_root/lib/packages.sh" "$repo_root")
+openbsd_neovim=$(sh -c '. "$1"; repo_root=$2; platform=openbsd; package_catalog_lookup neovim pkg_add' sh "$install_root/lib/packages.sh" "$repo_root")
+[ "$termux_neovim" = neovim ]
+[ "$linux_neovim" = neovim ]
+[ "$macos_neovim" = neovim ]
+[ "$freebsd_neovim" = neovim ]
+[ "$openbsd_neovim" = neovim ]
+grep -q "tools.neovim" "$tmp/task-list"
+grep -q "config.nvim" "$tmp/task-list"
 macos_fish=$(sh -c '. "$1"; repo_root=$2; platform=macos; package_catalog_lookup fish brew' sh "$install_root/lib/packages.sh" "$repo_root")
 freebsd_tmux=$(sh -c '. "$1"; repo_root=$2; platform=freebsd; package_catalog_lookup tmux pkg' sh "$install_root/lib/packages.sh" "$repo_root")
 openbsd_fish=$(sh -c '. "$1"; repo_root=$2; platform=openbsd; package_catalog_lookup fish pkg_add' sh "$install_root/lib/packages.sh" "$repo_root")
