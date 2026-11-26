@@ -84,7 +84,7 @@ print_task_tree() (
 	branch=$3
 	continuation_prefix=$4
 	case "$branch" in
-		'├── '*) continuation_prefix="$prefix│   " ;;
+		'├── '*) continuation_prefix="${prefix}│   " ;;
 		'╰── '*) continuation_prefix="$prefix    " ;;
 		*) continuation_prefix=$continuation_prefix ;;
 	esac
@@ -93,7 +93,7 @@ print_task_tree() (
 	[ -n "$children" ] || exit 0
 	case "$branch" in
 		'╰── ') children_prefix="$prefix    " ;;
-		'├── ') children_prefix="$prefix│   " ;;
+		'├── ') children_prefix="${prefix}│   " ;;
 		*) children_prefix=$prefix ;;
 	esac
 	count=$(printf '%s\n' "$children" | wc -w | tr -d ' ')

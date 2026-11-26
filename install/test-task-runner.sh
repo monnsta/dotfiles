@@ -55,7 +55,7 @@ test_manager_detection brew linux
 test_platform_detection() {
 	system=$1
 	expected=$2
-	detected=$(sh -c '. "$1"; repo_root=$2; platform=; PREFIX=; uname() { printf "%s\n" "$1"; }; detect_platform' sh "$script_dir/tasks/environment.sh" "$repo_root" "$system")
+	detected=$(sh -c 'repo_root=$2; . "$1"; platform=; PREFIX=; uname() { printf "%s\n" "$1"; }; detect_platform' sh "$script_dir/tasks/environment.sh" "$repo_root" "$system")
 	[ "$detected" = "$expected" ] || {
 		printf 'Expected %s for %s, got %s.\n' "$expected" "$system" "$detected" >&2
 		exit 1
@@ -71,7 +71,7 @@ termux_bin=$tmp/termux-bin
 mkdir -p "$termux_bin"
 printf '#!/bin/sh\nexit 0\n' > "$termux_bin/pkg"
 chmod +x "$termux_bin/pkg"
-termux_platform=$(sh -c '. "$1"; repo_root=$2; platform=; PREFIX=/data/data/com.termux/files/usr; PATH=$3; uname() { printf "Linux\n"; }; detect_platform' sh "$script_dir/tasks/environment.sh" "$repo_root" "$termux_bin")
+termux_platform=$(sh -c 'repo_root=$2; . "$1"; platform=; PREFIX=/data/data/com.termux/files/usr; PATH=$3; uname() { printf "Linux\n"; }; detect_platform' sh "$script_dir/tasks/environment.sh" "$repo_root" "$termux_bin")
 [ "$termux_platform" = termux ]
 
 if sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup unknown-tool apt-get' sh "$script_dir/packages.sh" "$repo_root"; then

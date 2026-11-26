@@ -41,10 +41,10 @@ detect_package_manager() {
 run_privileged() {
 	if [ "$(id -u)" -eq 0 ]; then
 		"$@"
-	elif command -v sudo >/dev/null 2>&1; then
-		sudo "$@"
 	elif command -v doas >/dev/null 2>&1; then
 		doas "$@"
+	elif command -v sudo >/dev/null 2>&1; then
+		sudo "$@"
 	else
 		ui_error 'Package installation requires root, sudo, or doas.'
 		return 1
