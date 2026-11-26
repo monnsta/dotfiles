@@ -49,8 +49,8 @@ ranger	macos	port	ranger	ranger
 ranger	freebsd	pkg	ranger	ranger
 ranger	openbsd	pkg_add	ranger	ranger
 qalculate	termux	pkg	qalc	qalculate
-qalculate	linux	apt-get	qalc	qalculate-qt
-qalculate	linux	pacman	qalc	qalculate-qt
+qalculate	linux	apt-get	qalc	qalc
+qalculate	linux	pacman	qalc	libqalculate
 qalculate	linux	dnf	qalc	qalculate
 qalculate	linux	brew	qalc	qalculate
 qalculate	macos	brew	qalc	qalculate
