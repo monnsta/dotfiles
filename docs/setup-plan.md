@@ -1,6 +1,6 @@
 # Setup plan
 
-Status: recursive task runner and environment bootstrap merged; installer visual upgrade in progress; configuration imports and deployment validation remain in progress.
+Status: recursive task runner and terminal presentation merged; installer extensibility refactor in review; remaining configuration imports and deployment validation are pending.
 
 This document records decisions made during the Termux and dotfiles audit. It is a working plan; implementation and test status must remain distinct from inspection status.
 
@@ -130,11 +130,11 @@ Final package names and platform availability must be checked during implementat
 
 ## Installer status and requirements
 
-The configuration deployment engine is maintained at `install/deploy-config.sh` and is invoked by the task-oriented CLI in `install/install.sh`. The installer uses a recursive tree of executable tasks. `config` contains `config.fish` and `config.tmux`; `config.tmux` contains independent `config.tmux.tpm` and `config.tmux.config` tasks. Parent tasks run their own action and then their descendants. Every node can be selected or skipped with `--task` and `--skip`, and dependencies are resolved automatically. Deployment retains XDG path resolution, platform overlays, dry-run, managed-link tracking, explicit conflict backups, and noninteractive conflict preflight.
+The configuration deployment engine is maintained at `install/deploy-config.sh` and is invoked by the task-oriented CLI in `install/install.sh`. The installer uses a recursive task tree declared in `install/tasks/registry.tsv`. Each row stores its parent, description, dependencies, action handler, and handler argument. The package catalog in `install/packages/catalog.tsv` maps logical tools to platform/package-manager package names and the executable used to detect an existing install. Package-manager adapters are isolated in `install/packages.sh`. Configuration components are discovered from shared and platform config directories, rather than an allowlist. Parent tasks run their own action and then their descendants. Every node can be selected or skipped with `--task` and `--skip`, and dependencies are resolved automatically. Deployment retains XDG path resolution, platform overlays, dry-run, managed-link tracking, explicit conflict backups, and noninteractive conflict preflight.
 
 The shell syntax checks and installer fixture tests passed in the Termux environment on November 24, 2026. A real configuration deployment has not been performed. Generic Linux validation is also pending.
 
-The following stages are not implemented yet: broader package installation and package-manager mapping beyond the initial Fish/tmux prerequisites, Android SDK migration, and Concord checkout/patch/build automation.
+The package catalog currently covers the initial Fish, tmux, and Termux proot prerequisites. The remaining planned package mappings, Android SDK migration, and Concord checkout/patch/build automation are not implemented yet.
 
 ## Installer requirements
 
@@ -163,7 +163,7 @@ The following stages are not implemented yet: broader package installation and p
 | Repository bootstrap | Complete; repository structure and base documentation merged |
 | Fish inventory and portability split | Audited; configuration import pending |
 | tmux config and plugin inventory | Imported in PR; TPM bootstrap added; live deployment and plugin installation test pending |
-| Installer and task CLI | Recursive task runner, dependency resolution, environment preparation, and component deployment merged; visual output upgrade in progress |
+| Installer and task CLI | Recursive task runner and terminal presentation merged; package catalog and declarative task registry in review; component deployment supports directory-discovered configs |
 | Browsh config | Existing config reviewed; not yet tracked; HTTP bind address review remains pending |
 | Concord config | Reviewed; final secret check before tracking |
 | Concord Termux source diff | Captured, validated against a clean checkout, stored in `patches/concord/termux.patch`; prior Termux build/run confirmed |
@@ -175,7 +175,7 @@ The following stages are not implemented yet: broader package installation and p
 
 ## Next steps
 
-1. Expand environment tasks to cover the remaining planned packages and setup stages. Exclude credentials, runtime data, caches, and generated state.
+1. Review and merge the installer extensibility PR. Then expand package mappings and setup tasks for the remaining planned tools, keeping each package and stage independently skippable.
 2. Review the installer dry-run against the imported files, including the tmux destinations, and resolve each destination conflict deliberately.
 3. Deploy the reviewed configuration set on Termux, then verify the affected applications before expanding the set.
 4. Add package installation as a separate stage after checking current package names and availability on Termux and supported Linux distributions.
