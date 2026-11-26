@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
-repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
-. "$repo_root/install/ui.sh"
+repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd -P)
+. "$repo_root/install/lib/ui.sh"
 ui_init
 config_root=${XDG_CONFIG_HOME:-"$HOME/.config"}
 tpm_dir=$config_root/tmux/plugins/tpm

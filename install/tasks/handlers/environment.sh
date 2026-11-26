@@ -1,5 +1,5 @@
 #!/bin/sh
-. "$repo_root/install/packages.sh"
+. "$repo_root/install/lib/packages.sh"
 
 detect_platform() {
 	if [ -n "$platform" ]; then

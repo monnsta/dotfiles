@@ -55,7 +55,7 @@ package_catalog_match() {
 	tool=$1
 	manager=$2
 	field=$3
-	catalog=$repo_root/install/packages/catalog.tsv
+	catalog=$repo_root/install/data/package-catalog.tsv
 	for mapping in "$platform|$manager" "$platform|*" "*|$manager" "*|*"; do
 		mapping_platform=${mapping%%|*}
 		mapping_manager=${mapping#*|}
@@ -86,7 +86,7 @@ package_catalog_command() {
 package_catalog_lookup() {
 	tool=$1
 	manager=$2
-	catalog=$repo_root/install/packages/catalog.tsv
+	catalog=$repo_root/install/data/package-catalog.tsv
 	for mapping in "$platform|$manager" "$platform|*" "*|$manager" "*|*"; do
 		mapping_platform=${mapping%%|*}
 		mapping_manager=${mapping#*|}

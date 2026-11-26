@@ -2,18 +2,19 @@
 set -eu
 
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
-source_installer=$script_dir/deploy-config.sh
-source_ui=$script_dir/ui.sh
+install_root=$(CDPATH= cd -- "$script_dir/.." && pwd -P)
+source_installer=$install_root/actions/deploy-config.sh
+source_ui=$install_root/lib/ui.sh
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 
 repo=$tmp/repo
 home=$tmp/home
-mkdir -p "$repo/install" "$repo/config/demo" "$repo/config/tmux" "$repo/config/fish" "$repo/platform/linux/config/demo" "$repo/home/.local/bin" "$home/Downloads"
+mkdir -p "$repo/install/actions" "$repo/install/lib" "$repo/config/demo" "$repo/config/tmux" "$repo/config/fish" "$repo/platform/linux/config/demo" "$repo/home/.local/bin" "$home/Downloads"
 # Match the installer, which canonicalizes its repository root with pwd -P.
 repo=$(CDPATH= cd -- "$repo" && pwd -P)
-cp "$source_installer" "$repo/install/install.sh"
-cp "$source_ui" "$repo/install/ui.sh"
+cp "$source_installer" "$repo/install/actions/deploy-config.sh"
+cp "$source_ui" "$repo/install/lib/ui.sh"
 
 printf 'shared\n' > "$repo/config/demo/shared.conf"
 printf 'tmux config\n' > "$repo/config/tmux/tmux.conf"
@@ -25,7 +26,7 @@ printf 'keep me\n' > "$home/Downloads/keep.txt"
 
 run_installer() {
 	HOME=$home XDG_CONFIG_HOME=$home/config XDG_STATE_HOME=$home/state \
-		PREFIX= sh "$repo/install/install.sh" --platform linux "$@"
+		PREFIX= sh "$repo/install/actions/deploy-config.sh" --platform linux "$@"
 }
 
 run_installer --dry-run > "$tmp/dry-run.log"
@@ -74,16 +75,16 @@ find "$home/state/dotfiles/backups" -type f -name conflict.conf | grep -q .
 
 interactive_repo=$tmp/interactive-repo
 interactive_home=$tmp/interactive-home
-mkdir -p "$interactive_repo/install" "$interactive_repo/config/demo" "$interactive_home/config/demo"
+mkdir -p "$interactive_repo/install/actions" "$interactive_repo/install/lib" "$interactive_repo/config/demo" "$interactive_home/config/demo"
 interactive_repo=$(CDPATH= cd -- "$interactive_repo" && pwd -P)
-cp "$source_installer" "$interactive_repo/install/install.sh"
-cp "$source_ui" "$interactive_repo/install/ui.sh"
+cp "$source_installer" "$interactive_repo/install/actions/deploy-config.sh"
+cp "$source_ui" "$interactive_repo/install/lib/ui.sh"
 printf 'a config\n' > "$interactive_repo/config/demo/a.conf"
 printf 'b config\n' > "$interactive_repo/config/demo/b.conf"
 printf 'user a\n' > "$interactive_home/config/demo/a.conf"
 printf 'user b\n' > "$interactive_home/config/demo/b.conf"
 
-python3 - "$interactive_repo/install/install.sh" "$interactive_repo" "$interactive_home" <<'PY'
+python3 - "$interactive_repo/install/actions/deploy-config.sh" "$interactive_repo" "$interactive_home" <<'PY'
 import errno
 import os
 import pty
@@ -146,7 +147,7 @@ no_color_environment = environment.copy()
 no_color_environment["NO_COLOR"] = "1"
 master, slave = pty.openpty()
 process = subprocess.Popen(
-	["sh", "-c", '. "$1"; ui_init; ui_success "NO_COLOR test"', "sh", os.path.join(repo, "install", "ui.sh")],
+	["sh", "-c", '. "$1"; ui_init; ui_success "NO_COLOR test"', "sh", os.path.join(repo, "install", "lib", "ui.sh")],
 	stdin=slave,
 	stdout=slave,
 	stderr=slave,
@@ -186,14 +187,14 @@ backup_count=$(find "$interactive_home/state/dotfiles/backups" -type f | wc -l |
 
 macos_repo=$tmp/macos-repo
 macos_home=$tmp/macos-home
-mkdir -p "$macos_repo/install" "$macos_repo/config/demo" "$macos_repo/platform/macos/config/demo" "$macos_home"
+mkdir -p "$macos_repo/install/actions" "$macos_repo/install/lib" "$macos_repo/config/demo" "$macos_repo/platform/macos/config/demo" "$macos_home"
 macos_repo=$(CDPATH= cd -- "$macos_repo" && pwd -P)
-cp "$source_installer" "$macos_repo/install/install.sh"
-cp "$source_ui" "$macos_repo/install/ui.sh"
+cp "$source_installer" "$macos_repo/install/actions/deploy-config.sh"
+cp "$source_ui" "$macos_repo/install/lib/ui.sh"
 printf 'shared config\n' > "$macos_repo/config/demo/shared.conf"
 printf 'macOS override\n' > "$macos_repo/platform/macos/config/demo/shared.conf"
 HOME=$macos_home XDG_CONFIG_HOME=$macos_home/config XDG_STATE_HOME=$macos_home/state PREFIX= \
-	sh "$macos_repo/install/install.sh" --platform macos --component demo --non-interactive > "$tmp/macos-run.log"
+	sh "$macos_repo/install/actions/deploy-config.sh" --platform macos --component demo --non-interactive > "$tmp/macos-run.log"
 [ "$(readlink "$macos_home/config/demo/shared.conf")" = "$macos_repo/platform/macos/config/demo/shared.conf" ]
 [ "$(cat "$macos_home/config/demo/shared.conf")" = 'macOS override' ]
 

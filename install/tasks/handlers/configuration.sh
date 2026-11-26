@@ -11,8 +11,8 @@ task_deploy_config() {
 
 task_install_tpm() {
 	if [ "$dry_run" -eq 1 ]; then
-		sh "$repo_root/install/install-tpm.sh" --dry-run
+		sh "$repo_root/install/actions/install-tpm.sh" --dry-run
 	else
-		sh "$repo_root/install/install-tpm.sh"
+		sh "$repo_root/install/actions/install-tpm.sh"
 	fi
 }
