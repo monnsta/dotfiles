@@ -17,4 +17,10 @@ alias music kew
 alias brows browsh
 alias file ranger
 alias calc qalc
-alias def 'sdcv --color --utf8-output'
+function def --description 'Look up a word in the local SDCV dictionary'
+	set -l config_dir "$HOME/.config"
+	if set -q XDG_CONFIG_HOME
+		set config_dir "$XDG_CONFIG_HOME"
+	end
+	command sdcv --color --utf8-output --data-dir "$config_dir/sdcv" $argv
+end
