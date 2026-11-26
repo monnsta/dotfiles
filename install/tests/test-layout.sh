@@ -54,7 +54,7 @@ for entry in "$install_root"/* "$install_root"/.[!.]* "$install_root"/..?*; do
 	case "$name" in
 		install.sh|README.md|actions|data|lib|tasks|tests) ;;
 		*)
-			printf 'Unexpected top-level installer entry: %s\\n' "$name" >&2
+			printf 'Unexpected top-level installer entry: %s\n' "$name" >&2
 			exit 1
 			;;
 	esac

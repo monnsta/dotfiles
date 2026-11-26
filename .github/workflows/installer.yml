@@ -25,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Check shell syntax
-        run: find install -type f -name '*.sh' -exec sh -n {} \\;
+        run: find install -type f -name '*.sh' -exec sh -n {} \;
 
       - name: Test installer safety and overlay behavior
         run: |
