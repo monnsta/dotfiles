@@ -30,6 +30,38 @@ run_privileged() {
 	fi
 }
 
+package_catalog_match() {
+	tool=$1
+	manager=$2
+	field=$3
+	catalog=$repo_root/install/packages/catalog.tsv
+	for mapping in "$platform|$manager" "$platform|*" "*|$manager" "*|*"; do
+		mapping_platform=${mapping%%|*}
+		mapping_manager=${mapping#*|}
+		value=$(awk -F '|' -v tool="$tool" -v platform="$mapping_platform" -v manager="$mapping_manager" -v field="$field" '
+			$0 !~ /^[[:space:]]*#/ && $1 == tool && $2 == platform && $3 == manager {
+				print $field
+				found = 1
+				exit
+			}
+			END {
+				if (!found) {
+					exit 1
+				}
+			}
+		' "$catalog") || value=
+		if [ -n "$value" ]; then
+			printf '%s\n' "$value"
+			return 0
+		fi
+	done
+	return 1
+}
+
+package_catalog_command() {
+	package_catalog_match "$1" "$2" 4
+}
+
 package_catalog_lookup() {
 	tool=$1
 	manager=$2
@@ -39,7 +71,7 @@ package_catalog_lookup() {
 		mapping_manager=${mapping#*|}
 		packages=$(awk -F '|' -v tool="$tool" -v platform="$mapping_platform" -v manager="$mapping_manager" '
 			$0 !~ /^[[:space:]]*#/ && $1 == tool && $2 == platform && $3 == manager {
-				print $4
+				print $5
 			}
 		' "$catalog")
 		if [ -n "$packages" ]; then
