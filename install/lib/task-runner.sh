@@ -21,27 +21,6 @@ run_selected_tasks() {
 	failed_tasks=' '
 	blocked_tasks=' '
 	pending_tasks=
-	task_depth() {
-		depth=0
-		candidate=$1
-		parent=$(task_parent "$candidate" || true)
-		while [ -n "$parent" ]; do
-			case "$resolved_tasks" in
-				*" $parent "*) depth=$((depth + 1)) ;;
-			esac
-			parent=$(task_parent "$parent" || true)
-		done
-		printf '%s' "$depth"
-	}
-	is_descendant_of() {
-		candidate=$1
-		ancestor=$2
-		while candidate_parent=$(task_parent "$candidate" || true) && [ -n "$candidate_parent" ]; do
-			[ "$candidate_parent" = "$ancestor" ] && return 0
-			candidate=$candidate_parent
-		done
-		return 1
-	}
 	set -- $resolved_tasks
 	step=0
 	while [ "$#" -gt 0 ]; do
@@ -146,4 +125,26 @@ expand_task() {
 	printf '%s
 ' "$resolved"
 	for child in $(task_children "$task"); do expand_task "$child"; done
+}
+
+task_depth() {
+	depth=0
+	candidate=$1
+	parent=$(task_parent "$candidate" || true)
+	while [ -n "$parent" ]; do
+		case "$resolved_tasks" in
+			*" $parent "*) depth=$((depth + 1)) ;;
+		esac
+		parent=$(task_parent "$parent" || true)
+	done
+	printf '%s' "$depth"
+}
+is_descendant_of() {
+	candidate=$1
+	ancestor=$2
+	while candidate_parent=$(task_parent "$candidate" || true) && [ -n "$candidate_parent" ]; do
+		[ "$candidate_parent" = "$ancestor" ] && return 0
+		candidate=$candidate_parent
+	done
+	return 1
 }
