@@ -83,13 +83,7 @@ print_task_tree() (
 	prefix=$2
 	branch=$3
 	continuation_prefix=$4
-	case "$branch" in
-		'├── '*) continuation_prefix="$prefix│   " ;;
-		'╰── '*) continuation_prefix="$prefix    " ;;
-		*) continuation_prefix=$continuation_prefix ;;
-	esac
-	description=$(task_description "$task")
-	ui_task_tree_line "$prefix" "$branch" "$task" "$continuation_prefix" "$description"
+	ui_task_tree_line "$prefix" "$branch" "$task" "$continuation_prefix"
 	children=$(task_children "$task")
 	[ -n "$children" ] || exit 0
 	case "$branch" in
