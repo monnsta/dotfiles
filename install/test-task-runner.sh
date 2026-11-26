@@ -26,13 +26,13 @@ openbsd_tmux=$(sh -c '. "$1"; repo_root=$2; platform=openbsd; package_catalog_lo
 [ "$openbsd_tmux" = tmux ]
 manager_dir=$tmp/package-managers
 mkdir -p "$manager_dir"
-touch "$manager_dir/brew" "$manager_dir/port" "$manager_dir/pkg" "$manager_dir/pkg_add" "$manager_dir/apt-get" "$manager_dir/sh"
+touch "$manager_dir/brew" "$manager_dir/port" "$manager_dir/pkg" "$manager_dir/pkg_add" "$manager_dir/apt-get"
 chmod +x "$manager_dir/"*
-ln -sf /bin/sh "$manager_dir/sh"
-macos_manager=$(PATH="$manager_dir" sh -c '. "$1"; platform=macos; detect_package_manager' sh "$script_dir/packages.sh")
-freebsd_manager=$(PATH="$manager_dir" sh -c '. "$1"; platform=freebsd; detect_package_manager' sh "$script_dir/packages.sh")
-openbsd_manager=$(PATH="$manager_dir" sh -c '. "$1"; platform=openbsd; detect_package_manager' sh "$script_dir/packages.sh")
-linux_manager=$(PATH="$manager_dir" sh -c '. "$1"; platform=linux; detect_package_manager' sh "$script_dir/packages.sh")
+test_path=$manager_dir:/usr/bin:/bin
+macos_manager=$(sh -c '. "$1"; PATH=$2; platform=macos; detect_package_manager' sh "$script_dir/packages.sh" "$test_path")
+freebsd_manager=$(sh -c '. "$1"; PATH=$2; platform=freebsd; detect_package_manager' sh "$script_dir/packages.sh" "$test_path")
+openbsd_manager=$(sh -c '. "$1"; PATH=$2; platform=openbsd; detect_package_manager' sh "$script_dir/packages.sh" "$test_path")
+linux_manager=$(sh -c '. "$1"; PATH=$2; platform=linux; detect_package_manager' sh "$script_dir/packages.sh" "$test_path")
 [ "$macos_manager" = brew ]
 [ "$freebsd_manager" = pkg ]
 [ "$openbsd_manager" = pkg_add ]
