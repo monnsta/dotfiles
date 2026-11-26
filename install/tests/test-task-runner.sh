@@ -1,3 +1,4 @@
+set -eu
 #!/bin/sh
 set -eu
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
@@ -17,6 +18,37 @@ termux_chroot=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_co
 [ "$termux_proot" = proot ]
 [ "$linux_fish" = fish ]
 [ "$termux_chroot" = termux-chroot ]
+termux_neovim=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_lookup neovim pkg' sh "$install_root/lib/packages.sh" "$repo_root")
+linux_neovim=$(sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup neovim apt-get' sh "$install_root/lib/packages.sh" "$repo_root")
+macos_neovim=$(sh -c '. "$1"; repo_root=$2; platform=macos; package_catalog_lookup neovim brew' sh "$install_root/lib/packages.sh" "$repo_root")
+freebsd_neovim=$(sh -c '. "$1"; repo_root=$2; platform=freebsd; package_catalog_lookup neovim pkg' sh "$install_root/lib/packages.sh" "$repo_root")
+openbsd_neovim=$(sh -c '. "$1"; repo_root=$2; platform=openbsd; package_catalog_lookup neovim pkg_add' sh "$install_root/lib/packages.sh" "$repo_root")
+[ "$termux_neovim" = neovim ]
+[ "$linux_neovim" = neovim ]
+[ "$macos_neovim" = neovim ]
+[ "$freebsd_neovim" = neovim ]
+[ "$openbsd_neovim" = neovim ]
+termux_kew=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_lookup kew pkg' sh "$install_root/lib/packages.sh" "$repo_root")
+termux_ranger=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_lookup ranger pkg' sh "$install_root/lib/packages.sh" "$repo_root")
+termux_qalculate=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_lookup qalculate pkg' sh "$install_root/lib/packages.sh" "$repo_root")
+termux_sdcv=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_lookup sdcv pkg' sh "$install_root/lib/packages.sh" "$repo_root")
+linux_qalc=$(sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup qalculate apt-get' sh "$install_root/lib/packages.sh" "$repo_root")
+linux_pacman_qalc=$(sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup qalculate pacman' sh "$install_root/lib/packages.sh" "$repo_root")
+freebsd_kew=$(sh -c '. "$1"; repo_root=$2; platform=freebsd; package_catalog_lookup kew pkg' sh "$install_root/lib/packages.sh" "$repo_root")
+[ "$termux_kew" = kew ]
+[ "$termux_ranger" = ranger ]
+[ "$termux_qalculate" = qalculate ]
+[ "$termux_sdcv" = sdcv ]
+[ "$linux_qalc" = qalc ]
+[ "$linux_pacman_qalc" = libqalculate ]
+[ "$freebsd_kew" = multimedia/kew ]
+grep -q "tools.kew" "$tmp/task-list"
+grep -q "tools.ranger" "$tmp/task-list"
+grep -q "tools.qalc" "$tmp/task-list"
+grep -q "tools.sdcv" "$tmp/task-list"
+grep -q "config.sdcv.dictionary" "$tmp/task-list"
+grep -q "tools.neovim" "$tmp/task-list"
+grep -q "config.nvim" "$tmp/task-list"
 macos_fish=$(sh -c '. "$1"; repo_root=$2; platform=macos; package_catalog_lookup fish brew' sh "$install_root/lib/packages.sh" "$repo_root")
 freebsd_tmux=$(sh -c '. "$1"; repo_root=$2; platform=freebsd; package_catalog_lookup tmux pkg' sh "$install_root/lib/packages.sh" "$repo_root")
 openbsd_fish=$(sh -c '. "$1"; repo_root=$2; platform=openbsd; package_catalog_lookup fish pkg_add' sh "$install_root/lib/packages.sh" "$repo_root")
@@ -221,6 +253,9 @@ grep -q '^config *Set up application configurations' "$tmp/task-list"
 grep -q '├── environment.preflight' "$tmp/task-list"
 grep -q '╰── config.tmux.config' "$tmp/task-list"
 grep -q '    ├── config.tmux.tpm' "$tmp/task-list"
+sh "$runner" --task config.sdcv --dry-run > "$tmp/task-sdcv"
+grep -q 'WordNet dictionary' "$tmp/task-sdcv"
+grep -q 'stardict-dictd_www.dict.org_wn-2.4.2' "$tmp/task-sdcv"
 sh "$runner" --task config.fish --dry-run > "$tmp/task-fish"
 grep -q 'Selected 4 task actions' "$tmp/task-fish"
 grep -Fq '│  ' "$tmp/task-fish"

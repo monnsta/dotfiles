@@ -180,7 +180,7 @@ The package catalog currently covers Fish and tmux on Termux, supported Linux pa
 | Browsh config | Existing config reviewed; not yet tracked; HTTP bind address review remains pending |
 | Concord config | Reviewed; final secret check before tracking |
 | Concord Termux source diff | Captured, validated against a clean checkout, stored in `patches/concord/termux.patch`; prior Termux build/run confirmed |
-| Neovim Lua files and metadata | Audited; no explicit Android-specific references found |
+| Neovim Lua files and metadata | Audited; imported in PR #16; no explicit Android-specific references found |
 | Utility configs | Audited; Kew, Qalculate, and GitHub CLI selected; import pending |
 | Android SDK inventory | Audited; safe migration and verification pending |
 | Termux properties and colors | Audited; overlay placement documented; import pending |

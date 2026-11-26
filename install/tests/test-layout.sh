@@ -9,6 +9,7 @@ install.sh
 README.md
 actions/deploy-config.sh
 actions/install-tpm.sh
+actions/install-sdcv-dictionary.sh
 data/package-catalog.tsv
 lib/packages.sh
 lib/task-runner.sh
@@ -21,6 +22,8 @@ tests/test-installer.sh
 tests/test-layout.sh
 tests/test-task-runner.sh
 '
+
+sh -n "$install_root/actions/install-sdcv-dictionary.sh"
 
 for relative_path in $required_paths; do
 	if [ ! -f "$install_root/$relative_path" ]; then

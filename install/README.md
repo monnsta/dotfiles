@@ -23,6 +23,12 @@ sh install/install.sh --task config
 sh install/install.sh --task config.tmux
 sh install/install.sh --task config.tmux --skip config.tmux.tpm
 sh install/install.sh --task config.tmux.config
+sh install/install.sh --task tools.neovim
+sh install/install.sh --task config.nvim
+sh install/install.sh --task tools.kew
+sh install/install.sh --task tools.ranger
+sh install/install.sh --task tools.qalc
+sh install/install.sh --task config.sdcv
 sh install/install.sh --task environment.set-shell
 ```
 
@@ -36,6 +42,9 @@ sh install/install.sh --task config.tmux --dry-run
 The installer supports Termux, generic Linux, macOS, FreeBSD, and OpenBSD. Windows is not supported natively because the setup scripts require a POSIX shell and Unix symlinks; WSL is detected as Linux.
 
 The environment tasks check the platform and package manager, install Fish and tmux when missing, install Termux's `proot` support when the configured startup requires `termux-chroot`, and offer to set Fish as the login shell. Logical tool IDs, executable names, platform support, and package names are mapped in `data/package-catalog.tsv`. Package-manager detection and command adapters live in `lib/packages.sh`.
+
+
+The SDCV setup task installs the WordNet StarDict dictionary into `$XDG_CONFIG_HOME/sdcv/dic`, defaulting to `~/.config/sdcv/dic`. The dictionary is downloaded at install time and is never stored in this repository.
 
 Supported package managers are:
 
@@ -68,7 +77,8 @@ install/
 ├── README.md                  Installer usage and extension guide
 ├── actions/                   Standalone operations invoked by task handlers
 │   ├── deploy-config.sh
-│   └── install-tpm.sh
+│   ├── install-tpm.sh
+│   └── install-sdcv-dictionary.sh
 ├── data/
 │   └── package-catalog.tsv    Platform and package-manager mappings
 ├── lib/                       Shared, sourceable shell modules
@@ -94,6 +104,8 @@ The entry point handles command-line options and delegates task selection and ex
 Add task metadata to `tasks/registry.tsv` rather than adding parallel task-ID, hierarchy, dependency, and description cases. Use an existing handler when possible:
 
 - `task_install_tool` installs a logical tool using `data/package-catalog.tsv`.
+- The `config.sdcv.dictionary` task downloads and installs dictionary data under the user's config directory; keep large or generated data out of Git.
+- Add new tool tasks under the `tools` group, then make the related config task depend on its tool task.
 - `task_deploy_config` deploys a component directory from `config/` or the selected platform overlay.
 - `task_install_tpm` handles the tmux plugin-manager bootstrap.
 

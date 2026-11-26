@@ -1,6 +1,5 @@
-# Navigation
+# Projects storage shortcut
 alias pd 'cd ~/Projects'
-alias exp ranger
 
 # Directory listing
 alias ls 'lsd --group-dirs=first'
@@ -10,7 +9,18 @@ alias tra 'la --tree --ignore-glob ".git" --ignore-glob "__pycache__" --ignore-g
 alias tre 'ls --tree --ignore-glob ".git" --ignore-glob "__pycache__" --ignore-glob ".venv"'
 
 # Editors and utilities
-alias vim nvim
 alias grep 'grep --color=auto'
 alias c 'clear; and tmux clear-history'
 alias e 'exit'
+
+alias music kew
+alias brows browsh
+alias file ranger
+alias calc qalc
+function def --description 'Look up a word in the local SDCV dictionary'
+	set -l config_dir "$HOME/.config"
+	if set -q XDG_CONFIG_HOME
+		set config_dir "$XDG_CONFIG_HOME"
+	end
+	command sdcv --color --utf8-output --data-dir "$config_dir/sdcv" $argv
+end
