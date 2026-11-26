@@ -83,7 +83,6 @@ import errno
 import fcntl
 import os
 import pty
-import re
 import select
 import struct
 import subprocess
@@ -169,7 +168,7 @@ import unicodedata
 path, maximum = sys.argv[1], int(sys.argv[2])
 with open(path, encoding="utf-8") as output:
 	for number, line in enumerate(output, 1):
-		line = re.sub(r"\x1b\\[[0-9;]*m", "", line.rstrip("\r\n"))
+		line = line.rstrip("\r\n")
 		columns = sum(
 			0 if unicodedata.combining(character)
 			else 2 if unicodedata.east_asian_width(character) in ("W", "F")
