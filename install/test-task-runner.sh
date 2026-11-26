@@ -144,7 +144,7 @@ if grep -q "$(printf '\033')" "$tmp/task-list"; then
 fi
 grep -q '^environment *Prepare the operating environment' "$tmp/task-list"
 grep -q 'environment.preflight' "$tmp/task-list"
-grep -q 'environment.install-termux-chroot' "$tmp/task-list"
+grep -q 'environment.termux-chroot' "$tmp/task-list"
 grep -q '^config *Set up application configurations' "$tmp/task-list"
 grep -q '├── environment.preflight' "$tmp/task-list"
 grep -q '╰── config.tmux.config' "$tmp/task-list"
