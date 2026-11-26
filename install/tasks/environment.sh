@@ -39,8 +39,16 @@ task_environment_preflight() {
 
 task_install_tool() {
 	tool=$1
-	if command -v "$tool" >/dev/null 2>&1; then
-		ui_success "$tool is already installed: $(command -v "$tool")"
+	manager=$(detect_package_manager) || {
+		ui_error 'No supported package manager found.'
+		return 1
+	}
+	executable=$(package_catalog_command "$tool" "$manager") || {
+		ui_error "No command mapping for $tool on $platform using $manager."
+		return 1
+	}
+	if command -v "$executable" >/dev/null 2>&1; then
+		ui_success "$tool is already installed: $(command -v "$executable")"
 		return 0
 	fi
 	install_tool "$tool"
@@ -51,11 +59,7 @@ task_install_termux_chroot() {
 		ui_info 'Termux chroot support is not needed on this platform.'
 		return 0
 	fi
-	if command -v termux-chroot >/dev/null 2>&1; then
-		ui_success "Termux chroot support is already available: $(command -v termux-chroot)"
-		return 0
-	fi
-	install_tool proot
+	task_install_tool proot
 }
 
 task_environment_set_shell() {
