@@ -1,0 +1,92 @@
+#!/bin/sh
+
+detect_package_manager() {
+	if [ "$platform" = termux ]; then
+		command -v pkg >/dev/null 2>&1 || return 1
+		printf '%s\n' pkg
+	elif command -v apt-get >/dev/null 2>&1; then
+		printf '%s\n' apt-get
+	elif command -v dnf >/dev/null 2>&1; then
+		printf '%s\n' dnf
+	elif command -v pacman >/dev/null 2>&1; then
+		printf '%s\n' pacman
+	elif command -v zypper >/dev/null 2>&1; then
+		printf '%s\n' zypper
+	elif command -v apk >/dev/null 2>&1; then
+		printf '%s\n' apk
+	else
+		return 1
+	fi
+}
+
+run_privileged() {
+	if [ "$(id -u)" -eq 0 ]; then
+		"$@"
+	elif command -v sudo >/dev/null 2>&1; then
+		sudo "$@"
+	else
+		ui_error 'Package installation requires root or sudo.'
+		return 1
+	fi
+}
+
+package_catalog_lookup() {
+	tool=$1
+	manager=$2
+	catalog=$repo_root/install/packages/catalog.tsv
+	for mapping in "$platform|$manager" "$platform|*" "*|$manager" "*|*"; do
+		mapping_platform=${mapping%%|*}
+		mapping_manager=${mapping#*|}
+		packages=$(awk -F '|' -v tool="$tool" -v platform="$mapping_platform" -v manager="$mapping_manager" '
+			$0 !~ /^[[:space:]]*#/ && $1 == tool && $2 == platform && $3 == manager {
+				print $4
+			}
+		' "$catalog")
+		if [ -n "$packages" ]; then
+			printf '%s\n' "$packages"
+			return 0
+		fi
+	done
+	return 1
+}
+
+install_packages_with_manager() {
+	manager=$1
+	shift
+	[ "$#" -gt 0 ] || return 0
+
+	if [ "$dry_run" -eq 1 ]; then
+		ui_info "Would install packages using $manager:"
+		for package do ui_detail "$package"; done
+		return 0
+	fi
+
+	ui_info "Package manager: $manager"
+	for package do ui_detail "$package"; done
+	case "$manager" in
+		pkg) pkg install -y "$@" ;;
+		apt-get)
+			run_privileged apt-get update &&
+				run_privileged apt-get install -y "$@"
+			;;
+		dnf) run_privileged dnf install -y "$@" ;;
+		pacman) run_privileged pacman -S --needed --noconfirm "$@" ;;
+		zypper) run_privileged zypper --non-interactive install "$@" ;;
+		apk) run_privileged apk add "$@" ;;
+		*) ui_error "Unsupported package manager: $manager"; return 1 ;;
+	esac
+}
+
+install_tool() {
+	tool=$1
+	manager=$(detect_package_manager) || {
+		ui_error 'No supported package manager found.'
+		return 1
+	}
+	packages=$(package_catalog_lookup "$tool" "$manager") || {
+		ui_error "No package mapping for $tool on $platform using $manager."
+		return 1
+	}
+	set -- $packages
+	install_packages_with_manager "$manager" "$@"
+}
