@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+set -x
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
 install_root=$(CDPATH= cd -- "$script_dir/.." && pwd -P)
 runner=$install_root/install.sh
