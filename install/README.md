@@ -95,7 +95,8 @@ The entry point handles command-line options and delegates task selection and ex
 
 Add task metadata to `tasks/registry.tsv` rather than adding parallel task-ID, hierarchy, dependency, and description cases. Use an existing handler when possible:
 
-- `task_install_tool` installs a logical tool using `data/package-catalog.tsv`. Add a child under `tools` and make its config task depend on it, so deploying the config also installs the tool.
+- `task_install_tool` installs a logical tool using `data/package-catalog.tsv`.
+- Add new tool tasks under the `tools` group, then make the related config task depend on its tool task.
 - `task_deploy_config` deploys a component directory from `config/` or the selected platform overlay.
 - `task_install_tpm` handles the tmux plugin-manager bootstrap.
 

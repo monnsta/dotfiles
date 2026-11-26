@@ -15,7 +15,6 @@ tmux	macos	brew	tmux	tmux
 tmux	macos	port	tmux	tmux
 tmux	freebsd	pkg	tmux	tmux
 tmux	openbsd	pkg_add	tmux	tmux
-proot	termux	pkg	termux-chroot	proot
 neovim	termux	pkg	nvim	neovim
 neovim	linux	*	nvim	neovim
 neovim	linux	emerge	nvim	app-editors/neovim
@@ -24,3 +23,4 @@ neovim	macos	brew	nvim	neovim
 neovim	macos	port	nvim	neovim
 neovim	freebsd	pkg	nvim	neovim
 neovim	openbsd	pkg_add	nvim	neovim
+proot	termux	pkg	termux-chroot	proot
