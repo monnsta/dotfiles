@@ -1,5 +1,4 @@
 set -eu
-set -x
 #!/bin/sh
 set -eu
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
@@ -234,7 +233,7 @@ grep -q 'environment.termux-chroot' "$tmp/task-list"
 grep -q '^config *Set up application configurations' "$tmp/task-list"
 grep -q '├── environment.preflight' "$tmp/task-list"
 grep -q '╰── config.tmux.config' "$tmp/task-list"
-grep -q '    ├── config.tmux.tpm' "$tmp/task-list"
+grep -q '│   ├── config.tmux.tpm' "$tmp/task-list"
 sh "$runner" --task config.fish --dry-run > "$tmp/task-fish"
 grep -q 'Selected 4 task actions' "$tmp/task-fish"
 grep -Fq '│  ' "$tmp/task-fish"
