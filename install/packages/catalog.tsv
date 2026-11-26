@@ -1,0 +1,6 @@
+# tool|platform|package_manager|package_name
+fish|termux|pkg|fish
+fish|linux|*|fish
+tmux|termux|pkg|tmux
+tmux|linux|*|tmux
+proot|termux|pkg|proot
