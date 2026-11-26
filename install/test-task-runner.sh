@@ -12,8 +12,10 @@ sh "$runner" --list > "$tmp/task-list"
 repo_root=$(CDPATH= cd -- "$script_dir/.." && pwd -P)
 termux_proot=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_lookup proot pkg' sh "$script_dir/packages.sh" "$repo_root")
 linux_fish=$(sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup fish apt-get' sh "$script_dir/packages.sh" "$repo_root")
+termux_chroot=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_command proot pkg' sh "$script_dir/packages.sh" "$repo_root")
 [ "$termux_proot" = proot ]
 [ "$linux_fish" = fish ]
+[ "$termux_chroot" = termux-chroot ]
 if sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup unknown-tool apt-get' sh "$script_dir/packages.sh" "$repo_root"; then
 	printf 'Unknown package mapping should fail.\n' >&2
 	exit 1
