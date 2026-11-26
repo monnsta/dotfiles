@@ -1,14 +1,5 @@
-# Android storage and package management
+# Android storage shortcut
 alias sd 'cd /storage/emulated/0'
-alias update 'pkg update; and pkg upgrade'
-
-# Termux applications
-alias define 'sdcv --color --utf8-output'
-alias aichat 'aichat --session temp'
-alias elinks 'elinks lite.duckduckgo.com'
-alias music kew
-alias def define
-alias calc daisy
 
 # Termux:API
 alias paste termux-clipboard-get
