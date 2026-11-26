@@ -79,7 +79,8 @@ install/
 ├── README.md                  Installer usage and extension guide
 ├── actions/                   Standalone operations invoked by task handlers
 │   ├── deploy-config.sh
-│   └── install-tpm.sh
+│   ├── install-tpm.sh
+│   └── install-sdcv-dictionary.sh
 ├── data/
 │   └── package-catalog.tsv    Platform and package-manager mappings
 ├── lib/                       Shared, sourceable shell modules
