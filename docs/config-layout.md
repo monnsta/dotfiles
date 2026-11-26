@@ -135,7 +135,7 @@ The installer should record enough ownership information to distinguish its own 
 
 ## Installer boundaries
 
-The installer should be implemented in portable shell and run under Termux or generic Linux. It should:
+The installer should be implemented in portable shell and run under Termux, Linux, macOS, FreeBSD, and OpenBSD. WSL follows the Linux path; native Windows is outside the installer scope. It should:
 
 - use the repository's relative paths and resolved destination roots rather than hardcoded home paths;
 - detect Termux, Linux, macOS, FreeBSD, and OpenBSD separately;
