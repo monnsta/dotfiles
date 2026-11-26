@@ -46,6 +46,13 @@ run_installer --component fish --non-interactive > "$tmp/fish-only.log"
 [ -L "$home/config/fish/config.fish" ]
 grep -q 'tmux/tmux.conf' "$home/state/dotfiles/managed-links"
 
+run_installer --component demo --non-interactive > "$tmp/demo-only.log"
+[ -L "$home/config/demo/shared.conf" ]
+if run_installer --component missing --dry-run > "$tmp/missing-component.log" 2>&1; then
+	printf 'An unknown configuration component should be rejected.\n' >&2
+	exit 1
+fi
+
 printf 'user content\n' > "$home/config/demo/conflict.conf"
 printf 'repo content\n' > "$repo/config/demo/conflict.conf"
 printf 'new config\n' > "$repo/config/demo/new-file.conf"
