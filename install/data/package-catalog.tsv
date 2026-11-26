@@ -1,6 +1,18 @@
 # tool	platform	package_manager	command	package_name
 fish	termux	pkg	fish	fish
 fish	linux	*	fish	fish
+fish	linux	emerge	fish	app-shells/fish
+fish	linux	brew	fish	fish
+fish	macos	brew	fish	fish
+fish	macos	port	fish	fish
+fish	freebsd	pkg	fish	fish
+fish	openbsd	pkg_add	fish	fish
 tmux	termux	pkg	tmux	tmux
 tmux	linux	*	tmux	tmux
+tmux	linux	emerge	tmux	app-misc/tmux
+tmux	linux	brew	tmux	tmux
+tmux	macos	brew	tmux	tmux
+tmux	macos	port	tmux	tmux
+tmux	freebsd	pkg	tmux	tmux
+tmux	openbsd	pkg_add	tmux	tmux
 proot	termux	pkg	termux-chroot	proot
