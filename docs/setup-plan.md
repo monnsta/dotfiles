@@ -7,7 +7,7 @@ This document records decisions made during the Termux and dotfiles audit. It is
 ## Goals
 
 - Keep one private repository for reusable configuration and setup tooling.
-- Support Termux on Android and generic Linux without assuming a particular Linux distribution.
+- Support Termux on Android, generic Linux, macOS, FreeBSD, and OpenBSD. Treat WSL as Linux; native Windows is outside the POSIX-shell installer scope.
 - Keep shared behavior in a common configuration layer and platform-specific behavior in overlays.
 - Make a fresh setup install selected tools by default while allowing every package and sensible setup stage to be skipped.
 - Preserve existing user data and configuration. Back up files before replacing or linking them.
@@ -36,7 +36,7 @@ The core rules are:
 
 - `config/` maps into `$XDG_CONFIG_HOME`, falling back to `$HOME/.config`.
 - `home/` maps relative to `$HOME`.
-- `platform/termux/{config,home}/` and `platform/linux/{config,home}/` are overlays on the shared trees.
+- `platform/{termux,linux,macos,freebsd,openbsd}/{config,home}/` are overlays on the shared trees.
 - A platform file replaces a shared file only when both have the same relative destination. Otherwise, shared and platform-specific files coexist.
 - Deploy individual files as symlinks. Do not symlink or replace the entire `.config` directory.
 - Back up and confirm before replacing an existing unmanaged destination. Never silently overwrite user files.
@@ -55,9 +55,22 @@ The core rules are:
 ### Generic Linux
 
 - Do not hardcode a distro or package manager.
-- Detect supported package managers and map package names per distro.
-- Ask when package-manager detection or package mapping is uncertain.
+- Detect apt, DNF, Pacman, Zypper, APK, XBPS, Portage, and Linuxbrew as a fallback.
+- Map package names per package manager when they differ.
 - Keep Linux clipboard and default-shell behavior separate from Termux-specific commands.
+
+### macOS
+
+- Detect Darwin as `macos`.
+- Support Homebrew and MacPorts for catalog-backed tools.
+- Run Homebrew as the installing user; use elevated privileges only for MacPorts when required.
+
+### FreeBSD and OpenBSD
+
+- Detect the operating systems separately so their configuration overlays and package mappings can be selected.
+- Use FreeBSD `pkg` and OpenBSD `pkg_add`.
+- Use root, `sudo`, or `doas` only for package operations that require elevation.
+- Keep platform-specific configuration in overlays only when a real incompatibility needs one.
 
 ## Application decisions
 
@@ -134,12 +147,12 @@ The configuration deployment engine is maintained at `install/deploy-config.sh` 
 
 The shell syntax checks and installer fixture tests passed in the Termux environment on November 24, 2026. A real configuration deployment has not been performed. Generic Linux validation is also pending.
 
-The package catalog currently covers the initial Fish, tmux, and Termux proot prerequisites. The remaining planned package mappings, Android SDK migration, and Concord checkout/patch/build automation are not implemented yet.
+The package catalog currently covers Fish and tmux on Termux, supported Linux package managers, macOS, FreeBSD, and OpenBSD, plus the Termux proot prerequisite. The remaining planned package mappings, Android SDK migration, and Concord checkout/patch/build automation are not implemented yet.
 
 ## Installer requirements
 
-- Detect Termux versus generic Linux.
-- Detect Linux package managers without assuming a distro; ask if uncertain.
+- Detect Termux, Linux, macOS, FreeBSD, and OpenBSD.
+- Detect supported package managers without assuming a Linux distribution.
 - Interactive prompts default to yes.
 - Provide explicit noninteractive flags for skipping packages and stages.
 - Support preview/dry-run.

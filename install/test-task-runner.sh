@@ -16,6 +16,64 @@ termux_chroot=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_co
 [ "$termux_proot" = proot ]
 [ "$linux_fish" = fish ]
 [ "$termux_chroot" = termux-chroot ]
+macos_fish=$(sh -c '. "$1"; repo_root=$2; platform=macos; package_catalog_lookup fish brew' sh "$script_dir/packages.sh" "$repo_root")
+freebsd_tmux=$(sh -c '. "$1"; repo_root=$2; platform=freebsd; package_catalog_lookup tmux pkg' sh "$script_dir/packages.sh" "$repo_root")
+openbsd_fish=$(sh -c '. "$1"; repo_root=$2; platform=openbsd; package_catalog_lookup fish pkg_add' sh "$script_dir/packages.sh" "$repo_root")
+linux_emerge_fish=$(sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup fish emerge' sh "$script_dir/packages.sh" "$repo_root")
+[ "$macos_fish" = fish ]
+[ "$freebsd_tmux" = tmux ]
+[ "$openbsd_fish" = fish ]
+[ "$linux_emerge_fish" = app-shells/fish ]
+
+test_manager_detection() {
+	manager=$1
+	test_platform=$2
+	manager_dir=$tmp/manager-$manager
+	mkdir -p "$manager_dir"
+	printf '#!/bin/sh\nexit 0\n' > "$manager_dir/$manager"
+	chmod +x "$manager_dir/$manager"
+	detected=$(sh -c '. "$1"; platform=$2; PATH=$3; detect_package_manager' sh "$script_dir/packages.sh" "$test_platform" "$manager_dir")
+	[ "$detected" = "$manager" ] || {
+		printf 'Expected %s detection on %s, got %s.\n' "$manager" "$test_platform" "$detected" >&2
+		exit 1
+	}
+}
+
+test_manager_detection brew macos
+test_manager_detection port macos
+test_manager_detection pkg freebsd
+test_manager_detection pkg_add openbsd
+test_manager_detection apt-get linux
+test_manager_detection dnf linux
+test_manager_detection pacman linux
+test_manager_detection zypper linux
+test_manager_detection apk linux
+test_manager_detection xbps-install linux
+test_manager_detection emerge linux
+test_manager_detection brew linux
+
+test_platform_detection() {
+	system=$1
+	expected=$2
+	detected=$(sh -c '. "$1"; repo_root=$2; platform=; PREFIX=; uname() { printf "%s\n" "$1"; }; detect_platform' sh "$script_dir/tasks/environment.sh" "$repo_root" "$system")
+	[ "$detected" = "$expected" ] || {
+		printf 'Expected %s for %s, got %s.\n' "$expected" "$system" "$detected" >&2
+		exit 1
+	}
+}
+
+test_platform_detection Linux linux
+test_platform_detection Darwin macos
+test_platform_detection FreeBSD freebsd
+test_platform_detection OpenBSD openbsd
+
+termux_bin=$tmp/termux-bin
+mkdir -p "$termux_bin"
+printf '#!/bin/sh\nexit 0\n' > "$termux_bin/pkg"
+chmod +x "$termux_bin/pkg"
+termux_platform=$(sh -c '. "$1"; repo_root=$2; platform=; PREFIX=/data/data/com.termux/files/usr; PATH=$3; uname() { printf "Linux\n"; }; detect_platform' sh "$script_dir/tasks/environment.sh" "$repo_root" "$termux_bin")
+[ "$termux_platform" = termux ]
+
 if sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup unknown-tool apt-get' sh "$script_dir/packages.sh" "$repo_root"; then
 	printf 'Unknown package mapping should fail.\n' >&2
 	exit 1

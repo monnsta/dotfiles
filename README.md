@@ -1,6 +1,6 @@
 # dotfiles
 
-Portable configuration and setup tooling for Termux (Android) and generic Linux.
+Portable configuration and setup tooling for Termux (Android), Linux, macOS, FreeBSD, and OpenBSD.
 
 The repository contains a task-oriented setup CLI, individual configuration deployment tasks, installer fixture tests, setup documentation, and the Concord Termux compatibility patch. Configuration files are imported from the audited environment in separate, reviewable changes.
 

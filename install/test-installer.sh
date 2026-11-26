@@ -184,4 +184,17 @@ PY
 backup_count=$(find "$interactive_home/state/dotfiles/backups" -type f | wc -l | tr -d ' ')
 [ "$backup_count" -eq 2 ]
 
+macos_repo=$tmp/macos-repo
+macos_home=$tmp/macos-home
+mkdir -p "$macos_repo/install" "$macos_repo/config/demo" "$macos_repo/platform/macos/config/demo" "$macos_home"
+macos_repo=$(CDPATH= cd -- "$macos_repo" && pwd -P)
+cp "$source_installer" "$macos_repo/install/install.sh"
+cp "$source_ui" "$macos_repo/install/ui.sh"
+printf 'shared config\n' > "$macos_repo/config/demo/shared.conf"
+printf 'macOS override\n' > "$macos_repo/platform/macos/config/demo/shared.conf"
+HOME=$macos_home XDG_CONFIG_HOME=$macos_home/config XDG_STATE_HOME=$macos_home/state PREFIX= \
+	sh "$macos_repo/install/install.sh" --platform macos --component demo --non-interactive > "$tmp/macos-run.log"
+[ "$(readlink "$macos_home/config/demo/shared.conf")" = "$macos_repo/platform/macos/config/demo/shared.conf" ]
+[ "$(cat "$macos_home/config/demo/shared.conf")" = 'macOS override' ]
+
 printf 'Installer tests passed.\n'
