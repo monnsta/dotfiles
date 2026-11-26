@@ -23,15 +23,6 @@ neovim	macos	brew	nvim	neovim
 neovim	macos	port	nvim	neovim
 neovim	freebsd	pkg	nvim	neovim
 neovim	openbsd	pkg_add	nvim	neovim
-firefox	termux	pkg	firefox	firefox
-firefox	linux	*	firefox	firefox
-firefox	linux	apt-get	firefox	firefox-esr
-firefox	macos	brew	firefox	--cask firefox
-firefox	macos	port	firefox	firefox
-firefox	freebsd	pkg	firefox	firefox
-firefox	openbsd	pkg_add	firefox	firefox
-browsh	termux	pkg	browsh	browsh
-browsh	macos	brew	browsh	browsh
 kew	termux	pkg	kew	kew
 kew	linux	apt-get	kew	kew
 kew	linux	pacman	kew	kew
