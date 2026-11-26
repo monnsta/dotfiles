@@ -8,8 +8,6 @@ environment.set-shell	environment	Set Fish as the login shell	environment.instal
 config	-	Set up application configurations	-	task_noop	-
 tools	-	Install command-line tools	-	task_noop	-
 tools.neovim	tools	Install Neovim	environment.preflight	task_install_tool	neovim
-tools.firefox	tools	Install Firefox	environment.preflight	task_install_firefox	-
-tools.browsh	tools	Install Browsh	tools.firefox	task_install_browsh	-
 tools.kew	tools	Install Kew music player	environment.preflight	task_install_tool	kew
 tools.ranger	tools	Install Ranger file manager	environment.preflight	task_install_tool	ranger
 tools.qalc	tools	Install Qalculate	environment.preflight	task_install_tool	qalculate
