@@ -31,4 +31,5 @@ jobs:
         run: |
           sh install/tests/test-installer.sh
           sh install/tests/test-task-runner.sh
+          sh install/tests/test-task-hierarchy.sh
           sh install/tests/test-layout.sh
