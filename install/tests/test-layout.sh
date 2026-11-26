@@ -48,4 +48,16 @@ for relative_path in $misplaced_paths; do
 	fi
 done
 
+for entry in "$install_root"/* "$install_root"/.[!.]* "$install_root"/..?*; do
+	[ -e "$entry" ] || [ -L "$entry" ] || continue
+	name=${entry##*/}
+	case "$name" in
+		install.sh|README.md|actions|data|lib|tasks|tests) ;;
+		*)
+			printf 'Unexpected top-level installer entry: %s\\n' "$name" >&2
+			exit 1
+			;;
+	esac
+done
+
 printf 'Installer layout tests passed.\n'
