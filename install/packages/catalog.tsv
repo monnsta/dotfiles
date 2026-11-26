@@ -1,6 +1,6 @@
-# tool|platform|package_manager|package_name
-fish|termux|pkg|fish
-fish|linux|*|fish
-tmux|termux|pkg|tmux
-tmux|linux|*|tmux
-proot|termux|pkg|proot
+# tool|platform|package_manager|command|package_name
+fish|termux|pkg|fish|fish
+fish|linux|*|fish|fish
+tmux|termux|pkg|tmux|tmux
+tmux|linux|*|tmux|tmux
+proot|termux|pkg|termux-chroot|proot
