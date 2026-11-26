@@ -19,3 +19,6 @@ config.sdcv.dictionary	config.sdcv	Install WordNet dictionary	-	task_install_sdc
 config.tmux	config	Set up tmux	environment.install-tmux	task_noop	-
 config.tmux.tpm	config.tmux	Install or verify TPM	environment.install-tmux	task_install_tpm	-
 config.tmux.config	config.tmux	Deploy tmux configuration	environment.install-tmux	task_deploy_config	tmux
+tools.firefox	-	Install Firefox	-	task_install_firefox	-
+tools.browsh	-	Install Browsh	tools.firefox	task_install_browsh	-
+config.browsh	config	Deploy Browsh configuration	tools.browsh	task_deploy_config	browsh
