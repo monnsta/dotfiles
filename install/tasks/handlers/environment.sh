@@ -59,68 +59,6 @@ task_install_tool() {
 	install_tool "$tool"
 }
 
-task_install_firefox() {
-	if command -v firefox >/dev/null 2>&1; then
-		ui_success "Firefox is already installed: $(command -v firefox)"
-		return 0
-	fi
-
-	if [ "$platform" = termux ]; then
-		if [ "$dry_run" -eq 1 ]; then
-			ui_info 'Dry run: enable the Termux X11 repository and install Firefox.'
-			ui_detail 'Packages: x11-repo firefox'
-			return 0
-		fi
-		if ! dpkg-query -W -f='${Status}' x11-repo 2>/dev/null | grep -q 'install ok installed'; then
-			ui_info 'Enabling the Termux X11 repository for Firefox.'
-			pkg install -y x11-repo || return 1
-		fi
-	fi
-
-	if [ "$platform" = linux ] && [ "$(detect_package_manager 2>/dev/null || true)" = brew ]; then
-		ui_error 'Install Firefox with the Linux distribution package manager before installing Browsh.'
-		return 1
-	fi
-
-	task_install_tool firefox
-}
-
-task_install_browsh() {
-	if command -v browsh >/dev/null 2>&1; then
-		ui_success "Browsh is already installed: $(command -v browsh)"
-		return 0
-	fi
-
-	case "$platform:$(detect_package_manager 2>/dev/null || true)" in
-		termux:pkg)
-			if [ "$dry_run" -eq 1 ]; then
-				ui_info 'Dry run: enable the Termux User Repository and install Browsh.'
-				ui_detail 'Packages: tur-repo browsh'
-				return 0
-			fi
-			if ! dpkg-query -W -f='${Status}' tur-repo 2>/dev/null | grep -q 'install ok installed'; then
-				ui_info 'Enabling the Termux User Repository for Browsh.'
-				pkg install -y tur-repo || return 1
-			fi
-			;;
-		macos:brew)
-			if [ "$dry_run" -eq 1 ]; then
-				ui_info 'Dry run: add the Browsh Homebrew tap and install Browsh.'
-				ui_detail 'Tap: browsh-org/homebrew-browsh'
-				return 0
-			fi
-			if ! brew tap | grep -qx 'browsh-org/homebrew-browsh'; then
-				brew tap browsh-org/homebrew-browsh || return 1
-			fi
-			;;
-		*)
-			:
-			;;
-	esac
-
-	task_install_tool browsh
-}
-
 task_install_termux_chroot() {
 	if [ "$platform" != termux ]; then
 		ui_info 'Termux chroot support is not needed on this platform.'
