@@ -1,6 +1,6 @@
 # Installer
 
-The setup CLI is built around one recursive task tree. Every node is an executable task and can contain nested tasks. Running a task runs its own action followed by its descendants. Dependencies are resolved automatically before the task that needs them.
+The setup CLI is built around a recursive task tree declared in `tasks/registry.tsv`. Each row defines a task ID, parent, description, dependencies, handler, and handler argument. Running a task runs its own action followed by its descendants. Dependencies are resolved automatically before the task that needs them. Task behavior lives in separate action modules, so adding a config deployment or a catalog-backed tool does not require editing task-tree lookup functions.
 
 The installer uses a terminal-aware interface with colored task states, a nested task tree, clear deployment messages, and a final summary. It detects the current terminal width, wraps long messages and task descriptions, and indents continuation lines beneath their text. It uses built-in shell and standard utilities, so no presentation package is required. Color is enabled only for interactive terminals and can be disabled with `NO_COLOR=1`.
 
@@ -33,7 +33,7 @@ sh install/install.sh --dry-run
 sh install/install.sh --task config.tmux --dry-run
 ```
 
-The environment tasks check the platform and package manager, install Fish and tmux when missing, install Termux's `proot` support when the configured startup requires `termux-chroot`, and offer to set Fish as the login shell. Supported Linux package managers are apt, DNF, Pacman, Zypper, and APK. Linux package installation uses root or sudo. Changing the Linux login shell may require authentication.
+The environment tasks check the platform and package manager, install Fish and tmux when missing, install Termux's `proot` support when the configured startup requires `termux-chroot`, and offer to set Fish as the login shell. Logical tool IDs, executable names, platform support, and package names are mapped in `packages/catalog.tsv`. Package-manager detection and command adapters live in `packages.sh`. Supported Linux package managers are apt, DNF, Pacman, Zypper, and APK. Linux package installation uses root or sudo. Changing the Linux login shell may require authentication.
 
 The tmux task has separate TPM and configuration children. TPM can be skipped independently with `--skip config.tmux.tpm`.
 
@@ -45,3 +45,16 @@ Run the test suites with:
 sh install/test-installer.sh
 sh install/test-task-runner.sh
 ```
+
+
+## Extending the installer
+
+Add task metadata to `tasks/registry.tsv` rather than adding parallel task-ID, hierarchy, dependency, and description cases. Use an existing handler when possible:
+
+- `task_install_tool` installs a logical tool using `packages/catalog.tsv`.
+- `task_deploy_config` deploys a component directory from `config/` or the selected platform overlay.
+- `task_install_tpm` handles the tmux plugin-manager bootstrap.
+
+Add a package catalog row for each supported platform and package-manager mapping. The catalog keeps the command used to detect an existing installation separate from the package name, which can differ. New package-manager adapters belong in `packages.sh`.
+
+Configuration component names are discovered from the repository directories, so adding `config/nvim/` does not require changing a component allowlist.

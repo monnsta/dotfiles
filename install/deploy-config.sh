@@ -52,11 +52,6 @@ while [ "$#" -gt 0 ]; do
 	shift
 done
 
-case "$component" in
-	all|fish|tmux) ;;
-	*) die "unsupported configuration component: $component" ;;
-esac
-
 case "$platform" in
 	"") if [ -n "${PREFIX:-}" ] && [ -d "${PREFIX:-}/etc" ]; then
 		platform=termux
@@ -67,6 +62,17 @@ case "$platform" in
 	fi ;;
 	termux|linux) ;;
 	*) die "unsupported platform: $platform" ;;
+esac
+
+case "$component" in
+	all) ;;
+	""|.|..|*/*|*[!A-Za-z0-9._-]*) die "invalid configuration component: $component" ;;
+	*)
+		if [ ! -d "$repo_root/config/$component" ] &&
+			[ ! -d "$repo_root/platform/$platform/config/$component" ]; then
+			die "unsupported configuration component: $component"
+		fi
+		;;
 esac
 
 [ -n "${HOME:-}" ] || die "HOME is not set"

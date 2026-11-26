@@ -9,6 +9,17 @@ export XDG_CONFIG_HOME=$tmp/config
 export XDG_STATE_HOME=$tmp/state
 mkdir -p "$HOME"
 sh "$runner" --list > "$tmp/task-list"
+repo_root=$(CDPATH= cd -- "$script_dir/.." && pwd -P)
+termux_proot=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_lookup proot pkg' sh "$script_dir/packages.sh" "$repo_root")
+linux_fish=$(sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup fish apt-get' sh "$script_dir/packages.sh" "$repo_root")
+termux_chroot=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_command proot pkg' sh "$script_dir/packages.sh" "$repo_root")
+[ "$termux_proot" = proot ]
+[ "$linux_fish" = fish ]
+[ "$termux_chroot" = termux-chroot ]
+if sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup unknown-tool apt-get' sh "$script_dir/packages.sh" "$repo_root"; then
+	printf 'Unknown package mapping should fail.\n' >&2
+	exit 1
+fi
 python3 - "$runner" <<'PY'
 import errno
 import fcntl
@@ -133,17 +144,18 @@ if grep -q "$(printf '\033')" "$tmp/task-list"; then
 fi
 grep -q '^environment *Prepare the operating environment' "$tmp/task-list"
 grep -q 'environment.preflight' "$tmp/task-list"
+grep -q 'environment.termux-chroot' "$tmp/task-list"
 grep -q '^config *Set up application configurations' "$tmp/task-list"
 grep -q '├── environment.preflight' "$tmp/task-list"
 grep -q '╰── config.tmux.config' "$tmp/task-list"
 grep -q '    ├── config.tmux.tpm' "$tmp/task-list"
 sh "$runner" --task config.fish --dry-run > "$tmp/task-fish"
-grep -q 'Selected 3 task actions' "$tmp/task-fish"
+grep -q 'Selected 4 task actions' "$tmp/task-fish"
 grep -Fq '│  ' "$tmp/task-fish"
 grep -q 'Deploy Fish configuration' "$tmp/task-fish"
-grep -q '\[1/3\] Check prerequisites' "$tmp/task-fish"
+grep -q '\[1/4\] Check prerequisites' "$tmp/task-fish"
 grep -q '\[complete\] config.fish' "$tmp/task-fish"
-grep -Fq '[completed 3]  [failed 0]  [blocked 0]' "$tmp/task-fish"
+grep -Fq '[completed 4]  [failed 0]  [blocked 0]' "$tmp/task-fish"
 grep -q '│  \[i\]' "$tmp/task-fish"
 if grep -q '╭─ \[' "$tmp/task-fish" || grep -q '╰─ \[ok\]' "$tmp/task-fish"; then
 	printf 'Task progress still uses the old box-style connectors.\n' >&2
@@ -177,7 +189,7 @@ fi
 grep -q 'Set up tmux' "$tmp/task-tmux"
 grep -q 'Would install TPM' "$tmp/task-tmux"
 grep -q 'Deploy tmux configuration' "$tmp/task-tmux"
-parent_status=$(grep -nF '[complete] config.tmux' "$tmp/task-tmux" | cut -d: -f1)
+parent_status=$(grep -nE '^\[complete\] config\.tmux$' "$tmp/task-tmux" | cut -d: -f1)
 child_status=$(grep -nF '[complete] config.tmux.config' "$tmp/task-tmux" | cut -d: -f1)
 if [ -z "$parent_status" ] || [ -z "$child_status" ] || [ "$parent_status" -le "$child_status" ]; then
 	printf 'Parent task status should appear after its child task status.\n' >&2
