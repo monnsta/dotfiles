@@ -25,18 +25,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Check shell syntax
-        run: |
-          sh -n install/install.sh
-          sh -n install/ui.sh
-          sh -n install/deploy-config.sh
-          sh -n install/tasks/registry.sh
-          sh -n install/tasks/environment.sh
-          sh -n install/install-tpm.sh
-          sh -n install/packages.sh
-          sh -n install/tasks/configuration.sh
-          sh -n install/test-installer.sh
-          sh -n install/test-task-runner.sh
+        run: find install -type f -name '*.sh' -exec sh -n {} \;
+
       - name: Test installer safety and overlay behavior
         run: |
-          sh install/test-installer.sh
-          sh install/test-task-runner.sh
+          sh install/tests/test-installer.sh
+          sh install/tests/test-task-runner.sh
+          sh install/tests/test-layout.sh

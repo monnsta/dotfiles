@@ -1,7 +1,8 @@
 #!/bin/sh
 set -eu
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
-runner=$script_dir/install.sh
+install_root=$(CDPATH= cd -- "$script_dir/.." && pwd -P)
+runner=$install_root/install.sh
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 export HOME=$tmp/home
@@ -9,17 +10,17 @@ export XDG_CONFIG_HOME=$tmp/config
 export XDG_STATE_HOME=$tmp/state
 mkdir -p "$HOME"
 sh "$runner" --list > "$tmp/task-list"
-repo_root=$(CDPATH= cd -- "$script_dir/.." && pwd -P)
-termux_proot=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_lookup proot pkg' sh "$script_dir/packages.sh" "$repo_root")
-linux_fish=$(sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup fish apt-get' sh "$script_dir/packages.sh" "$repo_root")
-termux_chroot=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_command proot pkg' sh "$script_dir/packages.sh" "$repo_root")
+repo_root=$(CDPATH= cd -- "$install_root/.." && pwd -P)
+termux_proot=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_lookup proot pkg' sh "$install_root/lib/packages.sh" "$repo_root")
+linux_fish=$(sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup fish apt-get' sh "$install_root/lib/packages.sh" "$repo_root")
+termux_chroot=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_command proot pkg' sh "$install_root/lib/packages.sh" "$repo_root")
 [ "$termux_proot" = proot ]
 [ "$linux_fish" = fish ]
 [ "$termux_chroot" = termux-chroot ]
-macos_fish=$(sh -c '. "$1"; repo_root=$2; platform=macos; package_catalog_lookup fish brew' sh "$script_dir/packages.sh" "$repo_root")
-freebsd_tmux=$(sh -c '. "$1"; repo_root=$2; platform=freebsd; package_catalog_lookup tmux pkg' sh "$script_dir/packages.sh" "$repo_root")
-openbsd_fish=$(sh -c '. "$1"; repo_root=$2; platform=openbsd; package_catalog_lookup fish pkg_add' sh "$script_dir/packages.sh" "$repo_root")
-linux_emerge_fish=$(sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup fish emerge' sh "$script_dir/packages.sh" "$repo_root")
+macos_fish=$(sh -c '. "$1"; repo_root=$2; platform=macos; package_catalog_lookup fish brew' sh "$install_root/lib/packages.sh" "$repo_root")
+freebsd_tmux=$(sh -c '. "$1"; repo_root=$2; platform=freebsd; package_catalog_lookup tmux pkg' sh "$install_root/lib/packages.sh" "$repo_root")
+openbsd_fish=$(sh -c '. "$1"; repo_root=$2; platform=openbsd; package_catalog_lookup fish pkg_add' sh "$install_root/lib/packages.sh" "$repo_root")
+linux_emerge_fish=$(sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup fish emerge' sh "$install_root/lib/packages.sh" "$repo_root")
 [ "$macos_fish" = fish ]
 [ "$freebsd_tmux" = tmux ]
 [ "$openbsd_fish" = fish ]
@@ -32,7 +33,7 @@ test_manager_detection() {
 	mkdir -p "$manager_dir"
 	printf '#!/bin/sh\nexit 0\n' > "$manager_dir/$manager"
 	chmod +x "$manager_dir/$manager"
-	detected=$(sh -c '. "$1"; platform=$2; PATH=$3; detect_package_manager' sh "$script_dir/packages.sh" "$test_platform" "$manager_dir")
+	detected=$(sh -c '. "$1"; platform=$2; PATH=$3; detect_package_manager' sh "$install_root/lib/packages.sh" "$test_platform" "$manager_dir")
 	[ "$detected" = "$manager" ] || {
 		printf 'Expected %s detection on %s, got %s.\n' "$manager" "$test_platform" "$detected" >&2
 		exit 1
@@ -55,7 +56,7 @@ test_manager_detection brew linux
 test_platform_detection() {
 	system=$1
 	expected=$2
-	detected=$(sh -c 'repo_root=$2; expected_system=$3; . "$1"; platform=; PREFIX=; uname() { printf "%s\n" "$expected_system"; }; detect_platform' sh "$script_dir/tasks/environment.sh" "$repo_root" "$system")
+	detected=$(sh -c 'repo_root=$2; expected_system=$3; . "$1"; platform=; PREFIX=; uname() { printf "%s\n" "$expected_system"; }; detect_platform' sh "$install_root/tasks/handlers/environment.sh" "$repo_root" "$system")
 	[ "$detected" = "$expected" ] || {
 		printf 'Expected %s for %s, got %s.\n' "$expected" "$system" "$detected" >&2
 		exit 1
@@ -71,10 +72,10 @@ termux_bin=$tmp/termux-bin
 mkdir -p "$termux_bin"
 printf '#!/bin/sh\nexit 0\n' > "$termux_bin/pkg"
 chmod +x "$termux_bin/pkg"
-termux_platform=$(sh -c 'repo_root=$2; . "$1"; platform=; PREFIX=/data/data/com.termux/files/usr; PATH=$3; uname() { printf "Linux\n"; }; detect_platform' sh "$script_dir/tasks/environment.sh" "$repo_root" "$termux_bin")
+termux_platform=$(sh -c 'repo_root=$2; . "$1"; platform=; PREFIX=/data/data/com.termux/files/usr; PATH=$3; uname() { printf "Linux\n"; }; detect_platform' sh "$install_root/tasks/handlers/environment.sh" "$repo_root" "$termux_bin")
 [ "$termux_platform" = termux ]
 
-if sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup unknown-tool apt-get' sh "$script_dir/packages.sh" "$repo_root"; then
+if sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup unknown-tool apt-get' sh "$install_root/lib/packages.sh" "$repo_root"; then
 	printf 'Unknown package mapping should fail.\n' >&2
 	exit 1
 fi
@@ -185,7 +186,7 @@ PY
 
 COLUMNS=32 sh "$runner" --list > "$tmp/narrow-task-list"
 assert_output_width "$tmp/narrow-task-list" 32
-COLUMNS=32 sh -c '. "$1"; ui_init; ui_success "This status message is intentionally long enough to wrap onto multiple lines without crossing the terminal edge or losing its indentation."', sh "$script_dir/ui.sh" > "$tmp/narrow-status"
+COLUMNS=32 sh -c '. "$1"; ui_init; ui_success "This status message is intentionally long enough to wrap onto multiple lines without crossing the terminal edge or losing its indentation."', sh "$install_root/lib/ui.sh" > "$tmp/narrow-status"
 assert_output_width "$tmp/narrow-status" 32
 if ! sed -n '2p' "$tmp/narrow-status" | grep -q '^    '; then
 	printf 'Wrapped status continuation did not align beneath its message.\n' >&2

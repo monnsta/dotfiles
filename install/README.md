@@ -1,6 +1,6 @@
 # Installer
 
-The setup CLI is built around a recursive task tree declared in `tasks/registry.tsv`. Each row defines a task ID, parent, description, dependencies, handler, and handler argument. Running a task runs its own action followed by its descendants. Dependencies are resolved automatically before the task that needs them. Task behavior lives in separate action modules, so adding a config deployment or a catalog-backed tool does not require editing task-tree lookup functions.
+The setup CLI keeps its public entry point in `install.sh` and uses a recursive task tree declared in `tasks/registry.tsv`. Each row defines a task ID, parent, description, dependencies, handler, and handler argument. Running a task runs its own action followed by its descendants. Dependencies are resolved automatically before the task that needs them. Task behavior lives in separate action modules, so adding a config deployment or a catalog-backed tool does not require editing task-tree lookup functions.
 
 The installer uses a terminal-aware interface with colored task states, a nested task tree, clear deployment messages, and a final summary. It detects the current terminal width, wraps long messages and task descriptions, and indents continuation lines beneath their text. It uses built-in shell and standard utilities, so no presentation package is required. Color is enabled only for interactive terminals and can be disabled with `NO_COLOR=1`.
 
@@ -35,7 +35,7 @@ sh install/install.sh --task config.tmux --dry-run
 
 The installer supports Termux, generic Linux, macOS, FreeBSD, and OpenBSD. Windows is not supported natively because the setup scripts require a POSIX shell and Unix symlinks; WSL is detected as Linux.
 
-The environment tasks check the platform and package manager, install Fish and tmux when missing, install Termux's `proot` support when the configured startup requires `termux-chroot`, and offer to set Fish as the login shell. Logical tool IDs, executable names, platform support, and package names are mapped in `packages/catalog.tsv`. Package-manager detection and command adapters live in `packages.sh`.
+The environment tasks check the platform and package manager, install Fish and tmux when missing, install Termux's `proot` support when the configured startup requires `termux-chroot`, and offer to set Fish as the login shell. Logical tool IDs, executable names, platform support, and package names are mapped in `data/package-catalog.tsv`. Package-manager detection and command adapters live in `lib/packages.sh`.
 
 Supported package managers are:
 
@@ -54,19 +54,49 @@ The configuration tasks deploy individual file symlinks, platform overlays, conf
 Run the test suites with:
 
 ```sh
-sh install/test-installer.sh
-sh install/test-task-runner.sh
+sh install/tests/test-installer.sh
+sh install/tests/test-task-runner.sh
 ```
 
+
+
+## Directory layout
+
+```text
+install/
+├── install.sh                 Public command-line entry point
+├── README.md                  Installer usage and extension guide
+├── actions/                   Standalone operations invoked by task handlers
+│   ├── deploy-config.sh
+│   └── install-tpm.sh
+├── data/
+│   └── package-catalog.tsv    Platform and package-manager mappings
+├── lib/                       Shared, sourceable shell modules
+│   ├── packages.sh
+│   ├── task-runner.sh
+│   └── ui.sh
+├── tasks/
+│   ├── registry.tsv           Declarative task tree
+│   ├── registry.sh            Task metadata lookup and dispatch
+│   └── handlers/              Task-specific handler functions
+│       ├── configuration.sh
+│       └── environment.sh
+└── tests/                     Installer test suites
+    ├── test-installer.sh
+    ├── test-layout.sh
+    └── test-task-runner.sh
+```
+
+The entry point handles command-line options and delegates task selection and execution to the task runner. Shared modules are kept in `lib/`, standalone operations in `actions/`, task metadata and handlers in `tasks/`, package data in `data/`, and test suites in `tests/`. Keep new files in the directory matching their responsibility rather than adding helper scripts directly under `install/`.
 
 ## Extending the installer
 
 Add task metadata to `tasks/registry.tsv` rather than adding parallel task-ID, hierarchy, dependency, and description cases. Use an existing handler when possible:
 
-- `task_install_tool` installs a logical tool using `packages/catalog.tsv`.
+- `task_install_tool` installs a logical tool using `data/package-catalog.tsv`.
 - `task_deploy_config` deploys a component directory from `config/` or the selected platform overlay.
 - `task_install_tpm` handles the tmux plugin-manager bootstrap.
 
-Add a package catalog row for each supported platform and package-manager mapping. The catalog keeps the command used to detect an existing installation separate from the package name, which can differ. New package-manager adapters belong in `packages.sh`.
+Add a package catalog row for each supported platform and package-manager mapping. The catalog keeps the command used to detect an existing installation separate from the package name, which can differ. New package-manager adapters belong in `lib/packages.sh`.
 
 Configuration component names are discovered from the repository directories, so adding `config/nvim/` does not require changing a component allowlist.

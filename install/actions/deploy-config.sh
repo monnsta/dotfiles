@@ -3,7 +3,7 @@ set -eu
 
 usage() {
 	cat <<'EOF'
-Usage: install/deploy-config.sh --component NAME [options]
+Usage: install/actions/deploy-config.sh --component NAME [options]
 
 Internal task action: deploy one configuration component.
 
@@ -22,8 +22,8 @@ die() {
 	exit 1
 }
 
-repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
-. "$repo_root/install/ui.sh"
+repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd -P)
+. "$repo_root/install/lib/ui.sh"
 ui_init
 platform=
 dry_run=0
