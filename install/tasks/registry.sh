@@ -7,7 +7,7 @@ task_registry_file=$repo_root/install/tasks/registry.tsv
 task_field() {
 	task_id=$1
 	field_number=$2
-	awk -F '|' -v task_id="$task_id" -v field_number="$field_number" '
+	awk -F '\t' -v task_id="$task_id" -v field_number="$field_number" '
 		$0 !~ /^[[:space:]]*#/ && $1 == task_id {
 			print $field_number
 			found = 1
@@ -22,16 +22,16 @@ task_field() {
 }
 
 task_roots() {
-	awk -F '|' '$0 !~ /^[[:space:]]*#/ && $2 == "-" { print $1 }' "$task_registry_file"
+	awk -F '\t' '$0 !~ /^[[:space:]]*#/ && $2 == "-" { print $1 }' "$task_registry_file"
 }
 
 task_ids() {
-	awk -F '|' '$0 !~ /^[[:space:]]*#/ { printf "%s ", $1 }' "$task_registry_file"
+	awk -F '\t' '$0 !~ /^[[:space:]]*#/ { printf "%s ", $1 }' "$task_registry_file"
 }
 
 task_children() {
 	parent_id=$1
-	awk -F '|' -v parent_id="$parent_id" '$0 !~ /^[[:space:]]*#/ && $2 == parent_id { print $1 }' "$task_registry_file"
+	awk -F '\t' -v parent_id="$parent_id" '$0 !~ /^[[:space:]]*#/ && $2 == parent_id { print $1 }' "$task_registry_file"
 }
 
 task_parent() {
