@@ -110,6 +110,12 @@ fi
 grep -q "tools.firefox" "$tmp/task-list"
 grep -q "tools.browsh" "$tmp/task-list"
 grep -q "config.browsh" "$tmp/task-list"
+grep -q '^├── tools.firefox' "$tmp/task-list"
+grep -q '^╰── tools.browsh' "$tmp/task-list"
+if grep -q '^tools\.firefox\|^tools\.browsh' "$tmp/task-list"; then
+	printf 'Firefox and Browsh tasks should be nested under the tools group.\n' >&2
+	exit 1
+fi
 
 
 test_platform_detection() {
