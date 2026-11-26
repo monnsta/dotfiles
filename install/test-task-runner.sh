@@ -158,18 +158,35 @@ if not any(re.match(r"^│\s+configurations$", line) for line in wide):
 if "\x1b[2m\x1b[36m│\x1b[0m" not in colored_raw:
 	raise SystemExit("Wrapped tree guides should use the same dim cyan styling as tree branches")
 PY
+assert_output_width() {
+	file=$1
+	width=$2
+	python3 - "$file" "$width" <<'PY'
+import re
+import sys
+import unicodedata
+
+path, maximum = sys.argv[1], int(sys.argv[2])
+with open(path, encoding="utf-8") as output:
+	for number, line in enumerate(output, 1):
+		line = re.sub(r"\x1b\\[[0-9;]*m", "", line.rstrip("\r\n"))
+		columns = sum(
+			0 if unicodedata.combining(character)
+			else 2 if unicodedata.east_asian_width(character) in ("W", "F")
+			else 1
+			for character in line
+		)
+		if columns > maximum:
+			raise SystemExit(
+				f"Output line {number} uses {columns} columns; maximum is {maximum}: {line!r}"
+			)
+PY
+}
+
 COLUMNS=32 sh "$runner" --list > "$tmp/narrow-task-list"
-if awk 'length($0) > 32 { exit 1 }' "$tmp/narrow-task-list"; then :; else
-	printf 'Task tree output exceeded the configured terminal width.\n' >&2
-	cat "$tmp/narrow-task-list" >&2
-	exit 1
-fi
+assert_output_width "$tmp/narrow-task-list" 32
 COLUMNS=32 sh -c '. "$1"; ui_init; ui_success "This status message is intentionally long enough to wrap onto multiple lines without crossing the terminal edge or losing its indentation."', sh "$script_dir/ui.sh" > "$tmp/narrow-status"
-if awk 'length($0) > 32 { exit 1 }' "$tmp/narrow-status"; then :; else
-	printf 'Wrapped status output exceeded the configured terminal width.\n' >&2
-	cat "$tmp/narrow-status" >&2
-	exit 1
-fi
+assert_output_width "$tmp/narrow-status" 32
 if ! sed -n '2p' "$tmp/narrow-status" | grep -q '^    '; then
 	printf 'Wrapped status continuation did not align beneath its message.\n' >&2
 	cat "$tmp/narrow-status" >&2
@@ -177,11 +194,7 @@ if ! sed -n '2p' "$tmp/narrow-status" | grep -q '^    '; then
 fi
 sh "$runner" --help > "$tmp/help"
 COLUMNS=32 sh "$runner" --help > "$tmp/narrow-help"
-if awk 'length($0) > 32 { exit 1 }' "$tmp/narrow-help"; then :; else
-	printf 'Help output exceeded the configured terminal width.\n' >&2
-	cat "$tmp/narrow-help" >&2
-	exit 1
-fi
+assert_output_width "$tmp/narrow-help" 32
 grep -q 'How task selection works' "$tmp/help"
 grep -q 'Common workflows' "$tmp/help"
 grep -q 'NO_COLOR=1' "$tmp/help"
