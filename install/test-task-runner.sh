@@ -189,7 +189,8 @@ fi
 grep -q 'Set up tmux' "$tmp/task-tmux"
 grep -q 'Would install TPM' "$tmp/task-tmux"
 grep -q 'Deploy tmux configuration' "$tmp/task-tmux"
-parent_status=$(grep -nE '^\\[complete\\] config\\.tmux
+parent_status=$(grep -nE '^\[complete\] config\.tmux$' "$tmp/task-tmux" | cut -d: -f1)
+child_status=$(grep -nF '[complete] config.tmux.config' "$tmp/task-tmux" | cut -d: -f1)
 if [ -z "$parent_status" ] || [ -z "$child_status" ] || [ "$parent_status" -le "$child_status" ]; then
 	printf 'Parent task status should appear after its child task status.\n' >&2
 	cat "$tmp/task-tmux" >&2
@@ -227,7 +228,6 @@ if sh "$runner" --task unknown.task > /dev/null 2>&1; then
 fi
 printf 'Task runner tests passed.\n'
  "$tmp/task-tmux" | cut -d: -f1)
-child_status=$(grep -nF '[complete] config.tmux.config' "$tmp/task-tmux" | cut -d: -f1)
 if [ -z "$parent_status" ] || [ -z "$child_status" ] || [ "$parent_status" -le "$child_status" ]; then
 	printf 'Parent task status should appear after its child task status.\n' >&2
 	cat "$tmp/task-tmux" >&2
