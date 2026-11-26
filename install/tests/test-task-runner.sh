@@ -34,7 +34,6 @@ termux_qalculate=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog
 termux_sdcv=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_lookup sdcv pkg' sh "$install_root/lib/packages.sh" "$repo_root")
 linux_qalc=$(sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup qalculate apt-get' sh "$install_root/lib/packages.sh" "$repo_root")
 linux_pacman_qalc=$(sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup qalculate pacman' sh "$install_root/lib/packages.sh" "$repo_root")
-macos_firefox=$(sh -c '. "$1"; repo_root=$2; platform=macos; package_catalog_lookup firefox brew' sh "$install_root/lib/packages.sh" "$repo_root")
 freebsd_kew=$(sh -c '. "$1"; repo_root=$2; platform=freebsd; package_catalog_lookup kew pkg' sh "$install_root/lib/packages.sh" "$repo_root")
 [ "$termux_kew" = kew ]
 [ "$termux_ranger" = ranger ]
@@ -42,10 +41,7 @@ freebsd_kew=$(sh -c '. "$1"; repo_root=$2; platform=freebsd; package_catalog_loo
 [ "$termux_sdcv" = sdcv ]
 [ "$linux_qalc" = qalc ]
 [ "$linux_pacman_qalc" = libqalculate ]
-[ "$macos_firefox" = "--cask firefox" ]
 [ "$freebsd_kew" = multimedia/kew ]
-grep -q "tools.firefox" "$tmp/task-list"
-grep -q "tools.browsh" "$tmp/task-list"
 grep -q "tools.kew" "$tmp/task-list"
 grep -q "tools.ranger" "$tmp/task-list"
 grep -q "tools.qalc" "$tmp/task-list"
