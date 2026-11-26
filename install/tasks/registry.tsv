@@ -6,10 +6,10 @@ environment.install-tmux	environment	Install tmux if it is missing	environment.p
 environment.termux-chroot	environment	Install Termux chroot support if needed	environment.preflight	task_install_termux_chroot	-
 environment.set-shell	environment	Set Fish as the login shell	environment.install-fish	task_environment_set_shell	-
 config	-	Set up application configurations	-	task_noop	-
+tools	-	Install command-line tools	-	task_noop	-
+tools.neovim	tools	Install Neovim	-	task_install_tool	neovim
 config.fish	config	Deploy Fish configuration	environment.install-fish environment.termux-chroot	task_deploy_config	fish
+config.nvim	config	Deploy Neovim configuration	tools.neovim	task_deploy_config	nvim
 config.tmux	config	Set up tmux	environment.install-tmux	task_noop	-
 config.tmux.tpm	config.tmux	Install or verify TPM	environment.install-tmux	task_install_tpm	-
 config.tmux.config	config.tmux	Deploy tmux configuration	environment.install-tmux	task_deploy_config	tmux
-tools	-	Install command-line tools	-	task_noop	-
-tools.neovim	tools	Install Neovim	-	task_install_tool	neovim
-config.nvim	config	Deploy Neovim configuration	tools.neovim	task_deploy_config	nvim
