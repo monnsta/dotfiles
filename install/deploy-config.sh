@@ -10,7 +10,7 @@ Internal task action: deploy one configuration component.
 Options:
   --dry-run                 Show actions without changing files
   --component NAME          Configuration directory to deploy, or all
-  --platform NAME           Use termux or linux (auto-detected by default)
+  --platform NAME           Use termux, linux, macos, freebsd, or openbsd
   --backup-and-replace      Back up unmanaged conflicts before replacing them
   --non-interactive         Stop on conflicts unless backup-and-replace is set
   --help                    Show this help
@@ -53,14 +53,21 @@ while [ "$#" -gt 0 ]; do
 done
 
 case "$platform" in
-	"") if [ -n "${PREFIX:-}" ] && [ -d "${PREFIX:-}/etc" ]; then
-		platform=termux
-	elif [ "$(uname -s)" = Linux ]; then
-		platform=linux
-	else
-		die "unsupported platform: $(uname -s)"
-	fi ;;
-	termux|linux) ;;
+	"")
+		if [ -n "${PREFIX:-}" ] && [ -d "${PREFIX:-}/etc" ]; then
+			platform=termux
+		else
+			system=$(uname -s)
+			case "$system" in
+				Linux) platform=linux ;;
+				Darwin) platform=macos ;;
+				FreeBSD) platform=freebsd ;;
+				OpenBSD) platform=openbsd ;;
+				*) die "unsupported platform: $system" ;;
+			esac
+		fi
+		;;
+	termux|linux|macos|freebsd|openbsd) ;;
 	*) die "unsupported platform: $platform" ;;
 esac
 

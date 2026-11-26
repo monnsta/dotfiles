@@ -33,7 +33,19 @@ sh install/install.sh --dry-run
 sh install/install.sh --task config.tmux --dry-run
 ```
 
-The environment tasks check the platform and package manager, install Fish and tmux when missing, install Termux's `proot` support when the configured startup requires `termux-chroot`, and offer to set Fish as the login shell. Logical tool IDs, executable names, platform support, and package names are mapped in `packages/catalog.tsv`. Package-manager detection and command adapters live in `packages.sh`. Supported Linux package managers are apt, DNF, Pacman, Zypper, and APK. Linux package installation uses root or sudo. Changing the Linux login shell may require authentication.
+The installer supports Termux, generic Linux, macOS, FreeBSD, and OpenBSD. Windows is not supported natively because the setup scripts require a POSIX shell and Unix symlinks; WSL is detected as Linux.
+
+The environment tasks check the platform and package manager, install Fish and tmux when missing, install Termux's `proot` support when the configured startup requires `termux-chroot`, and offer to set Fish as the login shell. Logical tool IDs, executable names, platform support, and package names are mapped in `packages/catalog.tsv`. Package-manager detection and command adapters live in `packages.sh`.
+
+Supported package managers are:
+
+- Termux: `pkg`
+- Linux: apt, DNF, Pacman, Zypper, APK, XBPS, Gentoo Portage, and Linuxbrew as a fallback
+- macOS: Homebrew or MacPorts
+- FreeBSD: `pkg`
+- OpenBSD: `pkg_add`
+
+Package managers that require elevated access use root, `sudo`, or `doas`. Homebrew must run as the installing user. Package names can differ by distribution, so add explicit catalog rows when a package manager uses a different name.
 
 The tmux task has separate TPM and configuration children. TPM can be skipped independently with `--skip config.tmux.tpm`.
 

@@ -80,7 +80,7 @@ usage() {
 	usage_option '--all' 'Run every root task (the default)'
 	ui_section 'Execution'
 	usage_option '--dry-run' 'Preview actions without changing files'
-	usage_option '--platform [NAME]' 'Force termux or linux instead of auto-detection'
+	usage_option '--platform [NAME]' 'Force a supported platform instead of auto-detection'
 	usage_option '--backup-and-replace' 'Back up conflicting files before replacing them'
 	usage_option '--non-interactive' 'Never prompt; fail on conflicts unless backup replacement is enabled'
 	usage_option '--help' 'Show this help'
@@ -97,7 +97,7 @@ usage() {
 	ui_workflow --task environment
 	ui_section 'Notes'
 	ui_wrapped '  ' '  ' "$UI_RESET" 'The --task and --skip options can be repeated. Skipping a parent skips every descendant. The installer never cleans Downloads. Configuration conflicts are preserved unless you explicitly approve replacement or use --backup-and-replace.'
-	ui_wrapped '  ' '  ' "$UI_RESET" 'Linux package installation may require root or sudo. Changing the login shell may require authentication.'
+	ui_wrapped '  ' '  ' "$UI_RESET" 'Package installation may require root, sudo, or doas. Homebrew must run as the installing user. Changing the login shell may require authentication.'
 	ui_wrapped '  ' '  ' "$UI_RESET" 'Output adapts to the terminal width. Colors are used only in interactive terminals; set NO_COLOR=1 to disable them.'
 }
 die() { ui_error "$*"; exit 2; }

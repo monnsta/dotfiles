@@ -6,10 +6,15 @@ detect_platform() {
 		printf '%s\n' "$platform"
 	elif [ -n "${PREFIX:-}" ] && command -v pkg >/dev/null 2>&1; then
 		printf '%s\n' termux
-	elif [ "$(uname -s)" = Linux ]; then
-		printf '%s\n' linux
 	else
-		return 1
+		system=$(uname -s)
+		case "$system" in
+			Linux) printf '%s\n' linux ;;
+			Darwin) printf '%s\n' macos ;;
+			FreeBSD) printf '%s\n' freebsd ;;
+			OpenBSD) printf '%s\n' openbsd ;;
+			*) return 1 ;;
+		esac
 	fi
 }
 
@@ -87,7 +92,9 @@ task_environment_set_shell() {
 		chsh -s fish
 	else
 		current_shell=
-		if command -v getent >/dev/null 2>&1; then
+		if [ "$platform" = macos ] && command -v dscl >/dev/null 2>&1; then
+			current_shell=$(dscl . -read "/Users/$(id -un)" UserShell 2>/dev/null | awk 'NR == 1 { print $2 }' || true)
+		elif command -v getent >/dev/null 2>&1; then
 			current_shell=$(getent passwd "$(id -un)" | cut -d: -f7)
 		fi
 		if [ "$current_shell" = "$fish_path" ]; then

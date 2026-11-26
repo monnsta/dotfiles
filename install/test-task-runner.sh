@@ -16,6 +16,64 @@ termux_chroot=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_co
 [ "$termux_proot" = proot ]
 [ "$linux_fish" = fish ]
 [ "$termux_chroot" = termux-chroot ]
+macos_fish=$(sh -c '. "$1"; repo_root=$2; platform=macos; package_catalog_lookup fish brew' sh "$script_dir/packages.sh" "$repo_root")
+freebsd_tmux=$(sh -c '. "$1"; repo_root=$2; platform=freebsd; package_catalog_lookup tmux pkg' sh "$script_dir/packages.sh" "$repo_root")
+openbsd_fish=$(sh -c '. "$1"; repo_root=$2; platform=openbsd; package_catalog_lookup fish pkg_add' sh "$script_dir/packages.sh" "$repo_root")
+linux_emerge_fish=$(sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup fish emerge' sh "$script_dir/packages.sh" "$repo_root")
+[ "$macos_fish" = fish ]
+[ "$freebsd_tmux" = tmux ]
+[ "$openbsd_fish" = fish ]
+[ "$linux_emerge_fish" = app-shells/fish ]
+
+test_manager_detection() {
+	manager=$1
+	test_platform=$2
+	manager_dir=$tmp/manager-$manager
+	mkdir -p "$manager_dir"
+	printf '#!/bin/sh\nexit 0\n' > "$manager_dir/$manager"
+	chmod +x "$manager_dir/$manager"
+	detected=$(sh -c '. "$1"; platform=$2; PATH=$3; detect_package_manager' sh "$script_dir/packages.sh" "$test_platform" "$manager_dir")
+	[ "$detected" = "$manager" ] || {
+		printf 'Expected %s detection on %s, got %s.\n' "$manager" "$test_platform" "$detected" >&2
+		exit 1
+	}
+}
+
+test_manager_detection brew macos
+test_manager_detection port macos
+test_manager_detection pkg freebsd
+test_manager_detection pkg_add openbsd
+test_manager_detection apt-get linux
+test_manager_detection dnf linux
+test_manager_detection pacman linux
+test_manager_detection zypper linux
+test_manager_detection apk linux
+test_manager_detection xbps-install linux
+test_manager_detection emerge linux
+test_manager_detection brew linux
+
+test_platform_detection() {
+	system=$1
+	expected=$2
+	detected=$(sh -c 'repo_root=$2; expected_system=$3; . "$1"; platform=; PREFIX=; uname() { printf "%s\n" "$expected_system"; }; detect_platform' sh "$script_dir/tasks/environment.sh" "$repo_root" "$system")
+	[ "$detected" = "$expected" ] || {
+		printf 'Expected %s for %s, got %s.\n' "$expected" "$system" "$detected" >&2
+		exit 1
+	}
+}
+
+test_platform_detection Linux linux
+test_platform_detection Darwin macos
+test_platform_detection FreeBSD freebsd
+test_platform_detection OpenBSD openbsd
+
+termux_bin=$tmp/termux-bin
+mkdir -p "$termux_bin"
+printf '#!/bin/sh\nexit 0\n' > "$termux_bin/pkg"
+chmod +x "$termux_bin/pkg"
+termux_platform=$(sh -c 'repo_root=$2; . "$1"; platform=; PREFIX=/data/data/com.termux/files/usr; PATH=$3; uname() { printf "Linux\n"; }; detect_platform' sh "$script_dir/tasks/environment.sh" "$repo_root" "$termux_bin")
+[ "$termux_platform" = termux ]
+
 if sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup unknown-tool apt-get' sh "$script_dir/packages.sh" "$repo_root"; then
 	printf 'Unknown package mapping should fail.\n' >&2
 	exit 1
@@ -100,18 +158,35 @@ if not any(re.match(r"^│\s+configurations$", line) for line in wide):
 if "\x1b[2m\x1b[36m│\x1b[0m" not in colored_raw:
 	raise SystemExit("Wrapped tree guides should use the same dim cyan styling as tree branches")
 PY
+assert_output_width() {
+	file=$1
+	width=$2
+	python3 - "$file" "$width" <<'PY'
+import re
+import sys
+import unicodedata
+
+path, maximum = sys.argv[1], int(sys.argv[2])
+with open(path, encoding="utf-8") as output:
+	for number, line in enumerate(output, 1):
+		line = line.rstrip("\r\n")
+		columns = sum(
+			0 if unicodedata.combining(character)
+			else 2 if unicodedata.east_asian_width(character) in ("W", "F")
+			else 1
+			for character in line
+		)
+		if columns > maximum:
+			raise SystemExit(
+				f"Output line {number} uses {columns} columns; maximum is {maximum}: {line!r}"
+			)
+PY
+}
+
 COLUMNS=32 sh "$runner" --list > "$tmp/narrow-task-list"
-if awk 'length($0) > 32 { exit 1 }' "$tmp/narrow-task-list"; then :; else
-	printf 'Task tree output exceeded the configured terminal width.\n' >&2
-	cat "$tmp/narrow-task-list" >&2
-	exit 1
-fi
+assert_output_width "$tmp/narrow-task-list" 32
 COLUMNS=32 sh -c '. "$1"; ui_init; ui_success "This status message is intentionally long enough to wrap onto multiple lines without crossing the terminal edge or losing its indentation."', sh "$script_dir/ui.sh" > "$tmp/narrow-status"
-if awk 'length($0) > 32 { exit 1 }' "$tmp/narrow-status"; then :; else
-	printf 'Wrapped status output exceeded the configured terminal width.\n' >&2
-	cat "$tmp/narrow-status" >&2
-	exit 1
-fi
+assert_output_width "$tmp/narrow-status" 32
 if ! sed -n '2p' "$tmp/narrow-status" | grep -q '^    '; then
 	printf 'Wrapped status continuation did not align beneath its message.\n' >&2
 	cat "$tmp/narrow-status" >&2
@@ -119,11 +194,7 @@ if ! sed -n '2p' "$tmp/narrow-status" | grep -q '^    '; then
 fi
 sh "$runner" --help > "$tmp/help"
 COLUMNS=32 sh "$runner" --help > "$tmp/narrow-help"
-if awk 'length($0) > 32 { exit 1 }' "$tmp/narrow-help"; then :; else
-	printf 'Help output exceeded the configured terminal width.\n' >&2
-	cat "$tmp/narrow-help" >&2
-	exit 1
-fi
+assert_output_width "$tmp/narrow-help" 32
 grep -q 'How task selection works' "$tmp/help"
 grep -q 'Common workflows' "$tmp/help"
 grep -q 'NO_COLOR=1' "$tmp/help"

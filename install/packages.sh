@@ -1,31 +1,52 @@
 #!/bin/sh
 
 detect_package_manager() {
-	if [ "$platform" = termux ]; then
-		command -v pkg >/dev/null 2>&1 || return 1
-		printf '%s\n' pkg
-	elif command -v apt-get >/dev/null 2>&1; then
-		printf '%s\n' apt-get
-	elif command -v dnf >/dev/null 2>&1; then
-		printf '%s\n' dnf
-	elif command -v pacman >/dev/null 2>&1; then
-		printf '%s\n' pacman
-	elif command -v zypper >/dev/null 2>&1; then
-		printf '%s\n' zypper
-	elif command -v apk >/dev/null 2>&1; then
-		printf '%s\n' apk
-	else
-		return 1
-	fi
+	case "$platform" in
+		termux)
+			command -v pkg >/dev/null 2>&1 || return 1
+			printf '%s\n' pkg
+			;;
+		macos)
+			if command -v brew >/dev/null 2>&1; then
+				printf '%s\n' brew
+			elif command -v port >/dev/null 2>&1; then
+				printf '%s\n' port
+			else
+				return 1
+			fi
+			;;
+		freebsd)
+			command -v pkg >/dev/null 2>&1 || return 1
+			printf '%s\n' pkg
+			;;
+		openbsd)
+			command -v pkg_add >/dev/null 2>&1 || return 1
+			printf '%s\n' pkg_add
+			;;
+		linux)
+			for manager in apt-get dnf pacman zypper apk xbps-install emerge brew; do
+				if command -v "$manager" >/dev/null 2>&1; then
+					printf '%s\n' "$manager"
+					return 0
+				fi
+			done
+			return 1
+			;;
+		*)
+			return 1
+			;;
+	esac
 }
 
 run_privileged() {
 	if [ "$(id -u)" -eq 0 ]; then
 		"$@"
+	elif command -v doas >/dev/null 2>&1; then
+		doas "$@"
 	elif command -v sudo >/dev/null 2>&1; then
 		sudo "$@"
 	else
-		ui_error 'Package installation requires root or sudo.'
+		ui_error 'Package installation requires root, sudo, or doas.'
 		return 1
 	fi
 }
@@ -96,7 +117,22 @@ install_packages_with_manager() {
 	ui_info "Package manager: $manager"
 	for package do ui_detail "$package"; done
 	case "$manager" in
-		pkg) pkg install -y "$@" ;;
+		pkg)
+			if [ "$platform" = termux ]; then
+				pkg install -y "$@"
+			else
+				run_privileged pkg install -y "$@"
+			fi
+			;;
+		pkg_add) run_privileged pkg_add -I "$@" ;;
+		brew)
+			if [ "$(id -u)" -eq 0 ]; then
+				ui_error 'Homebrew must not be run as root.'
+				return 1
+			fi
+			brew install "$@"
+			;;
+		port) run_privileged port install "$@" ;;
 		apt-get)
 			run_privileged apt-get update &&
 				run_privileged apt-get install -y "$@"
@@ -105,6 +141,8 @@ install_packages_with_manager() {
 		pacman) run_privileged pacman -S --needed --noconfirm "$@" ;;
 		zypper) run_privileged zypper --non-interactive install "$@" ;;
 		apk) run_privileged apk add "$@" ;;
+		xbps-install) run_privileged xbps-install -Sy "$@" ;;
+		emerge) run_privileged emerge --ask=n "$@" ;;
 		*) ui_error "Unsupported package manager: $manager"; return 1 ;;
 	esac
 }
