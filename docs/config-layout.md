@@ -36,9 +36,10 @@ dotfiles/
 │   │   │   └── kew/
 │   │   │       └── kewrc
 │   │   └── home/                   # Termux files mapped relative to $HOME
-│   └── linux/
-│       ├── config/
-│       └── home/
+│   ├── linux/
+│   ├── macos/
+│   ├── freebsd/
+│   └── openbsd/
 ├── patches/
 │   └── concord/
 │       └── termux.patch

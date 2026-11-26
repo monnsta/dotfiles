@@ -1,6 +1,6 @@
 # Setup plan
 
-Status: recursive task runner and terminal presentation merged; installer extensibility refactor in review; remaining configuration imports and deployment validation are pending.
+Status: installer extensibility merged; expanded platform support in review; remaining configuration imports and deployment validation are pending.
 
 This document records decisions made during the Termux and dotfiles audit. It is a working plan; implementation and test status must remain distinct from inspection status.
 
