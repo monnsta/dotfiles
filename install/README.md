@@ -26,7 +26,6 @@ sh install/install.sh --task config.tmux.config
 sh install/install.sh --task tools.neovim
 sh install/install.sh --task config.nvim
 sh install/install.sh --task tools.kew
-sh install/install.sh --task tools.browsh
 sh install/install.sh --task tools.ranger
 sh install/install.sh --task tools.qalc
 sh install/install.sh --task config.sdcv
@@ -44,7 +43,6 @@ The installer supports Termux, generic Linux, macOS, FreeBSD, and OpenBSD. Windo
 
 The environment tasks check the platform and package manager, install Fish and tmux when missing, install Termux's `proot` support when the configured startup requires `termux-chroot`, and offer to set Fish as the login shell. Logical tool IDs, executable names, platform support, and package names are mapped in `data/package-catalog.tsv`. Package-manager detection and command adapters live in `lib/packages.sh`.
 
-The `tools` task group installs command-line utilities. Browsh installs Firefox first; on Termux it enables the X11 repository for Firefox and the Termux User Repository for Browsh. macOS Homebrew installs Browsh from its upstream tap. Other platforms may need Browsh installed manually from its upstream packages.
 
 The SDCV setup task installs the WordNet StarDict dictionary into `$XDG_CONFIG_HOME/sdcv/dic`, defaulting to `~/.config/sdcv/dic`. The dictionary is downloaded at install time and is never stored in this repository.
 
@@ -106,7 +104,6 @@ The entry point handles command-line options and delegates task selection and ex
 Add task metadata to `tasks/registry.tsv` rather than adding parallel task-ID, hierarchy, dependency, and description cases. Use an existing handler when possible:
 
 - `task_install_tool` installs a logical tool using `data/package-catalog.tsv`.
-- Use a dedicated handler when a tool needs repository setup or other prerequisites, as Firefox and Browsh do.
 - The `config.sdcv.dictionary` task downloads and installs dictionary data under the user's config directory; keep large or generated data out of Git.
 - Add new tool tasks under the `tools` group, then make the related config task depend on its tool task.
 - `task_deploy_config` deploys a component directory from `config/` or the selected platform overlay.
