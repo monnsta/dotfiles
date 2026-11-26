@@ -16,6 +16,37 @@ termux_chroot=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_co
 [ "$termux_proot" = proot ]
 [ "$linux_fish" = fish ]
 [ "$termux_chroot" = termux-chroot ]
+macos_brew=$(sh -c '. "$1"; repo_root=$2; platform=macos; package_catalog_lookup fish brew' sh "$script_dir/packages.sh" "$repo_root")
+macos_ports=$(sh -c '. "$1"; repo_root=$2; platform=macos; package_catalog_lookup tmux port' sh "$script_dir/packages.sh" "$repo_root")
+freebsd_fish=$(sh -c '. "$1"; repo_root=$2; platform=freebsd; package_catalog_lookup fish pkg' sh "$script_dir/packages.sh" "$repo_root")
+openbsd_tmux=$(sh -c '. "$1"; repo_root=$2; platform=openbsd; package_catalog_lookup tmux pkg_add' sh "$script_dir/packages.sh" "$repo_root")
+[ "$macos_brew" = fish ]
+[ "$macos_ports" = tmux ]
+[ "$freebsd_fish" = fish ]
+[ "$openbsd_tmux" = tmux ]
+manager_dir=$tmp/package-managers
+mkdir -p "$manager_dir"
+touch "$manager_dir/brew" "$manager_dir/port" "$manager_dir/pkg" "$manager_dir/pkg_add" "$manager_dir/apt-get" "$manager_dir/sh"
+chmod +x "$manager_dir/"*
+ln -sf /bin/sh "$manager_dir/sh"
+macos_manager=$(PATH="$manager_dir" sh -c '. "$1"; platform=macos; detect_package_manager' sh "$script_dir/packages.sh")
+freebsd_manager=$(PATH="$manager_dir" sh -c '. "$1"; platform=freebsd; detect_package_manager' sh "$script_dir/packages.sh")
+openbsd_manager=$(PATH="$manager_dir" sh -c '. "$1"; platform=openbsd; detect_package_manager' sh "$script_dir/packages.sh")
+linux_manager=$(PATH="$manager_dir" sh -c '. "$1"; platform=linux; detect_package_manager' sh "$script_dir/packages.sh")
+[ "$macos_manager" = brew ]
+[ "$freebsd_manager" = pkg ]
+[ "$openbsd_manager" = pkg_add ]
+[ "$linux_manager" = apt-get ]
+for platform_case in 'Darwin:macos' 'FreeBSD:freebsd' 'OpenBSD:openbsd' 'Linux:linux'; do
+	os_name=${platform_case%%:*}
+	expected_platform=${platform_case#*:}
+	detected_platform=$(sh -c '. "$1"; repo_root=$2; platform=; PREFIX=; test_uname=$3; uname() { printf "%s\\n" "$test_uname"; }; detect_platform' sh "$script_dir/tasks/environment.sh" "$repo_root" "$os_name")
+	[ "$detected_platform" = "$expected_platform" ]
+done
+if sh -c '. "$1"; repo_root=$2; platform=invalid; detect_platform' sh "$script_dir/tasks/environment.sh" "$repo_root" >/dev/null 2>&1; then
+	printf 'Unknown platforms should be rejected.\n' >&2
+	exit 1
+fi
 if sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup unknown-tool apt-get' sh "$script_dir/packages.sh" "$repo_root"; then
 	printf 'Unknown package mapping should fail.\n' >&2
 	exit 1

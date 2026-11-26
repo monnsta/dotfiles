@@ -33,7 +33,7 @@ sh install/install.sh --dry-run
 sh install/install.sh --task config.tmux --dry-run
 ```
 
-The environment tasks check the platform and package manager, install Fish and tmux when missing, install Termux's `proot` support when the configured startup requires `termux-chroot`, and offer to set Fish as the login shell. Logical tool IDs, executable names, platform support, and package names are mapped in `packages/catalog.tsv`. Package-manager detection and command adapters live in `packages.sh`. Supported Linux package managers are apt, DNF, Pacman, Zypper, and APK. Linux package installation uses root or sudo. Changing the Linux login shell may require authentication.
+The environment tasks detect Termux, Linux, macOS, FreeBSD, or OpenBSD and select an available package manager. Supported managers are Termux `pkg`; Linux apt, DNF, Pacman, Zypper, APK, and Homebrew; macOS Homebrew and MacPorts; FreeBSD `pkg`; and OpenBSD `pkg_add`. Package installation uses the current user for Termux and Homebrew, and root, doas, or sudo for system package managers. The tasks install Fish and tmux when missing, install Termux's `proot` support when the configured startup requires `termux-chroot`, and offer to set Fish as the login shell. Logical tool IDs, executable names, platform support, and package names are mapped in `packages/catalog.tsv`. Package-manager detection and command adapters live in `packages.sh`.
 
 The tmux task has separate TPM and configuration children. TPM can be skipped independently with `--skip config.tmux.tpm`.
 
@@ -55,6 +55,6 @@ Add task metadata to `tasks/registry.tsv` rather than adding parallel task-ID, h
 - `task_deploy_config` deploys a component directory from `config/` or the selected platform overlay.
 - `task_install_tpm` handles the tmux plugin-manager bootstrap.
 
-Add a package catalog row for each supported platform and package-manager mapping. The catalog keeps the command used to detect an existing installation separate from the package name, which can differ. New package-manager adapters belong in `packages.sh`.
+Add a package catalog row for each supported platform and package-manager mapping. The catalog keeps the command used to detect an existing installation separate from the package name, which can differ. Add new platform detection and package-manager adapters in `tasks/environment.sh` and `packages.sh`, and update the deployment platform switch in `deploy-config.sh` when adding a platform.
 
 Configuration component names are discovered from the repository directories, so adding `config/nvim/` does not require changing a component allowlist.

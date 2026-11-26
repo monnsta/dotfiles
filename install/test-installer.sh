@@ -53,6 +53,13 @@ if run_installer --component missing --dry-run > "$tmp/missing-component.log" 2>
 	exit 1
 fi
 
+for target_platform in macos freebsd openbsd; do
+	HOME=$home XDG_CONFIG_HOME=$home/config XDG_STATE_HOME=$home/state PREFIX= \
+		sh "$repo/install/install.sh" --platform "$target_platform" --task config.fish --dry-run > "$tmp/$target_platform.log"
+	grep -q "Platform: $target_platform" "$tmp/$target_platform.log"
+	grep -q 'Deploy Fish configuration' "$tmp/$target_platform.log"
+done
+
 printf 'user content\n' > "$home/config/demo/conflict.conf"
 printf 'repo content\n' > "$repo/config/demo/conflict.conf"
 printf 'new config\n' > "$repo/config/demo/new-file.conf"

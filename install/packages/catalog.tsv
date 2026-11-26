@@ -4,3 +4,11 @@ fish	linux	*	fish	fish
 tmux	termux	pkg	tmux	tmux
 tmux	linux	*	tmux	tmux
 proot	termux	pkg	termux-chroot	proot
+fish	macos	brew	fish	fish
+fish	macos	port	fish	fish
+tmux	macos	brew	tmux	tmux
+tmux	macos	port	tmux	tmux
+fish	freebsd	pkg	fish	fish
+fish	openbsd	pkg_add	fish	fish
+tmux	freebsd	pkg	tmux	tmux
+tmux	openbsd	pkg_add	tmux	tmux

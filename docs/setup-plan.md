@@ -7,7 +7,7 @@ This document records decisions made during the Termux and dotfiles audit. It is
 ## Goals
 
 - Keep one private repository for reusable configuration and setup tooling.
-- Support Termux on Android and generic Linux without assuming a particular Linux distribution.
+- Support Termux on Android, Linux distributions, macOS, FreeBSD, and OpenBSD without assuming a particular package manager.
 - Keep shared behavior in a common configuration layer and platform-specific behavior in overlays.
 - Make a fresh setup install selected tools by default while allowing every package and sensible setup stage to be skipped.
 - Preserve existing user data and configuration. Back up files before replacing or linking them.
@@ -36,7 +36,7 @@ The core rules are:
 
 - `config/` maps into `$XDG_CONFIG_HOME`, falling back to `$HOME/.config`.
 - `home/` maps relative to `$HOME`.
-- `platform/termux/{config,home}/` and `platform/linux/{config,home}/` are overlays on the shared trees.
+- `platform/{termux,linux,macos,freebsd,openbsd}/{config,home}/` are overlays on the shared trees.
 - A platform file replaces a shared file only when both have the same relative destination. Otherwise, shared and platform-specific files coexist.
 - Deploy individual files as symlinks. Do not symlink or replace the entire `.config` directory.
 - Back up and confirm before replacing an existing unmanaged destination. Never silently overwrite user files.
@@ -55,9 +55,21 @@ The core rules are:
 ### Generic Linux
 
 - Do not hardcode a distro or package manager.
-- Detect supported package managers and map package names per distro.
+- Detect apt, DNF, Pacman, Zypper, APK, or Homebrew and map package names per package manager.
 - Ask when package-manager detection or package mapping is uncertain.
 - Keep Linux clipboard and default-shell behavior separate from Termux-specific commands.
+
+### macOS
+
+- Detect Darwin as `macos`.
+- Support Homebrew and MacPorts package installation.
+- Use the shared configuration by default; add `platform/macos/` files only for verified macOS differences.
+
+### FreeBSD and OpenBSD
+
+- Detect each BSD separately so their package managers and overlays do not get confused with Linux.
+- Use FreeBSD `pkg` and OpenBSD `pkg_add`.
+- Use the shared configuration by default; add platform overlays only for verified differences.
 
 ## Application decisions
 
@@ -132,14 +144,14 @@ Final package names and platform availability must be checked during implementat
 
 The configuration deployment engine is maintained at `install/deploy-config.sh` and is invoked by the task-oriented CLI in `install/install.sh`. The installer uses a recursive task tree declared in `install/tasks/registry.tsv`. Each row stores its parent, description, dependencies, action handler, and handler argument. The package catalog in `install/packages/catalog.tsv` maps logical tools to platform/package-manager package names and the executable used to detect an existing install. Package-manager adapters are isolated in `install/packages.sh`. Configuration components are discovered from shared and platform config directories, rather than an allowlist. Parent tasks run their own action and then their descendants. Every node can be selected or skipped with `--task` and `--skip`, and dependencies are resolved automatically. Deployment retains XDG path resolution, platform overlays, dry-run, managed-link tracking, explicit conflict backups, and noninteractive conflict preflight.
 
-The shell syntax checks and installer fixture tests passed in the Termux environment on November 24, 2026. A real configuration deployment has not been performed. Generic Linux validation is also pending.
+The shell syntax checks and installer fixture tests passed in the Termux environment on November 24, 2026. macOS, FreeBSD, and OpenBSD support is being added to platform and package-manager detection. Native installation and deployment testing on those systems remains pending.
 
 The package catalog currently covers the initial Fish, tmux, and Termux proot prerequisites. The remaining planned package mappings, Android SDK migration, and Concord checkout/patch/build automation are not implemented yet.
 
 ## Installer requirements
 
-- Detect Termux versus generic Linux.
-- Detect Linux package managers without assuming a distro; ask if uncertain.
+- Detect Termux, Linux, macOS, FreeBSD, and OpenBSD.
+- Detect supported native package managers without assuming a distribution; fail clearly when no suitable manager or package mapping exists.
 - Interactive prompts default to yes.
 - Provide explicit noninteractive flags for skipping packages and stages.
 - Support preview/dry-run.

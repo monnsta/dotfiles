@@ -3,16 +3,28 @@
 
 detect_platform() {
 	if [ -n "$platform" ]; then
-		printf '%s\n' "$platform"
-	elif [ -n "${PREFIX:-}" ] && command -v pkg >/dev/null 2>&1; then
-		printf '%s\n' termux
-	elif [ "$(uname -s)" = Linux ]; then
-		printf '%s\n' linux
-	else
-		return 1
+		case "$platform" in
+			termux|linux|macos|freebsd|openbsd)
+				printf '%s\n' "$platform"
+				return 0
+				;;
+			*) return 1 ;;
+		esac
 	fi
-}
 
+	if [ -n "${PREFIX:-}" ] && command -v pkg >/dev/null 2>&1; then
+		printf '%s\n' termux
+		return 0
+	fi
+
+	case "$(uname -s)" in
+		Linux) printf '%s\n' linux ;;
+		Darwin) printf '%s\n' macos ;;
+		FreeBSD) printf '%s\n' freebsd ;;
+		OpenBSD) printf '%s\n' openbsd ;;
+		*) return 1 ;;
+	esac
+}
 task_environment_preflight() {
 	[ -n "${HOME:-}" ] || {
 		ui_error 'HOME is not set.'

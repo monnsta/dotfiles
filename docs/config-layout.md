@@ -36,7 +36,16 @@ dotfiles/
 │   │   │   └── kew/
 │   │   │       └── kewrc
 │   │   └── home/                   # Termux files mapped relative to $HOME
-│   └── linux/
+│   ├── linux/
+│   │   ├── config/
+│   │   └── home/
+│   ├── macos/
+│   │   ├── config/
+│   │   └── home/
+│   ├── freebsd/
+│   │   ├── config/
+│   │   └── home/
+│   └── openbsd/
 │       ├── config/
 │       └── home/
 ├── patches/
@@ -52,8 +61,8 @@ The tree shows intended locations, not a requirement to create empty directories
 
 - `config/` maps to `$XDG_CONFIG_HOME`. If `XDG_CONFIG_HOME` is unset or empty, use `$HOME/.config`.
 - `home/` maps to `$HOME`.
-- `platform/termux/config/` and `platform/linux/config/` map to the same XDG root, with the selected platform taking precedence over a shared file at the identical relative path.
-- `platform/termux/home/` and `platform/linux/home/` map to `$HOME` using the same precedence rule.
+- `platform/{termux,linux,macos,freebsd,openbsd}/config/` map to the same XDG root, with the selected platform taking precedence over a shared file at the identical relative path.
+- `platform/{termux,linux,macos,freebsd,openbsd}/home/` map to `$HOME` using the same precedence rule.
 - Platform directories are overlays, not separate config roots. Shared files remain active unless a platform supplies a file at the same relative path.
 
 This keeps the repository structure independent of the actual home directory and supports a non-default XDG config location.
@@ -134,10 +143,10 @@ The installer should record enough ownership information to distinguish its own 
 
 ## Installer boundaries
 
-The installer should be implemented in portable shell and run under Termux or generic Linux. It should:
+The installer should be implemented in portable shell and run under Termux, Linux, macOS, FreeBSD, or OpenBSD. It should:
 
 - use the repository's relative paths and resolved destination roots rather than hardcoded home paths;
-- detect Termux separately from generic Linux;
+- detect each supported platform separately;
 - apply exactly one platform overlay;
 - support preview/dry-run before changing files;
 - back up conflicts and require confirmation before replacement;
