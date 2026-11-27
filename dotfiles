@@ -1,7 +1,13 @@
 #!/bin/sh
 set -eu
 
-script_path=$0
+case "$0" in
+	*/*) script_path=$0 ;;
+	*) script_path=$(command -v "$0") || {
+		printf 'Unable to locate the dotfiles command.\n' >&2
+		exit 1
+	} ;;
+esac
 case "$script_path" in
 	/*) ;;
 	*) script_path=$PWD/$script_path ;;
