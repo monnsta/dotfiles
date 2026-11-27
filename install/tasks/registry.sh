@@ -120,7 +120,7 @@ print_task_tree() {
 		function render(id, depth, i, indent, padding, prefix, prefix_width) {
 			indent = sprintf("%*s", depth * 2, "")
 			if (width < 52) {
-				printf "%s%s%s%s%s\\n", indent, bold, cyan, id, reset
+				printf "%s%s%s%s%s\n", indent, bold, cyan, id, reset
 				prefix = indent "  "
 				prefix_width = depth * 2 + 2
 			} else {
