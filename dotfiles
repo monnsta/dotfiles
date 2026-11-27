@@ -36,7 +36,7 @@ usage() {
 
 	ui_section 'Usage'
 	ui_command 'dotfiles COMMAND [OPTIONS]'
-	ui_detail 'Run setup, manage configurations, and check the repository from one command.'
+	ui_detail 'Run setup, manage configurations, and check the repository.'
 
 	ui_section 'Commands'
 	ui_help_option 'install [OPTIONS]' 'Run the setup installer'
