@@ -24,7 +24,7 @@ sh "$cli" install --help > "$tmp/install-help"
 grep -q 'dotfiles install \[OPTIONS\]' "$tmp/install-help"
 grep -q 'dotfiles install --task config.tmux' "$tmp/install-help"
 if grep -q 'sh install/install.sh' "$tmp/install-help"; then
-	printf 'Installer help should use the public dotfiles command.\\n' >&2
+	printf 'Installer help should use the public dotfiles command.\n' >&2
 	exit 1
 fi
 
