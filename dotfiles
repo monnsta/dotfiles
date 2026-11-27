@@ -1,7 +1,26 @@
 #!/bin/sh
 set -eu
 
-repo_root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+script_path=$0
+case "$script_path" in
+	/*) ;;
+	*) script_path=$PWD/$script_path ;;
+esac
+link_depth=0
+while [ -L "$script_path" ]; do
+	link_depth=$((link_depth + 1))
+	[ "$link_depth" -le 40 ] || {
+		printf 'Too many symlink levels while resolving dotfiles.\n' >&2
+		exit 1
+	}
+	link_dir=$(CDPATH= cd -- "$(dirname -- "$script_path")" && pwd -P)
+	link_target=$(readlink "$script_path")
+	case "$link_target" in
+		/*) script_path=$link_target ;;
+		*) script_path=$link_dir/$link_target ;;
+	esac
+done
+repo_root=$(CDPATH= cd -- "$(dirname -- "$script_path")" && pwd -P)
 
 usage() {
 	printf '%s\n' \
@@ -28,11 +47,10 @@ run_tests() {
 			;;
 	esac
 
-	suites='installer runner hierarchy layout cli'
 	passed=0
 	failed=0
 
-	for suite in $suites; do
+	for suite in installer runner hierarchy layout cli; do
 		[ "$selected_suite" = all ] || [ "$selected_suite" = "$suite" ] || continue
 		case "$suite" in
 			installer) test_script=$repo_root/install/tests/test-installer.sh ;;
