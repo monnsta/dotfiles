@@ -20,7 +20,9 @@ tasks/handlers/configuration.sh
 tasks/handlers/environment.sh
 tests/test-installer.sh
 tests/test-layout.sh
+tests/test-task-hierarchy.sh
 tests/test-task-runner.sh
+tests/test-ui.sh
 '
 
 sh -n "$install_root/actions/install-sdcv-dictionary.sh"
