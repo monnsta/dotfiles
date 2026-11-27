@@ -350,7 +350,7 @@ if grep -q 'Would install TPM' "$tmp/task-tmux-config"; then
 fi
 sh "$runner" --task environment.set-shell --dry-run > "$tmp/task-shell"
 grep -q 'Dry run: set the login shell to Fish' "$tmp/task-shell"
-if sh "$runner" --task config.fish --skip environment.install-fish --dry-run > /dev/null 2>&1; then
+if sh "$runner" --task config.fish --skip tools.fish --dry-run > /dev/null 2>&1; then
 	printf 'A task with an explicitly skipped dependency should fail.\n' >&2
 	exit 1
 fi
