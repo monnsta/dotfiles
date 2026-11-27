@@ -212,10 +212,10 @@ fi
 grep -q 'Set up tmux' "$tmp/task-tmux"
 grep -q 'Would install TPM' "$tmp/task-tmux"
 grep -q 'Deploy tmux configuration' "$tmp/task-tmux"
-parent_status=$(grep -nF '  [done] config.tmux' "$tmp/task-tmux" | cut -d: -f1)
+parent_status=$(grep -nFx '  [done] config.tmux' "$tmp/task-tmux" | cut -d: -f1)
 child_status=$(grep -nF '  [done] config.tmux.config' "$tmp/task-tmux" | cut -d: -f1)
 if [ -z "$parent_status" ] || [ -z "$child_status" ] || [ "$parent_status" -le "$child_status" ]; then
-	printf 'Parent task status should appear after its child task status.\\n' >&2
+	printf 'Parent task status should appear after its child task status.\n' >&2
 	cat "$tmp/task-tmux" >&2
 	exit 1
 fi
