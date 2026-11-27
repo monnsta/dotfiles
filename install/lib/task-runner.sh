@@ -92,16 +92,16 @@ run_selected_tasks() {
 	[ "$failed" -eq 0 ]
 }
 
-is_skipped() (
-	task=$1
-	while [ -n "$task" ]; do
+is_skipped() {
+	skip_candidate=$1
+	while [ -n "$skip_candidate" ]; do
 		case "$skip_list" in
-			*" $task "*) return 0 ;;
+			*" $skip_candidate "*) return 0 ;;
 		esac
-		task=$(task_parent "$task" || true)
+		skip_candidate=$(task_parent "$skip_candidate" || true)
 	done
 	return 1
-)
+}
 resolve_task() {
 	task=$1
 	ancestors=$2
@@ -109,7 +109,7 @@ resolve_task() {
 	ancestors="$ancestors $task"
 	output=
 	for dependency in $(task_dependencies "$task"); do
-		case " $(task_ids) " in *" $dependency "*) ;; *) die "task $task declares unknown dependency: $dependency" ;; esac
+		task_exists "$dependency" || die "task $task declares unknown dependency: $dependency"
 		is_skipped "$dependency" && die "task $task requires skipped dependency $dependency"
 		dependency_output=$(resolve_task "$dependency" "$ancestors") || return 1
 		output="$output $dependency_output"
