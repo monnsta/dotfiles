@@ -66,6 +66,20 @@ ui_wrap_message() {
 			fi
 			UI_WRAP_LINE=
 		fi
+		while [ "${#UI_WRAP_WORD}" -gt "$UI_WRAP_AVAILABLE" ]; do
+			UI_WRAP_CHUNK=
+			while [ "${#UI_WRAP_CHUNK}" -lt "$UI_WRAP_AVAILABLE" ]; do
+				UI_WRAP_REMAINDER=${UI_WRAP_WORD#?}
+				UI_WRAP_CHUNK=$UI_WRAP_CHUNK${UI_WRAP_WORD%$UI_WRAP_REMAINDER}
+				UI_WRAP_WORD=$UI_WRAP_REMAINDER
+			done
+			if [ "$UI_WRAP_FIRST" -eq 1 ]; then
+				printf '%s%s%s%s\n' "$UI_WRAP_PREFIX" "$UI_WRAP_COLOR" "$UI_WRAP_CHUNK" "$UI_RESET"
+				UI_WRAP_FIRST=0
+			else
+				printf '%s%s%s%s\n' "$UI_WRAP_CONTINUATION" "$UI_WRAP_COLOR" "$UI_WRAP_CHUNK" "$UI_RESET"
+			fi
+		done
 		if [ -n "$UI_WRAP_LINE" ]; then
 			UI_WRAP_LINE="$UI_WRAP_LINE $UI_WRAP_WORD"
 		else
