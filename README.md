@@ -9,17 +9,25 @@ Start with:
 - [Configuration layout](docs/config-layout.md)
 - [Installer instructions](install/README.md)
 
-The main command is available from the repository root as ./dotfiles. The installer also creates a symlink at ~/.local/bin/dotfiles, so it can be run from any directory. Fish adds that directory to PATH when the Fish configuration is deployed.
+Clone the repository and run the root command to start setup:
 
 ```sh
+git clone https://github.com/monnsta/dotfiles.git
+cd dotfiles
 ./dotfiles install
+```
+
+Setup creates ~/.local/bin/dotfiles, making the command available from any directory. Fish adds that directory to PATH when its configuration is deployed.
+
+```sh
+dotfiles install --dry-run
 dotfiles list
 dotfiles test
-dotfiles test runner
+dotfiles test --help
 dotfiles link
 dotfiles help
 ```
 
-Use dotfiles install --dry-run to preview setup. The command delegates to the existing installer and test scripts, keeping their behavior in one place. dotfiles link creates or refreshes the global symlink; it refuses to overwrite unrelated files or symlinks.
+The root dotfiles command is the public entry point for setup, task listing, tests, and global linking. It delegates to the implementation scripts under install/. Run dotfiles link to refresh the global symlink after moving or recloning the repository; it refuses to overwrite unrelated files or symlinks.
 
 The installer provides a terminal-aware interface with task progress, width-aware wrapping, aligned continuation lines, and a final summary, without adding a runtime dependency. Set NO_COLOR=1 to disable ANSI colors.
