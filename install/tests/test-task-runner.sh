@@ -270,4 +270,19 @@ if sh "$runner" --task unknown.task > /dev/null 2>&1; then
 	printf 'Unknown task should have failed.\n' >&2
 	exit 1
 fi
+if HOME=$tmp/home XDG_CONFIG_HOME=relative sh "$install_root/actions/install-tpm.sh" --dry-run > "$tmp/tpm-relative.log" 2>&1; then
+	printf 'TPM installer should reject a relative XDG_CONFIG_HOME.\\n' >&2
+	exit 1
+fi
+grep -q 'XDG_CONFIG_HOME must be an absolute path' "$tmp/tpm-relative.log"
+if HOME= XDG_CONFIG_HOME= sh "$install_root/actions/install-tpm.sh" --dry-run > "$tmp/tpm-home.log" 2>&1; then
+	printf 'TPM installer should reject an empty HOME.\\n' >&2
+	exit 1
+fi
+grep -q 'HOME is not set' "$tmp/tpm-home.log"
+if HOME=$tmp/home XDG_CONFIG_HOME=$tmp/config sh "$install_root/actions/install-tpm.sh" --dryrun > "$tmp/tpm-argument.log" 2>&1; then
+	printf 'TPM installer should reject unknown arguments.\\n' >&2
+	exit 1
+fi
+grep -q 'Usage:' "$tmp/tpm-argument.log"
 printf 'Task runner tests passed.\n'
