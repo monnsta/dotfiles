@@ -6,6 +6,7 @@ runner=$install_root/install.sh
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 export HOME=$tmp/home
+export UI_WIDTH=
 export XDG_CONFIG_HOME=$tmp/config
 export XDG_STATE_HOME=$tmp/state
 mkdir -p "$HOME"
