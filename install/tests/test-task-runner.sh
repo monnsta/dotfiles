@@ -148,7 +148,7 @@ if sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup unknown-t
 	printf 'Unknown package mapping should fail.\n' >&2
 	exit 1
 fi
-sh "$runner" --help > "$tmp/help"
+UI_WIDTH=80 sh "$runner" --help > "$tmp/help"
 grep -q 'How task selection works' "$tmp/help"
 grep -q 'Common workflows' "$tmp/help"
 grep -q 'NO_COLOR=1' "$tmp/help"
