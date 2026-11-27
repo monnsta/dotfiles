@@ -8,7 +8,7 @@ config	-	Set up application configurations	-	task_noop	-
 tools	-	Install command-line tools	-	task_noop	-
 tools.neovim	tools	Install Neovim	environment.preflight	task_install_tool	neovim
 tools.kew	tools	Install Kew music player	environment.preflight	task_install_tool	kew
-tools.ranger	tools	Install Ranger file manager	environment.preflight	task_install_tool	tranger
+tools.ranger	tools	Install Ranger file manager	environment.preflight	task_install_tool	ranger
 tools.qalc	tools	Install Qalculate	environment.preflight	task_install_tool	qalculate
 tools.sdcv	tools	Install SDCV	environment.preflight	task_install_tool	sdcv
 tools.fish	tools	Install Fish shell if it is missing	environment.preflight	task_install_tool	fish
