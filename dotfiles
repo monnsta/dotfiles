@@ -46,11 +46,11 @@ usage() {
 	ui_help_option 'help' 'Show this help'
 
 	ui_section 'Test suites'
-	ui_detail 'installer  Installer interface and setup behavior'
-	ui_detail 'runner     Task execution and dependency handling'
-	ui_detail 'hierarchy  Task tree structure and dependencies'
-	ui_detail 'layout     Repository scripts, files, and documentation'
-	ui_detail 'cli        Public command-line behavior'
+	ui_help_option 'installer' 'Installer interface and setup behavior'
+	ui_help_option 'runner' 'Task execution and dependency handling'
+	ui_help_option 'hierarchy' 'Task tree structure and dependencies'
+	ui_help_option 'layout' 'Repository scripts, files, and documentation'
+	ui_help_option 'cli' 'Public command-line behavior'
 
 	ui_section 'Common workflows'
 	ui_command './dotfiles install'
