@@ -77,8 +77,6 @@ run_selected_tasks() {
 			else
 				pending_tasks=${pending_tasks% "$pending"}
 			fi
-			UI_TASK_GUIDE=$(ui_task_guide "$(task_depth "$pending")")
-			export UI_TASK_GUIDE
 			case "$blocked_tasks" in
 				*" $pending "*) ui_task_blocked "$pending" ;;
 				*)
