@@ -131,21 +131,21 @@ ui_task_tree_line() {
 	ui_wrap_message '' "$prefix_width" "$continuation" "$UI_RESET" "$description"
 }
 
-ui_log() (
-	level=$1
-	message=$2
-	case "$level" in
-		i) marker=i; color=$UI_CYAN ;;
-		s) marker=ok; color=$UI_GREEN ;;
-		w) marker='!'; color=$UI_YELLOW ;;
-		e) marker=x; color=$UI_RED ;;
-		*) marker=i; color=$UI_RESET ;;
+ui_log() {
+	UI_LOG_LEVEL=$1
+	UI_LOG_MESSAGE=$2
+	case "$UI_LOG_LEVEL" in
+		i) UI_LOG_MARKER=i; UI_LOG_COLOR=$UI_CYAN ;;
+		s) UI_LOG_MARKER=ok; UI_LOG_COLOR=$UI_GREEN ;;
+		w) UI_LOG_MARKER='!'; UI_LOG_COLOR=$UI_YELLOW ;;
+		e) UI_LOG_MARKER=x; UI_LOG_COLOR=$UI_RED ;;
+		*) UI_LOG_MARKER=i; UI_LOG_COLOR=$UI_RESET ;;
 	esac
-	prefix="${UI_TASK_INDENT:-}[$marker] "
-	prefix_width=${#prefix}
-	continuation=$(printf '%*s' "$prefix_width" '')
-	ui_wrap_message "$prefix" "$prefix_width" "$continuation" "$color" "$message"
-)
+	UI_LOG_PREFIX="${UI_TASK_INDENT:-}[$UI_LOG_MARKER] "
+	UI_LOG_PREFIX_WIDTH=${#UI_LOG_PREFIX}
+	UI_LOG_CONTINUATION=$(printf '%*s' "$UI_LOG_PREFIX_WIDTH" '')
+	ui_wrap_message "$UI_LOG_PREFIX" "$UI_LOG_PREFIX_WIDTH" "$UI_LOG_CONTINUATION" "$UI_LOG_COLOR" "$UI_LOG_MESSAGE"
+}
 
 ui_info() { ui_log i "$*"; }
 ui_success() { ui_log s "$*"; }
@@ -167,19 +167,19 @@ ui_task_start() {
 	ui_wrap_message "$prefix" "$prefix_width" "$continuation" "$UI_BOLD$UI_CYAN" "$3"
 }
 
-ui_task_status() (
-	status=$1
-	task=$2
-	case "$status" in
-		complete) label=done; color=$UI_GREEN ;;
-		failed) label=failed; color=$UI_RED ;;
-		blocked) label=blocked; color=$UI_YELLOW ;;
+ui_task_status() {
+	UI_STATUS=$1
+	UI_STATUS_TASK=$2
+	case "$UI_STATUS" in
+		complete) UI_STATUS_LABEL=done; UI_STATUS_COLOR=$UI_GREEN ;;
+		failed) UI_STATUS_LABEL=failed; UI_STATUS_COLOR=$UI_RED ;;
+		blocked) UI_STATUS_LABEL=blocked; UI_STATUS_COLOR=$UI_YELLOW ;;
 	esac
-	prefix="  [$label] "
-	prefix_width=${#prefix}
-	continuation=$(printf '%*s' "$prefix_width" '')
-	ui_wrap_message "$prefix" "$prefix_width" "$continuation" "$color" "$task"
-)
+	UI_STATUS_PREFIX="  [$UI_STATUS_LABEL] "
+	UI_STATUS_PREFIX_WIDTH=${#UI_STATUS_PREFIX}
+	UI_STATUS_CONTINUATION=$(printf '%*s' "$UI_STATUS_PREFIX_WIDTH" '')
+	ui_wrap_message "$UI_STATUS_PREFIX" "$UI_STATUS_PREFIX_WIDTH" "$UI_STATUS_CONTINUATION" "$UI_STATUS_COLOR" "$UI_STATUS_TASK"
+}
 
 ui_task_complete() { ui_task_status complete "$1"; }
 ui_task_failed() { ui_task_status failed "$1" >&2; }
