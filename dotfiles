@@ -27,19 +27,60 @@ while [ -L "$script_path" ]; do
 	esac
 done
 repo_root=$(CDPATH= cd -- "$(dirname -- "$script_path")" && pwd -P)
+. "$repo_root/install/lib/ui.sh"
+UI_TASK_INDENT=
+ui_init
 
 usage() {
-	printf '%s\n' \
-		'Usage: dotfiles COMMAND [OPTIONS]' \
-		'' \
-		'Commands:' \
-		'  install [OPTIONS]       Run the setup installer' \
-		'  test [SUITE]            Run every test suite or one selected suite' \
-		'  list                    List available setup tasks' \
-		'  link [--dry-run]        Create or refresh the global command symlink' \
-		'  help                    Show this help' \
-		'' \
-		'Test suites: installer, runner, hierarchy, layout, cli'
+	ui_banner 'Command-line reference'
+
+	ui_section 'Usage'
+	ui_command 'dotfiles COMMAND [OPTIONS]'
+	ui_detail 'Run setup, manage configurations, and check the repository from one command.'
+
+	ui_section 'Commands'
+	ui_help_option 'install [OPTIONS]' 'Run the setup installer'
+	ui_help_option 'test [SUITE]' 'Run every test suite or one selected suite'
+	ui_help_option 'list' 'Show the available setup tasks'
+	ui_help_option 'link [--dry-run]' 'Create or refresh the global command symlink'
+	ui_help_option 'help' 'Show this help'
+
+	ui_section 'Test suites'
+	ui_detail 'installer  Installer interface and setup behavior'
+	ui_detail 'runner     Task execution and dependency handling'
+	ui_detail 'hierarchy  Task tree structure and dependencies'
+	ui_detail 'layout     Repository scripts, files, and documentation'
+	ui_detail 'cli        Public command-line behavior'
+
+	ui_section 'Common workflows'
+	ui_command './dotfiles install'
+	ui_command 'dotfiles install --dry-run'
+	ui_command 'dotfiles list'
+	ui_command 'dotfiles test'
+	ui_command 'dotfiles test runner'
+	ui_command 'dotfiles link'
+
+	ui_section 'Notes'
+	ui_detail 'Run ./dotfiles install from a fresh checkout. Setup creates ~/.local/bin/dotfiles for use from any directory.'
+	ui_detail 'Fish adds ~/.local/bin to PATH when its configuration is deployed. Run dotfiles link after moving or recloning the repository.'
+}
+
+test_usage() {
+	ui_banner 'Test command reference'
+	ui_section 'Usage'
+	ui_command 'dotfiles test [SUITE]'
+	ui_detail 'Run every test suite when SUITE is omitted, or run one suite by name.'
+
+	ui_section 'Available suites'
+	ui_help_option 'installer' 'Installer interface and setup behavior'
+	ui_help_option 'runner' 'Task execution and dependency handling'
+	ui_help_option 'hierarchy' 'Task tree structure and dependencies'
+	ui_help_option 'layout' 'Repository scripts, files, and documentation'
+	ui_help_option 'cli' 'Public command-line behavior'
+
+	ui_section 'Examples'
+	ui_command 'dotfiles test'
+	ui_command 'dotfiles test hierarchy'
 }
 
 run_tests() {
@@ -92,9 +133,12 @@ case "$command_name" in
 		;;
 	test)
 		[ "$#" -le 1 ] || {
-			printf 'Usage: dotfiles test [installer|runner|hierarchy|layout|cli]\n' >&2
+			printf 'Usage: dotfiles test [SUITE]\n' >&2
 			exit 2
 		}
+		case "${1:-}" in
+			-h|--help|help) test_usage; exit 0 ;;
+		esac
 		run_tests "${1:-all}"
 		;;
 	list)
