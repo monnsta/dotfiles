@@ -193,6 +193,13 @@ fi
 grep -q '^\[1/4\] \[ENVIRONMENT\] Check prerequisites' "$tmp/task-fish"
 grep -q '^  \[done\] config.fish' "$tmp/task-fish"
 grep -Fq 'Summary: 4 completed, 0 failed, 0 blocked' "$tmp/task-fish"
+summary_line=$(grep -n '^Summary:' "$tmp/task-fish" | cut -d: -f1)
+previous_line=$((summary_line - 1))
+[ "$(sed -n "${previous_line}p" "$tmp/task-fish")" = "" ] || {
+	printf 'Task summary should have a blank line before it.\n' >&2
+	cat "$tmp/task-fish" >&2
+	exit 1
+}
 grep -q '^  \[i\] Platform:' "$tmp/task-fish"
 if grep -q '[│├╰╭]' "$tmp/task-fish"; then
 	printf 'Task output should not use tree or box-drawing characters.\n' >&2
