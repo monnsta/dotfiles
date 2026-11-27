@@ -31,6 +31,8 @@ grep -q 'already linked' "$tmp/link-second"
 
 "$link_path" list > "$tmp/symlink-list"
 grep -q '^environment ' "$tmp/symlink-list"
+PATH="$tmp/home/.local/bin:$PATH" sh -c 'dotfiles list' > "$tmp/path-list"
+grep -q '^environment ' "$tmp/path-list"
 
 rm "$link_path"
 ln -s /old/checkout/dotfiles "$link_path"
