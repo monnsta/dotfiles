@@ -40,7 +40,7 @@ run_selected_tasks() {
 			parent=$(task_parent "$parent" || true)
 		done
 		if [ "$step" -gt 1 ]; then
-			ui_task_separator "$depth"
+			printf '\n'
 		fi
 		ui_task_start "$step" "$selected_count" "$description" "$depth"
 		if [ -n "$blocked_dependency" ]; then

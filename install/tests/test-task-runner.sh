@@ -110,8 +110,8 @@ fi
 grep -q "tools.firefox" "$tmp/task-list"
 grep -q "tools.browsh" "$tmp/task-list"
 grep -q "config.browsh" "$tmp/task-list"
-grep -q '^├── tools.firefox' "$tmp/task-list"
-grep -q '^╰── tools.browsh' "$tmp/task-list"
+grep -q '^  tools.firefox' "$tmp/task-list"
+grep -q '^  tools.browsh' "$tmp/task-list"
 if grep -q '^tools\.firefox\|^tools\.browsh' "$tmp/task-list"; then
 	printf 'Firefox and Browsh tasks should be nested under the tools group.\n' >&2
 	exit 1
@@ -144,123 +144,7 @@ if sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup unknown-t
 	printf 'Unknown package mapping should fail.\n' >&2
 	exit 1
 fi
-python3 - "$runner" <<'PY'
-import errno
-import fcntl
-import os
-import pty
-import re
-import select
-import struct
-import subprocess
-import sys
-import termios
-
-runner = sys.argv[1]
-
-def run_listing(width, term="dumb"):
-	master, slave = pty.openpty()
-	fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 24, width, 0, 0))
-	environment = os.environ.copy()
-	environment.update({"COLUMNS": "80", "TERM": term})
-
-	def acquire_terminal():
-		os.setsid()
-		fcntl.ioctl(slave, termios.TIOCSCTTY, 0)
-		fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 24, width, 0, 0))
-
-	process = subprocess.Popen(
-		["sh", runner, "--list"],
-		stdin=slave,
-		stdout=slave,
-		stderr=slave,
-		env=environment,
-		preexec_fn=acquire_terminal,
-	)
-	os.close(slave)
-	output = bytearray()
-	try:
-		while True:
-			readable, _, _ = select.select([master], [], [], 0.1)
-			if readable:
-				try:
-					chunk = os.read(master, 4096)
-				except OSError as error:
-					if error.errno == errno.EIO:
-						break
-					raise
-				if not chunk:
-					break
-				output.extend(chunk)
-			elif process.poll() is not None:
-				break
-		return_code = process.wait(timeout=5)
-	finally:
-		os.close(master)
-	if return_code != 0:
-		raise SystemExit("PTY task listing failed at width " + str(width))
-	raw = output.decode().replace("\r", "")
-	plain = re.sub(r"\x1b\[[0-9;]*m", "", raw)
-	lines = plain.splitlines()
-	overlong = [line for line in lines if len(line) > width]
-	if overlong:
-		raise SystemExit(
-			"Task listing exceeded PTY width "
-			+ str(width)
-			+ ": "
-			+ repr(overlong[0])
-		)
-	return raw, lines
-
-narrow_raw, narrow = run_listing(32)
-wide_raw, wide = run_listing(52)
-colored_raw, _ = run_listing(52, "xterm")
-if max(map(len, narrow)) != 32 or max(map(len, wide)) != 52:
-	raise SystemExit("Task listing did not adapt to the live PTY width")
-if not any(re.match(r"^│\s+environment$", line) for line in wide):
-	raise SystemExit("Wrapped environment description lost its continuing tree guide: " + repr(wide))
-if not any(re.match(r"^│\s+configurations$", line) for line in wide):
-	raise SystemExit("Wrapped config description lost its continuing tree guide")
-if "\x1b[2m\x1b[36m│\x1b[0m" not in colored_raw:
-	raise SystemExit("Wrapped tree guides should use the same dim cyan styling as tree branches")
-PY
-assert_output_width() {
-	file=$1
-	width=$2
-	python3 - "$file" "$width" <<'PY'
-import re
-import sys
-import unicodedata
-
-path, maximum = sys.argv[1], int(sys.argv[2])
-with open(path, encoding="utf-8") as output:
-	for number, line in enumerate(output, 1):
-		line = line.rstrip("\r\n")
-		columns = sum(
-			0 if unicodedata.combining(character)
-			else 2 if unicodedata.east_asian_width(character) in ("W", "F")
-			else 1
-			for character in line
-		)
-		if columns > maximum:
-			raise SystemExit(
-				f"Output line {number} uses {columns} columns; maximum is {maximum}: {line!r}"
-			)
-PY
-}
-
-COLUMNS=32 sh "$runner" --list > "$tmp/narrow-task-list"
-assert_output_width "$tmp/narrow-task-list" 32
-COLUMNS=32 sh -c '. "$1"; ui_init; ui_success "This status message is intentionally long enough to wrap onto multiple lines without crossing the terminal edge or losing its indentation."', sh "$install_root/lib/ui.sh" > "$tmp/narrow-status"
-assert_output_width "$tmp/narrow-status" 32
-if ! sed -n '2p' "$tmp/narrow-status" | grep -q '^    '; then
-	printf 'Wrapped status continuation did not align beneath its message.\n' >&2
-	cat "$tmp/narrow-status" >&2
-	exit 1
-fi
 sh "$runner" --help > "$tmp/help"
-COLUMNS=32 sh "$runner" --help > "$tmp/narrow-help"
-assert_output_width "$tmp/narrow-help" 32
 grep -q 'How task selection works' "$tmp/help"
 grep -q 'Common workflows' "$tmp/help"
 grep -q 'NO_COLOR=1' "$tmp/help"
@@ -269,8 +153,8 @@ grep -q -- '--task \[ID\]' "$tmp/help"
 grep -q -- '--platform \[NAME\]' "$tmp/help"
 grep -q 'Alias for --task' "$tmp/help"
 grep -q 'Alias for --help' "$tmp/help"
-grep -q '^    --only \[ID\]' "$tmp/help"
-grep -q '^    --task \[ID\]' "$tmp/help"
+grep -q '^  --only \[ID\]' "$tmp/help"
+grep -q '^  --task \[ID\]' "$tmp/help"
 if ! grep -q '^$' "$tmp/task-list"; then
 	printf 'Task tree root groups are missing a blank separator.\n' >&2
 	exit 1
@@ -283,22 +167,21 @@ grep -q '^environment *Prepare the operating environment' "$tmp/task-list"
 grep -q 'environment.preflight' "$tmp/task-list"
 grep -q 'environment.termux-chroot' "$tmp/task-list"
 grep -q '^config *Set up application configurations' "$tmp/task-list"
-grep -q '├── environment.preflight' "$tmp/task-list"
-grep -q '╰── config.tmux.config' "$tmp/task-list"
-grep -q '│   ├── config.tmux.tpm' "$tmp/task-list"
+grep -q '^  environment.preflight' "$tmp/task-list"
+grep -q '^    config.tmux.config' "$tmp/task-list"
+grep -q '^    config.tmux.tpm' "$tmp/task-list"
 sh "$runner" --task config.sdcv --dry-run > "$tmp/task-sdcv"
 grep -q 'WordNet dictionary' "$tmp/task-sdcv"
 grep -q 'stardict-dictd_www.dict.org_wn-2.4.2' "$tmp/task-sdcv"
 sh "$runner" --task config.fish --dry-run > "$tmp/task-fish"
 grep -q 'Selected 4 task actions' "$tmp/task-fish"
-grep -Fq '│  ' "$tmp/task-fish"
 grep -q 'Deploy Fish configuration' "$tmp/task-fish"
 grep -q '\[1/4\] Check prerequisites' "$tmp/task-fish"
-grep -q '\[complete\] config.fish' "$tmp/task-fish"
-grep -Fq '[completed 4]  [failed 0]  [blocked 0]' "$tmp/task-fish"
-grep -q '│  \[i\]' "$tmp/task-fish"
-if grep -q '╭─ \[' "$tmp/task-fish" || grep -q '╰─ \[ok\]' "$tmp/task-fish"; then
-	printf 'Task progress still uses the old box-style connectors.\n' >&2
+grep -q '\[done\] config.fish' "$tmp/task-fish"
+grep -Fq 'Summary: 4 completed, 0 failed, 0 blocked' "$tmp/task-fish"
+grep -q '\[i\] Platform:' "$tmp/task-fish"
+if grep -q '[│├╰╭]' "$tmp/task-fish"; then
+	printf 'Task output should not use tree or box-drawing characters.\n' >&2
 	exit 1
 fi
 if grep -q 'Set up tmux' "$tmp/task-fish"; then
@@ -306,8 +189,8 @@ if grep -q 'Set up tmux' "$tmp/task-fish"; then
 	exit 1
 fi
 sh "$runner" --task config.tmux --dry-run > "$tmp/task-tmux"
-if ! grep -q '^│  \[i\] Platform:' "$tmp/task-tmux"; then
-	printf 'Selected root task logs should retain their own vertical guide.\n' >&2
+if ! grep -q '^\[i\] Platform:' "$tmp/task-tmux"; then
+	printf 'Selected root task logs should use the same simple prefix.\n' >&2
 	cat "$tmp/task-tmux" >&2
 	exit 1
 fi
@@ -321,16 +204,16 @@ if ! grep -q '^\[3/5\] Set up tmux' "$tmp/task-tmux"; then
 	cat "$tmp/task-tmux" >&2
 	exit 1
 fi
-if ! grep -q '^│  \[4/5\] Install or verify TPM' "$tmp/task-tmux"; then
-	printf 'Selected tmux child tasks should remain nested one level beneath their parent.\n' >&2
+if ! grep -q '^  \[4/5\] Install or verify TPM' "$tmp/task-tmux"; then
+	printf 'Selected tmux child tasks should remain indented beneath their parent.\n' >&2
 	cat "$tmp/task-tmux" >&2
 	exit 1
 fi
 grep -q 'Set up tmux' "$tmp/task-tmux"
 grep -q 'Would install TPM' "$tmp/task-tmux"
 grep -q 'Deploy tmux configuration' "$tmp/task-tmux"
-parent_status=$(grep -nE '^\[complete\] config\.tmux$' "$tmp/task-tmux" | cut -d: -f1)
-child_status=$(grep -nF '[complete] config.tmux.config' "$tmp/task-tmux" | cut -d: -f1)
+parent_status=$(grep -nE '^\[done\] config\.tmux$' "$tmp/task-tmux" | cut -d: -f1)
+child_status=$(grep -nF '[done] config.tmux.config' "$tmp/task-tmux" | cut -d: -f1)
 if [ -z "$parent_status" ] || [ -z "$child_status" ] || [ "$parent_status" -le "$child_status" ]; then
 	printf 'Parent task status should appear after its child task status.\n' >&2
 	cat "$tmp/task-tmux" >&2

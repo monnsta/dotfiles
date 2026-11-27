@@ -9,10 +9,10 @@ trap 'rm -f "$task_list"' EXIT HUP INT TERM
 sh "$install_root/install.sh" --list > "$task_list"
 
 grep -q '^tools *Install command-line tools' "$task_list"
-grep -q '^├── tools.fish *Install Fish shell' "$task_list"
-grep -q '^├── tools.tmux *Install tmux' "$task_list"
-grep -q '^├── tools.firefox *Install Firefox' "$task_list"
-grep -q '^╰── tools.browsh *Install Browsh' "$task_list"
+grep -q '^  tools.fish  Install Fish shell' "$task_list"
+grep -q '^  tools.tmux  Install tmux' "$task_list"
+grep -q '^  tools.firefox  Install Firefox' "$task_list"
+grep -q '^  tools.browsh  Install Browsh' "$task_list"
 
 if grep -q '^tools\.\(fish\|tmux\|firefox\|browsh\) ' "$task_list"; then
 	printf 'Fish, tmux, Firefox, and Browsh must be children of the tools task.\n' >&2
