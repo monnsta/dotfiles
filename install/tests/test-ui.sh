@@ -68,7 +68,7 @@ COLUMNS=40 sh -c '
 	ui_info "A long status message that needs to wrap and keep its alignment intact"
 ' sh "$install_root/lib/ui.sh" > "$tmp/status"
 awk 'length($0) > 40 { exit 1 }' "$tmp/status"
-grep -q '^      wrap' "$tmp/status"
+grep -q '^      to wrap' "$tmp/status"
 
 COLUMNS=40 sh -c '
 	. "$1"
@@ -77,5 +77,6 @@ COLUMNS=40 sh -c '
 ' sh "$install_root/lib/ui.sh" > "$tmp/task-heading"
 awk 'length($0) > 40 { exit 1 }' "$tmp/task-heading"
 grep -q '^  A deliberately long' "$tmp/task-heading"
-grep -q '^  continuation' "$tmp/task-heading"
+grep -q '^  that must wrap' "$tmp/task-heading"
+grep -q '^  continuation aligned' "$tmp/task-heading"
 printf 'Installer UI tests passed.\n'
