@@ -10,7 +10,7 @@ cli=$repo_root/dotfiles
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 
-sh "$cli" help > "$tmp/help"
+UI_WIDTH=80 sh "$cli" help > "$tmp/help"
 grep -q '^Usage: dotfiles COMMAND' "$tmp/help"
 grep -q '^  install ' "$tmp/help"
 grep -q '^  test ' "$tmp/help"
