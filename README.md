@@ -9,6 +9,17 @@ Start with:
 - [Configuration layout](docs/config-layout.md)
 - [Installer instructions](install/README.md)
 
-The installer provides a terminal-aware interface with task progress, width-aware wrapping, aligned continuation lines, and a final summary, without adding a runtime dependency. Set `NO_COLOR=1` to disable ANSI colors.
+The main command is available from the repository root as ./dotfiles. The installer also creates a symlink at ~/.local/bin/dotfiles, so it can be run from any directory. Fish adds that directory to PATH when the Fish configuration is deployed.
 
-List setup tasks with `sh install/install.sh --list`. Run all root tasks with `sh install/install.sh`, or run a task and its descendants with `--task config`. Nested tasks can be skipped independently with `--skip`, such as `--task config.tmux --skip config.tmux.tpm`.
+```sh
+./dotfiles install
+dotfiles list
+dotfiles test
+dotfiles test runner
+dotfiles link
+dotfiles help
+```
+
+Use dotfiles install --dry-run to preview setup. The command delegates to the existing installer and test scripts, keeping their behavior in one place. dotfiles link creates or refreshes the global symlink; it refuses to overwrite unrelated files or symlinks.
+
+The installer provides a terminal-aware interface with task progress, width-aware wrapping, aligned continuation lines, and a final summary, without adding a runtime dependency. Set NO_COLOR=1 to disable ANSI colors.
