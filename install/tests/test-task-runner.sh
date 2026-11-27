@@ -172,8 +172,8 @@ grep -q '^    config.tmux.config' "$tmp/task-list"
 grep -q '^    config.tmux.tpm' "$tmp/task-list"
 COLUMNS=60 sh "$runner" --list > "$tmp/task-list-narrow"
 awk '
-	/^environment / { description_column = index($0, "Prepare the operating") }
-	/^  environment\.preflight/ { continuation_column = index($0, "the platform") }
+	/^  environment\\.preflight/ { description_column = index($0, "Check prerequisites") }
+	/detect the platform/ { continuation_column = index($0, "detect the platform") }
 	END {
 		if (description_column == 0 || continuation_column != description_column) {
 			printf "Task list continuation alignment is incorrect (description=%d, continuation=%d).\n", description_column, continuation_column > "/dev/stderr"
