@@ -43,6 +43,10 @@ freebsd_kew=$(sh -c '. "$1"; repo_root=$2; platform=freebsd; package_catalog_loo
 [ "$freebsd_kew" = multimedia/kew ]
 grep -q "tools.kew" "$tmp/task-list"
 grep -q "tools.ranger" "$tmp/task-list"
+if ! awk -F '\t' '$1 == "tools.ranger" && $6 == "ranger" { found=1 } END { exit !found }' "$install_root/tasks/registry.tsv"; then
+	printf 'The Ranger task must use the ranger package catalog identifier.\n' >&2
+	exit 1
+fi
 grep -q "tools.qalc" "$tmp/task-list"
 grep -q "tools.sdcv" "$tmp/task-list"
 grep -q "config.sdcv.dictionary" "$tmp/task-list"
