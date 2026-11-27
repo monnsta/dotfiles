@@ -88,11 +88,14 @@ printf 'user b\n' > "$interactive_home/config/demo/b.conf"
 
 python3 - "$interactive_repo/install/actions/deploy-config.sh" "$interactive_repo" "$interactive_home" <<'PY'
 import errno
+import fcntl
 import os
 import pty
 import select
+import struct
 import subprocess
 import sys
+import termios
 
 installer, repo, home = sys.argv[1:]
 environment = os.environ.copy()
@@ -174,6 +177,39 @@ if process.wait(timeout=5) != 0 or b"\x1b[" in no_color_output:
 	sys.stderr.write("NO_COLOR did not disable terminal colors.\n")
 	sys.stderr.buffer.write(no_color_output)
 	sys.exit(1)
+
+if subprocess.call(["sh", "-c", "command -v tput >/dev/null 2>&1"]) == 0:
+	width_environment = environment.copy()
+	width_environment.pop("COLUMNS", None)
+	width_environment.pop("UI_WIDTH", None)
+	master, slave = pty.openpty()
+	fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 40, 0, 0))
+	process = subprocess.Popen(
+		["sh", "-c", '. "$1"; ui_init; printf "%s\\n" "$UI_WIDTH"', "sh", os.path.join(repo, "install", "lib", "ui.sh")],
+		stdin=slave,
+		stdout=slave,
+		stderr=slave,
+		env=width_environment,
+	)
+	os.close(slave)
+	width_output = bytearray()
+	try:
+		while True:
+			try:
+				chunk = os.read(master, 4096)
+			except OSError as error:
+				if error.errno == errno.EIO:
+					break
+				raise
+			if not chunk:
+				break
+			width_output.extend(chunk)
+	finally:
+		os.close(master)
+	if process.wait(timeout=5) != 0 or not width_output.strip().endswith(b"40"):
+		sys.stderr.write("UI width detection did not use the PTY terminal width reported by tput.\\n")
+		sys.stderr.buffer.write(width_output)
+		sys.exit(1)
 
 for name in ("a.conf", "b.conf"):
 	destination = os.path.join(home, "config", "demo", name)
