@@ -61,12 +61,12 @@ while [ "$#" -gt 0 ]; do
 		--dry-run) dry_run=1 ;;
 		--task|--only)
 			[ "$#" -ge 2 ] || die "$1 requires a task ID"
-			case " $(task_ids) " in *" $2 "*) ;; *) die "unknown task: $2" ;; esac
+			task_exists "$2" || die "unknown task: $2"
 			selected_tasks="$selected_tasks$2 "
 			shift ;;
 		--skip)
 			[ "$#" -ge 2 ] || die "--skip requires a task ID"
-			case " $(task_ids) " in *" $2 "*) ;; *) die "unknown task: $2" ;; esac
+			task_exists "$2" || die "unknown task: $2"
 			skip_list="$skip_list$2 "
 			shift ;;
 		--platform)
