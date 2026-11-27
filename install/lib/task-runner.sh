@@ -29,7 +29,6 @@ run_selected_tasks() {
 		next_task=${1:-}
 		step=$((step + 1))
 		description=$(task_description "$task")
-		depth=$(task_depth "$task")
 		blocked_dependency=
 		for dependency in $(task_dependencies "$task"); do
 			case "$failed_tasks" in *" $dependency "*) blocked_dependency=$dependency; break ;; esac
@@ -40,9 +39,10 @@ run_selected_tasks() {
 			parent=$(task_parent "$parent" || true)
 		done
 		if [ "$step" -gt 1 ]; then
-			ui_task_separator "$depth"
+			printf '\n'
 		fi
-		ui_task_start "$step" "$selected_count" "$description" "$depth"
+		category=$(task_category "$task")
+		ui_task_start "$step" "$selected_count" "$description" "$category"
 		if [ -n "$blocked_dependency" ]; then
 			blocked=$((blocked + 1))
 			failed_tasks="$failed_tasks$task "
@@ -77,8 +77,6 @@ run_selected_tasks() {
 			else
 				pending_tasks=${pending_tasks% "$pending"}
 			fi
-			UI_TASK_GUIDE=$(ui_task_guide "$(task_depth "$pending")")
-			export UI_TASK_GUIDE
 			case "$blocked_tasks" in
 				*" $pending "*) ui_task_blocked "$pending" ;;
 				*)
@@ -94,16 +92,16 @@ run_selected_tasks() {
 	[ "$failed" -eq 0 ]
 }
 
-is_skipped() (
-	task=$1
-	while [ -n "$task" ]; do
+is_skipped() {
+	skip_candidate=$1
+	while [ -n "$skip_candidate" ]; do
 		case "$skip_list" in
-			*" $task "*) return 0 ;;
+			*" $skip_candidate "*) return 0 ;;
 		esac
-		task=$(task_parent "$task" || true)
+		skip_candidate=$(task_parent "$skip_candidate" || true)
 	done
 	return 1
-)
+}
 resolve_task() {
 	task=$1
 	ancestors=$2
@@ -111,7 +109,7 @@ resolve_task() {
 	ancestors="$ancestors $task"
 	output=
 	for dependency in $(task_dependencies "$task"); do
-		case " $(task_ids) " in *" $dependency "*) ;; *) die "task $task declares unknown dependency: $dependency" ;; esac
+		task_exists "$dependency" || die "task $task declares unknown dependency: $dependency"
 		is_skipped "$dependency" && die "task $task requires skipped dependency $dependency"
 		dependency_output=$(resolve_task "$dependency" "$ancestors") || return 1
 		output="$output $dependency_output"
