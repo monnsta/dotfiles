@@ -117,37 +117,42 @@ print_task_tree() {
 			}
 			if (line != "") printf "%s%s\n", prefix, line
 		}
-		function render(id, depth, i, indent, padding, prefix, prefix_width) {
+		function render(id, depth, child, indent, padding, prefix, prefix_width) {
 			indent = sprintf("%*s", depth * 2, "")
 			if (width < 52) {
-				printf "%s%s%s%s%s\n", indent, bold, cyan, id, reset
+				printf "%s%s%s%s\n", indent, bold cyan, id, reset
 				prefix = indent "  "
 				prefix_width = depth * 2 + 2
 			} else {
-				padding = 28 - length(id)
+				padding = 28 - depth * 2 - length(id)
 				if (padding < 2) padding = 2
 				printf "%s%s%s%s%*s", indent, bold cyan, id, reset, padding, ""
 				prefix = indent id sprintf("%*s", padding, "")
 				prefix_width = length(prefix)
 			}
 			wrap_description(description[id], sprintf("%*s", prefix_width, ""), prefix_width)
-			for (i = 1; i <= task_count; i++) {
-				if (parent[i] == id) render(task_id[i], depth + 1)
+			for (child = first_child[id]; child != ""; child = next_sibling[child]) {
+				render(child, depth + 1)
 			}
 		}
 		$0 !~ /^[[:space:]]*#/ {
 			task_count++
 			task_id[task_count] = $1
-			parent[task_count] = $2
+			parent[$1] = $2
 			description[$1] = $3
+			if ($2 == "-") {
+				root_count++
+				roots[root_count] = $1
+			} else {
+				if (last_child[$2] != "") next_sibling[last_child[$2]] = $1
+				else first_child[$2] = $1
+				last_child[$2] = $1
+			}
 		}
 		END {
-			root_count = 0
-			for (i = 1; i <= task_count; i++) {
-				if (parent[i] == "-") {
-					if (root_count++) printf "\n"
-					render(task_id[i], 0)
-				}
+			for (i = 1; i <= root_count; i++) {
+				if (i > 1) printf "\n"
+				render(roots[i], 0)
 			}
 		}
 	' "$task_registry_file"
