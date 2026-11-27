@@ -34,31 +34,47 @@ ui_indent() {
 	done
 }
 
-ui_wrap_message() (
-	prefix=$1
-	prefix_width=$2
-	continuation=$3
-	color=$4
-	message=$5
-	available=$((UI_WIDTH - prefix_width))
-	[ "$available" -ge 1 ] || available=1
-	if [ "${#message}" -le "$available" ]; then
-		printf '%s%s%s%s\n' "$color" "$prefix" "$message" "$UI_RESET"
-		exit 0
-	fi
-	printf '%s\n' "$message" | fold -s -w "$available" | {
-		first_line=1
-		while IFS= read -r line || [ -n "$line" ]; do
-			if [ "$first_line" -eq 1 ]; then
-				printf '%s' "$prefix"
-				first_line=0
+ui_wrap_message() {
+	UI_WRAP_PREFIX=$1
+	UI_WRAP_WIDTH=$2
+	UI_WRAP_CONTINUATION=$3
+	UI_WRAP_COLOR=$4
+	UI_WRAP_MESSAGE=$5
+	UI_WRAP_AVAILABLE=$((UI_WIDTH - UI_WRAP_WIDTH))
+	[ "$UI_WRAP_AVAILABLE" -ge 1 ] || UI_WRAP_AVAILABLE=1
+	case "$-" in
+		*f*) UI_WRAP_RESTORE_GLOB=0 ;;
+		*) UI_WRAP_RESTORE_GLOB=1; set -f ;;
+	esac
+	set -- $UI_WRAP_MESSAGE
+	UI_WRAP_LINE=
+	UI_WRAP_FIRST=1
+	while [ "$#" -gt 0 ]; do
+		UI_WRAP_WORD=$1
+		shift
+		if [ -n "$UI_WRAP_LINE" ] && [ $((${#UI_WRAP_LINE} + 1 + ${#UI_WRAP_WORD})) -gt "$UI_WRAP_AVAILABLE" ]; then
+			if [ "$UI_WRAP_FIRST" -eq 1 ]; then
+				printf '%s%s%s%s\n' "$UI_WRAP_PREFIX" "$UI_WRAP_COLOR" "$UI_WRAP_LINE" "$UI_RESET"
+				UI_WRAP_FIRST=0
 			else
-				printf '%s' "$continuation"
+				printf '%s%s%s%s\n' "$UI_WRAP_CONTINUATION" "$UI_WRAP_COLOR" "$UI_WRAP_LINE" "$UI_RESET"
 			fi
-			printf '%s%s%s\n' "$color" "$line" "$UI_RESET"
-		done
-	}
-)
+			UI_WRAP_LINE=
+		fi
+		if [ -n "$UI_WRAP_LINE" ]; then
+			UI_WRAP_LINE="$UI_WRAP_LINE $UI_WRAP_WORD"
+		else
+			UI_WRAP_LINE=$UI_WRAP_WORD
+		fi
+	done
+	if [ "$UI_WRAP_FIRST" -eq 1 ]; then
+		printf '%s%s%s%s\n' "$UI_WRAP_PREFIX" "$UI_WRAP_COLOR" "$UI_WRAP_LINE" "$UI_RESET"
+	else
+		printf '%s%s%s%s\n' "$UI_WRAP_CONTINUATION" "$UI_WRAP_COLOR" "$UI_WRAP_LINE" "$UI_RESET"
+	fi
+	[ "$UI_WRAP_RESTORE_GLOB" -eq 0 ] || set +f
+}
+
 
 ui_banner() {
 	printf '\n%s%sDOTFILES SETUP%s\n' "$UI_BOLD" "$UI_CYAN" "$UI_RESET"
