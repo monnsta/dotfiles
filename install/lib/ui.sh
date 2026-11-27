@@ -194,5 +194,13 @@ ui_task_blocked() { ui_task_status blocked "$1"; }
 
 ui_summary() {
 	message="$1 completed, $2 failed, $3 blocked"
-	ui_wrap_message 'Summary: ' 9 '         ' "$UI_RESET" "$message"
+	if [ "$2" -gt 0 ]; then
+		summary_color=$UI_RED
+	elif [ "$3" -gt 0 ]; then
+		summary_color=$UI_YELLOW
+	else
+		summary_color=$UI_GREEN
+	fi
+	printf '\n'
+	ui_wrap_message "$UI_BOLD$summary_color"'Summary: ' 9 '         ' "$summary_color" "$message"
 }
