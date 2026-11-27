@@ -14,6 +14,11 @@ grep -q '^  install ' "$tmp/help"
 grep -q '^  test ' "$tmp/help"
 grep -q '^  link ' "$tmp/help"
 grep -q '^Common workflows' "$tmp/help"
+awk '
+	/Installer interface and setup behavior/ { if (index($0, "Installer interface") != 28) exit 1; found++ }
+	/Task execution and dependency handling/ { if (index($0, "Task execution") != 28) exit 1; found++ }
+	END { if (found != 2) exit 1 }
+' "$tmp/help"
 
 sh "$cli" test --help > "$tmp/test-help"
 grep -q '^Test command reference' "$tmp/test-help"
