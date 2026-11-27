@@ -176,6 +176,10 @@ grep -q 'stardict-dictd_www.dict.org_wn-2.4.2' "$tmp/task-sdcv"
 sh "$runner" --task config.fish --dry-run > "$tmp/task-fish"
 grep -q 'Selected 4 task actions' "$tmp/task-fish"
 grep -q 'Deploy Fish configuration' "$tmp/task-fish"
+if grep -Eq '^[0-9]+\[[0-9]+/\]' "$tmp/task-fish"; then
+	printf 'Task heading fields are not formatted correctly.\n' >&2
+	exit 1
+fi
 grep -q '^\[1/4\] \[ENVIRONMENT\] Check prerequisites' "$tmp/task-fish"
 grep -q '^  \[done\] config.fish' "$tmp/task-fish"
 grep -Fq 'Summary: 4 completed, 0 failed, 0 blocked' "$tmp/task-fish"
