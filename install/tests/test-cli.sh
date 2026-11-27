@@ -29,6 +29,9 @@ link_path=$tmp/home/.local/bin/dotfiles
 HOME=$tmp/home sh "$cli" link > "$tmp/link-second"
 grep -q 'already linked' "$tmp/link-second"
 
+"$link_path" list > "$tmp/symlink-list"
+grep -q '^environment ' "$tmp/symlink-list"
+
 rm "$link_path"
 ln -s /old/checkout/dotfiles "$link_path"
 HOME=$tmp/home sh "$cli" link > "$tmp/link-refresh"
