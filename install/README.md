@@ -72,6 +72,8 @@ Run the test suites with:
 ```sh
 sh install/tests/test-installer.sh
 sh install/tests/test-task-runner.sh
+sh install/tests/test-task-hierarchy.sh
+sh install/tests/test-layout.sh
 ```
 
 
@@ -101,7 +103,9 @@ install/
 └── tests/                     Installer test suites
     ├── test-installer.sh
     ├── test-layout.sh
-    └── test-task-runner.sh
+    ├── test-task-hierarchy.sh
+    ├── test-task-runner.sh
+    └── test-ui.sh
 ```
 
 The entry point handles command-line options and delegates task selection and execution to the task runner. Shared modules are kept in `lib/`, standalone operations in `actions/`, task metadata and handlers in `tasks/`, package data in `data/`, and test suites in `tests/`. Keep new files in the directory matching their responsibility rather than adding helper scripts directly under `install/`.
