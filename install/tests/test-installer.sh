@@ -8,6 +8,8 @@ source_ui=$install_root/lib/ui.sh
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 
+sh "$install_root/tests/test-ui.sh"
+
 repo=$tmp/repo
 home=$tmp/home
 mkdir -p "$repo/install/actions" "$repo/install/lib" "$repo/config/demo" "$repo/config/tmux" "$repo/config/fish" "$repo/platform/linux/config/demo" "$repo/home/.local/bin" "$home/Downloads"

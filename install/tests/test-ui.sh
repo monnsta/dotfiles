@@ -1,0 +1,31 @@
+#!/bin/sh
+set -eu
+script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+install_root=$(CDPATH= cd -- "$script_dir/.." && pwd -P)
+runner=$install_root/install.sh
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT HUP INT TERM
+COLUMNS=40 sh "$runner" --help > "$tmp/help"
+COLUMNS=40 sh "$runner" --list > "$tmp/list"
+COLUMNS=40 sh "$runner" --task config.tmux --dry-run > "$tmp/install"
+for output in "$tmp/help" "$tmp/list" "$tmp/install"; do
+	if ! awk 'length($0) > 40 { exit 1 }' "$output"; then
+		printf 'Wrapped UI output exceeded 40 columns: %s\n' "$output" >&2
+		cat "$output" >&2
+		exit 1
+	fi
+done
+grep -q '^    Show the recursive task list' "$tmp/help"
+grep -q '^  environment.preflight$' "$tmp/list"
+grep -q '^    Check prerequisites' "$tmp/list"
+grep -q '^  \[i\] Platform:' "$tmp/install"
+grep -q '^  \[done\] config.tmux' "$tmp/install"
+COLUMNS=40 sh -c '
+	. "$1"
+	ui_init
+	ui_task_start 1 2 "A deliberately long task description that must wrap and keep its continuation aligned" CONFIG
+' sh "$install_root/lib/ui.sh" > "$tmp/task-heading"
+awk 'length($0) > 40 { exit 1 }' "$tmp/task-heading"
+grep -q '^  A deliberately long' "$tmp/task-heading"
+grep -q '^  continuation' "$tmp/task-heading"
+printf 'Installer UI tests passed.\n'
