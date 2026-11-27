@@ -26,6 +26,14 @@ ui_init() {
 	fi
 }
 
+ui_indent() {
+	depth=$1
+	while [ "$depth" -gt 0 ]; do
+		printf '  '
+		depth=$((depth - 1))
+	done
+}
+
 ui_wrap_message() (
 	prefix=$1
 	prefix_width=$2
@@ -94,8 +102,7 @@ ui_task_tree_line() {
 	description=$(task_description "$task")
 	if [ "$UI_WIDTH" -lt 52 ]; then
 		printf '%s%s%s%s\n' "$indent" "$UI_BOLD$UI_CYAN" "$task" "$UI_RESET"
-		prefix=$indent
-		prefix="$prefix  "
+		prefix="$indent  "
 		prefix_width=$((2 + depth * 2))
 		ui_wrap_message "$prefix" "$prefix_width" "$prefix" "$UI_RESET" "$description"
 		return

@@ -90,7 +90,7 @@ print_task_tree() (
 	task=$1
 	depth=$2
 	indent=$(ui_indent "$depth")
-	ui_task_tree_line "$indent" "$task" "$depth"
+	ui_task_tree_line "$indent" "$task" "$depth" "$depth"
 	child_depth=$((depth + 1))
 	for child in $(task_children "$task"); do
 		print_task_tree "$child" "$child_depth"
