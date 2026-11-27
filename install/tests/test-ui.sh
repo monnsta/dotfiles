@@ -20,6 +20,18 @@ grep -q '^  environment.preflight$' "$tmp/list"
 grep -q '^    Check prerequisites' "$tmp/list"
 grep -q '^  \[i\] Platform:' "$tmp/install"
 grep -q '^  \[done\] config.tmux' "$tmp/install"
+sh -n "$install_root/lib/ui.sh"
+sh -n "$runner"
+
+COLUMNS=40 sh -c '
+	. "$1"
+	ui_init
+	UI_TASK_INDENT="  "
+	ui_info "A long status message that needs to wrap and keep its alignment intact"
+' sh "$install_root/lib/ui.sh" > "$tmp/status"
+awk 'length($0) > 40 { exit 1 }' "$tmp/status"
+grep -q '^      wrap' "$tmp/status"
+
 COLUMNS=40 sh -c '
 	. "$1"
 	ui_init
