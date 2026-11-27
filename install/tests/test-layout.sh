@@ -25,7 +25,14 @@ tests/test-task-runner.sh
 tests/test-ui.sh
 '
 
-sh -n "$install_root/actions/install-sdcv-dictionary.sh"
+find "$install_root" -type f -name '*.sh' -exec sh -n {} \\;
+
+for test_name in test-installer.sh test-task-runner.sh test-task-hierarchy.sh test-layout.sh; do
+	if ! grep -Fq "sh install/tests/$test_name" "$install_root/README.md"; then
+		printf 'Installer README is missing the %s test command.\\n' "$test_name" >&2
+		exit 1
+	fi
+done
 
 for relative_path in $required_paths; do
 	if [ ! -f "$install_root/$relative_path" ]; then
