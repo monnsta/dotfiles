@@ -173,9 +173,6 @@ print_task_tree() {
 		}
 
 		$0 !~ /^[[:space:]]*#/ {
-			task_count++
-			task_id[task_count] = $1
-			parent[$1] = $2
 			description[$1] = $3
 			if ($2 == "-") {
 				root_count++
