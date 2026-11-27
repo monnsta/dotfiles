@@ -29,7 +29,6 @@ run_selected_tasks() {
 		next_task=${1:-}
 		step=$((step + 1))
 		description=$(task_description "$task")
-		depth=$(task_depth "$task")
 		blocked_dependency=
 		for dependency in $(task_dependencies "$task"); do
 			case "$failed_tasks" in *" $dependency "*) blocked_dependency=$dependency; break ;; esac
@@ -42,7 +41,8 @@ run_selected_tasks() {
 		if [ "$step" -gt 1 ]; then
 			printf '\n'
 		fi
-		ui_task_start "$step" "$selected_count" "$description" "$depth"
+		category=$(task_category "$task")
+		ui_task_start "$step" "$selected_count" "$description" "$category"
 		if [ -n "$blocked_dependency" ]; then
 			blocked=$((blocked + 1))
 			failed_tasks="$failed_tasks$task "

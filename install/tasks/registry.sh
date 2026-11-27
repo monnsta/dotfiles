@@ -44,6 +44,14 @@ task_description() {
 	task_field "$1" 3
 }
 
+task_category() {
+	task=$1
+	while parent=$(task_parent "$task" || true) && [ -n "$parent" ]; do
+		task=$parent
+	done
+	printf '%s\n' "$task" | tr '[:lower:]' '[:upper:]'
+}
+
 task_dependencies() {
 	dependencies=$(task_field "$1" 4) || return 1
 	[ "$dependencies" = "-" ] && return 0

@@ -176,10 +176,10 @@ grep -q 'stardict-dictd_www.dict.org_wn-2.4.2' "$tmp/task-sdcv"
 sh "$runner" --task config.fish --dry-run > "$tmp/task-fish"
 grep -q 'Selected 4 task actions' "$tmp/task-fish"
 grep -q 'Deploy Fish configuration' "$tmp/task-fish"
-grep -q '\[1/4\] Check prerequisites' "$tmp/task-fish"
-grep -q '\[done\] config.fish' "$tmp/task-fish"
+grep -q '^\[1/4\] \[ENVIRONMENT\] Check prerequisites' "$tmp/task-fish"
+grep -q '^  \[done\] config.fish' "$tmp/task-fish"
 grep -Fq 'Summary: 4 completed, 0 failed, 0 blocked' "$tmp/task-fish"
-grep -q '\[i\] Platform:' "$tmp/task-fish"
+grep -q '^  \[i\] Platform:' "$tmp/task-fish"
 if grep -q '[│├╰╭]' "$tmp/task-fish"; then
 	printf 'Task output should not use tree or box-drawing characters.\n' >&2
 	exit 1
@@ -189,22 +189,22 @@ if grep -q 'Set up tmux' "$tmp/task-fish"; then
 	exit 1
 fi
 sh "$runner" --task config.tmux --dry-run > "$tmp/task-tmux"
-if ! grep -q '^\[i\] Platform:' "$tmp/task-tmux"; then
+if ! grep -q '^  \[i\] Platform:' "$tmp/task-tmux"; then
 	printf 'Selected root task logs should use the same simple prefix.\n' >&2
 	cat "$tmp/task-tmux" >&2
 	exit 1
 fi
-if ! grep -q '^\[1/5\] Check prerequisites' "$tmp/task-tmux"; then
+if ! grep -q '^\[1/5\] \[ENVIRONMENT\] Check prerequisites' "$tmp/task-tmux"; then
 	printf 'Selected tmux task dependencies should start at the output root.\n' >&2
 	cat "$tmp/task-tmux" >&2
 	exit 1
 fi
-if ! grep -q '^\[3/5\] Set up tmux' "$tmp/task-tmux"; then
+if ! grep -q '^\[3/5\] \[CONFIG\] Set up tmux' "$tmp/task-tmux"; then
 	printf 'Selected tmux parent task should not retain an ancestor guide.\n' >&2
 	cat "$tmp/task-tmux" >&2
 	exit 1
 fi
-if ! grep -q '^  \[4/5\] Install or verify TPM' "$tmp/task-tmux"; then
+if ! grep -q '^\[4/5\] \[CONFIG\] Install or verify TPM' "$tmp/task-tmux"; then
 	printf 'Selected tmux child tasks should remain indented beneath their parent.\n' >&2
 	cat "$tmp/task-tmux" >&2
 	exit 1
@@ -212,7 +212,45 @@ fi
 grep -q 'Set up tmux' "$tmp/task-tmux"
 grep -q 'Would install TPM' "$tmp/task-tmux"
 grep -q 'Deploy tmux configuration' "$tmp/task-tmux"
-parent_status=$(grep -nE '^\[done\] config\.tmux$' "$tmp/task-tmux" | cut -d: -f1)
+parent_status=$(grep -nE '^  \[done\] config\.tmux "$tmp/task-tmux" | cut -d: -f1)
+child_status=$(grep -nF '  [done] config.tmux.config' "$tmp/task-tmux" | cut -d: -f1)
+if [ -z "$parent_status" ] || [ -z "$child_status" ] || [ "$parent_status" -le "$child_status" ]; then
+	printf 'Parent task status should appear after its child task status.\n' >&2
+	cat "$tmp/task-tmux" >&2
+	exit 1
+fi
+sh "$runner" --task config.tmux --skip config.tmux.tpm --dry-run > "$tmp/task-tmux-no-tpm"
+grep -q 'Deploy tmux configuration' "$tmp/task-tmux-no-tpm"
+if grep -q 'Would install TPM' "$tmp/task-tmux-no-tpm"; then
+	printf 'Skipped TPM task was executed.\n' >&2
+	exit 1
+fi
+sh "$runner" --task config.tmux.config --dry-run > "$tmp/task-tmux-config"
+grep -q 'Deploy tmux configuration' "$tmp/task-tmux-config"
+if grep -q 'Would install TPM' "$tmp/task-tmux-config"; then
+	printf 'Selecting the config leaf unexpectedly ran TPM.\n' >&2
+	exit 1
+fi
+sh "$runner" --task environment.set-shell --dry-run > "$tmp/task-shell"
+grep -q 'Dry run: set the login shell to Fish' "$tmp/task-shell"
+if sh "$runner" --task config.fish --skip tools.fish --dry-run > /dev/null 2>&1; then
+	printf 'A task with an explicitly skipped dependency should fail.\n' >&2
+	exit 1
+fi
+if sh "$runner" --group config > /dev/null 2>&1; then
+	printf 'Removed --group option should be rejected.\n' >&2
+	exit 1
+fi
+if sh "$runner" --skip-tpm > /dev/null 2>&1; then
+	printf 'Removed --skip-tpm option should be rejected.\n' >&2
+	exit 1
+fi
+if sh "$runner" --task unknown.task > /dev/null 2>&1; then
+	printf 'Unknown task should have failed.\n' >&2
+	exit 1
+fi
+printf 'Task runner tests passed.\n'
+ "$tmp/task-tmux" | cut -d: -f1)
 child_status=$(grep -nF '[done] config.tmux.config' "$tmp/task-tmux" | cut -d: -f1)
 if [ -z "$parent_status" ] || [ -z "$child_status" ] || [ "$parent_status" -le "$child_status" ]; then
 	printf 'Parent task status should appear after its child task status.\n' >&2

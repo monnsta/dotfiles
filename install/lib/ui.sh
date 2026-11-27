@@ -9,7 +9,7 @@ ui_init() {
 	UI_GREEN=
 	UI_YELLOW=
 	UI_RED=
-	UI_TASK_INDENT=${UI_TASK_INDENT:-}
+	UI_TASK_INDENT=
 	export UI_TASK_INDENT
 	if [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ "${TERM:-dumb}" != dumb ]; then
 		UI_RESET=$(printf '\033[0m')
@@ -92,15 +92,15 @@ ui_error() {
 }
 
 ui_task_start() {
-	UI_TASK_INDENT=$(ui_indent "$4")
+	UI_TASK_INDENT='  '
 	export UI_TASK_INDENT
-	printf '%s%s[%s/%s]%s %s\n' "$UI_TASK_INDENT" "$UI_BOLD$UI_CYAN" "$1" "$2" "$UI_RESET" "$3"
+	printf '%s%s[%s/%s]%s %s[%s]%s %s\n' "$UI_BOLD$UI_CYAN" "$1" "$2" "$UI_RESET" "$UI_BOLD$UI_CYAN" "$4" "$UI_RESET" "$3"
 }
 
 ui_task_status() (
 	status=$1
 	task=$2
-	indent=$(ui_indent "$(task_depth "$task")")
+	indent='  '
 	case "$status" in
 		complete) label=done; color=$UI_GREEN ;;
 		failed) label=failed; color=$UI_RED ;;

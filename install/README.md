@@ -2,7 +2,7 @@
 
 The setup CLI keeps its public entry point in `install.sh` and uses a recursive task tree declared in `tasks/registry.tsv`. Each row defines a task ID, parent, description, dependencies, handler, and handler argument. Running a task runs its own action followed by its descendants. Dependencies are resolved automatically before the task that needs them. Task behavior lives in separate action modules, so adding a config deployment or a catalog-backed tool does not require editing task-tree lookup functions.
 
-The installer uses a small POSIX shell interface with colored task states, two-space task indentation, clear deployment messages, and a final summary. It relies on the terminal's normal line wrapping and built-in shell output, so no presentation package or extra runtime dependency is required. Color is enabled only for interactive terminals and can be disabled with `NO_COLOR=1`.
+The installer uses a small POSIX shell interface with colored task states, flat task headings, category labels, consistently offset log messages, and a final summary. It relies on the terminal's normal line wrapping and built-in shell output, so no presentation package or extra runtime dependency is required. Color is enabled only for interactive terminals and can be disabled with `NO_COLOR=1`.
 
 List the task tree:
 
