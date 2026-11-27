@@ -29,6 +29,14 @@ task_ids() {
 	awk -F '\t' '$0 !~ /^[[:space:]]*#/ { printf "%s ", $1 }' "$task_registry_file"
 }
 
+task_exists() {
+	if [ -z "${TASK_IDS+x}" ]; then
+		TASK_IDS=$(task_ids)
+	fi
+	case " $TASK_IDS " in *" $1 "*) return 0 ;; esac
+	return 1
+}
+
 task_children() {
 	parent_id=$1
 	awk -F '\t' -v parent_id="$parent_id" '$0 !~ /^[[:space:]]*#/ && $2 == parent_id { print $1 }' "$task_registry_file"
@@ -45,11 +53,15 @@ task_description() {
 }
 
 task_category() {
-	task=$1
-	while parent=$(task_parent "$task" || true) && [ -n "$parent" ]; do
-		task=$parent
-	done
-	printf '%s\n' "$task" | tr '[:lower:]' '[:upper:]'
+	awk -F '\t' -v task_id="$1" '
+		$0 !~ /^[[:space:]]*#/ { parent[$1] = $2 }
+		END {
+			while (parent[task_id] != "" && parent[task_id] != "-") {
+				task_id = parent[task_id]
+			}
+			print toupper(task_id)
+		}
+	' "$task_registry_file"
 }
 
 task_dependencies() {
@@ -70,8 +82,23 @@ task_argument() {
 
 task_run() {
 	task_id=$1
-	handler=$(task_action "$task_id") || return 2
-	argument=$(task_argument "$task_id") || return 2
+	task_record=$(awk -F '\t' -v task_id="$task_id" '
+		$0 !~ /^[[:space:]]*#/ && $1 == task_id {
+			printf "%s\n%s\n", $5, $6
+			found = 1
+			exit
+		}
+		END {
+			if (!found) {
+				exit 1
+			}
+		}
+	' "$task_registry_file") || return 2
+	newline='
+'
+	handler=${task_record%%"$newline"*}
+	argument=${task_record#*"$newline"}
+	[ "$argument" != "-" ] || argument=
 	case "$handler" in
 		task_*) ;;
 		*)
