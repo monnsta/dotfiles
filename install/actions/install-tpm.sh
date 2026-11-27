@@ -3,7 +3,26 @@ set -eu
 repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd -P)
 . "$repo_root/install/lib/ui.sh"
 ui_init
+dry_run=0
+if [ "$#" -gt 0 ]; then
+	[ "$#" -eq 1 ] && [ "$1" = --dry-run ] || {
+		ui_error "Usage: $0 [--dry-run]"
+		exit 2
+	}
+	dry_run=1
+fi
+
+[ -n "${HOME:-}" ] || {
+	ui_error 'HOME is not set.'
+	exit 1
+}
+
 config_root=${XDG_CONFIG_HOME:-"$HOME/.config"}
+case "$config_root" in
+	/*) ;;
+	*) ui_error 'XDG_CONFIG_HOME must be an absolute path.'; exit 1 ;;
+esac
+
 tpm_dir=$config_root/tmux/plugins/tpm
 if [ -x "$tpm_dir/tpm" ]; then
 	ui_success "TPM is already installed: $tpm_dir"
@@ -14,7 +33,7 @@ if [ -e "$tpm_dir" ] || [ -L "$tpm_dir" ]; then
 	ui_detail 'Move it aside or remove it after checking its contents, then rerun the task.'
 	exit 1
 fi
-if [ "${1:-}" = --dry-run ]; then
+if [ "$dry_run" -eq 1 ]; then
 	ui_info "Would install TPM to: $tpm_dir"
 	exit 0
 fi
