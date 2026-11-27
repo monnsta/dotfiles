@@ -125,7 +125,7 @@ print_task_tree() {
 			}
 			printf "\n"
 		}
-		function render(id, depth, i, indent, padding, prefix, prefix_width) {
+		function render(id, depth, child, indent, padding, prefix, prefix_width) {
 			indent = sprintf("%*s", depth * 2, "")
 			if (width < 52) {
 				printf "%s%s%s%s%s\\n", indent, bold, cyan, id, reset
@@ -140,8 +140,8 @@ print_task_tree() {
 				prefix_width = length(prefix)
 				wrap_description(description[id], sprintf("%*s", prefix_width, ""), width - prefix_width, 1)
 			}
-			for (i = 1; i <= task_count; i++) {
-				if (parent[i] == id) render(task_id[i], depth + 1)
+			for (child = first_child[id]; child != ""; child = next_sibling[child]) {
+				render(child, depth + 1)
 			}
 		}
 

@@ -14,6 +14,15 @@ grep -q '^  tools.tmux  Install tmux' "$task_list"
 grep -q '^  tools.firefox  Install Firefox' "$task_list"
 grep -q '^  tools.browsh  Install Browsh' "$task_list"
 
+UI_WIDTH=52 sh "$install_root/install.sh" --list > "$task_list"
+if ! awk '($0 == sprintf("%28s", "") "environment") { found=1 } END { exit !found }' "$task_list"; then
+	printf 'Wrapped task descriptions must align with the first description column.\\n' >&2
+	cat "$task_list" >&2
+	exit 1
+fi
+
+sh "$install_root/install.sh" --list > "$task_list"
+
 if grep -q '^tools\.\(fish\|tmux\|firefox\|browsh\) ' "$task_list"; then
 	printf 'Fish, tmux, Firefox, and Browsh must be children of the tools task.\n' >&2
 	cat "$task_list" >&2
