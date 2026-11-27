@@ -13,6 +13,20 @@ grep -q '^Usage: dotfiles COMMAND' "$tmp/help"
 grep -q '^  install ' "$tmp/help"
 grep -q '^  test ' "$tmp/help"
 grep -q '^  link ' "$tmp/help"
+grep -q '^Common workflows' "$tmp/help"
+
+sh "$cli" test --help > "$tmp/test-help"
+grep -q '^Test command reference' "$tmp/test-help"
+grep -q 'Available suites' "$tmp/test-help"
+grep -q 'dotfiles test hierarchy' "$tmp/test-help"
+
+sh "$cli" install --help > "$tmp/install-help"
+grep -q 'dotfiles install \[OPTIONS\]' "$tmp/install-help"
+grep -q 'dotfiles install --task config.tmux' "$tmp/install-help"
+if grep -q 'sh install/install.sh' "$tmp/install-help"; then
+	printf 'Installer help should use the public dotfiles command.\\n' >&2
+	exit 1
+fi
 
 sh "$cli" list > "$tmp/list"
 grep -q '^environment ' "$tmp/list"
