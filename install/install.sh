@@ -42,10 +42,10 @@ usage() {
 	ui_detail 'Dependencies are added automatically. Selecting config.fish also checks the environment and installs Fish if it is missing. A task cannot run when a required dependency is skipped or has failed.'
 
 	ui_section 'Common workflows'
-	printf '  sh install/install.sh --list\n'
-	printf '  sh install/install.sh --task config.tmux\n'
-	printf '  sh install/install.sh --task config.tmux --skip config.tmux.tpm\n'
-	printf '  sh install/install.sh --task config.fish --dry-run\n'
+	ui_command 'sh install/install.sh --list'
+	ui_command 'sh install/install.sh --task config.tmux'
+	ui_command 'sh install/install.sh --task config.tmux --skip config.tmux.tpm'
+	ui_command 'sh install/install.sh --task config.fish --dry-run'
 
 	ui_section 'Notes'
 	ui_detail 'The --task and --skip options can be repeated. Skipping a parent skips every descendant.'
