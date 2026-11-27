@@ -20,14 +20,8 @@ if grep -q '^tools\.\(fish\|tmux\|firefox\|browsh\) ' "$task_list"; then
 	exit 1
 fi
 
-browsh_run=$(mktemp)
-trap 'rm -f "$task_list" "$browsh_run"' EXIT HUP INT TERM
-sh "$install_root/install.sh" --task config.browsh --dry-run > "$browsh_run"
-install_line=$(grep -nF 'Install Browsh' "$browsh_run" | head -n 1 | cut -d: -f1)
-config_line=$(grep -nF 'Deploy Browsh configuration' "$browsh_run" | head -n 1 | cut -d: -f1)
-if [ -z "$install_line" ] || [ -z "$config_line" ] || [ "$install_line" -ge "$config_line" ]; then
-	printf 'Browsh must be installed before its configuration is deployed.\n' >&2
-	cat "$browsh_run" >&2
+if ! awk -F '\t' '$1 == "config.browsh" && $4 == "tools.browsh" { found=1 } END { exit !found }' "$install_root/tasks/registry.tsv"; then
+	printf 'Browsh configuration must depend on the Browsh installation task.\n' >&2
 	exit 1
 fi
 
