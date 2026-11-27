@@ -110,7 +110,7 @@ ui_task_tree_line() {
 	padding=$((28 - ${#task}))
 	[ "$padding" -ge 2 ] || padding=2
 	printf '%s%s%s%*s' "$indent" "$UI_BOLD$UI_CYAN" "$task" "$padding" ''
-	prefix_width=$((30 + depth * 2))
+	prefix_width=$((28 + depth * 2))
 	continuation=$(printf '%*s' "$prefix_width" '')
 	ui_wrap_message '' "$prefix_width" "$continuation" "$UI_RESET" "$description"
 }

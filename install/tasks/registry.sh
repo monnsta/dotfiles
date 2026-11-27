@@ -88,53 +88,63 @@ task_run() {
 
 print_task_tree() {
 	awk -F '\t' -v width="$UI_WIDTH" -v bold="$UI_BOLD" -v cyan="$UI_CYAN" -v reset="$UI_RESET" '
-		function wrap_description(description, prefix, prefix_width, available, words, count, i, word, line) {
-			available = width - prefix_width
+		function wrap_description(description, prefix, available, first_line, words, count, i, word, line) {
 			if (available < 1) available = 1
 			count = split(description, words, /[[:space:]]+/)
 			line = ""
 			for (i = 1; i <= count; i++) {
 				word = words[i]
-				if (length(word) > available) {
+				while (length(word) > available) {
 					if (line != "") {
-						printf "%s%s\n", prefix, line
+						if (first_line) printf "%s", line
+						else printf "%s%s", prefix, line
+						printf "\\n"
+						first_line = 0
 						line = ""
 					}
-					while (length(word) > available) {
-						printf "%s%s\n", prefix, substr(word, 1, available)
-						word = substr(word, available + 1)
-					}
+					if (first_line) printf "%s", substr(word, 1, available)
+					else printf "%s%s", prefix, substr(word, 1, available)
+					printf "\\n"
+					first_line = 0
+					word = substr(word, available + 1)
 				}
 				if (word == "") continue
-				if (line == "") {
-					line = word
-				} else if (length(line) + 1 + length(word) <= available) {
-					line = line " " word
-				} else {
-					printf "%s%s\n", prefix, line
+				if (line == "") line = word
+				else if (length(line) + 1 + length(word) <= available) line = line " " word
+				else {
+					if (first_line) printf "%s", line
+					else printf "%s%s", prefix, line
+					printf "\\n"
+					first_line = 0
 					line = word
 				}
 			}
-			if (line != "") printf "%s%s\n", prefix, line
+			if (line != "") {
+				if (first_line) printf "%s", line
+				else printf "%s%s", prefix, line
+			}
+			printf "\\n"
 		}
-		function render(id, depth, child, indent, padding, prefix, prefix_width) {
+		function render(id, depth, i, indent, padding, prefix, prefix_width) {
 			indent = sprintf("%*s", depth * 2, "")
 			if (width < 52) {
-				printf "%s%s%s%s\n", indent, bold cyan, id, reset
+				printf "%s%s%s%s%s\\n", indent, bold, cyan, id, reset
 				prefix = indent "  "
-				prefix_width = depth * 2 + 2
+				prefix_width = length(prefix)
+				wrap_description(description[id], prefix, width - prefix_width, 0)
 			} else {
-				padding = 28 - depth * 2 - length(id)
+				padding = 28 - length(id)
 				if (padding < 2) padding = 2
 				printf "%s%s%s%s%*s", indent, bold cyan, id, reset, padding, ""
 				prefix = indent id sprintf("%*s", padding, "")
 				prefix_width = length(prefix)
+				wrap_description(description[id], sprintf("%*s", prefix_width, ""), width - prefix_width, 1)
 			}
-			wrap_description(description[id], sprintf("%*s", prefix_width, ""), prefix_width)
-			for (child = first_child[id]; child != ""; child = next_sibling[child]) {
-				render(child, depth + 1)
+			for (i = 1; i <= task_count; i++) {
+				if (parent[i] == id) render(task_id[i], depth + 1)
 			}
 		}
+
 		$0 !~ /^[[:space:]]*#/ {
 			task_count++
 			task_id[task_count] = $1
