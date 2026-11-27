@@ -1,0 +1,98 @@
+#!/bin/sh
+set -eu
+
+repo_root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+
+usage() {
+	printf '%s\n' \
+		'Usage: dotfiles COMMAND [OPTIONS]' \
+		'' \
+		'Commands:' \
+		'  install [OPTIONS]       Run the setup installer' \
+		'  test [SUITE]            Run every test suite or one selected suite' \
+		'  list                    List available setup tasks' \
+		'  link [--dry-run]        Create or refresh the global command symlink' \
+		'  help                    Show this help' \
+		'' \
+		'Test suites: installer, runner, hierarchy, layout, cli'
+}
+
+run_tests() {
+	selected_suite=${1:-all}
+	case "$selected_suite" in
+		all|installer|runner|hierarchy|layout|cli) ;;
+		*)
+			printf 'Unknown test suite: %s\n' "$selected_suite" >&2
+			printf 'Available suites: installer, runner, hierarchy, layout, cli\n' >&2
+			return 2
+			;;
+	esac
+
+	suites='installer runner hierarchy layout cli'
+	passed=0
+	failed=0
+
+	for suite in $suites; do
+		[ "$selected_suite" = all ] || [ "$selected_suite" = "$suite" ] || continue
+		case "$suite" in
+			installer) test_script=$repo_root/install/tests/test-installer.sh ;;
+			runner) test_script=$repo_root/install/tests/test-task-runner.sh ;;
+			hierarchy) test_script=$repo_root/install/tests/test-task-hierarchy.sh ;;
+			layout) test_script=$repo_root/install/tests/test-layout.sh ;;
+			cli) test_script=$repo_root/install/tests/test-cli.sh ;;
+		esac
+
+		printf '\n[%s] %s\n' 'RUN' "$suite"
+		if sh "$test_script"; then
+			passed=$((passed + 1))
+			printf '[ok] %s\n' "$suite"
+		else
+			status=$?
+			failed=$((failed + 1))
+			printf '[failed] %s (exit %s)\n' "$suite" "$status" >&2
+		fi
+	done
+
+	printf '\nTests: %s passed, %s failed\n' "$passed" "$failed"
+	[ "$failed" -eq 0 ]
+}
+
+command_name=${1:-help}
+if [ "$#" -gt 0 ]; then
+	shift
+fi
+
+case "$command_name" in
+	install)
+		exec sh "$repo_root/install/install.sh" "$@"
+		;;
+	test)
+		[ "$#" -le 1 ] || {
+			printf 'Usage: dotfiles test [installer|runner|hierarchy|layout|cli]\n' >&2
+			exit 2
+		}
+		run_tests "${1:-all}"
+		;;
+	list)
+		[ "$#" -eq 0 ] || {
+			printf 'Usage: dotfiles list\n' >&2
+			exit 2
+		}
+		exec sh "$repo_root/install/install.sh" --list
+		;;
+	link)
+		exec sh "$repo_root/install/actions/link-cli.sh" "$@"
+		;;
+	help|-h|--help)
+		[ "$#" -eq 0 ] || {
+			printf 'Usage: dotfiles help\n' >&2
+			exit 2
+		}
+		usage
+		;;
+	*)
+		printf 'Unknown command: %s\n\n' "$command_name" >&2
+		usage >&2
+		exit 2
+		;;
+esac
