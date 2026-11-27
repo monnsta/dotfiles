@@ -15,14 +15,10 @@ ui_init() {
 	[ "$UI_WIDTH" -ge 20 ] || UI_WIDTH=20
 	export UI_WIDTH UI_TASK_INDENT
 	if [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ "${TERM:-dumb}" != dumb ]; then
-		UI_RESET=$(printf '\033[0m')
-		UI_BOLD=$(printf '\033[1m')
-		UI_DIM=$(printf '\033[2m')
-		UI_CYAN=$(printf '\033[36m')
-		UI_BLUE=$(printf '\033[34m')
-		UI_GREEN=$(printf '\033[32m')
-		UI_YELLOW=$(printf '\033[33m')
-		UI_RED=$(printf '\033[31m')
+		UI_COLOR_CODES=$(printf '\033[0m \033[1m \033[2m \033[36m \033[34m \033[32m \033[33m \033[31m')
+		IFS=' ' read -r UI_RESET UI_BOLD UI_DIM UI_CYAN UI_BLUE UI_GREEN UI_YELLOW UI_RED <<EOF
+$UI_COLOR_CODES
+EOF
 	fi
 }
 
@@ -31,6 +27,15 @@ ui_indent() {
 	while [ "$depth" -gt 0 ]; do
 		printf '  '
 		depth=$((depth - 1))
+	done
+}
+
+ui_make_spaces() {
+	UI_SPACES=
+	UI_SPACE_COUNT=$1
+	while [ "$UI_SPACE_COUNT" -gt 0 ]; do
+		UI_SPACES="$UI_SPACES "
+		UI_SPACE_COUNT=$((UI_SPACE_COUNT - 1))
 	done
 }
 
@@ -95,10 +100,9 @@ ui_help_option() {
 		printf '\n'
 		return
 	fi
-	option_column=$(printf '%-22s' "$option")
-	prefix="  $UI_CYAN$option_column$UI_RESET  "
-	continuation=$(printf '%26s' '')
-	ui_wrap_message "$prefix" 26 "$continuation" "$UI_RESET" "$description"
+	ui_make_spaces 26
+	printf '  %s%-22s%s  ' "$UI_CYAN" "$option" "$UI_RESET"
+	ui_wrap_message '' 26 "$UI_SPACES" "$UI_RESET" "$description"
 }
 
 ui_detail() {
@@ -143,7 +147,8 @@ ui_log() {
 	esac
 	UI_LOG_PREFIX="${UI_TASK_INDENT:-}[$UI_LOG_MARKER] "
 	UI_LOG_PREFIX_WIDTH=${#UI_LOG_PREFIX}
-	UI_LOG_CONTINUATION=$(printf '%*s' "$UI_LOG_PREFIX_WIDTH" '')
+	ui_make_spaces "$UI_LOG_PREFIX_WIDTH"
+	UI_LOG_CONTINUATION=$UI_SPACES
 	ui_wrap_message "$UI_LOG_PREFIX" "$UI_LOG_PREFIX_WIDTH" "$UI_LOG_CONTINUATION" "$UI_LOG_COLOR" "$UI_LOG_MESSAGE"
 }
 
@@ -163,7 +168,8 @@ ui_task_start() {
 	fi
 	UI_TASK_INDENT='  '
 	export UI_TASK_INDENT
-	continuation=$(printf '%*s' "$prefix_width" '')
+	ui_make_spaces "$prefix_width"
+	continuation=$UI_SPACES
 	ui_wrap_message "$prefix" "$prefix_width" "$continuation" "$UI_BOLD$UI_CYAN" "$3"
 }
 
@@ -177,7 +183,8 @@ ui_task_status() {
 	esac
 	UI_STATUS_PREFIX="  [$UI_STATUS_LABEL] "
 	UI_STATUS_PREFIX_WIDTH=${#UI_STATUS_PREFIX}
-	UI_STATUS_CONTINUATION=$(printf '%*s' "$UI_STATUS_PREFIX_WIDTH" '')
+	ui_make_spaces "$UI_STATUS_PREFIX_WIDTH"
+	UI_STATUS_CONTINUATION=$UI_SPACES
 	ui_wrap_message "$UI_STATUS_PREFIX" "$UI_STATUS_PREFIX_WIDTH" "$UI_STATUS_CONTINUATION" "$UI_STATUS_COLOR" "$UI_STATUS_TASK"
 }
 
