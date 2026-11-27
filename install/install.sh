@@ -82,12 +82,7 @@ while [ "$#" -gt 0 ]; do
 done
 if [ "$list_only" -eq 1 ]; then
 	ui_banner 'Available setup tasks'
-	root_index=0
-	for root in $(task_roots); do
-		[ "$root_index" -eq 0 ] || printf '\n'
-		print_task_tree "$root" 0
-		root_index=$((root_index + 1))
-	done
+	print_task_tree
 	exit 0
 fi
 deploy_config() {

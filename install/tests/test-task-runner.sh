@@ -170,6 +170,17 @@ grep -q '^config *Set up application configurations' "$tmp/task-list"
 grep -q '^  environment.preflight' "$tmp/task-list"
 grep -q '^    config.tmux.config' "$tmp/task-list"
 grep -q '^    config.tmux.tpm' "$tmp/task-list"
+COLUMNS=60 sh "$runner" --list > "$tmp/task-list-narrow"
+awk '
+	/^environment / { description_column = index($0, "Prepare the operating") }
+	/^  environment\.preflight/ { continuation_column = index($0, "the platform") }
+	END {
+		if (description_column == 0 || continuation_column != description_column) {
+			printf "Task list continuation alignment is incorrect (description=%d, continuation=%d).\n", description_column, continuation_column > "/dev/stderr"
+			exit 1
+		}
+	}
+' "$tmp/task-list-narrow"
 sh "$runner" --task config.sdcv --dry-run > "$tmp/task-sdcv"
 grep -q 'WordNet dictionary' "$tmp/task-sdcv"
 grep -q 'stardict-dictd_www.dict.org_wn-2.4.2' "$tmp/task-sdcv"

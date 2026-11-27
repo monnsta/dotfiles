@@ -86,13 +86,70 @@ task_run() {
 	"$handler" "$argument" "$task_id"
 }
 
-print_task_tree() (
-	task=$1
-	depth=$2
-	indent=$(ui_indent "$depth")
-	ui_task_tree_line "$indent" "$task" "$depth"
-	child_depth=$((depth + 1))
-	for child in $(task_children "$task"); do
-		print_task_tree "$child" "$child_depth"
-	done
-)
+print_task_tree() {
+	awk -F '\t' -v width="$UI_WIDTH" -v bold="$UI_BOLD" -v cyan="$UI_CYAN" -v reset="$UI_RESET" '
+		function wrap_description(description, prefix, prefix_width, available, words, count, i, word, line) {
+			available = width - prefix_width
+			if (available < 1) available = 1
+			count = split(description, words, /[[:space:]]+/)
+			line = ""
+			for (i = 1; i <= count; i++) {
+				word = words[i]
+				if (length(word) > available) {
+					if (line != "") {
+						printf "%s%s\n", prefix, line
+						line = ""
+					}
+					while (length(word) > available) {
+						printf "%s%s\n", prefix, substr(word, 1, available)
+						word = substr(word, available + 1)
+					}
+				}
+				if (word == "") continue
+				if (line == "") {
+					line = word
+				} else if (length(line) + 1 + length(word) <= available) {
+					line = line " " word
+				} else {
+					printf "%s%s\n", prefix, line
+					line = word
+				}
+			}
+			if (line != "") printf "%s%s\n", prefix, line
+		}
+		function render(id, depth, i, indent, padding, prefix, prefix_width) {
+			indent = sprintf("%*s", depth * 2, "")
+			if (width < 52) {
+				printf "%s%s%s%s\n", indent, bold, cyan, id
+				printf "%s", reset
+				prefix = indent "  "
+				prefix_width = depth * 2 + 2
+			} else {
+				padding = 28 - length(id)
+				if (padding < 2) padding = 2
+				printf "%s%s%s%s%*s", indent, bold cyan, id, reset, padding, ""
+				prefix = indent id sprintf("%*s", padding, "")
+				prefix_width = length(prefix)
+			}
+			wrap_description(description[id], sprintf("%*s", prefix_width, ""), prefix_width)
+			for (i = 1; i <= task_count; i++) {
+				if (parent[i] == id) render(task_id[i], depth + 1)
+			}
+		}
+		$0 !~ /^[[:space:]]*#/ {
+			task_count++
+			task_id[task_count] = $1
+			parent[task_count] = $2
+			description[$1] = $3
+		}
+		END {
+			root_count = 0
+			for (i = 1; i <= task_count; i++) {
+				if (parent[i] == "-") {
+					if (root_count++) printf "\n"
+					render(task_id[i], 0)
+				}
+			}
+		}
+	' "$task_registry_file"
+}
