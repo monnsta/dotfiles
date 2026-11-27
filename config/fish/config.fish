@@ -3,4 +3,6 @@ if status is-interactive
 	tmux
 end
 
+fish_add_path --prepend "$HOME/.local/bin"
+
 auto_source_venv
