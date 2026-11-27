@@ -1,6 +1,6 @@
 # Installer
 
-The setup CLI keeps its task-oriented installer in install.sh and uses a recursive task tree declared in tasks/registry.tsv. Each row defines a task ID, parent, description, dependencies, handler, and handler argument. Running a task runs its own action followed by its descendants. Dependencies are resolved automatically before the task that needs them. Task behavior lives in separate action modules, so adding a config deployment or a catalog-backed tool does not require editing task-tree lookup functions.
+The public dotfiles command delegates setup to the task-oriented installer in install.sh and uses a recursive task tree declared in tasks/registry.tsv. Each row defines a task ID, parent, description, dependencies, handler, and handler argument. Running a task runs its own action followed by its descendants. Dependencies are resolved automatically before the task that needs them. Task behavior lives in separate action modules, so adding a config deployment or a catalog-backed tool does not require editing task-tree lookup functions.
 
 The repository-level dotfiles command is the public entry point for common workflows. It delegates to the installer, task listing, test suites, and global symlink action. The installer creates ~/.local/bin/dotfiles automatically through the environment.cli-link task. Fish adds ~/.local/bin to PATH when its configuration is deployed. Run dotfiles link to refresh the symlink after moving or recloning the repository.
 
@@ -22,48 +22,48 @@ dotfiles link
 dotfiles help
 ```
 
-The command can also be run directly from a checkout with ./dotfiles before the global symlink has been created.
+For a fresh setup, clone the repository and run ./dotfiles install. The installer creates the global command symlink during setup.
 
 ## Installer options
 
 List the task tree:
 
 ```sh
-sh install/install.sh --list
+dotfiles list
 ```
 
 Run every root task:
 
 ```sh
-sh install/install.sh
+dotfiles install
 ```
 
 Run one task and its nested tasks, or skip a task subtree:
 
 ```sh
-sh install/install.sh --task config
-sh install/install.sh --task config.tmux
-sh install/install.sh --task config.tmux --skip config.tmux.tpm
-sh install/install.sh --task config.tmux.config
-sh install/install.sh --task tools.neovim
-sh install/install.sh --task tools.fish
-sh install/install.sh --task tools.tmux
-sh install/install.sh --task config.nvim
-sh install/install.sh --task tools.kew
-sh install/install.sh --task tools.ranger
-sh install/install.sh --task tools.qalc
-sh install/install.sh --task config.sdcv
-sh install/install.sh --task environment.set-shell
+dotfiles install --task config
+dotfiles install --task config.tmux
+dotfiles install --task config.tmux --skip config.tmux.tpm
+dotfiles install --task config.tmux.config
+dotfiles install --task tools.neovim
+dotfiles install --task tools.fish
+dotfiles install --task tools.tmux
+dotfiles install --task config.nvim
+dotfiles install --task tools.kew
+dotfiles install --task tools.ranger
+dotfiles install --task tools.qalc
+dotfiles install --task config.sdcv
+dotfiles install --task environment.set-shell
 ```
 
 Preview before making changes:
 
 ```sh
-sh install/install.sh --dry-run
-sh install/install.sh --task tools.firefox
-sh install/install.sh --task tools.browsh
-sh install/install.sh --task config.browsh
-sh install/install.sh --task config.tmux --dry-run
+dotfiles install --dry-run
+dotfiles install --task tools.firefox
+dotfiles install --task tools.browsh
+dotfiles install --task config.browsh
+dotfiles install --task config.tmux --dry-run
 ```
 
 The installer supports Termux, generic Linux, macOS, FreeBSD, and OpenBSD. Windows is not supported natively because the setup scripts require a POSIX shell and Unix symlinks; WSL is detected as Linux.
@@ -106,7 +106,7 @@ dotfiles test layout
 dotfiles test cli
 ```
 
-The underlying scripts can also be run directly:
+The individual test scripts can also be run directly when debugging a suite:
 
 ```sh
 sh install/tests/test-installer.sh
