@@ -98,13 +98,13 @@ print_task_tree() {
 					if (line != "") {
 						if (first_line) printf "%s", line
 						else printf "%s%s", prefix, line
-						printf "\\n"
+						printf "\n"
 						first_line = 0
 						line = ""
 					}
 					if (first_line) printf "%s", substr(word, 1, available)
 					else printf "%s%s", prefix, substr(word, 1, available)
-					printf "\\n"
+					printf "\n"
 					first_line = 0
 					word = substr(word, available + 1)
 				}
@@ -114,7 +114,7 @@ print_task_tree() {
 				else {
 					if (first_line) printf "%s", line
 					else printf "%s%s", prefix, line
-					printf "\\n"
+					printf "\n"
 					first_line = 0
 					line = word
 				}
@@ -123,7 +123,7 @@ print_task_tree() {
 				if (first_line) printf "%s", line
 				else printf "%s%s", prefix, line
 			}
-			printf "\\n"
+			printf "\n"
 		}
 		function render(id, depth, i, indent, padding, prefix, prefix_width) {
 			indent = sprintf("%*s", depth * 2, "")
