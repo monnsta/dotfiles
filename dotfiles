@@ -77,7 +77,7 @@ usage() {
 	ui_help_option 'help' 'Show this help'
 
 	ui_section 'Test suites'
-	test_suite_help()
+	test_suite_help
 
 	ui_section 'Common workflows'
 	ui_command './dotfiles install'
@@ -99,7 +99,7 @@ test_usage() {
 	ui_detail 'Run every test case, a suite, or one case using SUITE.CASE.'
 
 	ui_section 'Available suites'
-	test_suite_help()
+	test_suite_help
 
 	ui_section 'Examples'
 	ui_command 'dotfiles test'
