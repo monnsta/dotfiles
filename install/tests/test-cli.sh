@@ -19,8 +19,8 @@ grep -q '^  test ' "$tmp/help"
 grep -q '^  link ' "$tmp/help"
 grep -q '^Common workflows' "$tmp/help"
 awk '
-	/Installer interface and setup behavior/ { if (index($0, "Installer interface") != 27) exit 1; found++ }
-	/Task execution and dependency handling/ { if (index($0, "Task execution") != 27) exit 1; found++ }
+	/Installer behavior and interface/ { if (index($0, "Installer behavior") != 27) exit 1; found++ }
+	/Task execution and dependencies/ { if (index($0, "Task execution") != 27) exit 1; found++ }
 	END { if (found != 2) exit 1 }
 ' "$tmp/help"
 
