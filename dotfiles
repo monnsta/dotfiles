@@ -31,6 +31,17 @@ repo_root=$(CDPATH= cd -- "$(dirname -- "$script_path")" && pwd -P)
 UI_TASK_INDENT=
 ui_init
 
+test_suite_help() {
+	previous_suite=
+	while IFS="$(printf '\t')" read -r suite case_id script description; do
+		case "$suite" in ''|'#'*) continue ;; esac
+		[ "$suite" = "$previous_suite" ] && continue
+		[ -n "$case_id" ] && [ -n "$script" ] && [ -n "$description" ] || continue
+		ui_help_option "$suite" "$description"
+		previous_suite=$suite
+	done < "$repo_root/install/tests/suites.tsv"
+}
+
 usage() {
 	ui_banner 'Command-line reference'
 
@@ -46,11 +57,7 @@ usage() {
 	ui_help_option 'help' 'Show this help'
 
 	ui_section 'Test suites'
-	ui_help_option 'installer' 'Installer interface and setup behavior'
-	ui_help_option 'runner' 'Task execution and dependency handling'
-	ui_help_option 'hierarchy' 'Task tree structure and dependencies'
-	ui_help_option 'layout' 'Repository scripts, files, and documentation'
-	ui_help_option 'cli' 'Public command-line behavior'
+	test_suite_help()
 
 	ui_section 'Common workflows'
 	ui_command './dotfiles install'
@@ -69,14 +76,10 @@ test_usage() {
 	ui_banner 'Test command reference'
 	ui_section 'Usage'
 	ui_command 'dotfiles test [SUITE]'
-	ui_detail 'Run every test suite when SUITE is omitted, or run one suite by name.'
+	ui_detail 'Run every test case, a suite, or one case using SUITE.CASE.'
 
 	ui_section 'Available suites'
-	ui_help_option 'installer' 'Installer interface and setup behavior'
-	ui_help_option 'runner' 'Task execution and dependency handling'
-	ui_help_option 'hierarchy' 'Task tree structure and dependencies'
-	ui_help_option 'layout' 'Repository scripts, files, and documentation'
-	ui_help_option 'cli' 'Public command-line behavior'
+	test_suite_help()
 
 	ui_section 'Examples'
 	ui_command 'dotfiles test'
@@ -85,41 +88,7 @@ test_usage() {
 
 run_tests() {
 	selected_suite=${1:-all}
-	case "$selected_suite" in
-		all|installer|runner|hierarchy|layout|cli) ;;
-		*)
-			printf 'Unknown test suite: %s\n' "$selected_suite" >&2
-			printf 'Available suites: installer, runner, hierarchy, layout, cli\n' >&2
-			return 2
-			;;
-	esac
-
-	passed=0
-	failed=0
-
-	for suite in installer runner hierarchy layout cli; do
-		[ "$selected_suite" = all ] || [ "$selected_suite" = "$suite" ] || continue
-		case "$suite" in
-			installer) test_script=$repo_root/install/tests/test-installer.sh ;;
-			runner) test_script=$repo_root/install/tests/test-task-runner.sh ;;
-			hierarchy) test_script=$repo_root/install/tests/test-task-hierarchy.sh ;;
-			layout) test_script=$repo_root/install/tests/test-layout.sh ;;
-			cli) test_script=$repo_root/install/tests/test-cli.sh ;;
-		esac
-
-		printf '\n[%s] %s\n' 'RUN' "$suite"
-		if sh "$test_script"; then
-			passed=$((passed + 1))
-			printf '[ok] %s\n' "$suite"
-		else
-			status=$?
-			failed=$((failed + 1))
-			printf '[failed] %s (exit %s)\n' "$suite" "$status" >&2
-		fi
-	done
-
-	printf '\nTests: %s passed, %s failed\n' "$passed" "$failed"
-	[ "$failed" -eq 0 ]
+	exec sh "$repo_root/install/tests/run.sh" "$selected_suite"
 }
 
 command_name=${1:-help}
