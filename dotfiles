@@ -33,14 +33,16 @@ ui_init
 
 test_suite_help() {
 	awk -F '\t' -v width="$UI_WIDTH" '
-		function emit(text, prefix, available,    words, count, i, line, word) {
+		function emit(text, first_prefix, continuation_prefix, available,    words, count, i, line, word, prefix) {
 			count = split(text, words, /[[:space:]]+/)
 			line = ""
+			prefix = first_prefix
 			for (i = 1; i <= count; i++) {
 				word = words[i]
 				if (line != "" && length(line) + 1 + length(word) > available) {
 					printf "%s%s\n", prefix, line
 					line = ""
+					prefix = continuation_prefix
 				}
 				if (line == "") line = word
 				else line = line " " word
@@ -50,11 +52,11 @@ test_suite_help() {
 		NF >= 4 && $1 !~ /^#/ {
 			if (width < 52) {
 				printf "  %s\n", $1
-				emit($4, "    ", width - 4)
+				emit($4, "    ", "    ", width - 4)
 				printf "\n"
 			} else {
 				printf "  %-22s  ", $1
-				emit($4, sprintf("%26s", ""), width - 26)
+				emit($4, "", sprintf("%26s", ""), width - 26)
 			}
 		}
 	' "$repo_root/install/tests/suites.tsv"
