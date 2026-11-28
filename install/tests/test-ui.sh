@@ -73,6 +73,7 @@ grep -q '^      to wrap' "$tmp/status"
 
 COLUMNS=40 sh -c '
 	. "$1"
+	UI_WIDTH=40
 	ui_init
 	ui_task_start 1 2 "A deliberately long task description that must wrap and keep its continuation aligned" CONFIG
 ' sh "$install_root/lib/ui.sh" > "$tmp/task-heading"
