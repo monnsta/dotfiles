@@ -125,7 +125,9 @@ Keep logs in a chosen directory:
 TEST_LOG_DIR=/tmp/dotfiles-test-logs dotfiles test installer
 ```
 
-GitHub Actions runs every registered suite.The individual test scripts can also be run directly when debugging a suite:
+GitHub Actions runs every registered suite.
+
+The individual test scripts can also be run directly when debugging a suite:
 
 ```sh
 sh install/tests/test-installer.sh
