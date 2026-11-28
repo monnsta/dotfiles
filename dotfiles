@@ -32,14 +32,14 @@ UI_TASK_INDENT=
 ui_init
 
 test_suite_help() {
-	previous_suite=
-	while IFS="$(printf '\t')" read -r suite case_id script description; do
-		case "$suite" in ''|'#'*) continue ;; esac
-		[ "$suite" = "$previous_suite" ] && continue
-		[ -n "$case_id" ] && [ -n "$script" ] && [ -n "$description" ] || continue
+	awk -F '\t' '
+		NF >= 4 && $1 !~ /^#/ && !seen[$1]++ {
+			printf "%s\t%s\n", $1, $4
+		}
+	' "$repo_root/install/tests/suites.tsv" |
+	while IFS="$(printf '\t')" read -r suite description; do
 		ui_help_option "$suite" "$description"
-		previous_suite=$suite
-	done < "$repo_root/install/tests/suites.tsv"
+	done
 }
 
 usage() {
