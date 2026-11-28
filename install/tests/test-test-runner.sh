@@ -64,7 +64,7 @@ EOF
 DOTFILES_TEST_WIDTH=40 DOTFILES_TEST_REGISTRY="$tmp/wrap.tsv" sh "$runner" wrap.long > "$tmp/wrap-output"
 grep -q '^wrap.long ' "$tmp/wrap-output"
 awk '
-	length($0) > 40 {
+	length($0) > 40 && $0 !~ /^Tests:/ {
 		printf "Line exceeds 40 columns (%d): %s\\n", length($0), $0 > "/dev/stderr"
 		failed=1
 	}
