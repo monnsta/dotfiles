@@ -1,0 +1,59 @@
+#!/bin/sh
+set -eu
+
+script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+runner=$script_dir/run.sh
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT HUP INT TERM
+mkdir -p "$tmp/tests" "$tmp/logs"
+
+cat > "$tmp/tests/pass.sh" <<'EOF'
+#!/bin/sh
+printf 'passing fixture\n'
+EOF
+cat > "$tmp/tests/fail.sh" <<'EOF'
+#!/bin/sh
+set -eu
+printf 'failure fixture output\n'
+false
+EOF
+cat > "$tmp/tests/second.sh" <<'EOF'
+#!/bin/sh
+printf 'second fixture\n'
+EOF
+cat > "$tmp/suites.tsv" <<EOF
+pass	first	$tmp/tests/pass.sh	First passing case
+pass	second	$tmp/tests/second.sh	Second passing case
+fail	main	$tmp/tests/fail.sh	Failing case
+EOF
+
+if TEST_LOG_DIR="$tmp/logs" DOTFILES_TEST_REGISTRY="$tmp/suites.tsv" sh "$runner" all > "$tmp/output" 2>&1; then
+	printf 'A failing fixture should make the runner fail.\n' >&2
+	exit 1
+fi
+grep -q 'pass.first .*PASS' "$tmp/output"
+grep -q 'pass.second .*PASS' "$tmp/output"
+grep -q 'fail.main .*FAIL' "$tmp/output"
+grep -q 'Tests: 2 passed, 1 failed, 0 skipped (3 total)' "$tmp/output"
+grep -q 'failure fixture output' "$tmp/output"
+[ -s "$tmp/logs/fail.main.log" ]
+grep -q 'false' "$tmp/logs/fail.main.log"
+
+DOTFILES_TEST_REGISTRY="$tmp/suites.tsv" DOTFILES_TEST_SKIP=fail sh "$runner" all > "$tmp/skip-output"
+grep -q 'fail.main .*SKIP' "$tmp/skip-output"
+grep -q 'Tests: 2 passed, 0 failed, 1 skipped (3 total)' "$tmp/skip-output"
+
+DOTFILES_TEST_REGISTRY="$tmp/suites.tsv" sh "$runner" pass > "$tmp/suite-output"
+grep -q 'Tests: 2 passed, 0 failed, 0 skipped (2 total)' "$tmp/suite-output"
+
+DOTFILES_TEST_REGISTRY="$tmp/suites.tsv" sh "$runner" pass.first > "$tmp/case-output"
+grep -q 'Tests: 1 passed, 0 failed, 0 skipped (1 total)' "$tmp/case-output"
+grep -q 'pass.first .*PASS' "$tmp/case-output"
+
+if DOTFILES_TEST_REGISTRY="$tmp/suites.tsv" sh "$runner" missing > "$tmp/unknown-output" 2>&1; then
+	printf 'Unknown suites should be rejected.\n' >&2
+	exit 1
+fi
+grep -q 'Unknown test suite or case: missing' "$tmp/unknown-output"
+
+printf 'Test runner tests passed.\n'
