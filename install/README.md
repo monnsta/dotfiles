@@ -125,7 +125,7 @@ Keep logs in a chosen directory:
 TEST_LOG_DIR=/tmp/dotfiles-test-logs dotfiles test installer
 ```
 
-The CLI suite is temporarily skipped in GitHub Actions while its platform-specific failures are investigated. It remains available locally through `dotfiles test cli` and can be skipped explicitly with `DOTFILES_TEST_SKIP=cli`.The individual test scripts can also be run directly when debugging a suite:
+GitHub Actions runs every registered suite.The individual test scripts can also be run directly when debugging a suite:
 
 ```sh
 sh install/tests/test-installer.sh
