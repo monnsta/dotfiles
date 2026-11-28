@@ -52,7 +52,7 @@ print_case() {
 	prefix="$case_id  "
 	prefix_width=${#prefix}
 	status_width=${#status_text}
-	description_width=$((UI_WIDTH - prefix_width - status_width - 1))
+	description_width=$((UI_WIDTH - prefix_width - status_width - 2))
 	[ "$description_width" -ge 1 ] || description_width=1
 
 	case "$-" in
