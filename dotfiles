@@ -32,14 +32,32 @@ UI_TASK_INDENT=
 ui_init
 
 test_suite_help() {
-	while IFS="$(printf '\t')" read -r suite_name suite_case suite_script suite_description; do
-		case "$suite_name" in
-			''|'#'*) continue ;;
-		esac
-		(
-			ui_help_option "$suite_name" "$suite_description"
-		)
-	done < "$repo_root/install/tests/suites.tsv"
+	awk -F '\t' -v width="$UI_WIDTH" '
+		function emit(text, prefix, available,    words, count, i, line, word) {
+			count = split(text, words, /[[:space:]]+/)
+			line = ""
+			for (i = 1; i <= count; i++) {
+				word = words[i]
+				if (line != "" && length(line) + 1 + length(word) > available) {
+					printf "%s%s\\n", prefix, line
+					line = ""
+				}
+				if (line == "") line = word
+				else line = line " " word
+			}
+			printf "%s%s\\n", prefix, line
+		}
+		NF >= 4 && $1 !~ /^#/ {
+			if (width < 52) {
+				printf "  %s\\n", $1
+				emit($4, "    ", width - 4)
+				printf "\\n"
+			} else {
+				printf "  %-22s  ", $1
+				emit($4, sprintf("%26s", ""), width - 26)
+			}
+		}
+	' "$repo_root/install/tests/suites.tsv"
 }
 
 usage() {
