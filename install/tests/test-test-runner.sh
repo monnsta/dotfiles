@@ -56,4 +56,19 @@ if DOTFILES_TEST_REGISTRY="$tmp/suites.tsv" sh "$runner" missing > "$tmp/unknown
 fi
 grep -q 'Unknown test suite or case: missing' "$tmp/unknown-output"
 
+
+cat > "$tmp/wrap.tsv" <<EOF
+wrap	long	$tmp/tests/pass.sh	A deliberately long description that should wrap while keeping its status attached to the final line
+EOF
+COLUMNS=40 DOTFILES_TEST_REGISTRY="$tmp/wrap.tsv" sh "$runner" wrap.long > "$tmp/wrap-output"
+grep -q '^wrap.long ' "$tmp/wrap-output"
+awk '
+	length($0) > 40 { exit 1 }
+	/PASS \(/ {
+		if (substr($0, 1, 11) != "           ") exit 1
+		found=1
+	}
+	END { if (!found) exit 1 }
+' "$tmp/wrap-output"
+
 printf 'Test runner tests passed.\n'
