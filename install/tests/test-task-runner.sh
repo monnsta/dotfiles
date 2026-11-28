@@ -6,6 +6,7 @@ runner=$install_root/install.sh
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 export HOME=$tmp/home
+export UI_WIDTH=
 export XDG_CONFIG_HOME=$tmp/config
 export XDG_STATE_HOME=$tmp/state
 mkdir -p "$HOME"
@@ -43,6 +44,10 @@ freebsd_kew=$(sh -c '. "$1"; repo_root=$2; platform=freebsd; package_catalog_loo
 [ "$freebsd_kew" = multimedia/kew ]
 grep -q "tools.kew" "$tmp/task-list"
 grep -q "tools.ranger" "$tmp/task-list"
+if ! awk -F '\t' '$1 == "tools.ranger" && $6 == "ranger" { found=1 } END { exit !found }' "$install_root/tasks/registry.tsv"; then
+	printf 'The Ranger task must use the ranger package catalog identifier.\n' >&2
+	exit 1
+fi
 grep -q "tools.qalc" "$tmp/task-list"
 grep -q "tools.sdcv" "$tmp/task-list"
 grep -q "config.sdcv.dictionary" "$tmp/task-list"
@@ -143,7 +148,7 @@ if sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup unknown-t
 	printf 'Unknown package mapping should fail.\n' >&2
 	exit 1
 fi
-sh "$runner" --help > "$tmp/help"
+UI_WIDTH=80 sh "$runner" --help > "$tmp/help"
 grep -q 'How task selection works' "$tmp/help"
 grep -q 'Common workflows' "$tmp/help"
 grep -q 'NO_COLOR=1' "$tmp/help"
@@ -270,4 +275,19 @@ if sh "$runner" --task unknown.task > /dev/null 2>&1; then
 	printf 'Unknown task should have failed.\n' >&2
 	exit 1
 fi
+if HOME=$tmp/home XDG_CONFIG_HOME=relative sh "$install_root/actions/install-tpm.sh" --dry-run > "$tmp/tpm-relative.log" 2>&1; then
+	printf 'TPM installer should reject a relative XDG_CONFIG_HOME.\n' >&2
+	exit 1
+fi
+grep -q 'XDG_CONFIG_HOME must be an absolute path' "$tmp/tpm-relative.log"
+if HOME= XDG_CONFIG_HOME= sh "$install_root/actions/install-tpm.sh" --dry-run > "$tmp/tpm-home.log" 2>&1; then
+	printf 'TPM installer should reject an empty HOME.\n' >&2
+	exit 1
+fi
+grep -q 'HOME is not set' "$tmp/tpm-home.log"
+if HOME=$tmp/home XDG_CONFIG_HOME=$tmp/config sh "$install_root/actions/install-tpm.sh" --dryrun > "$tmp/tpm-argument.log" 2>&1; then
+	printf 'TPM installer should reject unknown arguments.\n' >&2
+	exit 1
+fi
+grep -q 'Usage:' "$tmp/tpm-argument.log"
 printf 'Task runner tests passed.\n'

@@ -42,6 +42,14 @@ task_environment_preflight() {
 	ui_info "Repository: $repo_root"
 }
 
+task_link_cli() {
+	if [ "$dry_run" -eq 1 ]; then
+		sh "$repo_root/install/actions/link-cli.sh" --dry-run
+	else
+		sh "$repo_root/install/actions/link-cli.sh"
+	fi
+}
+
 task_install_tool() {
 	tool=$1
 	manager=$(detect_package_manager) || {

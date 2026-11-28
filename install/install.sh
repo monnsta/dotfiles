@@ -19,7 +19,7 @@ usage_option() {
 usage() {
 	ui_banner 'Command-line reference'
 	ui_section 'Usage'
-	printf '  sh install/install.sh [OPTIONS]\n'
+	ui_command 'dotfiles install [OPTIONS]'
 	ui_detail 'Runs every root task by default. Selecting a task includes its descendants.'
 
 	ui_section 'Task selection'
@@ -42,10 +42,10 @@ usage() {
 	ui_detail 'Dependencies are added automatically. Selecting config.fish also checks the environment and installs Fish if it is missing. A task cannot run when a required dependency is skipped or has failed.'
 
 	ui_section 'Common workflows'
-	ui_command 'sh install/install.sh --list'
-	ui_command 'sh install/install.sh --task config.tmux'
-	ui_command 'sh install/install.sh --task config.tmux --skip config.tmux.tpm'
-	ui_command 'sh install/install.sh --task config.fish --dry-run'
+	ui_command 'dotfiles list'
+	ui_command 'dotfiles install --task config.tmux'
+	ui_command 'dotfiles install --task config.tmux --skip config.tmux.tpm'
+	ui_command 'dotfiles install --task config.fish --dry-run'
 
 	ui_section 'Notes'
 	ui_detail 'The --task and --skip options can be repeated. Skipping a parent skips every descendant.'

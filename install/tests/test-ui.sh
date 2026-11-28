@@ -5,9 +5,9 @@ install_root=$(CDPATH= cd -- "$script_dir/.." && pwd -P)
 runner=$install_root/install.sh
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
-COLUMNS=40 sh "$runner" --help > "$tmp/help"
-COLUMNS=40 sh "$runner" --list > "$tmp/list"
-COLUMNS=40 sh "$runner" --task config.tmux --dry-run > "$tmp/install"
+UI_WIDTH=40 COLUMNS=40 sh "$runner" --help > "$tmp/help"
+UI_WIDTH=40 COLUMNS=40 sh "$runner" --list > "$tmp/list"
+UI_WIDTH=40 COLUMNS=40 sh "$runner" --task config.tmux --dry-run > "$tmp/install"
 for output in "$tmp/help" "$tmp/list" "$tmp/install"; do
 	if ! awk 'length($0) > 40 { exit 1 }' "$output"; then
 		printf 'Wrapped UI output exceeded 40 columns: %s\n' "$output" >&2
@@ -63,6 +63,7 @@ sh -n "$runner"
 
 COLUMNS=40 sh -c '
 	. "$1"
+	UI_WIDTH=40
 	ui_init
 	UI_TASK_INDENT="  "
 	ui_info "A long status message that needs to wrap and keep its alignment intact"

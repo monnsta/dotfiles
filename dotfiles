@@ -1,0 +1,166 @@
+#!/bin/sh
+set -eu
+
+case "$0" in
+	*/*) script_path=$0 ;;
+	*) script_path=$(command -v "$0") || {
+		printf 'Unable to locate the dotfiles command.\n' >&2
+		exit 1
+	} ;;
+esac
+case "$script_path" in
+	/*) ;;
+	*) script_path=$PWD/$script_path ;;
+esac
+link_depth=0
+while [ -L "$script_path" ]; do
+	link_depth=$((link_depth + 1))
+	[ "$link_depth" -le 40 ] || {
+		printf 'Too many symlink levels while resolving dotfiles.\n' >&2
+		exit 1
+	}
+	link_dir=$(CDPATH= cd -- "$(dirname -- "$script_path")" && pwd -P)
+	link_target=$(readlink "$script_path")
+	case "$link_target" in
+		/*) script_path=$link_target ;;
+		*) script_path=$link_dir/$link_target ;;
+	esac
+done
+repo_root=$(CDPATH= cd -- "$(dirname -- "$script_path")" && pwd -P)
+. "$repo_root/install/lib/ui.sh"
+UI_TASK_INDENT=
+ui_init
+
+usage() {
+	ui_banner 'Command-line reference'
+
+	ui_section 'Usage'
+	ui_command 'dotfiles COMMAND [OPTIONS]'
+	ui_detail 'Run setup, manage configurations, and check the repository.'
+
+	ui_section 'Commands'
+	ui_help_option 'install [OPTIONS]' 'Run the setup installer'
+	ui_help_option 'test [SUITE]' 'Run every test suite or one selected suite'
+	ui_help_option 'list' 'Show the available setup tasks'
+	ui_help_option 'link [--dry-run]' 'Create or refresh the global command symlink'
+	ui_help_option 'help' 'Show this help'
+
+	ui_section 'Test suites'
+	ui_help_option 'installer' 'Installer interface and setup behavior'
+	ui_help_option 'runner' 'Task execution and dependency handling'
+	ui_help_option 'hierarchy' 'Task tree structure and dependencies'
+	ui_help_option 'layout' 'Repository scripts, files, and documentation'
+	ui_help_option 'cli' 'Public command-line behavior'
+
+	ui_section 'Common workflows'
+	ui_command './dotfiles install'
+	ui_command 'dotfiles install --dry-run'
+	ui_command 'dotfiles list'
+	ui_command 'dotfiles test'
+	ui_command 'dotfiles test runner'
+	ui_command 'dotfiles link'
+
+	ui_section 'Notes'
+	ui_detail 'Run ./dotfiles install from a fresh checkout. Setup creates ~/.local/bin/dotfiles for use from any directory.'
+	ui_detail 'Fish adds ~/.local/bin to PATH when its configuration is deployed. Run dotfiles link after moving or recloning the repository.'
+}
+
+test_usage() {
+	ui_banner 'Test command reference'
+	ui_section 'Usage'
+	ui_command 'dotfiles test [SUITE]'
+	ui_detail 'Run every test suite when SUITE is omitted, or run one suite by name.'
+
+	ui_section 'Available suites'
+	ui_help_option 'installer' 'Installer interface and setup behavior'
+	ui_help_option 'runner' 'Task execution and dependency handling'
+	ui_help_option 'hierarchy' 'Task tree structure and dependencies'
+	ui_help_option 'layout' 'Repository scripts, files, and documentation'
+	ui_help_option 'cli' 'Public command-line behavior'
+
+	ui_section 'Examples'
+	ui_command 'dotfiles test'
+	ui_command 'dotfiles test hierarchy'
+}
+
+run_tests() {
+	selected_suite=${1:-all}
+	case "$selected_suite" in
+		all|installer|runner|hierarchy|layout|cli) ;;
+		*)
+			printf 'Unknown test suite: %s\n' "$selected_suite" >&2
+			printf 'Available suites: installer, runner, hierarchy, layout, cli\n' >&2
+			return 2
+			;;
+	esac
+
+	passed=0
+	failed=0
+
+	for suite in installer runner hierarchy layout cli; do
+		[ "$selected_suite" = all ] || [ "$selected_suite" = "$suite" ] || continue
+		case "$suite" in
+			installer) test_script=$repo_root/install/tests/test-installer.sh ;;
+			runner) test_script=$repo_root/install/tests/test-task-runner.sh ;;
+			hierarchy) test_script=$repo_root/install/tests/test-task-hierarchy.sh ;;
+			layout) test_script=$repo_root/install/tests/test-layout.sh ;;
+			cli) test_script=$repo_root/install/tests/test-cli.sh ;;
+		esac
+
+		printf '\n[%s] %s\n' 'RUN' "$suite"
+		if sh "$test_script"; then
+			passed=$((passed + 1))
+			printf '[ok] %s\n' "$suite"
+		else
+			status=$?
+			failed=$((failed + 1))
+			printf '[failed] %s (exit %s)\n' "$suite" "$status" >&2
+		fi
+	done
+
+	printf '\nTests: %s passed, %s failed\n' "$passed" "$failed"
+	[ "$failed" -eq 0 ]
+}
+
+command_name=${1:-help}
+if [ "$#" -gt 0 ]; then
+	shift
+fi
+
+case "$command_name" in
+	install)
+		exec sh "$repo_root/install/install.sh" "$@"
+		;;
+	test)
+		[ "$#" -le 1 ] || {
+			printf 'Usage: dotfiles test [SUITE]\n' >&2
+			exit 2
+		}
+		case "${1:-}" in
+			-h|--help|help) test_usage; exit 0 ;;
+		esac
+		run_tests "${1:-all}"
+		;;
+	list)
+		[ "$#" -eq 0 ] || {
+			printf 'Usage: dotfiles list\n' >&2
+			exit 2
+		}
+		exec sh "$repo_root/install/install.sh" --list
+		;;
+	link)
+		exec sh "$repo_root/install/actions/link-cli.sh" "$@"
+		;;
+	help|-h|--help)
+		[ "$#" -eq 0 ] || {
+			printf 'Usage: dotfiles help\n' >&2
+			exit 2
+		}
+		usage
+		;;
+	*)
+		printf 'Unknown command: %s\n\n' "$command_name" >&2
+		usage >&2
+		exit 2
+		;;
+esac

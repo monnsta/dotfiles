@@ -1,6 +1,7 @@
 # id	parent	description	dependencies	handler	argument
 environment	-	Prepare the operating environment	tools.fish tools.tmux	task_noop	-
 environment.preflight	environment	Check prerequisites and detect the platform	-	task_environment_preflight	-
+environment.cli-link	environment	Make the dotfiles command available globally	environment.preflight	task_link_cli	-
 environment.termux-chroot	environment	Install Termux chroot support if needed	environment.preflight	task_install_termux_chroot	-
 environment.set-shell	environment	Set Fish as the login shell	tools.fish	task_environment_set_shell	-
 config	-	Set up application configurations	-	task_noop	-
