@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+unset DOTFILES_TEST_WIDTH
 
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
 runner=$script_dir/run.sh
@@ -63,12 +64,24 @@ EOF
 DOTFILES_TEST_WIDTH=40 DOTFILES_TEST_REGISTRY="$tmp/wrap.tsv" sh "$runner" wrap.long > "$tmp/wrap-output"
 grep -q '^wrap.long ' "$tmp/wrap-output"
 awk '
-	length($0) > 40 { exit 1 }
+	length($0) > 40 {
+		printf "Line exceeds 40 columns (%d): %s\\n", length($0), $0 > "/dev/stderr"
+		failed=1
+	}
 	/PASS \(/ {
-		if (substr($0, 1, 11) != "           ") exit 1
+		if (substr($0, 1, 11) != "           ") {
+			printf "Status line is not aligned: %s\\n", $0 > "/dev/stderr"
+			failed=1
+		}
 		found=1
 	}
-	END { if (!found) exit 1 }
+	END {
+		if (!found) {
+			print "No PASS status line found." > "/dev/stderr"
+			failed=1
+		}
+		exit failed
+	}
 ' "$tmp/wrap-output"
 
 printf 'Test runner tests passed.\n'
