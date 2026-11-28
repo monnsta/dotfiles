@@ -18,6 +18,12 @@ grep -q '^  install ' "$tmp/help"
 grep -q '^  test ' "$tmp/help"
 grep -q '^  link ' "$tmp/help"
 grep -q '^Common workflows' "$tmp/help"
+for suite in installer runner hierarchy layout cli framework; do
+	grep -q "^  $suite " "$tmp/help" || {
+		printf 'Missing test suite in CLI help: %s\n' "$suite" >&2
+		exit 1
+	}
+done
 awk '
 	/Installer behavior and interface/ { if (index($0, "Installer behavior") != 27) exit 1; found++ }
 	/Task execution and dependencies/ { if (index($0, "Task execution") != 27) exit 1; found++ }
