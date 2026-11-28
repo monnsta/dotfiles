@@ -26,6 +26,4 @@ jobs:
         run: find install -type f -name '*.sh' -exec sh -n {} \;
 
       - name: Run test suites
-        env:
-          DOTFILES_TEST_SKIP: cli
         run: sh install/tests/run.sh
