@@ -141,7 +141,7 @@ else
 	color_green= color_red= color_yellow= color_reset=
 fi
 
-UI_WIDTH=${COLUMNS:-80}
+UI_WIDTH=${DOTFILES_TEST_WIDTH:-${COLUMNS:-80}}
 if [ -t 1 ] && [ "${TERM:-dumb}" != dumb ] && command -v tput >/dev/null 2>&1; then
 	detected_width=$(tput cols 2>/dev/null || true)
 	case "$detected_width" in ''|*[!0-9]*) ;; *) UI_WIDTH=$detected_width ;; esac
