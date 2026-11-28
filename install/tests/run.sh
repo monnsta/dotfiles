@@ -65,7 +65,7 @@ print_case() {
 	while [ "$#" -gt 0 ]; do
 		word=$1
 		shift
-		if [ -n "$line" ] && [ $(("${#line}" + 1 + ${#word})) -gt "$description_width" ]; then
+		if [ -n "$line" ] && [ $((${#line} + 1 + ${#word})) -gt "$description_width" ]; then
 			if [ "$first" -eq 1 ]; then
 				printf '%s%s\n' "$prefix" "$line"
 				first=0
