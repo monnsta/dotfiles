@@ -51,7 +51,7 @@ usage() {
 
 	ui_section 'Commands'
 	ui_help_option 'install [OPTIONS]' 'Run the setup installer'
-	ui_help_option 'test [SUITE]' 'Run every test suite or one selected suite'
+	ui_help_option 'test [SUITE[.CASE]]' 'Run every test suite, one suite, or one case'
 	ui_help_option 'list' 'Show the available setup tasks'
 	ui_help_option 'link [--dry-run]' 'Create or refresh the global command symlink'
 	ui_help_option 'help' 'Show this help'
@@ -75,7 +75,7 @@ usage() {
 test_usage() {
 	ui_banner 'Test command reference'
 	ui_section 'Usage'
-	ui_command 'dotfiles test [SUITE]'
+	ui_command 'dotfiles test [SUITE[.CASE]]'
 	ui_detail 'Run every test case, a suite, or one case using SUITE.CASE.'
 
 	ui_section 'Available suites'
@@ -102,7 +102,7 @@ case "$command_name" in
 		;;
 	test)
 		[ "$#" -le 1 ] || {
-			printf 'Usage: dotfiles test [SUITE]\n' >&2
+			printf 'Usage: dotfiles test [SUITE[.CASE]]\n' >&2
 			exit 2
 		}
 		case "${1:-}" in
