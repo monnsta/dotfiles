@@ -60,7 +60,7 @@ grep -q 'Unknown test suite or case: missing' "$tmp/unknown-output"
 cat > "$tmp/wrap.tsv" <<EOF
 wrap	long	$tmp/tests/pass.sh	A deliberately long description that should wrap while keeping its status attached to the final line
 EOF
-COLUMNS=40 DOTFILES_TEST_REGISTRY="$tmp/wrap.tsv" sh "$runner" wrap.long > "$tmp/wrap-output"
+DOTFILES_TEST_WIDTH=40 DOTFILES_TEST_REGISTRY="$tmp/wrap.tsv" sh "$runner" wrap.long > "$tmp/wrap-output"
 grep -q '^wrap.long ' "$tmp/wrap-output"
 awk '
 	length($0) > 40 { exit 1 }
