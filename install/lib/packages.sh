@@ -68,7 +68,7 @@ package_catalog_value() {
 			} else if ($2 == "*" && $3 == "*") {
 				priority = 4
 			}
-			if (priority && (!found || priority < best)) {
+			if (priority && $field != "" && (!found || priority < best)) {
 				best = priority
 				value = $field
 				found = 1
