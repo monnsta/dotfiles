@@ -53,17 +53,25 @@ print_case() {
 
 print_failure_log() {
 	log_file=$1
-	failure_width=$((UI_WIDTH - 4))
-	[ "$failure_width" -ge 16 ] || failure_width=16
-	printf '\n%sFailure details%s\n' "$color_red" "$color_reset"
-	printf '%s\n' '  ┌─ Last 35 log lines'
-	tail -n 35 "$log_file" | fold -s -w "$failure_width" | while IFS= read -r line; do
-		case "$line" in
-			+*) printf '  %s%s%s\n' "$color_dim" "$line" "$color_reset" ;;
-			*) printf '  %s\n' "$line" ;;
-		esac
-	done
-	printf '  └─ Full log: %s\n' "$log_file"
+	tail -n 35 "$log_file" | fold -s -w "$UI_WIDTH" | awk \
+		-v trace_color="$color_cyan" \
+		-v command_color="$color_blue" \
+		-v string_color="$color_green" \
+		-v option_color="$color_yellow" \
+		-v reset="$color_reset" '
+		/^\+[[:space:]]/ {
+			line=$0
+			sub(/^\+[[:space:]]*/, "", line)
+			match(line, /[^[:space:]]+/)
+			command=substr(line, RSTART, RLENGTH)
+			rest=substr(line, RSTART + RLENGTH)
+			gsub(/"[^"]*"/, string_color "&" reset, rest)
+			gsub(/--[[:alnum:]_-]+/, option_color "&" reset, rest)
+			printf "%s+%s%s%s%s\n", trace_color, command_color, command, reset, rest
+			next
+		}
+		{ print }
+	'
 }
 
 run_case() {
@@ -110,9 +118,11 @@ if [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ "${TERM:-dumb}" != dumb ]; then
 	color_red=$(printf '\033[31m')
 	color_yellow=$(printf '\033[33m')
 	color_dim=$(printf '\033[2m')
+	color_cyan=$(printf '\033[36m')
+	color_blue=$(printf '\033[1;34m')
 	color_reset=$(printf '\033[0m')
 else
-	color_green= color_red= color_yellow= color_dim= color_reset=
+	color_green= color_red= color_yellow= color_dim= color_cyan= color_blue= color_reset=
 fi
 
 UI_WIDTH=${DOTFILES_TEST_WIDTH:-${COLUMNS:-80}}
