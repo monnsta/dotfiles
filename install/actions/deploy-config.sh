@@ -260,6 +260,12 @@ managed_target_matches() {
 	expected_target=$(expected_link_source "$managed_kind" "$managed_rel" "$managed_source")
 	[ "$managed_target" = "$expected_target" ] && return 0
 	[ "$managed_target" = "$repo_root/$managed_source" ] && return 0
+	case "$repo_root" in
+		"$HOME"/*)
+			legacy_chroot_target=/home/${repo_root#"$HOME"/}/$managed_source
+			[ "$managed_target" = "$legacy_chroot_target" ] && return 0
+			;;
+	esac
 	[ "$managed_kind" = config ] || return 1
 	[ "$managed_rel" = fish/conf.d/00-termux-chroot.fish ] || return 1
 	[ "$managed_source" = platform/termux/config/fish/conf.d/00-termux-chroot.fish ] || return 1
