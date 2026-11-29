@@ -15,7 +15,7 @@ tools.fish	tools	Install Fish shell if it is missing	environment.preflight	task_
 tools.tmux	tools	Install tmux if it is missing	environment.preflight	task_install_tool	tmux
 tools.firefox	tools	Install Firefox	-	task_install_firefox	-
 tools.browsh	tools	Install Browsh	tools.firefox	task_install_browsh	-
-config.fish	config	Set up Fish configuration	-	task_noop	-
+config.fish	config	Set up Fish configuration	tools.fish	task_noop	-
 config.fish.config	config.fish	Deploy Fish configuration	tools.fish	task_deploy_fish_config	-
 config.fish.termux-chroot	config.fish	Deploy Termux chroot startup integration	environment.termux-chroot	task_deploy_termux_chroot_config	-
 config.nvim	config	Deploy Neovim configuration	tools.neovim	task_deploy_config	nvim
