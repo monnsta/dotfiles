@@ -90,7 +90,9 @@ Browsh setup installs Firefox first. On Termux, it enables the X11 repository fo
 
 The tmux task has separate TPM and configuration children. TPM can be skipped independently with --skip config.tmux.tpm.
 
-The configuration tasks deploy individual file symlinks, platform overlays, conflict preflight, explicit backups, and a persistent ownership manifest. Deploying one component preserves ownership records for other components. When a config task is skipped, the installer removes links previously managed by that task if they still point to the recorded source. Changed symlinks and replaced files are preserved. This cleanup does not uninstall packages or reverse other task side effects. Use --dry-run to preview link removals.
+The configuration tasks deploy individual file symlinks, platform overlays, conflict preflight, explicit backups, and a persistent ownership manifest. Each deployment reconciles the selected component against the repository: new files are linked, modified files are reflected automatically through their symlinks, and deleted or renamed files have their stale managed links removed. Deploying one component preserves ownership records for other components. Reconciliation removes only links that still match their recorded source; changed symlinks and replaced files are preserved. Use --dry-run to preview link creation, updates, and removals.
+
+When a config task is skipped after a previous full install, the installer removes its previously managed links and task-owned data when safe. This includes the Fish chroot startup link, the TPM checkout, and the WordNet dictionary. Modified TPM checkouts and dictionary directories containing unrecognized files are preserved. Skipping a task does not uninstall system packages or reverse unrelated system changes.
 
 To keep Termux chroot disabled:
 
@@ -98,7 +100,7 @@ To keep Termux chroot disabled:
 dotfiles install --skip config.fish.chroot
 ```
 
-Skipping `config.fish.chroot` also prevents a new proot installation during that run. It does not uninstall proot if it was already installed. Backups and the manifest live under $XDG_STATE_HOME/dotfiles, or $HOME/.local/state/dotfiles when XDG state is unset. Backups are never placed in Downloads.
+Skipping `config.fish.chroot` also prevents a new proot installation during that run. It does not uninstall proot if it was already installed. Removing the startup link does not eject the shell that is currently running inside chroot; open a fresh Termux session to verify that startup now occurs outside chroot. Backups and the manifest live under $XDG_STATE_HOME/dotfiles, or $HOME/.local/state/dotfiles when XDG state is unset. Backups are never placed in Downloads.
 
 ## Tests
 
