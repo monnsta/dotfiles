@@ -4,7 +4,17 @@ script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
 install_root=$(CDPATH= cd -- "$script_dir/.." && pwd -P)
 runner=$install_root/install.sh
 tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT HUP INT TERM
+phase=initialization
+cleanup_test() {
+	status=$?
+	if [ "$status" -ne 0 ]; then
+		printf 'Task runner test failed during: %s\\n' "$phase" >&2
+	fi
+	rm -rf "$tmp"
+	exit "$status"
+}
+trap cleanup_test EXIT
+trap 'exit 1' HUP INT TERM
 export HOME=$tmp/home
 export UI_WIDTH=
 export XDG_CONFIG_HOME=$tmp/config
@@ -21,6 +31,7 @@ lookup_package() (
 	package_catalog_lookup "$tool" "$manager"
 )
 
+phase=package-mappings
 linux_fish=$(lookup_package linux apt-get fish)
 [ "$linux_fish" = fish ]
 termux_neovim=$(lookup_package termux pkg neovim)
@@ -67,6 +78,7 @@ linux_emerge_fish=$(lookup_package linux emerge fish)
 [ "$openbsd_fish" = fish ]
 [ "$linux_emerge_fish" = app-shells/fish ]
 
+phase=package-manager-detection
 detect_test_manager() (
 	platform=$1
 	PATH=$2
@@ -134,6 +146,7 @@ if grep -q '^tools\.firefox\|^tools\.browsh' "$tmp/task-list"; then
 fi
 
 
+phase=platform-detection
 detect_platform_for_test() (
 	system_override=$1
 	platform=
@@ -196,6 +209,7 @@ if package_catalog_lookup unknown-tool apt-get; then
 	printf 'Unknown package mapping should fail.\n' >&2
 	exit 1
 fi
+phase=task-list-and-help
 UI_WIDTH=80 sh "$runner" --help > "$tmp/help"
 grep -q 'How task selection works' "$tmp/help"
 grep -q 'Common workflows' "$tmp/help"
@@ -277,6 +291,7 @@ if grep -q 'Install Termux chroot support' "$tmp/tools-no-chroot"; then
 fi
 sh "$runner" --task tools.chroot --dry-run > "$tmp/chroot-tool"
 grep -q 'Install Termux chroot support' "$tmp/chroot-tool"
+phase=skipped-config-cleanup
 CALLS=$tmp/skipped-cleanup-calls sh -c '
 	repo_root=$1
 	. "$repo_root/install/tasks/registry.sh"
@@ -322,6 +337,7 @@ cleanup_skipped_tasks() {
 	' sh "$repo_root"
 }
 
+phase=tpm-cleanup
 tpm_dir=$XDG_CONFIG_HOME/tmux/plugins/tpm
 mkdir -p "$tpm_dir"
 git -C "$tpm_dir" init -q
@@ -357,6 +373,7 @@ cleanup_skipped_tasks 'config.tmux.tpm' 0 > "$tmp/tpm-cleanup-modified"
 }
 rm -rf "$tpm_dir"
 
+phase=wordnet-cleanup
 dictionary_dir=$XDG_CONFIG_HOME/sdcv/dic/stardict-dictd_www.dict.org_wn-2.4.2
 mkdir -p "$dictionary_dir"
 for dictionary_file in dictd_www.dict.org_wn.dict.dz dictd_www.dict.org_wn.idx dictd_www.dict.org_wn.idx.oft dictd_www.dict.org_wn.ifo; do
@@ -384,6 +401,7 @@ cleanup_skipped_tasks 'config.sdcv.dictionary' 0 > "$tmp/dictionary-cleanup-cust
 }
 rm -rf "$XDG_CONFIG_HOME/sdcv"
 
+phase=task-selection-and-formatting
 sh "$runner" --task config.tmux --dry-run > "$tmp/task-tmux"
 if ! grep -q '^  \[i\] Platform:' "$tmp/task-tmux"; then
 	printf 'Selected root task logs should use the same simple prefix.\n' >&2
@@ -447,6 +465,7 @@ if sh "$runner" --task unknown.task > /dev/null 2>&1; then
 	printf 'Unknown task should have failed.\n' >&2
 	exit 1
 fi
+phase=tpm-argument-validation
 if HOME=$tmp/home XDG_CONFIG_HOME=relative sh "$install_root/actions/install-tpm.sh" --dry-run > "$tmp/tpm-relative.log" 2>&1; then
 	printf 'TPM installer should reject a relative XDG_CONFIG_HOME.\n' >&2
 	exit 1
