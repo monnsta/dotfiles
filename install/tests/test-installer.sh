@@ -168,8 +168,11 @@ printf 'fish config\n' > "$migration_repo/config/fish/config.fish"
 ln -s /home/Projects/0/dotfiles/config/fish/config.fish "$migration_home/.config/fish/config.fish"
 mkdir -p "$migration_home/.local/state/dotfiles"
 printf 'config\tfish/config.fish\tconfig/fish/config.fish\n' > "$migration_home/.local/state/dotfiles/managed-links"
-HOME=$migration_home XDG_CONFIG_HOME=$migration_home/.config XDG_STATE_HOME=$migration_home/.local/state PREFIX= \
-	sh "$migration_repo/install/actions/deploy-config.sh" --platform termux --component fish --non-interactive > "$tmp/migrate-chroot-links.log"
+if ! HOME=$migration_home XDG_CONFIG_HOME=$migration_home/.config XDG_STATE_HOME=$migration_home/.local/state PREFIX= \
+	sh "$migration_repo/install/actions/deploy-config.sh" --platform termux --component fish --non-interactive > "$tmp/migrate-chroot-links.log" 2>&1; then
+	cat "$tmp/migrate-chroot-links.log" >&2
+	exit 1
+fi
 [ -L "$migration_home/.config/fish/config.fish" ]
 assert_relative_link "$migration_home/.config/fish/config.fish"
 [ "$(cat "$migration_home/.config/fish/config.fish")" = 'fish config' ] || {
