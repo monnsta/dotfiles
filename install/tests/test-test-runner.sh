@@ -40,14 +40,16 @@ grep -q 'failure fixture output' "$tmp/output"
 awk '
 	/failure fixture output/ {
 		seen_fixture=1
-		if (length($0) > 40) {
-			printf "Fixture output exceeds 40 columns (%d): %s\\n", length($0), $0 > "/dev/stderr"
-			failed=1
-		}
+		in_fixture=1
 	}
+	in_fixture && length($0) > 40 {
+		printf "Failure fixture section exceeds 40 columns (%d): %s\\n", length($0), $0 > "/dev/stderr"
+		failed=1
+	}
+	in_fixture && $0 == "false" { in_fixture=0 }
 	END {
 		if (!seen_fixture) {
-			print "Wrapped fixture output was not found." > "/dev/stderr"
+			print "Failure fixture output was not found." > "/dev/stderr"
 			failed=1
 		}
 		exit failed
