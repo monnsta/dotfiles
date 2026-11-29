@@ -450,9 +450,13 @@ if grep -q 'Would install TPM' "$tmp/task-tmux-config"; then
 fi
 phase=task-selection-shell
 sh "$runner" --task environment.set-shell --dry-run > "$tmp/task-shell"
-grep -q 'Dry run:' "$tmp/task-shell"
-grep -q 'login shell' "$tmp/task-shell"
-grep -q 'Fish' "$tmp/task-shell"
+if ! grep -q 'Dry run:' "$tmp/task-shell" ||
+	! grep -q 'login shell' "$tmp/task-shell" ||
+	! grep -q 'Fish' "$tmp/task-shell"; then
+	printf 'Login-shell task output did not contain the expected dry-run message. Output follows:\n' >&2
+	cat "$tmp/task-shell" >&2
+	exit 1
+fi
 phase=task-selection-invalid-dependency
 if sh "$runner" --task config.fish --skip tools.fish --dry-run > /dev/null 2>&1; then
 	printf 'A task with an explicitly skipped dependency should fail.\n' >&2
