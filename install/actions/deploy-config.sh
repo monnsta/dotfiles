@@ -71,7 +71,9 @@ done
 
 case "$platform" in
 	"")
-		if [ -n "${PREFIX:-}" ] && [ -d "${PREFIX:-}/etc" ]; then
+		if [ "${TERMUX_CHROOT:-}" = 1 ] || [ -n "${TERMUX_PREFIX:-}" ]; then
+			platform=termux
+		elif [ -n "${PREFIX:-}" ] && [ -d "${PREFIX:-}/etc" ]; then
 			platform=termux
 		else
 			system=$(uname -s)
@@ -225,15 +227,97 @@ expected_link_source() {
 	expected_link=$repo_root/$expected_source
 	# Fish reads this startup file before chroot makes /home available.
 	if [ "$platform" = termux ] && [ "$expected_kind" = config ] &&
-		[ "$expected_rel" = fish/conf.d/00-termux-chroot.fish ] && [ -n "${PREFIX:-}" ]; then
+		[ "$expected_rel" = fish/conf.d/00-termux-chroot.fish ]; then
 		case "$repo_root" in
 			/home/*)
-				termux_home=$(CDPATH= cd -- "$PREFIX/../home" && pwd -P)
-				expected_link=$termux_home/${repo_root#/home/}/$expected_source
+				termux_home=${TERMUX_HOME:-}
+				if [ -z "$termux_home" ] && [ -n "${PREFIX:-}" ] && [ -d "$PREFIX/../home" ]; then
+					termux_home=$(CDPATH= cd -- "$PREFIX/../home" && pwd -P)
+				fi
+				[ -z "$termux_home" ] || expected_link=$termux_home/${repo_root#/home/}/$expected_source
 				;;
 		esac
 	fi
 	printf '%s\n' "$expected_link"
+}
+
+managed_target_matches() {
+	managed_kind=$1
+	managed_rel=$2
+	managed_source=$3
+	managed_target=$4
+	expected_target=$(expected_link_source "$managed_kind" "$managed_rel" "$managed_source")
+	[ "$managed_target" = "$expected_target" ] && return 0
+	case "$managed_source" in
+		config/*|home/*|platform/*/config/*|platform/*/home/*) ;;
+		*) return 1 ;;
+	esac
+	case "$managed_target" in
+		*/"$managed_source") return 0 ;;
+	esac
+	return 1
+}
+
+manifest_entry_in_scope() {
+	scope_kind=$1
+	scope_rel=$2
+	case "$scope_kind" in
+		config)
+			if [ "$component" = all ]; then
+				selected_config_path "$scope_rel"
+			else
+				case "$scope_rel" in
+					"$component"/*) selected_config_path "$scope_rel" ;;
+					*) return 1 ;;
+				esac
+			fi
+			;;
+		home) [ "$component" = all ] ;;
+		*) return 1 ;;
+	esac
+}
+
+plan_contains_entry() {
+	check_kind=$1
+	check_rel=$2
+	awk -F '\t' -v kind="$check_kind" -v rel="$check_rel" '
+		$1 == kind && $2 == rel { found = 1; exit }
+		END { exit !found }
+	' "$plan_tmp"
+}
+
+reconcile_managed_entries() {
+	[ -f "$manifest" ] || return 0
+	while IFS="$(printf '\t')" read -r old_kind old_rel old_source; do
+		[ -n "$old_kind" ] || continue
+		if ! manifest_entry_in_scope "$old_kind" "$old_rel"; then
+			printf '%s\t%s\t%s\n' "$old_kind" "$old_rel" "$old_source" >> "$manifest_tmp"
+			continue
+		fi
+		if plan_contains_entry "$old_kind" "$old_rel"; then
+			continue
+		fi
+		case "$old_kind" in
+			config) destination=$config_root/$old_rel ;;
+			home) destination=$HOME/$old_rel ;;
+			*) continue ;;
+		esac
+		if [ -L "$destination" ]; then
+			current_target=$(readlink "$destination")
+			if managed_target_matches "$old_kind" "$old_rel" "$old_source" "$current_target"; then
+				if [ "$dry_run" -eq 1 ]; then
+					ui_info "Remove stale link: $destination"
+				else
+					rm -f "$destination"
+					ui_success "Removed stale managed link: $destination"
+				fi
+			else
+				ui_warning "Kept changed symlink: $destination"
+			fi
+		elif [ -e "$destination" ]; then
+			ui_warning "Kept replaced file: $destination"
+		fi
+	done < "$manifest"
 }
 
 remove_managed_entries() {
@@ -269,8 +353,7 @@ remove_managed_entries() {
 		esac
 		if [ -L "$destination" ]; then
 			current_target=$(readlink "$destination")
-			expected_target=$(expected_link_source "$old_kind" "$old_rel" "$old_source")
-			if [ "$current_target" = "$expected_target" ]; then
+			if managed_target_matches "$old_kind" "$old_rel" "$old_source" "$current_target"; then
 				if [ "$dry_run" -eq 1 ]; then
 					ui_info "Remove link: $destination"
 				else
@@ -325,7 +408,7 @@ apply_entry() {
 			return 0
 		fi
 		old_source=$(manifest_source_for "$kind" "$rel" || true)
-		if [ -n "$old_source" ] && [ "$current_target" = "$repo_root/$old_source" ]; then
+		if [ -n "$old_source" ] && managed_target_matches "$kind" "$rel" "$old_source" "$current_target"; then
 			if [ "$dry_run" -eq 1 ]; then
 				ui_info "Update link: $destination"
 				ui_detail "Target: $link_source"
@@ -383,19 +466,6 @@ apply_entry() {
 	printf '%s\t%s\t%s\n' "$kind" "$rel" "$source_rel" >> "$manifest_tmp"
 }
 
-# Preserve ownership records belonging to components outside this deployment.
-if [ -f "$manifest" ] && [ "$component" != all ]; then
-	while IFS="$(printf '\t')" read -r old_kind old_rel old_source; do
-		[ -n "$old_kind" ] || continue
-		case "$old_kind:$old_rel" in
-			config:"$component"/*)
-				if selected_config_path "$old_rel"; then continue; fi
-				;;
-		esac
-		printf '%s\t%s\t%s\n' "$old_kind" "$old_rel" "$old_source" >> "$manifest_tmp"
-	done < "$manifest"
-fi
-
 # In unattended mode, detect unmanaged conflicts before creating any links.
 # This prevents a failed deployment from leaving newly created links untracked.
 if [ "$non_interactive" -eq 1 ] && [ "$backup_replace" -eq 0 ]; then
@@ -411,11 +481,12 @@ if [ "$non_interactive" -eq 1 ] && [ "$backup_replace" -eq 0 ]; then
 		if [ -L "$destination" ]; then
 			current_target=$(readlink "$destination")
 		fi
-		if [ "$current_target" = "$repo_root/$source_rel" ]; then
+		link_source=$(expected_link_source "$kind" "$rel" "$source_rel")
+		if [ "$current_target" = "$link_source" ]; then
 			continue
 		fi
 		old_source=$(manifest_source_for "$kind" "$rel" || true)
-		if [ -n "$old_source" ] && [ "$current_target" = "$repo_root/$old_source" ]; then
+		if [ -n "$old_source" ] && managed_target_matches "$kind" "$rel" "$old_source" "$current_target"; then
 			continue
 		fi
 		ui_error "Conflict: $destination"
@@ -426,6 +497,8 @@ if [ "$non_interactive" -eq 1 ] && [ "$backup_replace" -eq 0 ]; then
 		die "unmanaged conflicts found; no files were changed"
 	fi
 fi
+
+reconcile_managed_entries
 
 ui_info "Platform: $platform"
 ui_info "Config root: $config_root"
