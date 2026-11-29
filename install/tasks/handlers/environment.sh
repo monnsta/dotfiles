@@ -4,6 +4,8 @@
 detect_platform() {
 	if [ -n "$platform" ]; then
 		printf '%s\n' "$platform"
+	elif [ "${TERMUX_CHROOT:-}" = 1 ] || [ -n "${TERMUX_PREFIX:-}" ]; then
+		printf '%s\n' termux
 	elif [ -n "${PREFIX:-}" ] && command -v pkg >/dev/null 2>&1; then
 		printf '%s\n' termux
 	else
