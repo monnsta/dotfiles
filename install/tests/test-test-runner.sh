@@ -15,7 +15,7 @@ EOF
 cat > "$tmp/tests/fail.sh" <<'EOF'
 #!/bin/sh
 set -eu
-printf 'failure fixture output\n'
+printf 'failure fixture output with a deliberately long message that must wrap within the configured terminal width\n'
 false
 EOF
 cat > "$tmp/tests/second.sh" <<'EOF'
@@ -28,15 +28,24 @@ pass	second	$tmp/tests/second.sh	Second passing case
 fail	main	$tmp/tests/fail.sh	Failing case
 EOF
 
-if TEST_LOG_DIR="$tmp/logs" DOTFILES_TEST_REGISTRY="$tmp/suites.tsv" sh "$runner" all > "$tmp/output" 2>&1; then
+if TEST_LOG_DIR="$tmp/logs" DOTFILES_TEST_WIDTH=40 DOTFILES_TEST_REGISTRY="$tmp/suites.tsv" sh "$runner" all > "$tmp/output" 2>&1; then
 	printf 'A failing fixture should make the runner fail.\n' >&2
 	exit 1
 fi
-grep -q 'pass.first .*PASS' "$tmp/output"
-grep -q 'pass.second .*PASS' "$tmp/output"
-grep -q 'fail.main .*FAIL' "$tmp/output"
+grep -Eq 'pass.first[[:space:]]+PASS \\([0-9]+s\\)' "$tmp/output"
+grep -Eq 'pass.second[[:space:]]+PASS \\([0-9]+s\\)' "$tmp/output"
+grep -Eq 'fail.main[[:space:]]+FAIL \\([0-9]+s\\)' "$tmp/output"
 grep -q 'Tests: 2 passed, 1 failed, 0 skipped (3 total)' "$tmp/output"
 grep -q 'failure fixture output' "$tmp/output"
+awk '
+	/Last 35 log lines/ { in_log=1; next }
+	/Full log:/ { in_log=0 }
+	in_log && length($0) > 40 {
+		printf "Failure output exceeds 40 columns (%d): %s\\n", length($0), $0 > "/dev/stderr"
+		failed=1
+	}
+	END { exit failed }
+' "$tmp/output"
 [ -s "$tmp/logs/fail.main.log" ]
 grep -q 'false' "$tmp/logs/fail.main.log"
 
