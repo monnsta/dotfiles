@@ -93,13 +93,13 @@ run_case() {
 	duration=$((finished - started))
 	if [ "$status" -eq 0 ]; then
 		passed=$((passed + 1))
-		print_case "$test_id" "PASS (\${duration}s)" "$color_green"
+		print_case "$test_id" "PASS (${duration}s)" "$color_green"
 		if [ "$verbose" = 1 ]; then
 			cat "$log_file"
 		fi
 	else
 		failed=$((failed + 1))
-		print_case "$test_id" "FAIL (\${duration}s)" "$color_red"
+		print_case "$test_id" "FAIL (${duration}s)" "$color_red"
 		print_failure_log "$log_file"
 		keep_logs=1
 	fi
