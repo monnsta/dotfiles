@@ -12,12 +12,8 @@ export XDG_STATE_HOME=$tmp/state
 mkdir -p "$HOME"
 sh "$runner" --list > "$tmp/task-list"
 repo_root=$(CDPATH= cd -- "$install_root/.." && pwd -P)
-termux_proot=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_lookup proot pkg' sh "$install_root/lib/packages.sh" "$repo_root")
 linux_fish=$(sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup fish apt-get' sh "$install_root/lib/packages.sh" "$repo_root")
-termux_chroot=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_command proot pkg' sh "$install_root/lib/packages.sh" "$repo_root")
-[ "$termux_proot" = proot ]
 [ "$linux_fish" = fish ]
-[ "$termux_chroot" = termux-chroot ]
 termux_neovim=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_lookup neovim pkg' sh "$install_root/lib/packages.sh" "$repo_root")
 linux_neovim=$(sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup neovim apt-get' sh "$install_root/lib/packages.sh" "$repo_root")
 macos_neovim=$(sh -c '. "$1"; repo_root=$2; platform=macos; package_catalog_lookup neovim brew' sh "$install_root/lib/packages.sh" "$repo_root")
@@ -169,7 +165,6 @@ if grep -q "$(printf '\033')" "$tmp/task-list"; then
 fi
 grep -q '^environment *Prepare the operating environment' "$tmp/task-list"
 grep -q 'environment.preflight' "$tmp/task-list"
-grep -q 'environment.termux-chroot' "$tmp/task-list"
 grep -q '^config *Set up application configurations' "$tmp/task-list"
 grep -q '^  environment.preflight' "$tmp/task-list"
 grep -q '^    config.tmux.config' "$tmp/task-list"
@@ -189,15 +184,16 @@ sh "$runner" --task config.sdcv --dry-run > "$tmp/task-sdcv"
 grep -q 'WordNet dictionary' "$tmp/task-sdcv"
 grep -q 'stardict-dictd_www.dict.org_wn-2.4.2' "$tmp/task-sdcv"
 sh "$runner" --task config.fish --dry-run > "$tmp/task-fish"
-grep -q 'Selected 4 task actions' "$tmp/task-fish"
+grep -q 'Selected 6 task actions' "$tmp/task-fish"
 grep -q 'Deploy Fish configuration' "$tmp/task-fish"
 if grep -Eq '^[0-9]+\[[0-9]+/\]' "$tmp/task-fish"; then
 	printf 'Task heading fields are not formatted correctly.\n' >&2
 	exit 1
 fi
-grep -q '^\[1/4\] \[ENVIRONMENT\] Check prerequisites' "$tmp/task-fish"
+grep -q '^\[1/6\] \[ENVIRONMENT\] Check prerequisites' "$tmp/task-fish"
 grep -q '^  \[done\] config.fish' "$tmp/task-fish"
-grep -Fq 'Summary: 4 completed, 0 failed, 0 blocked' "$tmp/task-fish"
+grep -q 'Deploy Termux chroot startup integration' "$tmp/task-fish"
+grep -Fq 'Summary: 6 completed, 0 failed, 0 blocked' "$tmp/task-fish"
 summary_line=$(grep -n '^Summary:' "$tmp/task-fish" | cut -d: -f1)
 previous_line=$((summary_line - 1))
 [ "$(sed -n "${previous_line}p" "$tmp/task-fish")" = "" ] || {
@@ -214,6 +210,13 @@ if grep -q 'Set up tmux' "$tmp/task-fish"; then
 	printf 'Fish task unexpectedly ran the tmux task.\n' >&2
 	exit 1
 fi
+sh "$runner" --task config.fish --skip environment.termux-chroot --skip config.fish.termux-chroot --dry-run > "$tmp/task-fish-no-chroot"
+grep -q 'Deploy Fish configuration' "$tmp/task-fish-no-chroot"
+if grep -q 'Termux chroot' "$tmp/task-fish-no-chroot"; then
+	printf 'Skipped chroot tasks still appeared in Fish setup.\n' >&2
+	exit 1
+fi
+grep -Fq 'Summary: 4 completed, 0 failed, 0 blocked' "$tmp/task-fish-no-chroot"
 sh "$runner" --task config.tmux --dry-run > "$tmp/task-tmux"
 if ! grep -q '^  \[i\] Platform:' "$tmp/task-tmux"; then
 	printf 'Selected root task logs should use the same simple prefix.\n' >&2

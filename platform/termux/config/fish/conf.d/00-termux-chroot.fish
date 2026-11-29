@@ -4,6 +4,5 @@ if status is-interactive
 	exec termux-chroot
 end
 
-# Chroot environment
 set -gx HOME /home
 set -gx TMPDIR /tmp

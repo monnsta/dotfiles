@@ -11,6 +11,8 @@ Options:
   --dry-run                 Show actions without changing files
   --component NAME          Configuration directory to deploy, or all
   --platform NAME           Use termux, linux, macos, freebsd, or openbsd
+  --include PATH             Deploy only one config-relative file
+  --exclude PATH             Omit one config-relative file
   --backup-and-replace      Back up unmanaged conflicts before replacing them
   --non-interactive         Stop on conflicts unless backup-and-replace is set
   --help                    Show this help
@@ -30,6 +32,8 @@ dry_run=0
 backup_replace=0
 non_interactive=0
 component=all
+include_path=
+exclude_path=
 
 while [ "$#" -gt 0 ]; do
 	case "$1" in
@@ -42,6 +46,16 @@ while [ "$#" -gt 0 ]; do
 		--platform)
 			[ "$#" -ge 2 ] || die "--platform requires a value"
 			platform=$2
+			shift
+			;;
+		--include)
+			[ "$#" -ge 2 ] || die "--include requires a relative path"
+			include_path=$2
+			shift
+			;;
+		--exclude)
+			[ "$#" -ge 2 ] || die "--exclude requires a relative path"
+			exclude_path=$2
 			shift
 			;;
 		--backup-and-replace) backup_replace=1 ;;
@@ -71,6 +85,10 @@ case "$platform" in
 	*) die "unsupported platform: $platform" ;;
 esac
 
+[ -z "$include_path" ] || [ -z "$exclude_path" ] || die 'use either --include or --exclude, not both'
+case "$include_path$exclude_path" in
+	*../*|../*|*/..) die 'include and exclude paths must stay inside the config tree' ;;
+esac
 case "$component" in
 	all) ;;
 	""|.|..|*/*|*[!A-Za-z0-9._-]*) die "invalid configuration component: $component" ;;
@@ -119,6 +137,12 @@ plan_tmp=$(mktemp "${TMPDIR:-/tmp}/dotfiles-plan.XXXXXX")
 
 # Store one planned entry per line. Repository paths containing line breaks or
 # tabs are intentionally unsupported because the ownership manifest is TSV.
+selected_config_path() {
+	selected_rel=$1
+	[ -z "$include_path" ] || [ "$selected_rel" = "$include_path" ] || return 1
+	[ -z "$exclude_path" ] || [ "$selected_rel" != "$exclude_path" ]
+}
+
 append_plan() {
 	kind=$1
 	rel=$2
@@ -136,6 +160,7 @@ plan_tree() {
 	[ -d "$tree" ] || return 0
 	find "$tree" -type f -print | while IFS= read -r source; do
 		rel=${source#"$tree"/}
+		if [ "$kind" = config ] && ! selected_config_path "$rel"; then continue; fi
 		if [ "$component" != all ]; then
 			case "$kind:$rel" in
 				config:"$component"/*) ;;
@@ -158,6 +183,7 @@ plan_overlay_only() {
 	[ -d "$tree" ] || return 0
 	find "$tree" -type f -print | while IFS= read -r source; do
 		rel=${source#"$tree"/}
+		if [ "$kind" = config ] && ! selected_config_path "$rel"; then continue; fi
 		if [ "$component" != all ]; then
 			case "$kind:$rel" in
 				config:"$component"/*) ;;
@@ -286,7 +312,9 @@ if [ -f "$manifest" ] && [ "$component" != all ]; then
 	while IFS="$(printf '\t')" read -r old_kind old_rel old_source; do
 		[ -n "$old_kind" ] || continue
 		case "$old_kind:$old_rel" in
-			config:"$component"/*) continue ;;
+			config:"$component"/*)
+				if selected_config_path "$old_rel"; then continue; fi
+				;;
 		esac
 		printf '%s\t%s\t%s\n' "$old_kind" "$old_rel" "$old_source" >> "$manifest_tmp"
 	done < "$manifest"
