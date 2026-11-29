@@ -1,5 +1,6 @@
 #!/bin/sh
 . "$repo_root/install/tasks/handlers/environment.sh"
+. "$repo_root/install/tasks/handlers/tools.sh"
 . "$repo_root/install/tasks/handlers/configuration.sh"
 
 task_registry_file=$repo_root/install/tasks/registry.tsv
