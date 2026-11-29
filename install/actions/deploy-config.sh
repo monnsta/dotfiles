@@ -320,10 +320,10 @@ manifest_entry_in_scope() {
 plan_contains_entry() {
 	check_kind=$1
 	check_rel=$2
-	awk -F '\t' -v kind="$check_kind" -v rel="$check_rel" '
-		$1 == kind && $2 == rel { found = 1; exit }
-		END { exit !found }
-	' "$plan_tmp"
+	while IFS="$(printf '\t')" read -r plan_kind plan_rel plan_source; do
+		[ "$plan_kind" = "$check_kind" ] && [ "$plan_rel" = "$check_rel" ] && return 0
+	done < "$plan_tmp"
+	return 1
 }
 
 reconcile_managed_entries() {
