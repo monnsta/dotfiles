@@ -8,7 +8,7 @@ phase=initialization
 cleanup_test() {
 	status=$?
 	if [ "$status" -ne 0 ]; then
-		printf 'Task runner test failed during: %s\\n' "$phase" >&2
+		printf 'Task runner test failed during: %s\n' "$phase" >&2
 	fi
 	rm -rf "$tmp"
 	exit "$status"
