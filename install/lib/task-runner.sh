@@ -142,7 +142,10 @@ expand_task() {
 	resolved=$(resolve_task "$task" '')
 	printf '%s
 ' "$resolved"
-	for child in $(task_children "$task"); do expand_task "$child"; done
+	for child in $(task_children "$task"); do
+		[ "$(task_field "$child" 7)" = dependency ] && continue
+		expand_task "$child"
+	done
 }
 
 task_depth() {
