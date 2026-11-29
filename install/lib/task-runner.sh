@@ -1,5 +1,24 @@
 #!/bin/sh
 
+cleanup_skipped_deployments() {
+	for task in $(task_ids); do
+		is_skipped "$task" || continue
+		handler=$(task_action "$task") || continue
+		argument=$(task_argument "$task" || true)
+		case "$handler" in
+			task_deploy_config)
+				deploy_config "$argument" --remove-managed || return 1
+				;;
+			task_deploy_fish_config)
+				deploy_config fish --exclude fish/conf.d/00-termux-chroot.fish --remove-managed || return 1
+				;;
+			task_deploy_termux_chroot_config)
+				deploy_config fish --include fish/conf.d/00-termux-chroot.fish --remove-managed || return 1
+				;;
+		esac
+	done
+}
+
 run_selected_tasks() {
 	roots=$selected_tasks
 	[ "$roots" != ' ' ] || roots=" $(task_roots) "
@@ -9,6 +28,7 @@ run_selected_tasks() {
 			case "$resolved_tasks" in *" $task "*) ;; *) resolved_tasks="$resolved_tasks$task " ;; esac
 		done
 	done
+	cleanup_skipped_deployments || die 'failed to clean links for skipped configuration tasks'
 	set -- $resolved_tasks
 	selected_count=$#
 	[ "$selected_count" -gt 0 ] || die "no tasks selected"
