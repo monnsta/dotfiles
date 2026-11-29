@@ -402,7 +402,7 @@ cleanup_skipped_tasks 'config.sdcv.dictionary' 0 > "$tmp/dictionary-cleanup-cust
 rm -rf "$XDG_CONFIG_HOME/sdcv"
 
 phase=task-selection-and-formatting
-sh "$runner" --task config.tmux --dry-run > "$tmp/task-tmux"
+phase=task-selection-tmux
 if ! grep -q '^  \[i\] Platform:' "$tmp/task-tmux"; then
 	printf 'Selected root task logs should use the same simple prefix.\n' >&2
 	cat "$tmp/task-tmux" >&2
@@ -433,34 +433,38 @@ if [ -z "$parent_status" ] || [ -z "$child_status" ] || [ "$child_status" -ge "$
 	cat "$tmp/task-tmux" >&2
 	exit 1
 fi
-sh "$runner" --task config.tmux --skip config.tmux.tpm --dry-run > "$tmp/task-tmux-no-tpm"
+phase=task-selection-tmux-no-tpm
 grep -q 'Deploy tmux configuration' "$tmp/task-tmux-no-tpm"
 if grep -q 'Would install TPM' "$tmp/task-tmux-no-tpm"; then
 	printf 'Skipped TPM task was executed.\n' >&2
 	exit 1
 fi
-sh "$runner" --task config.tmux.config --dry-run > "$tmp/task-tmux-config"
+phase=task-selection-tmux-config
 grep -q 'Deploy tmux configuration' "$tmp/task-tmux-config"
 if grep -q 'Would install TPM' "$tmp/task-tmux-config"; then
 	printf 'Selecting the config leaf unexpectedly ran TPM.\n' >&2
 	exit 1
 fi
-sh "$runner" --task environment.set-shell --dry-run > "$tmp/task-shell"
+phase=task-selection-shell
 grep -q 'Dry run:' "$tmp/task-shell"
 grep -q 'login shell' "$tmp/task-shell"
 grep -q 'Fish' "$tmp/task-shell"
+phase=task-selection-invalid-dependency
 if sh "$runner" --task config.fish --skip tools.fish --dry-run > /dev/null 2>&1; then
 	printf 'A task with an explicitly skipped dependency should fail.\n' >&2
 	exit 1
 fi
+phase=task-selection-removed-group
 if sh "$runner" --group config > /dev/null 2>&1; then
 	printf 'Removed --group option should be rejected.\n' >&2
 	exit 1
 fi
+phase=task-selection-removed-skip-tpm
 if sh "$runner" --skip-tpm > /dev/null 2>&1; then
 	printf 'Removed --skip-tpm option should be rejected.\n' >&2
 	exit 1
 fi
+phase=task-selection-unknown-task
 if sh "$runner" --task unknown.task > /dev/null 2>&1; then
 	printf 'Unknown task should have failed.\n' >&2
 	exit 1
