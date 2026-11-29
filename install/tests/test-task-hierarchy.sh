@@ -44,7 +44,7 @@ if ! awk -F '\t' '$1 == "config.browsh" && $4 == "tools.browsh" { found=1 } END 
 	exit 1
 fi
 grep -Fq "if-shell '[ -x \"\$HOME/.config/tmux/plugins/tpm/tpm\" ]' 'run-shell \"\$HOME/.config/tmux/plugins/tpm/tpm\"'" "$repo_root/config/tmux/tmux.conf" || {
-	printf 'The tmux config must tolerate TPM being skipped.\\n' >&2
+	printf 'The tmux config must tolerate TPM being skipped.\n' >&2
 	exit 1
 }
 
