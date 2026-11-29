@@ -34,6 +34,7 @@ non_interactive=0
 component=all
 include_path=
 exclude_path=
+remove_managed=0
 
 while [ "$#" -gt 0 ]; do
 	case "$1" in
@@ -58,6 +59,7 @@ while [ "$#" -gt 0 ]; do
 			exclude_path=$2
 			shift
 			;;
+		--remove-managed) remove_managed=1 ;;
 		--backup-and-replace) backup_replace=1 ;;
 		--non-interactive) non_interactive=1 ;;
 		--help|-h) usage; exit 0 ;;
@@ -214,27 +216,98 @@ manifest_source_for() {
 	return 1
 }
 
+expected_link_source() {
+	expected_kind=$1
+	expected_rel=$2
+	expected_source=$3
+	expected_link=$repo_root/$expected_source
+	if [ "$platform" = termux ] && [ "$expected_kind" = config ] &&
+		[ "$expected_rel" = fish/conf.d/00-termux-chroot.fish ] && [ -n "${PREFIX:-}" ]; then
+		case "$repo_root" in
+			/home/*)
+				termux_home=$(CDPATH= cd -- "$PREFIX/../home" && pwd -P)
+				expected_link=$termux_home/${repo_root#/home/}/$expected_source
+				;;
+		esac
+	fi
+	printf '%s\n' "$expected_link"
+}
+
+remove_managed_entries() {
+	[ -f "$manifest" ] || {
+		ui_info 'No managed links to remove.'
+		return 0
+	}
+	while IFS="$(printf '\t')" read -r old_kind old_rel old_source; do
+		[ -n "$old_kind" ] || continue
+		selected=0
+		case "$old_kind" in
+			config)
+				if [ "$component" = all ]; then
+					selected_config_path "$old_rel" && selected=1
+				else
+					case "$old_rel" in
+						"$component"/*) selected_config_path "$old_rel" && selected=1 ;;
+					esac
+				fi
+				;;
+			home)
+				[ "$component" = all ] && selected=1
+				;;
+		esac
+		if [ "$selected" -eq 0 ]; then
+			printf '%s\t%s\t%s\n' "$old_kind" "$old_rel" "$old_source" >> "$manifest_tmp"
+			continue
+		fi
+		case "$old_kind" in
+			config) destination=$config_root/$old_rel ;;
+			home) destination=$HOME/$old_rel ;;
+			*) continue ;;
+		esac
+		if [ -L "$destination" ]; then
+			current_target=$(readlink "$destination")
+			expected_target=$(expected_link_source "$old_kind" "$old_rel" "$old_source")
+			if [ "$current_target" = "$expected_target" ]; then
+				if [ "$dry_run" -eq 1 ]; then
+					ui_info "Remove link: $destination"
+				else
+					rm -f "$destination"
+					ui_success "Removed managed link: $destination"
+				fi
+			else
+				ui_warning "Kept changed symlink: $destination"
+			fi
+		elif [ -e "$destination" ]; then
+			ui_warning "Kept replaced file: $destination"
+		fi
+	done < "$manifest"
+	if [ "$dry_run" -eq 1 ]; then
+		ui_success 'Managed-link cleanup preview complete. No files changed.'
+		return 0
+	fi
+	mkdir -p "$state_dir"
+	mv "$manifest_tmp" "$manifest"
+	manifest_tmp=
+	ui_success 'Managed-link cleanup complete.'
+	ui_info "Ownership manifest: $manifest"
+}
+
+if [ "$remove_managed" -eq 1 ]; then
+	remove_managed_entries
+	exit $?
+fi
+
 apply_entry() {
 	kind=$1
 	rel=$2
 	source_rel=$3
 	source=$repo_root/$source_rel
-	link_source=$source
+	link_source=$(expected_link_source "$kind" "$rel" "$source_rel")
 	case "$kind" in
 		config) destination=$config_root/$rel ;;
 		home) destination=$HOME/$rel ;;
 		*) die "invalid destination root: $kind" ;;
 	esac
-
-	# Fish must read this file before termux-chroot makes /home available.
-	if [ "$platform" = termux ] && [ "$kind" = config ] && [ "$rel" = fish/conf.d/00-termux-chroot.fish ] && [ -n "${PREFIX:-}" ]; then
-		case "$repo_root" in
-			/home/*)
-				termux_home=$(CDPATH= cd -- "$PREFIX/../home" && pwd -P)
-				link_source=$termux_home/${repo_root#/home/}/$source_rel
-				;;
-		esac
-	fi
 
 	[ -f "$source" ] || {
 		ui_warning "Skipped missing source: $source_rel"
