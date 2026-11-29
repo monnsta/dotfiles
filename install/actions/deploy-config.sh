@@ -250,7 +250,7 @@ expected_link_source() {
 		*) return 1 ;;
 	esac
 	expected_link=$(relative_link_target "$repo_root/$expected_source" "$(dirname "$expected_destination")")
-	printf '%s\\n' "$expected_link"
+	printf '%s\n' "$expected_link"
 }
 managed_target_matches() {
 	managed_kind=$1
