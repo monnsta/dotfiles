@@ -159,8 +159,10 @@ rm "$legacy_chroot_link"
 
 phase=relative-link-migration
 migration_home=$tmp/migration-home
+migration_home_physical=$tmp/migration-home-physical
 migration_repo=$migration_home/Projects/0/dotfiles
-mkdir -p "$migration_repo/install/actions" "$migration_repo/install/lib" "$migration_repo/config/fish" "$migration_home/.config/fish"
+mkdir -p "$migration_home_physical/Projects/0/dotfiles/install/actions" "$migration_home_physical/Projects/0/dotfiles/install/lib" "$migration_home_physical/Projects/0/dotfiles/config/fish" "$migration_home_physical/.config/fish"
+ln -s "$migration_home_physical" "$migration_home"
 migration_repo=$(CDPATH= cd -- "$migration_repo" && pwd -P)
 cp "$source_installer" "$migration_repo/install/actions/deploy-config.sh"
 cp "$source_ui" "$migration_repo/install/lib/ui.sh"
