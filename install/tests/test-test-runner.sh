@@ -80,7 +80,14 @@ cat > "$tmp/wrap.tsv" <<EOF
 wrap	long	$tmp/tests/pass.sh	A deliberately long description that must not appear during execution
 EOF
 DOTFILES_TEST_REGISTRY="$tmp/wrap.tsv" sh "$runner" wrap.long > "$tmp/wrap-output"
-grep -Eq '^wrap\.long[[:space:]]+PASS$' "$tmp/wrap-output"
+grep -Eq '^wrap\.long[[:space:]]+PASS \([0-9]+s\)
+if grep -q 'A deliberately long description' "$tmp/wrap-output"; then
+	printf 'Test descriptions should not appear during execution.\n' >&2
+	exit 1
+fi
+
+printf 'Test runner tests passed.\n'
+ "$tmp/wrap-output"
 if grep -q 'A deliberately long description' "$tmp/wrap-output"; then
 	printf 'Test descriptions should not appear during execution.\n' >&2
 	exit 1
