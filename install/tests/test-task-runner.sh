@@ -293,4 +293,29 @@ if HOME=$tmp/home XDG_CONFIG_HOME=$tmp/config sh "$install_root/actions/install-
 	exit 1
 fi
 grep -q 'Usage:' "$tmp/tpm-argument.log"
+# A skipped config task must remove a previously deployed link that it owns.
+skip_home=$tmp/skip-home
+skip_config=$skip_home/config
+skip_state=$skip_home/state
+skip_bin=$tmp/skip-bin
+mkdir -p "$skip_config/fish/conf.d" "$skip_state/dotfiles" "$skip_bin"
+printf '#!/bin/sh\nexit 0\n' > "$skip_bin/fish"
+printf '#!/bin/sh\nexit 0\n' > "$skip_bin/pkg"
+chmod +x "$skip_bin/fish" "$skip_bin/pkg"
+skip_source=$repo_root/platform/termux/config/fish/conf.d/00-termux-chroot.fish
+ln -s "$skip_source" "$skip_config/fish/conf.d/00-termux-chroot.fish"
+printf 'config\tfish/conf.d/00-termux-chroot.fish\tplatform/termux/config/fish/conf.d/00-termux-chroot.fish\n' > "$skip_state/dotfiles/managed-links"
+PATH="$skip_bin:$PATH" HOME=$skip_home XDG_CONFIG_HOME=$skip_config XDG_STATE_HOME=$skip_state PREFIX=/data/data/com.termux/files/usr \
+	sh "$runner" --task config.fish --skip config.fish.termux-chroot --platform termux --non-interactive > "$tmp/skipped-config-cleanup.log"
+if [ -e "$skip_config/fish/conf.d/00-termux-chroot.fish" ] || [ -L "$skip_config/fish/conf.d/00-termux-chroot.fish" ]; then
+	printf 'Skipping the chroot config task left its previously managed symlink in place.\n' >&2
+	cat "$tmp/skipped-config-cleanup.log" >&2
+	exit 1
+fi
+if grep -q 'fish/conf.d/00-termux-chroot.fish' "$skip_state/dotfiles/managed-links"; then
+	printf 'Skipped config ownership remained in the manifest after cleanup.\n' >&2
+	exit 1
+fi
+grep -q 'Removed managed link: ' "$tmp/skipped-config-cleanup.log"
+
 printf 'Task runner tests passed.\n'
