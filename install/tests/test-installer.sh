@@ -6,8 +6,19 @@ install_root=$(CDPATH= cd -- "$script_dir/.." && pwd -P)
 source_installer=$install_root/actions/deploy-config.sh
 source_ui=$install_root/lib/ui.sh
 tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT HUP INT TERM
+phase=initialization
+cleanup_test() {
+	status=$?
+	if [ "$status" -ne 0 ]; then
+		printf 'Installer test failed during: %s\n' "$phase" >&2
+	fi
+	rm -rf "$tmp"
+	exit "$status"
+}
+trap cleanup_test EXIT
+trap 'exit 1' HUP INT TERM
 
+phase=installer-ui
 sh "$install_root/tests/test-ui.sh"
 
 repo=$tmp/repo
@@ -43,6 +54,7 @@ assert_relative_link() {
 	esac
 }
 
+phase=initial-deployment
 run_installer --dry-run > "$tmp/dry-run.log"
 [ ! -e "$home/config/demo/shared.conf" ]
 [ ! -e "$home/state/dotfiles/managed-links" ]
@@ -69,6 +81,7 @@ grep -q 'Already linked' "$tmp/second-run.log"
 printf 'updated linux override\n' > "$repo/platform/linux/config/demo/shared.conf"
 [ "$(cat "$home/config/demo/shared.conf")" = 'updated linux override' ]
 printf 'new config\n' > "$repo/config/demo/added.conf"
+phase=component-reconciliation
 run_installer --component demo --non-interactive > "$tmp/demo-add.log"
 [ -L "$home/config/demo/added.conf" ] || {
 	printf 'Adding a repo config file did not create its managed symlink.\n' >&2
@@ -113,6 +126,7 @@ run_installer --component fish --include fish/conf.d/00-termux-chroot.fish --rem
 [ -L "$home/config/fish/config.fish" ]
 grep -q 'demo/shared.conf' "$home/state/dotfiles/managed-links"
 
+phase=legacy-chroot-cleanup
 legacy_chroot_link=$home/config/fish/conf.d/00-termux-chroot.fish
 legacy_chroot_target=/home/Projects/0/dotfiles/platform/termux/config/fish/conf.d/00-termux-chroot.fish
 ln -s "$legacy_chroot_target" "$legacy_chroot_link"
@@ -135,7 +149,7 @@ run_termux_chroot_cleanup > "$tmp/remove-legacy-chroot.log"
 
 printf 'custom config\n' > "$tmp/custom-chroot.fish"
 ln -s "$tmp/custom-chroot.fish" "$legacy_chroot_link"
-run_termux_chroot_cleanup > "$tmp/preserve-custom-chroot.log"
+run_termux_chroot_cleanup > "$tmp/preserve-custom-chroot.log" 2>&1
 [ -L "$legacy_chroot_link" ] || {
 	printf 'Cleanup removed a changed chroot symlink.\n' >&2
 	exit 1
@@ -143,6 +157,7 @@ run_termux_chroot_cleanup > "$tmp/preserve-custom-chroot.log"
 grep -q 'Kept changed symlink:' "$tmp/preserve-custom-chroot.log"
 rm "$legacy_chroot_link"
 
+phase=relative-link-migration
 migration_home=$tmp/migration-home
 migration_repo=$migration_home/Projects/0/dotfiles
 mkdir -p "$migration_repo/install/actions" "$migration_repo/install/lib" "$migration_repo/config/fish" "$migration_home/.config/fish"
@@ -177,7 +192,7 @@ printf 'replace me\n' > "$repo/config/fish/conf.d/replaced.fish"
 run_installer --component fish --non-interactive > "$tmp/fish-redeploy.log"
 rm "$home/config/fish/conf.d/replaced.fish"
 printf 'user replacement\n' > "$home/config/fish/conf.d/replaced.fish"
-run_installer --component fish --remove-managed > "$tmp/remove-fish.log"
+run_installer --component fish --remove-managed > "$tmp/remove-fish.log" 2>&1
 [ "$(cat "$home/config/fish/conf.d/replaced.fish")" = 'user replacement' ]
 [ ! -L "$home/config/fish/config.fish" ]
 if run_installer --component missing --dry-run > "$tmp/missing-component.log" 2>&1; then
@@ -185,6 +200,7 @@ if run_installer --component missing --dry-run > "$tmp/missing-component.log" 2>
 	exit 1
 fi
 
+phase=conflict-handling
 printf 'user content\n' > "$home/config/demo/conflict.conf"
 printf 'repo content\n' > "$repo/config/demo/conflict.conf"
 printf 'new config\n' > "$repo/config/demo/new-file.conf"
@@ -204,6 +220,7 @@ run_installer --non-interactive --backup-and-replace > "$tmp/backup.log"
 find "$home/state/dotfiles/backups" -type f -name conflict.conf | grep -q .
 
 
+phase=interactive-installer
 interactive_repo=$tmp/interactive-repo
 interactive_home=$tmp/interactive-home
 mkdir -p "$interactive_repo/install/actions" "$interactive_repo/install/lib" "$interactive_repo/config/demo" "$interactive_home/config/demo"
@@ -352,6 +369,7 @@ PY
 backup_count=$(find "$interactive_home/state/dotfiles/backups" -type f | wc -l | tr -d ' ')
 [ "$backup_count" -eq 2 ]
 
+phase=macos-overlay
 macos_repo=$tmp/macos-repo
 macos_home=$tmp/macos-home
 mkdir -p "$macos_repo/install/actions" "$macos_repo/install/lib" "$macos_repo/config/demo" "$macos_repo/platform/macos/config/demo" "$macos_home"
