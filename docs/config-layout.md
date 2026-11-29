@@ -70,7 +70,7 @@ Use file-level symbolic links, not a symlink of the entire `.config` directory.
 5. For each managed file, create or refresh a symlink pointing to the selected file in the dotfiles checkout.
 6. Leave unrelated files and directories alone.
 
-File-level links allow existing application state and user-created files to coexist with managed configuration. They also allow Fish's `conf.d` directory to contain shared and platform-specific snippets together.
+File-level links allow existing application state and user-created files to coexist with managed configuration. They also allow Fish's `conf.d` directory to contain shared and platform-specific snippets together. When a configuration task is explicitly skipped on a later install, the installer removes only the symlinks recorded for that task that still point to their recorded repository sources. Changed links and regular files are left in place, and their ownership records are discarded.
 
 ### Existing destination handling
 
