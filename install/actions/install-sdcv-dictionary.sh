@@ -6,13 +6,15 @@ repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd -P)
 ui_init
 
 dry_run=0
-if [ "$#" -gt 0 ]; then
-	[ "$#" -eq 1 ] && [ "$1" = --dry-run ] || {
-		ui_error "Usage: $0 [--dry-run]"
-		exit 2
-	}
-	dry_run=1
-fi
+remove_managed=0
+while [ "$#" -gt 0 ]; do
+	case "$1" in
+		--dry-run) dry_run=1 ;;
+		--remove-managed) remove_managed=1 ;;
+		*) ui_error "Usage: $0 [--dry-run] [--remove-managed]"; exit 2 ;;
+	esac
+	shift
+done
 
 [ -n "${HOME:-}" ] || {
 	ui_error 'HOME is not set.'
@@ -31,6 +33,43 @@ destination=$dictionary_root/$dictionary_name
 archive_name=$dictionary_name.tar.xz
 archive_url=https://raw.githubusercontent.com/shanyouli/stardict/3d14395f2ad47d20874ace4835c63f6cb5b2f7f4/$archive_name
 files='dictd_www.dict.org_wn.dict.dz dictd_www.dict.org_wn.idx dictd_www.dict.org_wn.idx.oft dictd_www.dict.org_wn.ifo'
+
+if [ "$remove_managed" -eq 1 ]; then
+	if [ ! -e "$destination" ] && [ ! -L "$destination" ]; then
+		ui_info 'WordNet dictionary is not installed.'
+		exit 0
+	fi
+	if [ -L "$destination" ] || [ ! -d "$destination" ]; then
+		ui_warning "Kept unmanaged WordNet destination: $destination"
+		exit 0
+	fi
+	unexpected=0
+	for entry in "$destination"/* "$destination"/.[!.]* "$destination"/..?*; do
+		[ -e "$entry" ] || [ -L "$entry" ] || continue
+		name=${entry##*/}
+		case " $files " in
+			*" $name "*)
+				[ -f "$entry" ] && [ ! -L "$entry" ] || unexpected=1
+				;;
+			*) unexpected=1 ;;
+		esac
+	done
+	if [ "$unexpected" -eq 1 ]; then
+		ui_warning "Kept WordNet directory containing unrecognized files: $destination"
+		exit 0
+	fi
+	if [ "$dry_run" -eq 1 ]; then
+		ui_info "Remove managed WordNet dictionary: $destination"
+	else
+		for file in $files; do
+			[ ! -e "$destination/$file" ] && [ ! -L "$destination/$file" ] || rm -f "$destination/$file"
+		done
+		rmdir "$destination"
+		rmdir "$dictionary_root" 2>/dev/null || true
+		ui_success "Removed managed WordNet dictionary: $destination"
+	fi
+	exit 0
+fi
 
 dictionary_is_ready() {
 	for file in $files; do

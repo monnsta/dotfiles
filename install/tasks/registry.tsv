@@ -1,27 +1,27 @@
-# id	parent	description	dependencies	handler	argument
+# id	parent	description	dependencies	handler	argument	selection_mode	cleanup_handler
 environment	-	Prepare the operating environment	tools.fish tools.tmux	task_noop	-
 environment.preflight	environment	Check prerequisites and detect the platform	-	task_environment_preflight	-
 environment.cli-link	environment	Make the dotfiles command available globally	environment.preflight	task_link_cli	-
-environment.termux-chroot	environment	Install Termux chroot support if needed	environment.preflight	task_install_termux_chroot	-
 environment.set-shell	environment	Set Fish as the login shell	tools.fish	task_environment_set_shell	-
 config	-	Set up application configurations	-	task_noop	-
 tools	-	Install command-line tools	-	task_noop	-
 tools.neovim	tools	Install Neovim	environment.preflight	task_install_tool	neovim
-tools.kew	tools	Install Kew music player	environment.preflight	task_install_tool	kew
-tools.ranger	tools	Install Ranger file manager	environment.preflight	task_install_tool	ranger
+tools.kew	tools	Install Kew	environment.preflight	task_install_tool	kew
+tools.ranger	tools	Install Ranger	environment.preflight	task_install_tool	ranger
 tools.qalc	tools	Install Qalculate	environment.preflight	task_install_tool	qalculate
 tools.sdcv	tools	Install SDCV	environment.preflight	task_install_tool	sdcv
-tools.fish	tools	Install Fish shell if it is missing	environment.preflight	task_install_tool	fish
-tools.tmux	tools	Install tmux if it is missing	environment.preflight	task_install_tool	tmux
+tools.fish	tools	Install Fish shell	environment.preflight	task_install_tool	fish
+tools.tmux	tools	Install tmux	environment.preflight	task_install_tool	tmux
 tools.firefox	tools	Install Firefox	-	task_install_firefox	-
 tools.browsh	tools	Install Browsh	tools.firefox	task_install_browsh	-
+tools.chroot	tools	Install Termux chroot support	environment.preflight	task_install_chroot	-	dependency
 config.fish	config	Set up Fish configuration	tools.fish	task_noop	-
-config.fish.config	config.fish	Deploy Fish configuration	tools.fish	task_deploy_fish_config	-
-config.fish.termux-chroot	config.fish	Deploy Termux chroot startup integration	environment.termux-chroot	task_deploy_termux_chroot_config	-
-config.nvim	config	Deploy Neovim configuration	tools.neovim	task_deploy_config	nvim
+config.fish.config	config.fish	Deploy Fish configuration	tools.fish	task_deploy_fish_config	-	-	task_cleanup_fish_config
+config.fish.chroot	config.fish	Deploy Termux chroot startup integration	tools.chroot	task_deploy_termux_chroot_config	-	-	task_cleanup_termux_chroot_config
+config.nvim	config	Deploy Neovim configuration	tools.neovim	task_deploy_config	nvim	-	task_cleanup_config
 config.sdcv	config	Set up SDCV dictionary	tools.sdcv	task_noop	-
-config.sdcv.dictionary	config.sdcv	Install WordNet dictionary	-	task_install_sdcv_dictionary	-
+config.sdcv.dictionary	config.sdcv	Install WordNet dictionary	-	task_install_sdcv_dictionary	-	-	task_cleanup_sdcv_dictionary
 config.tmux	config	Set up tmux	tools.tmux	task_noop	-
-config.tmux.tpm	config.tmux	Install or verify TPM	tools.tmux	task_install_tpm	-
-config.tmux.config	config.tmux	Deploy tmux configuration	tools.tmux	task_deploy_config	tmux
-config.browsh	config	Deploy Browsh configuration	tools.browsh	task_deploy_config	browsh
+config.tmux.tpm	config.tmux	Install or verify TPM	tools.tmux	task_install_tpm	-	-	task_cleanup_tpm
+config.tmux.config	config.tmux	Deploy tmux configuration	tools.tmux	task_deploy_config	tmux	-	task_cleanup_config
+config.browsh	config	Deploy Browsh configuration	tools.browsh	task_deploy_config	browsh	-	task_cleanup_config

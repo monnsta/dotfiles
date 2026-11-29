@@ -4,6 +4,8 @@
 detect_platform() {
 	if [ -n "$platform" ]; then
 		printf '%s\n' "$platform"
+	elif [ "${TERMUX_CHROOT:-}" = 1 ]; then
+		printf '%s\n' termux
 	elif [ -n "${PREFIX:-}" ] && command -v pkg >/dev/null 2>&1; then
 		printf '%s\n' termux
 	else
@@ -129,15 +131,12 @@ task_install_browsh() {
 	task_install_tool browsh
 }
 
-task_install_termux_chroot() {
-	if [ "$platform" != termux ]; then
-		ui_info 'Termux chroot support is not needed on this platform.'
-		return 0
-	fi
-	task_install_tool proot
-}
 
 task_environment_set_shell() {
+	if [ "${TERMUX_CHROOT:-}" = 1 ]; then
+		ui_info 'Already running inside Termux chroot; leaving the Termux login shell unchanged.'
+		return 0
+	fi
 	fish_path=$(command -v fish || true)
 	if [ -z "$fish_path" ] && [ "$dry_run" -eq 0 ]; then
 		ui_error 'Fish is not installed; run environment.install-fish first.'

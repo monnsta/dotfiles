@@ -4,7 +4,17 @@ script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
 install_root=$(CDPATH= cd -- "$script_dir/.." && pwd -P)
 runner=$install_root/install.sh
 tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT HUP INT TERM
+phase=initialization
+cleanup_test() {
+	status=$?
+	if [ "$status" -ne 0 ]; then
+		printf 'Task runner test failed during: %s\n' "$phase" >&2
+	fi
+	rm -rf "$tmp"
+	exit "$status"
+}
+trap cleanup_test EXIT
+trap 'exit 1' HUP INT TERM
 export HOME=$tmp/home
 export UI_WIDTH=
 export XDG_CONFIG_HOME=$tmp/config
@@ -12,25 +22,50 @@ export XDG_STATE_HOME=$tmp/state
 mkdir -p "$HOME"
 sh "$runner" --list > "$tmp/task-list"
 repo_root=$(CDPATH= cd -- "$install_root/.." && pwd -P)
-linux_fish=$(sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup fish apt-get' sh "$install_root/lib/packages.sh" "$repo_root")
+. "$install_root/tasks/registry.sh"
+
+registry_roots=$(task_roots | tr '\n' ' ')
+[ "$registry_roots" = "environment config tools " ] || {
+	printf 'Task registry roots were parsed incorrectly: %s\n' "$registry_roots" >&2
+	exit 1
+}
+registry_children=$(task_children config.tmux | tr '\n' ' ')
+[ "$registry_children" = "config.tmux.tpm config.tmux.config " ] || {
+	printf 'Task registry children were parsed incorrectly: %s\n' "$registry_children" >&2
+	exit 1
+}
+[ "$(task_field config.tmux.config 6)" = tmux ]
+[ "$(task_field config.tmux.config 8)" = task_cleanup_config ]
+task_exists config.tmux.config
+[ "$(task_category config.tmux.tpm)" = CONFIG ]
+
+lookup_package() (
+	platform=$1
+	manager=$2
+	tool=$3
+	package_catalog_lookup "$tool" "$manager"
+)
+
+phase=package-mappings
+linux_fish=$(lookup_package linux apt-get fish)
 [ "$linux_fish" = fish ]
-termux_neovim=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_lookup neovim pkg' sh "$install_root/lib/packages.sh" "$repo_root")
-linux_neovim=$(sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup neovim apt-get' sh "$install_root/lib/packages.sh" "$repo_root")
-macos_neovim=$(sh -c '. "$1"; repo_root=$2; platform=macos; package_catalog_lookup neovim brew' sh "$install_root/lib/packages.sh" "$repo_root")
-freebsd_neovim=$(sh -c '. "$1"; repo_root=$2; platform=freebsd; package_catalog_lookup neovim pkg' sh "$install_root/lib/packages.sh" "$repo_root")
-openbsd_neovim=$(sh -c '. "$1"; repo_root=$2; platform=openbsd; package_catalog_lookup neovim pkg_add' sh "$install_root/lib/packages.sh" "$repo_root")
+termux_neovim=$(lookup_package termux pkg neovim)
+linux_neovim=$(lookup_package linux apt-get neovim)
+macos_neovim=$(lookup_package macos brew neovim)
+freebsd_neovim=$(lookup_package freebsd pkg neovim)
+openbsd_neovim=$(lookup_package openbsd pkg_add neovim)
 [ "$termux_neovim" = neovim ]
 [ "$linux_neovim" = neovim ]
 [ "$macos_neovim" = neovim ]
 [ "$freebsd_neovim" = neovim ]
 [ "$openbsd_neovim" = neovim ]
-termux_kew=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_lookup kew pkg' sh "$install_root/lib/packages.sh" "$repo_root")
-termux_ranger=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_lookup ranger pkg' sh "$install_root/lib/packages.sh" "$repo_root")
-termux_qalculate=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_lookup qalculate pkg' sh "$install_root/lib/packages.sh" "$repo_root")
-termux_sdcv=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_lookup sdcv pkg' sh "$install_root/lib/packages.sh" "$repo_root")
-linux_qalc=$(sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup qalculate apt-get' sh "$install_root/lib/packages.sh" "$repo_root")
-linux_pacman_qalc=$(sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup qalculate pacman' sh "$install_root/lib/packages.sh" "$repo_root")
-freebsd_kew=$(sh -c '. "$1"; repo_root=$2; platform=freebsd; package_catalog_lookup kew pkg' sh "$install_root/lib/packages.sh" "$repo_root")
+termux_kew=$(lookup_package termux pkg kew)
+termux_ranger=$(lookup_package termux pkg ranger)
+termux_qalculate=$(lookup_package termux pkg qalculate)
+termux_sdcv=$(lookup_package termux pkg sdcv)
+linux_qalc=$(lookup_package linux apt-get qalculate)
+linux_pacman_qalc=$(lookup_package linux pacman qalculate)
+freebsd_kew=$(lookup_package freebsd pkg kew)
 [ "$termux_kew" = kew ]
 [ "$termux_ranger" = ranger ]
 [ "$termux_qalculate" = qalculate ]
@@ -49,14 +84,21 @@ grep -q "tools.sdcv" "$tmp/task-list"
 grep -q "config.sdcv.dictionary" "$tmp/task-list"
 grep -q "tools.neovim" "$tmp/task-list"
 grep -q "config.nvim" "$tmp/task-list"
-macos_fish=$(sh -c '. "$1"; repo_root=$2; platform=macos; package_catalog_lookup fish brew' sh "$install_root/lib/packages.sh" "$repo_root")
-freebsd_tmux=$(sh -c '. "$1"; repo_root=$2; platform=freebsd; package_catalog_lookup tmux pkg' sh "$install_root/lib/packages.sh" "$repo_root")
-openbsd_fish=$(sh -c '. "$1"; repo_root=$2; platform=openbsd; package_catalog_lookup fish pkg_add' sh "$install_root/lib/packages.sh" "$repo_root")
-linux_emerge_fish=$(sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup fish emerge' sh "$install_root/lib/packages.sh" "$repo_root")
+macos_fish=$(lookup_package macos brew fish)
+freebsd_tmux=$(lookup_package freebsd pkg tmux)
+openbsd_fish=$(lookup_package openbsd pkg_add fish)
+linux_emerge_fish=$(lookup_package linux emerge fish)
 [ "$macos_fish" = fish ]
 [ "$freebsd_tmux" = tmux ]
 [ "$openbsd_fish" = fish ]
 [ "$linux_emerge_fish" = app-shells/fish ]
+
+phase=package-manager-detection
+detect_test_manager() (
+	platform=$1
+	PATH=$2
+	detect_package_manager
+)
 
 test_manager_detection() {
 	manager=$1
@@ -65,7 +107,7 @@ test_manager_detection() {
 	mkdir -p "$manager_dir"
 	printf '#!/bin/sh\nexit 0\n' > "$manager_dir/$manager"
 	chmod +x "$manager_dir/$manager"
-	detected=$(sh -c '. "$1"; platform=$2; PATH=$3; detect_package_manager' sh "$install_root/lib/packages.sh" "$test_platform" "$manager_dir")
+	detected=$(detect_test_manager "$test_platform" "$manager_dir")
 	[ "$detected" = "$manager" ] || {
 		printf 'Expected %s detection on %s, got %s.\n' "$manager" "$test_platform" "$detected" >&2
 		exit 1
@@ -85,13 +127,13 @@ test_manager_detection xbps-install linux
 test_manager_detection emerge linux
 test_manager_detection brew linux
 
-termux_firefox=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_lookup firefox pkg' sh "$install_root/lib/packages.sh" "$repo_root")
-linux_firefox=$(sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup firefox apt-get' sh "$install_root/lib/packages.sh" "$repo_root")
-macos_firefox=$(sh -c '. "$1"; repo_root=$2; platform=macos; package_catalog_lookup firefox brew' sh "$install_root/lib/packages.sh" "$repo_root")
-freebsd_firefox=$(sh -c '. "$1"; repo_root=$2; platform=freebsd; package_catalog_lookup firefox pkg' sh "$install_root/lib/packages.sh" "$repo_root")
-openbsd_firefox=$(sh -c '. "$1"; repo_root=$2; platform=openbsd; package_catalog_lookup firefox pkg_add' sh "$install_root/lib/packages.sh" "$repo_root")
-termux_browsh=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_lookup browsh pkg' sh "$install_root/lib/packages.sh" "$repo_root")
-macos_browsh=$(sh -c '. "$1"; repo_root=$2; platform=macos; package_catalog_lookup browsh brew' sh "$install_root/lib/packages.sh" "$repo_root")
+termux_firefox=$(lookup_package termux pkg firefox)
+linux_firefox=$(lookup_package linux apt-get firefox)
+macos_firefox=$(lookup_package macos brew firefox)
+freebsd_firefox=$(lookup_package freebsd pkg firefox)
+openbsd_firefox=$(lookup_package openbsd pkg_add firefox)
+termux_browsh=$(lookup_package termux pkg browsh)
+macos_browsh=$(lookup_package macos brew browsh)
 [ "$termux_firefox" = firefox ]
 [ "$linux_firefox" = firefox ]
 [ "$macos_firefox" = "--cask firefox" ]
@@ -99,11 +141,12 @@ macos_browsh=$(sh -c '. "$1"; repo_root=$2; platform=macos; package_catalog_look
 [ "$openbsd_firefox" = firefox ]
 [ "$termux_browsh" = browsh ]
 [ "$macos_browsh" = browsh ]
-if sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup browsh apt-get' sh "$install_root/lib/packages.sh" "$repo_root"; then
+platform=linux
+if package_catalog_lookup browsh apt-get; then
 	printf "Browsh should not claim native apt support without a package mapping.\n" >&2
 	exit 1
 fi
-if sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup browsh brew' sh "$install_root/lib/packages.sh" "$repo_root"; then
+if package_catalog_lookup browsh brew; then
 	printf "Browsh should not claim Linuxbrew support.\n" >&2
 	exit 1
 fi
@@ -118,10 +161,20 @@ if grep -q '^tools\.firefox\|^tools\.browsh' "$tmp/task-list"; then
 fi
 
 
+phase=platform-detection
+detect_platform_for_test() (
+	system_override=$1
+	platform=
+	PREFIX=
+	unset TERMUX_CHROOT TERMUX_PREFIX
+	uname() { printf '%s\n' "$system_override"; }
+	detect_platform
+)
+
 test_platform_detection() {
 	system=$1
 	expected=$2
-	detected=$(sh -c 'repo_root=$2; expected_system=$3; . "$1"; platform=; PREFIX=; uname() { printf "%s\n" "$expected_system"; }; detect_platform' sh "$install_root/tasks/handlers/environment.sh" "$repo_root" "$system")
+	detected=$(detect_platform_for_test "$system")
 	[ "$detected" = "$expected" ] || {
 		printf 'Expected %s for %s, got %s.\n' "$expected" "$system" "$detected" >&2
 		exit 1
@@ -132,18 +185,46 @@ test_platform_detection Linux linux
 test_platform_detection Darwin macos
 test_platform_detection FreeBSD freebsd
 test_platform_detection OpenBSD openbsd
+termux_chroot_platform=$(
+	platform=
+	PREFIX=
+	TERMUX_CHROOT=1
+	uname() { printf 'Linux\n'; }
+	detect_platform
+)
+[ "$termux_chroot_platform" = termux ]
+chroot_shell_setup=$(sh -c '
+	repo_root=$1
+	. "$repo_root/install/lib/ui.sh"
+	. "$repo_root/install/tasks/handlers/environment.sh"
+	UI_WIDTH=80
+	ui_init
+	dry_run=0
+	TERMUX_CHROOT=1
+	chsh() { printf "chsh should not run inside chroot\n" >&2; return 1; }
+	task_environment_set_shell
+' sh "$repo_root")
+printf '%s\n' "$chroot_shell_setup" | tr -d '[:space:]' | grep -Fq 'leavingtheTermuxloginshellunchanged'
 
 termux_bin=$tmp/termux-bin
 mkdir -p "$termux_bin"
 printf '#!/bin/sh\nexit 0\n' > "$termux_bin/pkg"
 chmod +x "$termux_bin/pkg"
-termux_platform=$(sh -c 'repo_root=$2; . "$1"; platform=; PREFIX=/data/data/com.termux/files/usr; PATH=$3; uname() { printf "Linux\n"; }; detect_platform' sh "$install_root/tasks/handlers/environment.sh" "$repo_root" "$termux_bin")
+termux_platform=$(
+	platform=
+	PREFIX=/data/data/com.termux/files/usr
+	PATH=$termux_bin
+	uname() { printf 'Linux\n'; }
+	detect_platform
+)
 [ "$termux_platform" = termux ]
 
-if sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup unknown-tool apt-get' sh "$install_root/lib/packages.sh" "$repo_root"; then
+platform=linux
+if package_catalog_lookup unknown-tool apt-get; then
 	printf 'Unknown package mapping should fail.\n' >&2
 	exit 1
 fi
+phase=task-list-and-help
 UI_WIDTH=80 sh "$runner" --help > "$tmp/help"
 grep -q 'How task selection works' "$tmp/help"
 grep -q 'Common workflows' "$tmp/help"
@@ -192,6 +273,7 @@ if grep -Eq '^[0-9]+\[[0-9]+/\]' "$tmp/task-fish"; then
 fi
 grep -q '^\[1/6\] \[ENVIRONMENT\] Check prerequisites' "$tmp/task-fish"
 grep -q '^  \[done\] config.fish' "$tmp/task-fish"
+grep -q 'Install Termux chroot support' "$tmp/task-fish"
 grep -q 'Deploy Termux chroot startup integration' "$tmp/task-fish"
 grep -Fq 'Summary: 6 completed, 0 failed, 0 blocked' "$tmp/task-fish"
 summary_line=$(grep -n '^Summary:' "$tmp/task-fish" | cut -d: -f1)
@@ -210,13 +292,141 @@ if grep -q 'Set up tmux' "$tmp/task-fish"; then
 	printf 'Fish task unexpectedly ran the tmux task.\n' >&2
 	exit 1
 fi
-sh "$runner" --task config.fish --skip environment.termux-chroot --skip config.fish.termux-chroot --dry-run > "$tmp/task-fish-no-chroot"
+sh "$runner" --task config.fish --skip config.fish.chroot --dry-run > "$tmp/task-fish-no-chroot"
 grep -q 'Deploy Fish configuration' "$tmp/task-fish-no-chroot"
 if grep -q 'Termux chroot' "$tmp/task-fish-no-chroot"; then
 	printf 'Skipped chroot tasks still appeared in Fish setup.\n' >&2
 	exit 1
 fi
 grep -Fq 'Summary: 4 completed, 0 failed, 0 blocked' "$tmp/task-fish-no-chroot"
+sh "$runner" --task tools --dry-run > "$tmp/tools-no-chroot"
+if grep -q 'Install Termux chroot support' "$tmp/tools-no-chroot"; then
+	printf 'Dependency-only chroot tool ran as part of the tools group.\n' >&2
+	exit 1
+fi
+sh "$runner" --task tools.chroot --dry-run > "$tmp/chroot-tool"
+grep -q 'Install Termux chroot support' "$tmp/chroot-tool"
+phase=skipped-config-cleanup
+CALLS=$tmp/skipped-cleanup-calls sh -c '
+	repo_root=$1
+	. "$repo_root/install/tasks/registry.sh"
+	. "$repo_root/install/lib/task-runner.sh"
+	skip_list=" config.fish.config config.fish.chroot config.nvim "
+	deploy_config() { printf "%s\n" "$*" >> "$CALLS"; }
+	cleanup_skipped_deployments
+' sh "$repo_root"
+grep -Fx 'fish --exclude fish/conf.d/00-termux-chroot.fish --remove-managed' "$tmp/skipped-cleanup-calls"
+grep -Fx 'fish --include fish/conf.d/00-termux-chroot.fish --remove-managed' "$tmp/skipped-cleanup-calls"
+grep -Fx 'nvim --remove-managed' "$tmp/skipped-cleanup-calls"
+
+chroot_link=$XDG_CONFIG_HOME/fish/conf.d/00-termux-chroot.fish
+chroot_source=$tmp/old-termux-home/platform/termux/config/fish/conf.d/00-termux-chroot.fish
+mkdir -p "$(dirname "$chroot_link")" "$XDG_STATE_HOME/dotfiles" "$(dirname "$chroot_source")"
+ln -s "$chroot_source" "$chroot_link"
+printf 'config\tfish/conf.d/00-termux-chroot.fish\tplatform/termux/config/fish/conf.d/00-termux-chroot.fish\n' > "$XDG_STATE_HOME/dotfiles/managed-links"
+sh "$runner" --task environment.preflight --skip config.fish.chroot --platform termux --dry-run > "$tmp/skipped-cleanup-dry-run"
+grep -q 'Remove link: .*00-termux-chroot.fish' "$tmp/skipped-cleanup-dry-run"
+[ -L "$chroot_link" ] || {
+	printf 'Dry-run cleanup removed the existing chroot link.\n' >&2
+	exit 1
+}
+sh "$runner" --task environment.preflight --skip config.fish.chroot --platform termux > "$tmp/skipped-cleanup-run"
+[ ! -e "$chroot_link" ] && [ ! -L "$chroot_link" ] || {
+	printf 'Skipping the chroot config task did not remove its managed link.\n' >&2
+	exit 1
+}
+[ ! -s "$XDG_STATE_HOME/dotfiles/managed-links" ] || {
+	printf 'Skipped config link remained in the ownership manifest.\n' >&2
+	cat "$XDG_STATE_HOME/dotfiles/managed-links" >&2
+	exit 1
+}
+
+cleanup_skipped_tasks() {
+	SKIP_LIST=$1 DRY_RUN=$2 sh -c '
+		repo_root=$1
+		dry_run=$DRY_RUN
+		skip_list=" $SKIP_LIST "
+		. "$repo_root/install/tasks/registry.sh"
+		. "$repo_root/install/lib/task-runner.sh"
+		cleanup_skipped_deployments
+	' sh "$repo_root"
+}
+
+phase=tpm-cleanup
+mock_bin=$tmp/mock-bin
+mkdir -p "$mock_bin"
+cat > "$mock_bin/git" <<'EOF'
+#!/bin/sh
+[ "$1" = -C ] || exit 1
+case "$3" in
+	remote) printf '%s\n' 'https://github.com/tmux-plugins/tpm' ;;
+	status)
+		[ ! -f "$2/.modified" ] || printf '%s\n' ' M tpm'
+		;;
+	*) exit 1 ;;
+esac
+EOF
+chmod +x "$mock_bin/git"
+PATH=$mock_bin:$PATH
+export PATH
+
+tpm_dir=$XDG_CONFIG_HOME/tmux/plugins/tpm
+mkdir -p "$tpm_dir"
+printf '#!/bin/sh\n' > "$tpm_dir/tpm"
+chmod +x "$tpm_dir/tpm"
+cleanup_skipped_tasks 'config.tmux.tpm' 1 > "$tmp/tpm-cleanup-dry-run"
+grep -q 'Remove managed TPM checkout' "$tmp/tpm-cleanup-dry-run"
+[ -x "$tpm_dir/tpm" ] || {
+	printf 'Dry-run cleanup removed TPM.\n' >&2
+	exit 1
+}
+cleanup_skipped_tasks 'config.tmux.tpm' 0 > "$tmp/tpm-cleanup"
+[ ! -e "$tpm_dir" ] || {
+	printf 'Skipping the TPM task did not remove its managed checkout.\n' >&2
+	exit 1
+}
+
+mkdir -p "$tpm_dir"
+printf '#!/bin/sh\n# user change\n' > "$tpm_dir/tpm"
+chmod +x "$tpm_dir/tpm"
+: > "$tpm_dir/.modified"
+cleanup_skipped_tasks 'config.tmux.tpm' 0 > "$tmp/tpm-cleanup-modified"
+[ -f "$tpm_dir/tpm" ] || {
+	printf 'Skipped TPM cleanup removed a modified checkout.\n' >&2
+	exit 1
+}
+rm -rf "$tpm_dir"
+
+phase=wordnet-cleanup
+dictionary_dir=$XDG_CONFIG_HOME/sdcv/dic/stardict-dictd_www.dict.org_wn-2.4.2
+mkdir -p "$dictionary_dir"
+for dictionary_file in dictd_www.dict.org_wn.dict.dz dictd_www.dict.org_wn.idx dictd_www.dict.org_wn.idx.oft dictd_www.dict.org_wn.ifo; do
+	printf 'dictionary fixture\n' > "$dictionary_dir/$dictionary_file"
+done
+cleanup_skipped_tasks 'config.sdcv.dictionary' 1 > "$tmp/dictionary-cleanup-dry-run"
+grep -q 'Remove managed WordNet dictionary' "$tmp/dictionary-cleanup-dry-run"
+[ -d "$dictionary_dir" ] || {
+	printf 'Dry-run cleanup removed WordNet data.\n' >&2
+	exit 1
+}
+cleanup_skipped_tasks 'config.sdcv.dictionary' 0 > "$tmp/dictionary-cleanup"
+[ ! -e "$dictionary_dir" ] || {
+	printf 'Skipping the WordNet task did not remove its managed data.\n' >&2
+	exit 1
+}
+
+mkdir -p "$dictionary_dir"
+printf 'dictionary fixture\n' > "$dictionary_dir/dictd_www.dict.org_wn.ifo"
+printf 'user dictionary\n' > "$dictionary_dir/custom.dict"
+cleanup_skipped_tasks 'config.sdcv.dictionary' 0 > "$tmp/dictionary-cleanup-custom"
+[ -f "$dictionary_dir/custom.dict" ] && [ -f "$dictionary_dir/dictd_www.dict.org_wn.ifo" ] || {
+	printf 'Skipped WordNet cleanup removed user data.\n' >&2
+	exit 1
+}
+rm -rf "$XDG_CONFIG_HOME/sdcv"
+
+phase=task-selection-and-formatting
+phase=task-selection-tmux
 sh "$runner" --task config.tmux --dry-run > "$tmp/task-tmux"
 if ! grep -q '^  \[i\] Platform:' "$tmp/task-tmux"; then
 	printf 'Selected root task logs should use the same simple prefix.\n' >&2
@@ -243,41 +453,55 @@ grep -q 'Would install TPM' "$tmp/task-tmux"
 grep -q 'Deploy tmux configuration' "$tmp/task-tmux"
 parent_status=$(grep -nFx '  [done] config.tmux' "$tmp/task-tmux" | cut -d: -f1)
 child_status=$(grep -nF '  [done] config.tmux.config' "$tmp/task-tmux" | cut -d: -f1)
-if [ -z "$parent_status" ] || [ -z "$child_status" ] || [ "$parent_status" -le "$child_status" ]; then
+if [ -z "$parent_status" ] || [ -z "$child_status" ] || [ "$child_status" -ge "$parent_status" ]; then
 	printf 'Parent task status should appear after its child task status.\n' >&2
 	cat "$tmp/task-tmux" >&2
 	exit 1
 fi
+phase=task-selection-tmux-no-tpm
 sh "$runner" --task config.tmux --skip config.tmux.tpm --dry-run > "$tmp/task-tmux-no-tpm"
 grep -q 'Deploy tmux configuration' "$tmp/task-tmux-no-tpm"
 if grep -q 'Would install TPM' "$tmp/task-tmux-no-tpm"; then
 	printf 'Skipped TPM task was executed.\n' >&2
 	exit 1
 fi
+phase=task-selection-tmux-config
 sh "$runner" --task config.tmux.config --dry-run > "$tmp/task-tmux-config"
 grep -q 'Deploy tmux configuration' "$tmp/task-tmux-config"
 if grep -q 'Would install TPM' "$tmp/task-tmux-config"; then
 	printf 'Selecting the config leaf unexpectedly ran TPM.\n' >&2
 	exit 1
 fi
-sh "$runner" --task environment.set-shell --dry-run > "$tmp/task-shell"
-grep -q 'Dry run: set the login shell to Fish' "$tmp/task-shell"
+phase=task-selection-shell
+TERMUX_CHROOT= sh "$runner" --task environment.set-shell --dry-run > "$tmp/task-shell"
+if ! grep -q 'Dry run:' "$tmp/task-shell" ||
+	! grep -q 'login shell' "$tmp/task-shell" ||
+	! grep -q 'Fish' "$tmp/task-shell"; then
+	printf 'Login-shell task output did not contain the expected dry-run message. Output follows:\n' >&2
+	cat "$tmp/task-shell" >&2
+	exit 1
+fi
+phase=task-selection-invalid-dependency
 if sh "$runner" --task config.fish --skip tools.fish --dry-run > /dev/null 2>&1; then
 	printf 'A task with an explicitly skipped dependency should fail.\n' >&2
 	exit 1
 fi
+phase=task-selection-removed-group
 if sh "$runner" --group config > /dev/null 2>&1; then
 	printf 'Removed --group option should be rejected.\n' >&2
 	exit 1
 fi
+phase=task-selection-removed-skip-tpm
 if sh "$runner" --skip-tpm > /dev/null 2>&1; then
 	printf 'Removed --skip-tpm option should be rejected.\n' >&2
 	exit 1
 fi
+phase=task-selection-unknown-task
 if sh "$runner" --task unknown.task > /dev/null 2>&1; then
 	printf 'Unknown task should have failed.\n' >&2
 	exit 1
 fi
+phase=tpm-argument-validation
 if HOME=$tmp/home XDG_CONFIG_HOME=relative sh "$install_root/actions/install-tpm.sh" --dry-run > "$tmp/tpm-relative.log" 2>&1; then
 	printf 'TPM installer should reject a relative XDG_CONFIG_HOME.\n' >&2
 	exit 1

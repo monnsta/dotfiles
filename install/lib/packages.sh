@@ -51,32 +51,41 @@ run_privileged() {
 	fi
 }
 
-package_catalog_match() {
+package_catalog_value() {
 	tool=$1
 	manager=$2
 	field=$3
 	catalog=$repo_root/install/data/package-catalog.tsv
-	for mapping in "$platform|$manager" "$platform|*" "*|$manager" "*|*"; do
-		mapping_platform=${mapping%%|*}
-		mapping_manager=${mapping#*|}
-		value=$(awk -F '\t' -v tool="$tool" -v platform="$mapping_platform" -v manager="$mapping_manager" -v field="$field" '
-			$0 !~ /^[[:space:]]*#/ && $1 == tool && $2 == platform && $3 == manager {
-				print $field
+	awk -F '\t' -v tool="$tool" -v platform="$platform" -v manager="$manager" -v field="$field" '
+		$0 !~ /^[[:space:]]*#/ && $1 == tool {
+			priority = 0
+			if ($2 == platform && $3 == manager) {
+				priority = 1
+			} else if ($2 == platform && $3 == "*") {
+				priority = 2
+			} else if ($2 == "*" && $3 == manager) {
+				priority = 3
+			} else if ($2 == "*" && $3 == "*") {
+				priority = 4
+			}
+			if (priority && $field != "" && (!found || priority < best)) {
+				best = priority
+				value = $field
 				found = 1
-				exit
 			}
-			END {
-				if (!found) {
-					exit 1
-				}
+		}
+		END {
+			if (found && value != "") {
+				print value
+			} else {
+				exit 1
 			}
-		' "$catalog") || value=
-		if [ -n "$value" ]; then
-			printf '%s\n' "$value"
-			return 0
-		fi
-	done
-	return 1
+		}
+	' "$catalog"
+}
+
+package_catalog_match() {
+	package_catalog_value "$1" "$2" "$3"
 }
 
 package_catalog_command() {
@@ -84,25 +93,8 @@ package_catalog_command() {
 }
 
 package_catalog_lookup() {
-	tool=$1
-	manager=$2
-	catalog=$repo_root/install/data/package-catalog.tsv
-	for mapping in "$platform|$manager" "$platform|*" "*|$manager" "*|*"; do
-		mapping_platform=${mapping%%|*}
-		mapping_manager=${mapping#*|}
-		packages=$(awk -F '\t' -v tool="$tool" -v platform="$mapping_platform" -v manager="$mapping_manager" '
-			$0 !~ /^[[:space:]]*#/ && $1 == tool && $2 == platform && $3 == manager {
-				print $5
-			}
-		' "$catalog")
-		if [ -n "$packages" ]; then
-			printf '%s\n' "$packages"
-			return 0
-		fi
-	done
-	return 1
+	package_catalog_value "$1" "$2" 5
 }
-
 install_packages_with_manager() {
 	manager=$1
 	shift

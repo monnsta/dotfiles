@@ -1,32 +1,48 @@
 #!/bin/sh
 . "$repo_root/install/tasks/handlers/environment.sh"
+. "$repo_root/install/tasks/handlers/tools.sh"
 . "$repo_root/install/tasks/handlers/configuration.sh"
 
 task_registry_file=$repo_root/install/tasks/registry.tsv
+task_registry_tab=$(printf '\t')
 
 task_field() {
-	task_id=$1
-	field_number=$2
-	awk -F '\t' -v task_id="$task_id" -v field_number="$field_number" '
-		$0 !~ /^[[:space:]]*#/ && $1 == task_id {
-			print $field_number
-			found = 1
-			exit
-		}
-		END {
-			if (!found) {
-				exit 1
-			}
-		}
-	' "$task_registry_file"
+	registry_lookup_id=$1
+	registry_field_number=$2
+	while IFS="$task_registry_tab" read -r registry_id registry_parent registry_description registry_dependencies registry_handler registry_argument registry_mode registry_cleanup; do
+		case "$registry_id" in ''|'#'*) continue ;; esac
+		[ "$registry_id" = "$registry_lookup_id" ] || continue
+		case "$registry_field_number" in
+			1) registry_value=$registry_id ;;
+			2) registry_value=$registry_parent ;;
+			3) registry_value=$registry_description ;;
+			4) registry_value=$registry_dependencies ;;
+			5) registry_value=$registry_handler ;;
+			6) registry_value=$registry_argument ;;
+			7) registry_value=$registry_mode ;;
+			8) registry_value=$registry_cleanup ;;
+			*) return 1 ;;
+		esac
+		printf '%s\n' "$registry_value"
+		return 0
+	done < "$task_registry_file"
+	return 1
 }
 
 task_roots() {
-	awk -F '\t' '$0 !~ /^[[:space:]]*#/ && $2 == "-" { print $1 }' "$task_registry_file"
+	while IFS="$task_registry_tab" read -r registry_id registry_parent registry_description registry_dependencies registry_handler registry_argument registry_mode registry_cleanup; do
+		case "$registry_id" in ''|'#'*) continue ;; esac
+		[ "$registry_parent" = "-" ] && printf '%s\n' "$registry_id"
+	done < "$task_registry_file"
+	return 0
 }
 
 task_ids() {
-	awk -F '\t' '$0 !~ /^[[:space:]]*#/ { printf "%s ", $1 }' "$task_registry_file"
+	while IFS="$task_registry_tab" read -r registry_id registry_parent registry_description registry_dependencies registry_handler registry_argument registry_mode registry_cleanup; do
+		case "$registry_id" in ''|'#'*) continue ;; esac
+		printf '%s ' "$registry_id"
+	done < "$task_registry_file"
+	return 0
 }
 
 task_exists() {
@@ -38,8 +54,12 @@ task_exists() {
 }
 
 task_children() {
-	parent_id=$1
-	awk -F '\t' -v parent_id="$parent_id" '$0 !~ /^[[:space:]]*#/ && $2 == parent_id { print $1 }' "$task_registry_file"
+	registry_parent_id=$1
+	while IFS="$task_registry_tab" read -r registry_id registry_parent registry_description registry_dependencies registry_handler registry_argument registry_mode registry_cleanup; do
+		case "$registry_id" in ''|'#'*) continue ;; esac
+		[ "$registry_parent" = "$registry_parent_id" ] && printf '%s\n' "$registry_id"
+	done < "$task_registry_file"
+	return 0
 }
 
 task_parent() {
@@ -53,15 +73,16 @@ task_description() {
 }
 
 task_category() {
-	awk -F '\t' -v task_id="$1" '
-		$0 !~ /^[[:space:]]*#/ { parent[$1] = $2 }
-		END {
-			while (parent[task_id] != "" && parent[task_id] != "-") {
-				task_id = parent[task_id]
-			}
-			print toupper(task_id)
-		}
-	' "$task_registry_file"
+	registry_category_id=$1
+	while registry_category_parent=$(task_parent "$registry_category_id" || true) && [ -n "$registry_category_parent" ]; do
+		registry_category_id=$registry_category_parent
+	done
+	case "$registry_category_id" in
+		environment) printf 'ENVIRONMENT\n' ;;
+		config) printf 'CONFIG\n' ;;
+		tools) printf 'TOOLS\n' ;;
+		*) printf '%s\n' "$registry_category_id" | tr '[:lower:]' '[:upper:]' ;;
+	esac
 }
 
 task_dependencies() {
@@ -80,37 +101,38 @@ task_argument() {
 	printf '%s\n' "$argument"
 }
 
+task_cleanup_action() {
+	cleanup_action=$(task_field "$1" 8) || return 1
+	if [ -z "$cleanup_action" ] || [ "$cleanup_action" = "-" ]; then
+		return 0
+	fi
+	printf '%s\n' "$cleanup_action"
+}
+
 task_run() {
-	task_id=$1
-	task_record=$(awk -F '\t' -v task_id="$task_id" '
-		$0 !~ /^[[:space:]]*#/ && $1 == task_id {
-			printf "%s\n%s\n", $5, $6
-			found = 1
-			exit
-		}
-		END {
-			if (!found) {
-				exit 1
-			}
-		}
-	' "$task_registry_file") || return 2
-	newline='
-'
-	handler=${task_record%%"$newline"*}
-	argument=${task_record#*"$newline"}
-	[ "$argument" != "-" ] || argument=
-	case "$handler" in
+	task_run_id=$1
+	task_run_handler=
+	task_run_argument=
+	while IFS="$task_registry_tab" read -r registry_id registry_parent registry_description registry_dependencies registry_handler registry_argument registry_mode registry_cleanup; do
+		[ "$registry_id" = "$task_run_id" ] || continue
+		task_run_handler=$registry_handler
+		task_run_argument=$registry_argument
+		break
+	done < "$task_registry_file"
+	[ -n "$task_run_handler" ] || return 2
+	[ "$task_run_argument" != "-" ] || task_run_argument=
+	case "$task_run_handler" in
 		task_*) ;;
 		*)
-			ui_error "Invalid task handler for $task_id"
+			ui_error "Invalid task handler for $task_run_id"
 			return 2
 			;;
 	esac
-	command -v "$handler" >/dev/null 2>&1 || {
-		ui_error "Task handler is unavailable: $handler"
+	command -v "$task_run_handler" >/dev/null 2>&1 || {
+		ui_error "Task handler is unavailable: $task_run_handler"
 		return 2
 	}
-	"$handler" "$argument" "$task_id"
+	"$task_run_handler" "$task_run_argument" "$task_run_id"
 }
 
 print_task_tree() {

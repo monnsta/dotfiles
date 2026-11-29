@@ -76,7 +76,23 @@ print_failure_log() {
 			printf "%s%s%s", string_color, value, reset
 		}
 	}
-	function paint_trace_token(token,    first, eq, key, value) {
+	function paint_trace_token(token,    first, eq, key, value, path_token) {
+		if (path_open) {
+			printf "%s%s%s", path_color, token, reset
+			if (!segment_continues) {
+				path_open = 0
+			}
+			return
+		}
+		path_token = token
+		if (substr(path_token, 1, 1) == "`") {
+			path_token = substr(path_token, 2)
+		}
+		if (substr(path_token, 1, 1) == "/" || substr(path_token, 1, 2) == "./" || substr(path_token, 1, 3) == "../" || substr(path_token, 1, 2) == "~/") {
+			printf "%s%s%s", path_color, token, reset
+			path_open = segment_continues
+			return
+		}
 		if (quote_open) {
 			printf "%s%s%s", string_color, token, reset
 			if (index(token, quote_char)) {
@@ -213,13 +229,16 @@ print_failure_log() {
 			if (break_at) {
 				segment = substr(line, 1, break_at - 1)
 				line = substr(line, break_at + 1)
+				segment_continues = 0
 			} else {
 				segment = substr(line, 1, width)
 				line = substr(line, width + 1)
+				segment_continues = 1
 			}
 			sub(/^[[:space:]]+/, "", line)
 			print_segment(segment, mode)
 		}
+		segment_continues = 0
 		print_segment(line, mode)
 	}
 	BEGIN {
@@ -275,7 +294,11 @@ run_case() {
 		status=127
 		printf 'Test script not found: %s\n' "$test_script" > "$log_file"
 	else
-		sh -x "$test_script" > "$log_file" 2>&1
+		if [ "${DOTFILES_TEST_TRACE:-0}" = 1 ]; then
+			sh -x "$test_script" > "$log_file" 2>&1
+		else
+			sh "$test_script" > "$log_file" 2>&1
+		fi
 		status=$?
 	fi
 

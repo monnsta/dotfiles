@@ -3,6 +3,7 @@ set -eu
 
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
 install_root=$(CDPATH= cd -- "$script_dir/.." && pwd -P)
+repo_root=$(CDPATH= cd -- "$install_root/.." && pwd -P)
 task_list=$(mktemp)
 trap 'rm -f "$task_list"' EXIT HUP INT TERM
 
@@ -13,8 +14,33 @@ grep -qE '^  tools\.fish[[:space:]]+Install Fish shell' "$task_list"
 grep -qE '^  tools\.tmux[[:space:]]+Install tmux' "$task_list"
 grep -qE '^  tools\.firefox[[:space:]]+Install Firefox' "$task_list"
 grep -qE '^  tools\.browsh[[:space:]]+Install Browsh' "$task_list"
-grep -qE '^  environment\.termux-chroot[[:space:]]+Install Termux chroot' "$task_list"
-grep -qE '^    config\.fish\.termux-chroot([[:space:]]|$)' "$task_list"
+grep -qE '^  tools\.chroot[[:space:]]+Install Termux chroot' "$task_list"
+grep -qE '^    config\.fish\.chroot([[:space:]]|$)' "$task_list"
+if ! awk -F '\t' '$1 == "tools.chroot" && $7 == "dependency" { found=1 } END { exit !found }' "$install_root/tasks/registry.tsv"; then
+	printf 'Chroot tool installation must be dependency-only under tools.\n' >&2
+	exit 1
+fi
+if ! awk -F '\t' '$1 == "config.fish.chroot" && $4 == "tools.chroot" { found=1 } END { exit !found }' "$install_root/tasks/registry.tsv"; then
+	printf 'Fish chroot config must depend on tools.chroot.\n' >&2
+	exit 1
+fi
+
+assert_cleanup_handler() {
+	task_id=$1
+	expected_handler=$2
+	if ! awk -F '\t' -v task_id="$task_id" -v expected_handler="$expected_handler" '$1 == task_id && $8 == expected_handler { found=1 } END { exit !found }' "$install_root/tasks/registry.tsv"; then
+		printf 'Task %s must declare cleanup handler %s.\n' "$task_id" "$expected_handler" >&2
+		exit 1
+	fi
+}
+
+assert_cleanup_handler config.fish.config task_cleanup_fish_config
+assert_cleanup_handler config.fish.chroot task_cleanup_termux_chroot_config
+assert_cleanup_handler config.nvim task_cleanup_config
+assert_cleanup_handler config.sdcv.dictionary task_cleanup_sdcv_dictionary
+assert_cleanup_handler config.tmux.tpm task_cleanup_tpm
+assert_cleanup_handler config.tmux.config task_cleanup_config
+assert_cleanup_handler config.browsh task_cleanup_config
 
 UI_WIDTH=52 sh "$install_root/install.sh" --list > "$task_list"
 if ! awk '($0 == sprintf("%28s", "") "environment") { found=1 } END { exit !found }' "$task_list"; then
@@ -35,5 +61,9 @@ if ! awk -F '\t' '$1 == "config.browsh" && $4 == "tools.browsh" { found=1 } END 
 	printf 'Browsh configuration must depend on the Browsh installation task.\n' >&2
 	exit 1
 fi
+grep -Fq "if-shell '[ -x \"\$HOME/.config/tmux/plugins/tpm/tpm\" ]' 'run-shell \"\$HOME/.config/tmux/plugins/tpm/tpm\"'" "$repo_root/config/tmux/tmux.conf" || {
+	printf 'The tmux config must tolerate TPM being skipped.\n' >&2
+	exit 1
+}
 
 printf 'Task hierarchy tests passed.\n'

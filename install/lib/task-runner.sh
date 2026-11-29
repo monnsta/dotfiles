@@ -1,5 +1,19 @@
 #!/bin/sh
 
+cleanup_skipped_deployments() {
+	for task in $(task_ids); do
+		is_skipped "$task" || continue
+		cleanup_handler=$(task_cleanup_action "$task" || true)
+		[ -n "$cleanup_handler" ] || continue
+		argument=$(task_argument "$task" || true)
+		command -v "$cleanup_handler" >/dev/null 2>&1 || {
+			ui_error "Cleanup handler is unavailable for $task: $cleanup_handler"
+			return 1
+		}
+		"$cleanup_handler" "$argument" "$task" || return 1
+	done
+}
+
 run_selected_tasks() {
 	roots=$selected_tasks
 	[ "$roots" != ' ' ] || roots=" $(task_roots) "
@@ -9,6 +23,7 @@ run_selected_tasks() {
 			case "$resolved_tasks" in *" $task "*) ;; *) resolved_tasks="$resolved_tasks$task " ;; esac
 		done
 	done
+	cleanup_skipped_deployments || die 'failed to clean links for skipped configuration tasks'
 	set -- $resolved_tasks
 	selected_count=$#
 	[ "$selected_count" -gt 0 ] || die "no tasks selected"
@@ -122,7 +137,10 @@ expand_task() {
 	resolved=$(resolve_task "$task" '')
 	printf '%s
 ' "$resolved"
-	for child in $(task_children "$task"); do expand_task "$child"; done
+	for child in $(task_children "$task"); do
+		[ "$(task_field "$child" 7)" = dependency ] && continue
+		expand_task "$child"
+	done
 }
 
 task_depth() {
