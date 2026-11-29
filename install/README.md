@@ -90,7 +90,15 @@ Browsh setup installs Firefox first. On Termux, it enables the X11 repository fo
 
 The tmux task has separate TPM and configuration children. TPM can be skipped independently with --skip config.tmux.tpm.
 
-The configuration tasks deploy individual file symlinks, platform overlays, conflict preflight, explicit backups, and a persistent ownership manifest. Deploying one component preserves ownership records for other components. Backups and the manifest live under $XDG_STATE_HOME/dotfiles, or $HOME/.local/state/dotfiles when XDG state is unset. Backups are never placed in Downloads.
+The configuration tasks deploy individual file symlinks, platform overlays, conflict preflight, explicit backups, and a persistent ownership manifest. Deploying one component preserves ownership records for other components. When a config task is skipped, the installer removes links previously managed by that task if they still point to the recorded source. Changed symlinks and replaced files are preserved. This cleanup does not uninstall packages or reverse other task side effects. Use --dry-run to preview link removals.
+
+To keep Termux chroot entirely disabled, skip both its environment installation and Fish startup integration:
+
+```sh
+dotfiles install --skip environment.termux-chroot --skip config.fish.termux-chroot
+```
+
+Skipping only config.fish.termux-chroot removes the startup link but does not prevent the separate environment.termux-chroot task from installing proot. Backups and the manifest live under $XDG_STATE_HOME/dotfiles, or $HOME/.local/state/dotfiles when XDG state is unset. Backups are never placed in Downloads.
 
 ## Tests
 
