@@ -88,7 +88,7 @@ print_failure_log() {
 		if (substr(path_token, 1, 1) == "`") {
 			path_token = substr(path_token, 2)
 		}
-		if (path_token ~ /^\\// || path_token ~ /^\\.\\.?\\// || path_token ~ /^~\\//) {
+		if (substr(path_token, 1, 1) == "/" || substr(path_token, 1, 2) == "./" || substr(path_token, 1, 3) == "../" || substr(path_token, 1, 2) == "~/") {
 			printf "%s%s%s", path_color, token, reset
 			path_open = segment_continues
 			return
