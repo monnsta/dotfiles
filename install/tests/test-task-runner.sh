@@ -145,7 +145,7 @@ chroot_shell_setup=$(sh -c '
 	chsh() { printf "chsh should not run inside chroot\\n" >&2; return 1; }
 	task_environment_set_shell
 ' sh "$repo_root")
-printf '%s\\n' "$chroot_shell_setup" | grep -q 'leaving the Termux login shell unchanged'
+printf '%s\n' "$chroot_shell_setup" | tr '\n' ' ' | grep -q 'leaving the Termux login shell unchanged'
 
 termux_bin=$tmp/termux-bin
 mkdir -p "$termux_bin"
