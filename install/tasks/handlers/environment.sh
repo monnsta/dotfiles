@@ -129,6 +129,14 @@ task_install_browsh() {
 	task_install_tool browsh
 }
 
+task_install_termux_chroot() {
+	if [ "$platform" != termux ]; then
+		ui_info 'Termux chroot support is not needed on this platform.'
+		return 0
+	fi
+	task_install_tool proot
+}
+
 task_environment_set_shell() {
 	fish_path=$(command -v fish || true)
 	if [ -z "$fish_path" ] && [ "$dry_run" -eq 0 ]; then
