@@ -221,13 +221,20 @@ remove_owned_entries() {
 	while IFS="$(printf '\t')" read -r old_kind old_rel old_source; do
 		[ -n "$old_kind" ] || continue
 		remove_entry=0
-		if [ "$old_kind" = config ]; then
-			case "$old_rel" in
-				"$component"/*)
-					if selected_config_path "$old_rel"; then remove_entry=1; fi
-					;;
-			esac
-		fi
+		case "$old_rel" in
+			/*|../*|*/../*|*/..|.|..) 
+				ui_warning "Ignored unsafe manifest path: $old_rel"
+				;;
+			*)
+				if [ "$old_kind" = config ]; then
+					case "$old_rel" in
+						"$component"/*)
+							if selected_config_path "$old_rel"; then remove_entry=1; fi
+							;;
+					esac
+				fi
+				;;
+		esac
 		if [ "$remove_entry" -eq 0 ]; then
 			printf '%s\t%s\t%s\n' "$old_kind" "$old_rel" "$old_source" >> "$manifest_tmp"
 			continue
@@ -269,7 +276,7 @@ if [ "$remove_mode" -eq 1 ]; then
 	ui_success 'Managed configuration cleanup complete.'
 	ui_info "Ownership manifest: $manifest"
 	exit 0
-fi
+}
 
 apply_entry() {
 	kind=$1
