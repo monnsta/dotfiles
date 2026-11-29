@@ -89,7 +89,7 @@ The installer should record enough ownership information to distinguish its own 
 ### Fish
 
 - Put portable startup, aliases, functions, plugin declarations, and shared `conf.d` snippets under `config/fish/`.
-- Put Termux-only snippets under `platform/termux/config/fish/conf.d/`, including chroot setup, Termux:API notifications, Android SDK environment, and clipboard integration.
+- Put Termux-only snippets under `platform/termux/config/fish/conf.d/`, including Termux:API notifications, Android SDK environment, and clipboard integration.
 - Put generic Linux-specific snippets under `platform/linux/config/fish/conf.d/` only when needed. Add macOS or BSD overlays only when a real platform-specific difference requires one.
 - Use distinct filenames for additive snippets so shared and platform files coexist. Reserve same-path replacement for a deliberate full-file override.
 - Track `fish_plugins`; do not track Fisher-generated plugin runtime files or `fish_variables`.
