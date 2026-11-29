@@ -338,14 +338,27 @@ cleanup_skipped_tasks() {
 }
 
 phase=tpm-cleanup
+mock_bin=$tmp/mock-bin
+mkdir -p "$mock_bin"
+cat > "$mock_bin/git" <<'EOF'
+#!/bin/sh
+[ "$1" = -C ] || exit 1
+case "$3" in
+	remote) printf '%s\n' 'https://github.com/tmux-plugins/tpm' ;;
+	status)
+		[ ! -f "$2/.modified" ] || printf '%s\n' ' M tpm'
+		;;
+	*) exit 1 ;;
+esac
+EOF
+chmod +x "$mock_bin/git"
+PATH=$mock_bin:$PATH
+export PATH
+
 tpm_dir=$XDG_CONFIG_HOME/tmux/plugins/tpm
 mkdir -p "$tpm_dir"
-git -C "$tpm_dir" init -q
-git -C "$tpm_dir" remote add origin https://github.com/tmux-plugins/tpm
 printf '#!/bin/sh\n' > "$tpm_dir/tpm"
 chmod +x "$tpm_dir/tpm"
-git -C "$tpm_dir" add tpm
-git -C "$tpm_dir" -c user.name=dotfiles -c user.email=dotfiles@example.invalid commit -q -m fixture
 cleanup_skipped_tasks 'config.tmux.tpm' 1 > "$tmp/tpm-cleanup-dry-run"
 grep -q 'Remove managed TPM checkout' "$tmp/tpm-cleanup-dry-run"
 [ -x "$tpm_dir/tpm" ] || {
@@ -359,13 +372,9 @@ cleanup_skipped_tasks 'config.tmux.tpm' 0 > "$tmp/tpm-cleanup"
 }
 
 mkdir -p "$tpm_dir"
-git -C "$tpm_dir" init -q
-git -C "$tpm_dir" remote add origin https://github.com/tmux-plugins/tpm
 printf '#!/bin/sh\n# user change\n' > "$tpm_dir/tpm"
 chmod +x "$tpm_dir/tpm"
-git -C "$tpm_dir" add tpm
-git -C "$tpm_dir" -c user.name=dotfiles -c user.email=dotfiles@example.invalid commit -q -m fixture
-printf '# local modification\n' >> "$tpm_dir/tpm"
+: > "$tpm_dir/.modified"
 cleanup_skipped_tasks 'config.tmux.tpm' 0 > "$tmp/tpm-cleanup-modified"
 [ -f "$tpm_dir/tpm" ] || {
 	printf 'Skipped TPM cleanup removed a modified checkout.\n' >&2
