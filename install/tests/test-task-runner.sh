@@ -22,7 +22,22 @@ export XDG_STATE_HOME=$tmp/state
 mkdir -p "$HOME"
 sh "$runner" --list > "$tmp/task-list"
 repo_root=$(CDPATH= cd -- "$install_root/.." && pwd -P)
-. "$install_root/tasks/handlers/environment.sh"
+. "$install_root/tasks/registry.sh"
+
+registry_roots=$(task_roots | tr '\n' ' ')
+[ "$registry_roots" = "environment config tools " ] || {
+	printf 'Task registry roots were parsed incorrectly: %s\n' "$registry_roots" >&2
+	exit 1
+}
+registry_children=$(task_children config.tmux | tr '\n' ' ')
+[ "$registry_children" = "config.tmux.tpm config.tmux.config " ] || {
+	printf 'Task registry children were parsed incorrectly: %s\n' "$registry_children" >&2
+	exit 1
+}
+[ "$(task_field config.tmux.config 6)" = tmux ]
+[ "$(task_field config.tmux.config 8)" = task_cleanup_config ]
+task_exists config.tmux.config
+[ "$(task_category config.tmux.tpm)" = CONFIG ]
 
 lookup_package() (
 	platform=$1
