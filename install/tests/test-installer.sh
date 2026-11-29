@@ -34,17 +34,26 @@ run_installer() {
 		PREFIX= sh "$repo/install/actions/deploy-config.sh" --platform linux "$@"
 }
 
+assert_relative_link() {
+	case "$(readlink "$1")" in
+		/*)
+			printf 'Expected a relative symlink target: %s -> %s\\n' "$1" "$(readlink "$1")" >&2
+			exit 1
+			;;
+	esac
+}
+
 run_installer --dry-run > "$tmp/dry-run.log"
 [ ! -e "$home/config/demo/shared.conf" ]
 [ ! -e "$home/state" ]
 grep -q 'Dry run complete' "$tmp/dry-run.log"
 
 run_installer --non-interactive > "$tmp/first-run.log"
-[ "$(readlink "$home/config/demo/shared.conf")" != /* ]
+assert_relative_link "$home/config/demo/shared.conf"
 [ "$(cat "$home/config/demo/shared.conf")" = 'linux override' ]
-[ "$(readlink "$home/config/demo/linux.conf")" != /* ]
+assert_relative_link "$home/config/demo/linux.conf"
 [ "$(cat "$home/config/demo/linux.conf")" = 'overlay only' ]
-[ "$(readlink "$home/.local/bin/demo")" != /* ]
+assert_relative_link "$home/.local/bin/demo"
 [ "$(cat "$home/.local/bin/demo")" = 'home file' ]
 [ "$(cat "$home/config/demo/shared.conf")" = 'linux override' ]
 [ -L "$home/config/fish/conf.d/00-termux-chroot.fish" ]
@@ -132,7 +141,7 @@ printf 'config\tfish/config.fish\tconfig/fish/config.fish\n' > "$migration_home/
 HOME=$migration_home XDG_CONFIG_HOME=$migration_home/.config XDG_STATE_HOME=$migration_home/.local/state PREFIX= \
 	sh "$migration_repo/install/actions/deploy-config.sh" --platform termux --component fish --non-interactive > "$tmp/migrate-chroot-links.log"
 [ -L "$migration_home/.config/fish/config.fish" ]
-[ "$(readlink "$migration_home/.config/fish/config.fish")" != /* ]
+assert_relative_link "$migration_home/.config/fish/config.fish"
 [ "$(cat "$migration_home/.config/fish/config.fish")" = 'fish config' ] || {
 	printf 'A legacy chroot link was not migrated to a working relative link.\n' >&2
 	exit 1
@@ -327,7 +336,7 @@ printf 'shared config\n' > "$macos_repo/config/demo/shared.conf"
 printf 'macOS override\n' > "$macos_repo/platform/macos/config/demo/shared.conf"
 HOME=$macos_home XDG_CONFIG_HOME=$macos_home/config XDG_STATE_HOME=$macos_home/state PREFIX= \
 	sh "$macos_repo/install/actions/deploy-config.sh" --platform macos --component demo --non-interactive > "$tmp/macos-run.log"
-[ "$(readlink "$macos_home/config/demo/shared.conf")" != /* ]
+assert_relative_link "$macos_home/config/demo/shared.conf"
 [ "$(cat "$macos_home/config/demo/shared.conf")" = 'macOS override' ]
 [ "$(cat "$macos_home/config/demo/shared.conf")" = 'macOS override' ]
 
