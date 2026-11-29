@@ -56,7 +56,6 @@ run_case() {
 	suite=$2
 	test_script=$3
 	log_file=$log_dir/$test_id.log
-	started=$(date +%s)
 
 	total=$((total + 1))
 
@@ -74,8 +73,6 @@ run_case() {
 		status=$?
 	fi
 
-	finished=$(date +%s)
-	duration=$((finished - started))
 	if [ "$status" -eq 0 ]; then
 		passed=$((passed + 1))
 		print_case "$test_id" "PASS" "$color_green"
