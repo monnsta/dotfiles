@@ -251,7 +251,7 @@ relative_link_target() {
 		relative=${relative%/}
 		[ -n "$relative" ] || relative=.
 	fi
-	printf '%s\\n' "$relative"
+	printf '%s\n' "$relative"
 }
 
 expected_link_source() {
