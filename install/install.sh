@@ -50,8 +50,10 @@ usage() {
 
 	ui_section 'Notes'
 	ui_detail 'The --task and --skip options can be repeated. Skipping a parent skips every descendant.'
-	ui_detail 'Skipping a config task removes its previously managed links when they still point to the recorded source. Changed files and unrelated links are preserved.'
-	ui_detail 'The Termux chroot tool is installed only as a dependency of the Fish chroot startup integration. Skipping config.fish.chroot also prevents the tool installation.'
+	ui_detail 'Each deployment mirrors the selected component: new files are linked and deleted source files have stale managed links removed.'
+	ui_detail 'Skipping a config task removes its managed links and task-owned data when safe. Changed symlinks and replaced files are preserved.'
+	ui_detail 'Skipping config.fish.chroot also removes its startup link and prevents proot installation during that run. Open a fresh Termux session to leave an already-running chroot.'
+	ui_detail 'Skipping a task does not uninstall system packages that may be used by other tools. An already installed proot package is left in place.'
 	ui_detail 'The installer never cleans Downloads. Configuration conflicts are preserved unless you approve replacement or use --backup-and-replace.'
 	ui_detail 'Package installation may require root, sudo, or doas. Homebrew must run as the installing user. Changing the login shell may require authentication.'
 	ui_detail 'Colors are used only in interactive terminals. Set NO_COLOR=1 to disable them.'
