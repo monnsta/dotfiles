@@ -46,7 +46,7 @@ awk '
 		printf "Fixture line too wide (%d): %s\\n", length($0), $0 > "/dev/stderr"
 		failed=1
 	}
-	in_fixture && $0 == "false" { in_fixture=0 }
+	in_fixture && ($0 == "false" || $0 ~ /^Tests:/) { in_fixture=0 }
 	END {
 		if (!seen_fixture) {
 			print "Failure fixture marker was not found." > "/dev/stderr"
@@ -56,7 +56,7 @@ awk '
 	}
 ' "$tmp/output"
 [ -s "$tmp/logs/fail.main.log" ]
-grep -q 'false' "$tmp/logs/fail.main.log"
+grep -q 'FIXTURE_FAILURE_MARKER' "$tmp/logs/fail.main.log"
 
 DOTFILES_TEST_REGISTRY="$tmp/suites.tsv" DOTFILES_TEST_SKIP=fail sh "$runner" all > "$tmp/skip-output"
 grep -q 'fail.main .*SKIP' "$tmp/skip-output"
