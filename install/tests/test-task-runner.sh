@@ -435,18 +435,21 @@ if [ -z "$parent_status" ] || [ -z "$child_status" ] || [ "$child_status" -ge "$
 	exit 1
 fi
 phase=task-selection-tmux-no-tpm
+sh "$runner" --task config.tmux --skip config.tmux.tpm --dry-run > "$tmp/task-tmux-no-tpm"
 grep -q 'Deploy tmux configuration' "$tmp/task-tmux-no-tpm"
 if grep -q 'Would install TPM' "$tmp/task-tmux-no-tpm"; then
 	printf 'Skipped TPM task was executed.\n' >&2
 	exit 1
 fi
 phase=task-selection-tmux-config
+sh "$runner" --task config.tmux.config --dry-run > "$tmp/task-tmux-config"
 grep -q 'Deploy tmux configuration' "$tmp/task-tmux-config"
 if grep -q 'Would install TPM' "$tmp/task-tmux-config"; then
 	printf 'Selecting the config leaf unexpectedly ran TPM.\n' >&2
 	exit 1
 fi
 phase=task-selection-shell
+sh "$runner" --task environment.set-shell --dry-run > "$tmp/task-shell"
 grep -q 'Dry run:' "$tmp/task-shell"
 grep -q 'login shell' "$tmp/task-shell"
 grep -q 'Fish' "$tmp/task-shell"
