@@ -220,27 +220,38 @@ manifest_source_for() {
 	return 1
 }
 
+relative_link_target() {
+	target=$1
+	link_dir=$2
+	awk -v target="$target" -v link_dir="$link_dir" '
+		BEGIN {
+			n = split(link_dir, base, "/")
+			m = split(target, source, "/")
+			while (common <= n && common <= m && base[common] == source[common]) common++
+			for (i = common; i <= n; i++) if (base[i] != "") printf "../"
+			for (i = common; i <= m; i++) {
+				if (source[i] != "") {
+					if (printed) printf "/"
+					printf "%s", source[i]
+					printed = 1
+				}
+			}
+			if (!printed) printf "."
+		}'
+}
+
 expected_link_source() {
 	expected_kind=$1
 	expected_rel=$2
 	expected_source=$3
-	expected_link=$repo_root/$expected_source
-	# Fish reads this startup file before chroot makes /home available.
-	if [ "$platform" = termux ] && [ "$expected_kind" = config ] &&
-		[ "$expected_rel" = fish/conf.d/00-termux-chroot.fish ]; then
-		case "$repo_root" in
-			/home/*)
-				termux_home=${TERMUX_HOME:-}
-				if [ -z "$termux_home" ] && [ -n "${PREFIX:-}" ] && [ -d "$PREFIX/../home" ]; then
-					termux_home=$(CDPATH= cd -- "$PREFIX/../home" && pwd -P)
-				fi
-				[ -z "$termux_home" ] || expected_link=$termux_home/${repo_root#/home/}/$expected_source
-				;;
-		esac
-	fi
-	printf '%s\n' "$expected_link"
+	case "$expected_kind" in
+		config) expected_destination=$config_root/$expected_rel ;;
+		home) expected_destination=$HOME/$expected_rel ;;
+		*) return 1 ;;
+	esac
+	expected_link=$(relative_link_target "$repo_root/$expected_source" "$(dirname "$expected_destination")")
+	printf '%s\\n' "$expected_link"
 }
-
 managed_target_matches() {
 	managed_kind=$1
 	managed_rel=$2
@@ -248,6 +259,7 @@ managed_target_matches() {
 	managed_target=$4
 	expected_target=$(expected_link_source "$managed_kind" "$managed_rel" "$managed_source")
 	[ "$managed_target" = "$expected_target" ] && return 0
+	[ "$managed_target" = "$repo_root/$managed_source" ] && return 0
 	[ "$managed_kind" = config ] || return 1
 	[ "$managed_rel" = fish/conf.d/00-termux-chroot.fish ] || return 1
 	[ "$managed_source" = platform/termux/config/fish/conf.d/00-termux-chroot.fish ] || return 1
