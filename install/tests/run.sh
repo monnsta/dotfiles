@@ -51,11 +51,27 @@ print_case() {
 	printf '%-24s %s%s%s\n' "$case_id" "$status_color" "$status_text" "$color_reset"
 }
 
+print_failure_log() {
+	log_file=$1
+	failure_width=$((UI_WIDTH - 4))
+	[ "$failure_width" -ge 16 ] || failure_width=16
+	printf '\n%sFailure details%s\n' "$color_red" "$color_reset"
+	printf '%s\n' '  ┌─ Last 35 log lines'
+	tail -n 35 "$log_file" | fold -s -w "$failure_width" | while IFS= read -r line; do
+		case "$line" in
+			+*) printf '  %s%s%s\n' "$color_dim" "$line" "$color_reset" ;;
+			*) printf '  %s\n' "$line" ;;
+		esac
+	done
+	printf '  └─ Full log: %s\n' "$log_file"
+}
+
 run_case() {
 	test_id=$1
 	suite=$2
 	test_script=$3
 	log_file=$log_dir/$test_id.log
+	started=$(date +%s)
 
 	total=$((total + 1))
 
@@ -73,19 +89,18 @@ run_case() {
 		status=$?
 	fi
 
+	finished=$(date +%s)
+	duration=$((finished - started))
 	if [ "$status" -eq 0 ]; then
 		passed=$((passed + 1))
-		print_case "$test_id" "PASS" "$color_green"
+		print_case "$test_id" "PASS (\${duration}s)" "$color_green"
 		if [ "$verbose" = 1 ]; then
 			cat "$log_file"
 		fi
 	else
 		failed=$((failed + 1))
-		print_case "$test_id" "FAIL" "$color_red"
-		printf '\nFailure details: %s\n' "$log_file"
-		printf '%s\n' '--- last 35 log lines ---'
-		tail -n 35 "$log_file"
-		printf '%s\n' '--- end failure details ---'
+		print_case "$test_id" "FAIL (\${duration}s)" "$color_red"
+		print_failure_log "$log_file"
 		keep_logs=1
 	fi
 }
@@ -94,9 +109,10 @@ if [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ "${TERM:-dumb}" != dumb ]; then
 	color_green=$(printf '\033[32m')
 	color_red=$(printf '\033[31m')
 	color_yellow=$(printf '\033[33m')
+	color_dim=$(printf '\033[2m')
 	color_reset=$(printf '\033[0m')
 else
-	color_green= color_red= color_yellow= color_reset=
+	color_green= color_red= color_yellow= color_dim= color_reset=
 fi
 
 UI_WIDTH=${DOTFILES_TEST_WIDTH:-${COLUMNS:-80}}
