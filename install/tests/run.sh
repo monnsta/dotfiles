@@ -1,0 +1,361 @@
+#!/bin/sh
+set -u
+
+script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+install_root=$(CDPATH= cd -- "$script_dir/.." && pwd -P)
+repo_root=$(CDPATH= cd -- "$install_root/.." && pwd -P)
+registry=${DOTFILES_TEST_REGISTRY:-$script_dir/suites.tsv}
+selected_test=${1:-all}
+verbose=${DOTFILES_TEST_VERBOSE:-0}
+skip_suites=${DOTFILES_TEST_SKIP:-}
+passed=0
+failed=0
+skipped=0
+total=0
+keep_logs=0
+
+case "$selected_test" in
+	-h|--help|help)
+		printf 'Usage: dotfiles test [SUITE[.CASE]]\n\nAvailable suites:\n'
+		awk -F '\t' 'NF >= 4 && $1 !~ /^#/ && !seen[$1]++ { printf "  %-12s %s\n", $1, $4 }' "$registry"
+		exit 0
+		;;
+esac
+
+if [ -n "${TEST_LOG_DIR:-}" ]; then
+	log_dir=$TEST_LOG_DIR
+	mkdir -p "$log_dir" || exit 1
+	keep_logs=1
+else
+	log_dir=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-tests.XXXXXX") || exit 1
+fi
+
+cleanup() {
+	if [ "$keep_logs" -eq 0 ]; then
+		rm -rf "$log_dir"
+	fi
+}
+trap cleanup EXIT HUP INT TERM
+
+is_skipped() {
+	case " $skip_suites " in
+		*" $1 "*) return 0 ;;
+	esac
+	return 1
+}
+
+print_case() {
+	case_id=$1
+	status_text=$2
+	status_color=$3
+	printf '%-24s %s%s%s\n' "$case_id" "$status_color" "$status_text" "$color_reset"
+}
+
+print_failure_log() {
+	log_file=$1
+	tail -n 35 "$log_file" | awk \
+		-v width="$UI_WIDTH" \
+		-v command_color="$color_blue" \
+		-v variable_color="$color_cyan" \
+		-v string_color="$color_green" \
+		-v option_color="$color_yellow" \
+		-v path_color="$color_magenta" \
+		-v operator_color="$color_red" \
+		-v keyword_color="$color_purple" \
+		-v number_color="$color_yellow" \
+		-v reset="$color_reset" '
+	function paint_value(value) {
+		if (value == "") {
+			return
+		}
+		if (value ~ /^\/|^\.\.?\/|^~\//) {
+			printf "%s%s%s", path_color, value, reset
+		} else if (value ~ /^[0-9]+$/) {
+			printf "%s%s%s", number_color, value, reset
+		} else {
+			printf "%s%s%s", string_color, value, reset
+		}
+	}
+	function paint_trace_token(token,    first, eq, key, value) {
+		if (quote_open) {
+			printf "%s%s%s", string_color, token, reset
+			if (index(token, quote_char)) {
+				quote_open = 0
+			}
+			return
+		}
+
+		first = substr(token, 1, 1)
+		if (first == sq || first == dq) {
+			quote_char = first
+			printf "%s%s%s", string_color, token, reset
+			if (index(substr(token, 2), quote_char) == 0) {
+				quote_open = 1
+			}
+			return
+		}
+
+		if (token ~ /^[[:alpha:]_][[:alnum:]_]*=/) {
+			eq = index(token, "=")
+			key = substr(token, 1, eq - 1)
+			value = substr(token, eq + 1)
+			printf "%s%s%s%s=%s", variable_color, key, reset, operator_color, reset
+			paint_value(value)
+			return
+		}
+
+		if (token == "|" || token == "||" || token == "&&" ||
+			token == ";" || token == ">" || token == ">>" ||
+			token == "<" || token == "2>&1" || token == "=") {
+			printf "%s%s%s", operator_color, token, reset
+			return
+		}
+
+		if (token ~ /^(if|then|else|elif|fi|for|while|do|done|case|esac|in|function|return|exit)$/) {
+			printf "%s%s%s", keyword_color, token, reset
+			return
+		}
+
+		if (!command_seen) {
+			command_seen = 1
+			printf "%s%s%s", command_color, token, reset
+			return
+		}
+
+		if (token ~ /^--?[[:alnum:]][[:alnum:]_-]*/) {
+			printf "%s%s%s", option_color, token, reset
+		} else if (token ~ /^\$[[:alnum:]_{]/) {
+			printf "%s%s%s", variable_color, token, reset
+		} else if (token ~ /^\/|^\.\.?\/|^~\// || token ~ /\/[^/]/) {
+			printf "%s%s%s", path_color, token, reset
+		} else if (token ~ /[\[\]\^*]/ || token ~ /^[0-9]+$/) {
+			printf "%s%s%s", number_color, token, reset
+		} else {
+			printf "%s", token
+		}
+	}
+	function paint_embedded_token(token,    eq, key, value) {
+		if (regex_open) {
+			printf "%s%s%s", path_color, token, reset
+			if (index(token, "/")) {
+				regex_open = 0
+			}
+			return
+		}
+		if (substr(token, 1, 1) == "/") {
+			printf "%s%s%s", path_color, token, reset
+			if (index(substr(token, 2), "/") == 0) {
+				regex_open = 1
+			}
+			return
+		}
+		if (substr(token, 1, 1) == dq || substr(token, 1, 1) == sq) {
+			printf "%s%s%s", string_color, token, reset
+			return
+		}
+		if (token ~ /^(BEGIN|END|if|else|while|for|in|next|exit|print|printf|length|match|sub|split)$/) {
+			printf "%s%s%s", command_color, token, reset
+			return
+		}
+		if (token ~ /^[[:alpha:]_][[:alnum:]_]*=/) {
+			eq = index(token, "=")
+			key = substr(token, 1, eq - 1)
+			value = substr(token, eq + 1)
+			printf "%s%s%s%s=%s", variable_color, key, reset, operator_color, reset
+			paint_value(value)
+			return
+		}
+		if (token ~ /^\$/) {
+			printf "%s%s%s", variable_color, token, reset
+		} else if (token ~ /^[{}()[\],;=<>!]+$/) {
+			printf "%s%s%s", operator_color, token, reset
+		} else if (token ~ /^[0-9]+$/) {
+			printf "%s%s%s", number_color, token, reset
+		} else {
+			printf "%s", token
+		}
+	}
+	function print_segment(segment, mode,    count, tokens, i) {
+		if (mode == "plain" || mode == "error") {
+			if (mode == "error") {
+				printf "%s%s%s\n", operator_color, segment, reset
+			} else {
+				printf "%s\n", segment
+			}
+			return
+		}
+
+		count = split(segment, tokens, /[[:space:]]+/)
+		for (i = 1; i <= count; i++) {
+			if (i > 1) {
+				printf " "
+			}
+			if (mode == "trace") {
+				paint_trace_token(tokens[i])
+			} else {
+				paint_embedded_token(tokens[i])
+			}
+		}
+		printf "%s\n", reset
+	}
+	function wrap_and_print(line, mode,    break_at, i, segment) {
+		if (mode == "plain" && tolower(line) ~ /(error|failed|not found|assertion|unterminated|syntax)/) {
+			mode = "error"
+		}
+		while (length(line) > width) {
+			break_at = 0
+			for (i = width; i > 0; i--) {
+				if (substr(line, i, 1) == " " || substr(line, i, 1) == "\t") {
+					break_at = i
+					break
+				}
+			}
+			if (break_at) {
+				segment = substr(line, 1, break_at - 1)
+				line = substr(line, break_at + 1)
+			} else {
+				segment = substr(line, 1, width)
+				line = substr(line, width + 1)
+			}
+			sub(/^[[:space:]]+/, "", line)
+			print_segment(segment, mode)
+		}
+		print_segment(line, mode)
+	}
+	BEGIN {
+		sq = sprintf("%c", 39)
+		dq = sprintf("%c", 34)
+		if (width < 20) {
+			width = 20
+		}
+	}
+	{
+		line = $0
+		if (line ~ /^([+][[:space:]]*)+/) {
+			sub(/^([+][[:space:]]*)+/, "", line)
+			command_seen = 0
+			regex_open = 0
+			wrap_and_print(line, "trace")
+			next
+		}
+
+		if (quote_open) {
+			first = match(line, /[^[:space:]]/)
+			if (first && substr(line, first, 1) == sq) {
+				line = substr(line, 1, first - 1) substr(line, first + 1)
+				quote_open = 0
+				wrap_and_print(line, "trace")
+			} else {
+				wrap_and_print(line, "embedded")
+			}
+			next
+		}
+
+		wrap_and_print(line, "plain")
+	}
+' 
+}
+
+run_case() {
+	test_id=$1
+	suite=$2
+	test_script=$3
+	log_file=$log_dir/$test_id.log
+	started=$(date +%s)
+
+	total=$((total + 1))
+
+	if is_skipped "$suite"; then
+		skipped=$((skipped + 1))
+		print_case "$test_id" "SKIP" "$color_yellow"
+		return
+	fi
+
+	if [ ! -f "$test_script" ]; then
+		status=127
+		printf 'Test script not found: %s\n' "$test_script" > "$log_file"
+	else
+		sh -x "$test_script" > "$log_file" 2>&1
+		status=$?
+	fi
+
+	finished=$(date +%s)
+	duration=$((finished - started))
+	if [ "$status" -eq 0 ]; then
+		passed=$((passed + 1))
+		print_case "$test_id" "PASS (${duration}s)" "$color_green"
+		if [ "$verbose" = 1 ]; then
+			cat "$log_file"
+		fi
+	else
+		failed=$((failed + 1))
+		print_case "$test_id" "FAIL (${duration}s)" "$color_red"
+		print_failure_log "$log_file"
+		keep_logs=1
+	fi
+}
+
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ "${TERM:-dumb}" != dumb ]; then
+	color_green=$(printf '\033[32m')
+	color_red=$(printf '\033[31m')
+	color_yellow=$(printf '\033[33m')
+	color_cyan=$(printf '\033[36m')
+	color_blue=$(printf '\033[1;34m')
+	color_magenta=$(printf '\033[35m')
+	color_purple=$(printf '\033[1;35m')
+	color_reset=$(printf '\033[0m')
+else
+	color_green= color_red= color_yellow= color_cyan= color_blue= color_magenta= color_purple= color_reset=
+fi
+
+UI_WIDTH=${DOTFILES_TEST_WIDTH:-${COLUMNS:-80}}
+if [ -t 1 ] && [ "${TERM:-dumb}" != dumb ] && command -v tput >/dev/null 2>&1; then
+	detected_width=$(tput cols 2>/dev/null || true)
+	case "$detected_width" in ''|*[!0-9]*) ;; *) UI_WIDTH=$detected_width ;; esac
+fi
+case "$UI_WIDTH" in ''|*[!0-9]*) UI_WIDTH=80 ;; esac
+[ "$UI_WIDTH" -ge 20 ] || UI_WIDTH=20
+
+case_count=$(awk -F '\t' -v selected="$selected_test" 'NF >= 4 && $1 !~ /^#/ { id=$1 "." $2; if (selected == "all" || selected == $1 || selected == id) count++ } END { print count + 0 }' "$registry")
+run_started=$(date +%s)
+printf '\nDOTFILES TESTS\ncollected %s test cases\n\n' "$case_count"
+
+found=0
+while IFS="$(printf '\t')" read -r suite case_id script description; do
+	case "$suite" in ''|'#'*) continue ;;
+	esac
+	[ -n "$case_id" ] && [ -n "$script" ] && [ -n "$description" ] || continue
+	test_id=$suite.$case_id
+	if [ "$selected_test" = all ] || [ "$selected_test" = "$suite" ] || [ "$selected_test" = "$test_id" ]; then
+		found=1
+		case "$script" in
+			/*) test_script=$script ;;
+			*) test_script=$repo_root/$script ;;
+		esac
+		run_case "$test_id" "$suite" "$test_script"
+	fi
+done < "$registry"
+
+if [ "$found" -eq 0 ]; then
+	printf 'Unknown test suite or case: %s\n' "$selected_test" >&2
+	printf 'Available suites: ' >&2
+	awk -F '\t' 'NF >= 4 && $1 !~ /^#/ && !seen[$1]++ { printf "%s%s", separator, $1; separator=", " } END { print "" }' "$registry" >&2
+	exit 2
+fi
+
+printf '\n'
+run_finished=$(date +%s)
+run_duration=$((run_finished - run_started))
+printf '%sTests:%s %s%s%s passed, %s%s%s failed, %s%s%s skipped (%s%s%s total)\n' \
+	"$color_blue" "$color_reset" \
+	"$color_green" "$passed" "$color_reset" \
+	"$color_red" "$failed" "$color_reset" \
+	"$color_yellow" "$skipped" "$color_reset" \
+	"$color_cyan" "$total" "$color_reset"
+printf '%sDuration:%s %s%ss%s\n' "$color_blue" "$color_reset" "$color_cyan" "$run_duration" "$color_reset"
+if [ "$keep_logs" -eq 1 ]; then
+	printf '%sLogs:%s %s%s%s\n' "$color_blue" "$color_reset" "$color_magenta" "$log_dir" "$color_reset"
+elif [ "$verbose" = 1 ]; then
+	printf '%sLogs:%s removed. Set TEST_LOG_DIR to preserve them.\n' "$color_blue" "$color_reset"
+fi
+[ "$failed" -eq 0 ]

@@ -25,9 +25,5 @@ jobs:
       - name: Check shell syntax
         run: find install -type f -name '*.sh' -exec sh -n {} \;
 
-      - name: Test installer safety and overlay behavior
-        run: |
-          sh install/tests/test-installer.sh
-          sh install/tests/test-task-runner.sh
-          sh install/tests/test-task-hierarchy.sh
-          sh install/tests/test-layout.sh
+      - name: Run test suites
+        run: sh install/tests/run.sh

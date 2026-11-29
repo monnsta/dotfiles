@@ -11,15 +11,22 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 
 UI_WIDTH=80 sh "$cli" help > "$tmp/help"
-grep -q '^Usage$' "$tmp/help"
+grep -q '^DOTFILES SETUP$' "$tmp/help"
+grep -q '^Command-line reference$' "$tmp/help"
 grep -q '^  dotfiles COMMAND \[OPTIONS\]' "$tmp/help"
 grep -q '^  install ' "$tmp/help"
 grep -q '^  test ' "$tmp/help"
 grep -q '^  link ' "$tmp/help"
 grep -q '^Common workflows' "$tmp/help"
+for suite in installer runner hierarchy layout cli framework; do
+	grep -q "^  $suite " "$tmp/help" || {
+		printf 'Missing test suite in CLI help: %s\n' "$suite" >&2
+		exit 1
+	}
+done
 awk '
-	/Installer interface and setup behavior/ { if (index($0, "Installer interface") != 27) exit 1; found++ }
-	/Task execution and dependency handling/ { if (index($0, "Task execution") != 27) exit 1; found++ }
+	/Installer behavior and interface/ { if (index($0, "Installer behavior") != 27) exit 1; found++ }
+	/Task execution and dependencies/ { if (index($0, "Task execution") != 27) exit 1; found++ }
 	END { if (found != 2) exit 1 }
 ' "$tmp/help"
 
@@ -27,6 +34,7 @@ UI_WIDTH=80 sh "$cli" test --help > "$tmp/test-help"
 grep -q '^Test command reference' "$tmp/test-help"
 grep -q 'Available suites' "$tmp/test-help"
 grep -q 'dotfiles test hierarchy' "$tmp/test-help"
+grep -q 'framework' "$tmp/test-help"
 
 UI_WIDTH=80 sh "$cli" install --help > "$tmp/install-help"
 grep -q 'dotfiles install \[OPTIONS\]' "$tmp/install-help"

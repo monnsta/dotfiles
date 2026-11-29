@@ -18,6 +18,8 @@ dotfiles test runner
 dotfiles test hierarchy
 dotfiles test layout
 dotfiles test cli
+dotfiles test framework
+dotfiles test installer.main
 dotfiles link
 dotfiles help
 ```
@@ -104,7 +106,26 @@ dotfiles test runner
 dotfiles test hierarchy
 dotfiles test layout
 dotfiles test cli
+dotfiles test framework
+dotfiles test installer.main
 ```
+
+The test runner discovers suites and cases from `tests/suites.tsv`. Each row contains a suite name, case name, script path, and description. Add another row and a shell script to expand an existing suite, or introduce a new suite without editing the runner. Run `dotfiles test installer` for every installer case or `dotfiles test installer.main` for one case. Each case runs independently, so later cases still execute after a failure. Output includes a per-suite PASS, FAIL, or SKIP result and elapsed time. Failed suites show the last 35 log lines and preserve the complete `sh -x` trace. The `tests/run.sh` runner also supports selecting one suite or one `SUITE.CASE`.
+
+Show successful suite traces too:
+
+```sh
+DOTFILES_TEST_VERBOSE=1 dotfiles test
+DOTFILES_TEST_SKIP=cli dotfiles test
+```
+
+Keep logs in a chosen directory:
+
+```sh
+TEST_LOG_DIR=/tmp/dotfiles-test-logs dotfiles test installer
+```
+
+GitHub Actions runs every registered suite.
 
 The individual test scripts can also be run directly when debugging a suite:
 
@@ -114,6 +135,7 @@ sh install/tests/test-task-runner.sh
 sh install/tests/test-task-hierarchy.sh
 sh install/tests/test-layout.sh
 sh install/tests/test-cli.sh
+sh install/tests/test-test-runner.sh
 ```
 
 ## Directory layout
@@ -147,7 +169,10 @@ dotfiles
         ├── test-layout.sh
         ├── test-task-hierarchy.sh
         ├── test-task-runner.sh
-        └── test-ui.sh
+        ├── test-test-runner.sh
+        ├── test-ui.sh
+        ├── run.sh
+        └── suites.tsv
 ```
 
 The installer entry point handles command-line options and delegates task selection and execution to the task runner. Shared modules are kept in lib/, standalone operations in actions/, task metadata and handlers in tasks/, package data in data/, and test suites in tests/. Keep new files in the directory matching their responsibility rather than adding helper scripts directly under install/.

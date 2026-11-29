@@ -16,6 +16,8 @@ data/package-catalog.tsv
 lib/packages.sh
 lib/task-runner.sh
 lib/ui.sh
+tests/run.sh
+tests/suites.tsv
 tasks/registry.sh
 tasks/registry.tsv
 tasks/handlers/configuration.sh
@@ -25,6 +27,7 @@ tests/test-installer.sh
 tests/test-layout.sh
 tests/test-task-hierarchy.sh
 tests/test-task-runner.sh
+tests/test-test-runner.sh
 tests/test-ui.sh
 '
 
@@ -35,7 +38,7 @@ sh -n "$repo_root/dotfiles"
 	exit 1
 }
 
-for test_name in test-installer.sh test-task-runner.sh test-task-hierarchy.sh test-layout.sh test-cli.sh; do
+for test_name in test-installer.sh test-task-runner.sh test-task-hierarchy.sh test-layout.sh test-cli.sh test-test-runner.sh; do
 	if ! grep -Fq "sh install/tests/$test_name" "$install_root/README.md"; then
 		printf 'Installer README is missing the %s test command.\n' "$test_name" >&2
 		exit 1
@@ -48,6 +51,23 @@ for relative_path in $required_paths; do
 		exit 1
 	fi
 done
+
+while IFS="$(printf '\t')" read -r suite case_id script description; do
+	case "$suite" in ''|'#'*) continue ;; esac
+	[ -n "$case_id" ] && [ -n "$script" ] && [ -n "$description" ] || {
+		printf 'Malformed test registry row: %s\n' "$suite" >&2
+		exit 1
+	}
+	if [ ! -f "$repo_root/$script" ]; then
+		printf 'Test registry script does not exist: %s\n' "$script" >&2
+		exit 1
+	fi
+done < "$install_root/tests/suites.tsv"
+
+if ! awk -F '\t' 'NF == 4 && $1 !~ /^#/ { key=$1 "." $2; if (seen[key]++) exit 1; count++ } END { if (count == 0) exit 1 }' "$install_root/tests/suites.tsv"; then
+	printf 'Test suite registry must contain unique suite.case IDs and four fields per row.\n' >&2
+	exit 1
+fi
 
 misplaced_paths='
 deploy-config.sh

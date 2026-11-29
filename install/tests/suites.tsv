@@ -1,0 +1,7 @@
+# suite	case	script	description
+installer	main	install/tests/test-installer.sh	Installer behavior and interface
+runner	main	install/tests/test-task-runner.sh	Task execution and dependencies
+hierarchy	main	install/tests/test-task-hierarchy.sh	Task tree structure
+layout	main	install/tests/test-layout.sh	Repository layout and shell syntax
+cli	main	install/tests/test-cli.sh	Public command-line behavior
+framework	main	install/tests/test-test-runner.sh	Test runner behavior and diagnostics
