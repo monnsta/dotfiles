@@ -259,7 +259,7 @@ managed_target_matches() {
 	managed_target=$4
 	expected_target=$(expected_link_source "$managed_kind" "$managed_rel" "$managed_source")
 	[ "$managed_target" = "$expected_target" ] && return 0
-	legacy_newline_suffix='\\n'
+	legacy_newline_suffix='\n'
 	[ "$managed_target" = "$expected_target$legacy_newline_suffix" ] && return 0
 	[ "$managed_target" = "$repo_root/$managed_source" ] && return 0
 	case "$repo_root" in
