@@ -49,12 +49,12 @@ run_installer --non-interactive > "$tmp/second-run.log"
 grep -q 'Already linked' "$tmp/second-run.log"
 [ -L "$home/config/demo/stale.conf" ]
 
-printf 'updated linux override\\n' > "$repo/platform/linux/config/demo/shared.conf"
+printf 'updated linux override\n' > "$repo/platform/linux/config/demo/shared.conf"
 [ "$(cat "$home/config/demo/shared.conf")" = 'updated linux override' ]
-printf 'new config\\n' > "$repo/config/demo/added.conf"
+printf 'new config\n' > "$repo/config/demo/added.conf"
 run_installer --component demo --non-interactive > "$tmp/demo-add.log"
 [ -L "$home/config/demo/added.conf" ] || {
-	printf 'Adding a repo config file did not create its managed symlink.\\n' >&2
+	printf 'Adding a repo config file did not create its managed symlink.\n' >&2
 	exit 1
 }
 
@@ -62,12 +62,12 @@ rm "$repo/config/demo/stale.conf"
 run_installer --component demo --dry-run > "$tmp/demo-delete-dry-run.log"
 grep -q 'Remove stale link: .*stale.conf' "$tmp/demo-delete-dry-run.log"
 [ -L "$home/config/demo/stale.conf" ] || {
-	printf 'Dry-run refresh removed a stale link.\\n' >&2
+	printf 'Dry-run refresh removed a stale link.\n' >&2
 	exit 1
 }
 run_installer --component demo --non-interactive > "$tmp/demo-refresh.log"
 [ ! -e "$home/config/demo/stale.conf" ] && [ ! -L "$home/config/demo/stale.conf" ] || {
-	printf 'Deleting a repo config file did not remove its managed symlink.\\n' >&2
+	printf 'Deleting a repo config file did not remove its managed symlink.\n' >&2
 	exit 1
 }
 
