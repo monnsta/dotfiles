@@ -1,6 +1,7 @@
 #!/bin/sh
 
 run_selected_tasks() {
+	cleanup_skipped_tasks || die "failed to clean skipped task configuration"
 	roots=$selected_tasks
 	[ "$roots" != ' ' ] || roots=" $(task_roots) "
 	resolved_tasks=' '
@@ -101,6 +102,28 @@ is_skipped() {
 		skip_candidate=$(task_parent "$skip_candidate" || true)
 	done
 	return 1
+}
+
+cleanup_skipped_tasks() {
+	for skipped_task in $(task_ids); do
+		is_skipped "$skipped_task" || continue
+		handler=$(task_cleanup_handler "$skipped_task" || true)
+		[ -n "$handler" ] || continue
+		case "$handler" in
+			task_*) ;;
+			*)
+				ui_error "Invalid cleanup handler for $skipped_task"
+				return 1
+				;;
+		esac
+		command -v "$handler" >/dev/null 2>&1 || {
+			ui_error "Cleanup handler is unavailable: $handler"
+			return 1
+		}
+		argument=$(task_cleanup_argument "$skipped_task" || true)
+		ui_info "Cleaning skipped task: $skipped_task"
+		"$handler" "$argument" "$skipped_task" || return 1
+	done
 }
 resolve_task() {
 	task=$1
