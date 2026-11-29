@@ -31,6 +31,7 @@ platform=
 dry_run=0
 backup_replace=0
 non_interactive=0
+remove_mode=0
 component=all
 include_path=
 exclude_path=
@@ -38,6 +39,7 @@ exclude_path=
 while [ "$#" -gt 0 ]; do
 	case "$1" in
 		--dry-run) dry_run=1 ;;
+		--remove) remove_mode=1 ;;
 		--component)
 			[ "$#" -ge 2 ] || die "--component requires a value"
 			component=$2
@@ -213,6 +215,61 @@ manifest_source_for() {
 	done < "$manifest"
 	return 1
 }
+
+remove_owned_entries() {
+	[ -f "$manifest" ] || return 0
+	while IFS="$(printf '\t')" read -r old_kind old_rel old_source; do
+		[ -n "$old_kind" ] || continue
+		remove_entry=0
+		if [ "$old_kind" = config ]; then
+			case "$old_rel" in
+				"$component"/*)
+					if selected_config_path "$old_rel"; then remove_entry=1; fi
+					;;
+			esac
+		fi
+		if [ "$remove_entry" -eq 0 ]; then
+			printf '%s\t%s\t%s\n' "$old_kind" "$old_rel" "$old_source" >> "$manifest_tmp"
+			continue
+		fi
+
+		destination=$config_root/$old_rel
+		expected_target=$repo_root/$old_source
+		if [ "$platform" = termux ] && [ "$old_rel" = fish/conf.d/00-termux-chroot.fish ] && [ -n "${PREFIX:-}" ]; then
+			case "$repo_root" in
+				/home/*)
+					termux_home=$(CDPATH= cd -- "$PREFIX/../home" && pwd -P)
+					expected_target=$termux_home/${repo_root#/home/}/$old_source
+					;;
+			esac
+		fi
+
+		if [ -L "$destination" ] && [ "$(readlink "$destination")" = "$expected_target" ]; then
+			if [ "$dry_run" -eq 1 ]; then
+				ui_info "Remove link: $destination"
+			else
+				rm -f "$destination"
+				ui_success "Removed managed link: $destination"
+			fi
+		elif [ -e "$destination" ] || [ -L "$destination" ]; then
+			ui_warning "Kept changed file: $destination"
+		fi
+	done < "$manifest"
+}
+
+if [ "$remove_mode" -eq 1 ]; then
+	remove_owned_entries
+	if [ "$dry_run" -eq 1 ]; then
+		ui_success 'Dry run complete. No files changed.'
+		exit 0
+	fi
+	mkdir -p "$state_dir"
+	mv "$manifest_tmp" "$manifest"
+	manifest_tmp=
+	ui_success 'Managed configuration cleanup complete.'
+	ui_info "Ownership manifest: $manifest"
+	exit 0
+fi
 
 apply_entry() {
 	kind=$1
