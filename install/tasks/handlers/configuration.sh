@@ -9,6 +9,14 @@ task_deploy_config() {
 	deploy_config "$component"
 }
 
+task_deploy_fish_config() {
+	deploy_config fish --exclude fish/conf.d/00-termux-chroot.fish
+}
+
+task_deploy_termux_chroot_config() {
+	deploy_config fish --include fish/conf.d/00-termux-chroot.fish
+}
+
 task_install_sdcv_dictionary() {
 	if [ "$dry_run" -eq 1 ]; then
 		sh "$repo_root/install/actions/install-sdcv-dictionary.sh" --dry-run
