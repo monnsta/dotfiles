@@ -133,6 +133,10 @@ task_install_browsh() {
 
 
 task_environment_set_shell() {
+	if [ "${TERMUX_CHROOT:-}" = 1 ]; then
+		ui_info 'Already running inside Termux chroot; leaving the Termux login shell unchanged.'
+		return 0
+	fi
 	fish_path=$(command -v fish || true)
 	if [ -z "$fish_path" ] && [ "$dry_run" -eq 0 ]; then
 		ui_error 'Fish is not installed; run environment.install-fish first.'
