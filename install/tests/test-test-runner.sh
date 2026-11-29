@@ -15,7 +15,7 @@ EOF
 cat > "$tmp/tests/fail.sh" <<'EOF'
 #!/bin/sh
 set -eu
-printf 'failure fixture output with a deliberately long message that must wrap within the configured terminal width\n'
+printf 'FIXTURE_FAILURE_MARKER this deliberately long message must wrap within the configured terminal width\n'
 false
 EOF
 cat > "$tmp/tests/second.sh" <<'EOF'
@@ -36,9 +36,9 @@ grep -Eq 'pass.first[[:space:]]+PASS \([0-9]+s\)' "$tmp/output"
 grep -Eq 'pass.second[[:space:]]+PASS \([0-9]+s\)' "$tmp/output"
 grep -Eq 'fail.main[[:space:]]+FAIL \([0-9]+s\)' "$tmp/output"
 grep -q 'Tests: 2 passed, 1 failed, 0 skipped (3 total)' "$tmp/output"
-grep -q 'failure fixture output' "$tmp/output"
+grep -q 'FIXTURE_FAILURE_MARKER' "$tmp/output"
 awk '
-	/failure fixture output/ {
+	/FIXTURE_FAILURE_MARKER {
 		seen_fixture=1
 		in_fixture=1
 	}
@@ -49,7 +49,7 @@ awk '
 	in_fixture && $0 == "false" { in_fixture=0 }
 	END {
 		if (!seen_fixture) {
-			print "Failure fixture output was not found." > "/dev/stderr"
+			print "Failure fixture marker was not found." > "/dev/stderr"
 			failed=1
 		}
 		exit failed
