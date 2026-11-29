@@ -91,7 +91,7 @@ run_installer --component demo --non-interactive > "$tmp/demo-refresh.log"
 
 run_installer --component fish --non-interactive > "$tmp/fish-only.log"
 [ -L "$home/config/fish/config.fish" ]
-grep -q 'tmux/tmux.conf' "$home/state/dotfiles/managed-links"
+grep -q 'demo/shared.conf' "$home/state/dotfiles/managed-links"
 
 run_installer --component demo --non-interactive > "$tmp/demo-only.log"
 [ -L "$home/config/demo/shared.conf" ]
@@ -101,7 +101,7 @@ grep -q 'Remove link:' "$tmp/remove-chroot-dry-run.log"
 run_installer --component fish --include fish/conf.d/00-termux-chroot.fish --remove-managed > "$tmp/remove-chroot.log"
 [ ! -e "$home/config/fish/conf.d/00-termux-chroot.fish" ]
 [ -L "$home/config/fish/config.fish" ]
-grep -q 'tmux/tmux.conf' "$home/state/dotfiles/managed-links"
+grep -q 'demo/shared.conf' "$home/state/dotfiles/managed-links"
 
 legacy_chroot_link=$home/config/fish/conf.d/00-termux-chroot.fish
 legacy_chroot_target=/home/Projects/0/dotfiles/platform/termux/config/fish/conf.d/00-termux-chroot.fish
