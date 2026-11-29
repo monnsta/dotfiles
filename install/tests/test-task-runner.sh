@@ -132,6 +132,8 @@ test_platform_detection Linux linux
 test_platform_detection Darwin macos
 test_platform_detection FreeBSD freebsd
 test_platform_detection OpenBSD openbsd
+termux_chroot_platform=$(sh -c 'repo_root=$2; . "$1"; platform=; PREFIX=; TERMUX_CHROOT=1; uname() { printf "Linux\\n"; }; detect_platform' sh "$install_root/tasks/handlers/environment.sh" "$repo_root")
+[ "$termux_chroot_platform" = termux ]
 
 termux_bin=$tmp/termux-bin
 mkdir -p "$termux_bin"
@@ -236,8 +238,8 @@ CALLS=$tmp/skipped-cleanup-calls sh -c '
 grep -Fx 'fish --include fish/conf.d/00-termux-chroot.fish --remove-managed' "$tmp/skipped-cleanup-calls"
 
 chroot_link=$XDG_CONFIG_HOME/fish/conf.d/00-termux-chroot.fish
-chroot_source=$repo_root/platform/termux/config/fish/conf.d/00-termux-chroot.fish
-mkdir -p "$(dirname "$chroot_link")" "$XDG_STATE_HOME/dotfiles"
+chroot_source=$tmp/old-termux-home/platform/termux/config/fish/conf.d/00-termux-chroot.fish
+mkdir -p "$(dirname "$chroot_link")" "$XDG_STATE_HOME/dotfiles" "$(dirname "$chroot_source")"
 ln -s "$chroot_source" "$chroot_link"
 printf 'config\tfish/conf.d/00-termux-chroot.fish\tplatform/termux/config/fish/conf.d/00-termux-chroot.fish\n' > "$XDG_STATE_HOME/dotfiles/managed-links"
 sh "$runner" --task environment.preflight --skip config.fish.chroot --platform termux --dry-run > "$tmp/skipped-cleanup-dry-run"
