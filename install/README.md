@@ -70,7 +70,7 @@ dotfiles install --task config.tmux --dry-run
 
 The installer supports Termux, generic Linux, macOS, FreeBSD, and OpenBSD. Windows is not supported natively because the setup scripts require a POSIX shell and Unix symlinks; WSL is detected as Linux.
 
-The environment group checks the platform and package manager, installs the optional Termux proot support by default, creates the global dotfiles command symlink, and offers to set Fish as the login shell. The chroot install task and Fish startup integration are independently selectable, so skip both `environment.termux-chroot` and `config.fish.termux-chroot` to use Termux directly. Fish and tmux are package-install tasks under tools; the environment group depends on both so selecting it still prepares the shell and terminal tools. Logical tool IDs, executable names, platform support, and package names are mapped in data/package-catalog.tsv. Package-manager detection and command adapters live in lib/packages.sh.
+The environment group checks the platform and package manager, creates the global dotfiles command symlink, and offers to set Fish as the login shell. The `tools.chroot` task installs Termux proot only when pulled in as a dependency of `config.fish.chroot`. Skip `config.fish.chroot` to avoid both the startup integration and its installation. Fish and tmux are package-install tasks under tools; the environment group depends on both so selecting it still prepares the shell and terminal tools. Logical tool IDs, executable names, platform support, and package names are mapped in data/package-catalog.tsv. Package-manager detection and command adapters live in lib/packages.sh.
 
 The environment group checks the platform and package manager, creates the global dotfiles command symlink, and offers to set Fish as the login shell. Fish and tmux are package-install tasks under tools; the environment group depends on both so selecting it still prepares the shell and terminal tools. Logical tool IDs, executable names, platform support, and package names are mapped in data/package-catalog.tsv. Package-manager detection and command adapters live in lib/packages.sh.
 
@@ -92,13 +92,13 @@ The tmux task has separate TPM and configuration children. TPM can be skipped in
 
 The configuration tasks deploy individual file symlinks, platform overlays, conflict preflight, explicit backups, and a persistent ownership manifest. Deploying one component preserves ownership records for other components. When a config task is skipped, the installer removes links previously managed by that task if they still point to the recorded source. Changed symlinks and replaced files are preserved. This cleanup does not uninstall packages or reverse other task side effects. Use --dry-run to preview link removals.
 
-To keep Termux chroot entirely disabled, skip both its environment installation and Fish startup integration:
+To keep Termux chroot disabled:
 
 ```sh
-dotfiles install --skip environment.termux-chroot --skip config.fish.termux-chroot
+dotfiles install --skip config.fish.chroot
 ```
 
-Skipping only config.fish.termux-chroot removes the startup link but does not prevent the separate environment.termux-chroot task from installing proot. Skipping environment.termux-chroot prevents a new installation during that run; it does not uninstall proot if it was already installed. Backups and the manifest live under $XDG_STATE_HOME/dotfiles, or $HOME/.local/state/dotfiles when XDG state is unset. Backups are never placed in Downloads.
+Skipping `config.fish.chroot` also prevents a new proot installation during that run. It does not uninstall proot if it was already installed. Backups and the manifest live under $XDG_STATE_HOME/dotfiles, or $HOME/.local/state/dotfiles when XDG state is unset. Backups are never placed in Downloads.
 
 ## Tests
 
@@ -192,6 +192,7 @@ The installer entry point handles command-line options and delegates task select
 Add task metadata to tasks/registry.tsv rather than adding parallel task-ID, hierarchy, dependency, and description cases. Use an existing handler when possible:
 
 - task_install_tool installs a logical tool using data/package-catalog.tsv.
+- task_install_chroot installs the Termux proot tool when required by the Fish chroot config.
 - task_install_firefox installs the Firefox runtime required by Browsh.
 - task_install_browsh prepares the relevant repository or Homebrew tap before installing Browsh.
 - The config.sdcv.dictionary task downloads and installs dictionary data under the user's config directory; keep large or generated data out of Git.
