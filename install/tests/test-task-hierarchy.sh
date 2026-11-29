@@ -13,15 +13,14 @@ grep -qE '^  tools\.fish[[:space:]]+Install Fish shell' "$task_list"
 grep -qE '^  tools\.tmux[[:space:]]+Install tmux' "$task_list"
 grep -qE '^  tools\.firefox[[:space:]]+Install Firefox' "$task_list"
 grep -qE '^  tools\.browsh[[:space:]]+Install Browsh' "$task_list"
-grep -qE '^  environment\.termux-chroot[[:space:]]+Install Termux chroot' "$task_list"
 grep -qE '^  tools\.chroot[[:space:]]+Install Termux chroot' "$task_list"
 grep -qE '^    config\.fish\.chroot([[:space:]]|$)' "$task_list"
 if ! awk -F '\t' '$1 == "tools.chroot" && $7 == "dependency" { found=1 } END { exit !found }' "$install_root/tasks/registry.tsv"; then
-	printf 'Chroot tool installation must be dependency-only under tools.\\n' >&2
+	printf 'Chroot tool installation must be dependency-only under tools.\n' >&2
 	exit 1
 fi
 if ! awk -F '\t' '$1 == "config.fish.chroot" && $4 == "tools.chroot" { found=1 } END { exit !found }' "$install_root/tasks/registry.tsv"; then
-	printf 'Fish chroot config must depend on tools.chroot.\\n' >&2
+	printf 'Fish chroot config must depend on tools.chroot.\n' >&2
 	exit 1
 fi
 
