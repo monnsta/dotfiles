@@ -114,11 +114,12 @@ macos_browsh=$(lookup_package macos brew browsh)
 [ "$openbsd_firefox" = firefox ]
 [ "$termux_browsh" = browsh ]
 [ "$macos_browsh" = browsh ]
-if sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup browsh apt-get' sh "$install_root/lib/packages.sh" "$repo_root"; then
+platform=linux
+if package_catalog_lookup browsh apt-get; then
 	printf "Browsh should not claim native apt support without a package mapping.\n" >&2
 	exit 1
 fi
-if sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup browsh brew' sh "$install_root/lib/packages.sh" "$repo_root"; then
+if package_catalog_lookup browsh brew; then
 	printf "Browsh should not claim Linuxbrew support.\n" >&2
 	exit 1
 fi
