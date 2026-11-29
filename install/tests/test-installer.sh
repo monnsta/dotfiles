@@ -12,7 +12,7 @@ sh -x "$install_root/tests/test-ui.sh"
 
 repo=$tmp/repo
 home=$tmp/home
-mkdir -p "$repo/install/actions" "$repo/install/lib" "$repo/config/demo" "$repo/config/tmux" "$repo/config/fish" "$repo/config/fish/conf.d" "$repo/platform/linux/config/demo" "$repo/home/.local/bin" "$home/Downloads"
+mkdir -p "$repo/install/actions" "$repo/install/lib" "$repo/config/demo" "$repo/config/tmux" "$repo/config/fish" "$repo/config/fish/conf.d" "$repo/platform/linux/config/demo" "$repo/platform/termux/config/fish/conf.d" "$repo/home/.local/bin" "$home/Downloads"
 # Match the installer, which canonicalizes its repository root with pwd -P.
 repo=$(CDPATH= cd -- "$repo" && pwd -P)
 cp "$source_installer" "$repo/install/actions/deploy-config.sh"
@@ -22,6 +22,7 @@ printf 'shared\n' > "$repo/config/demo/shared.conf"
 printf 'tmux config\n' > "$repo/config/tmux/tmux.conf"
 printf 'fish config\n' > "$repo/config/fish/config.fish"
 printf 'chroot startup\n' > "$repo/config/fish/conf.d/00-termux-chroot.fish"
+printf 'termux chroot startup\n' > "$repo/platform/termux/config/fish/conf.d/00-termux-chroot.fish"
 printf 'stale config\n' > "$repo/config/demo/stale.conf"
 printf 'linux override\n' > "$repo/platform/linux/config/demo/shared.conf"
 printf 'overlay only\n' > "$repo/platform/linux/config/demo/linux.conf"
@@ -84,6 +85,37 @@ run_installer --component fish --include fish/conf.d/00-termux-chroot.fish --rem
 [ ! -e "$home/config/fish/conf.d/00-termux-chroot.fish" ]
 [ -L "$home/config/fish/config.fish" ]
 grep -q 'tmux/tmux.conf' "$home/state/dotfiles/managed-links"
+
+legacy_chroot_link=$home/config/fish/conf.d/00-termux-chroot.fish
+legacy_chroot_target=/home/Projects/0/dotfiles/platform/termux/config/fish/conf.d/00-termux-chroot.fish
+ln -s "$legacy_chroot_target" "$legacy_chroot_link"
+run_termux_chroot_cleanup() {
+	HOME=$home XDG_CONFIG_HOME=$home/config XDG_STATE_HOME=$home/state \
+		PREFIX= sh "$repo/install/actions/deploy-config.sh" --platform termux \
+		--component fish --include fish/conf.d/00-termux-chroot.fish --remove-managed "$@"
+}
+run_termux_chroot_cleanup --dry-run > "$tmp/remove-legacy-chroot-dry-run.log"
+grep -q 'Remove legacy chroot link:' "$tmp/remove-legacy-chroot-dry-run.log"
+[ -L "$legacy_chroot_link" ] || {
+	printf 'Dry-run legacy chroot cleanup removed the link.\n' >&2
+	exit 1
+}
+run_termux_chroot_cleanup > "$tmp/remove-legacy-chroot.log"
+[ ! -e "$legacy_chroot_link" ] && [ ! -L "$legacy_chroot_link" ] || {
+	printf 'Cleanup did not remove the untracked legacy chroot link.\n' >&2
+	exit 1
+}
+
+printf 'custom config\n' > "$tmp/custom-chroot.fish"
+ln -s "$tmp/custom-chroot.fish" "$legacy_chroot_link"
+run_termux_chroot_cleanup > "$tmp/preserve-custom-chroot.log"
+[ -L "$legacy_chroot_link" ] || {
+	printf 'Cleanup removed a changed chroot symlink.\n' >&2
+	exit 1
+}
+grep -q 'Kept changed symlink:' "$tmp/preserve-custom-chroot.log"
+rm "$legacy_chroot_link"
+
 printf 'replace me\n' > "$repo/config/fish/conf.d/replaced.fish"
 run_installer --component fish --non-interactive > "$tmp/fish-redeploy.log"
 rm "$home/config/fish/conf.d/replaced.fish"
