@@ -48,7 +48,7 @@ usage() {
 	ui_command 'dotfiles install --task config.fish --dry-run'
 
 	ui_section 'Notes'
-	ui_detail 'The --task and --skip options can be repeated. Skipping a parent skips every descendant.'
+	ui_detail 'The --task and --skip options can be repeated. Skipping a parent skips every descendant. Previously deployed links owned by skipped config tasks are removed.'
 	ui_detail 'The installer never cleans Downloads. Configuration conflicts are preserved unless you approve replacement or use --backup-and-replace.'
 	ui_detail 'Package installation may require root, sudo, or doas. Homebrew must run as the installing user. Changing the login shell may require authentication.'
 	ui_detail 'Colors are used only in interactive terminals. Set NO_COLOR=1 to disable them.'
