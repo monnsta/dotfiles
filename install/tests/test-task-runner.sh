@@ -458,7 +458,7 @@ if grep -q 'Would install TPM' "$tmp/task-tmux-config"; then
 	exit 1
 fi
 phase=task-selection-shell
-sh "$runner" --task environment.set-shell --dry-run > "$tmp/task-shell"
+TERMUX_CHROOT= TERMUX_PREFIX= PREFIX= sh "$runner" --task environment.set-shell --platform linux --dry-run > "$tmp/task-shell"
 if ! grep -q 'Dry run:' "$tmp/task-shell" ||
 	! grep -q 'login shell' "$tmp/task-shell" ||
 	! grep -q 'Fish' "$tmp/task-shell"; then
