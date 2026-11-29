@@ -276,13 +276,15 @@ managed_target_matches() {
 	legacy_newline_suffix='\n'
 	[ "$managed_target" = "$expected_target$legacy_newline_suffix" ] && return 0
 	[ "$managed_target" = "$repo_root/$managed_source" ] && return 0
-	case "$repo_root/" in
-		"$HOME"/*)
-			repo_home_relative=${repo_root#"$HOME"/}
-			legacy_chroot_target=/home/$repo_home_relative/$managed_source
-			[ "$managed_target" = "$legacy_chroot_target" ] && return 0
-			;;
-	esac
+	if [ "$managed_kind" = config ]; then
+		case "$repo_root" in
+			"$HOME"/*)
+				repo_home_relative=${repo_root#"$HOME"/}
+				legacy_chroot_target=/home/$repo_home_relative/$managed_source
+				[ "$managed_target" = "$legacy_chroot_target" ] && return 0
+				;;
+		esac
+	fi
 	[ "$managed_kind" = config ] || return 1
 	[ "$managed_rel" = fish/conf.d/00-termux-chroot.fish ] || return 1
 	[ "$managed_source" = platform/termux/config/fish/conf.d/00-termux-chroot.fish ] || return 1
