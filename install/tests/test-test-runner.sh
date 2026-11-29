@@ -38,7 +38,7 @@ grep -Eq 'fail.main[[:space:]]+FAIL \([0-9]+s\)' "$tmp/output"
 grep -q 'Tests: 2 passed, 1 failed, 0 skipped (3 total)' "$tmp/output"
 grep -q 'FIXTURE_FAILURE_MARKER' "$tmp/output"
 awk '
-	/FIXTURE_FAILURE_MARKER {
+	/FIXTURE_FAILURE_MARKER/ {
 		seen_fixture=1
 		in_fixture=1
 	}
