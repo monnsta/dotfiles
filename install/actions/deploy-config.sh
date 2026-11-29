@@ -13,6 +13,7 @@ Options:
   --platform NAME           Use termux, linux, macos, freebsd, or openbsd
   --include PATH             Deploy only one config-relative file
   --exclude PATH             Omit one config-relative file
+  --remove-managed           Remove selected links recorded in the ownership manifest
   --backup-and-replace      Back up unmanaged conflicts before replacing them
   --non-interactive         Stop on conflicts unless backup-and-replace is set
   --help                    Show this help
