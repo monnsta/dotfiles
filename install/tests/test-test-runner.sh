@@ -59,29 +59,13 @@ grep -q 'Unknown test suite or case: missing' "$tmp/unknown-output"
 
 
 cat > "$tmp/wrap.tsv" <<EOF
-wrap	long	$tmp/tests/pass.sh	A deliberately long description that should wrap while keeping its status attached to the final line
+wrap	long	$tmp/tests/pass.sh	A deliberately long description that must not appear during execution
 EOF
-DOTFILES_TEST_WIDTH=40 DOTFILES_TEST_REGISTRY="$tmp/wrap.tsv" sh "$runner" wrap.long > "$tmp/wrap-output"
-grep -q '^wrap.long ' "$tmp/wrap-output"
-awk '
-	length($0) > 40 && $0 !~ /^Tests:/ {
-		printf "Line exceeds 40 columns (%d): %s\\n", length($0), $0 > "/dev/stderr"
-		failed=1
-	}
-	/PASS \(/ {
-		if (substr($0, 1, 11) != "           ") {
-			printf "Status line is not aligned: %s\\n", $0 > "/dev/stderr"
-			failed=1
-		}
-		found=1
-	}
-	END {
-		if (!found) {
-			print "No PASS status line found." > "/dev/stderr"
-			failed=1
-		}
-		exit failed
-	}
-' "$tmp/wrap-output"
+DOTFILES_TEST_REGISTRY="$tmp/wrap.tsv" sh "$runner" wrap.long > "$tmp/wrap-output"
+grep -Eq '^wrap\.long[[:space:]]+PASS$' "$tmp/wrap-output"
+if grep -q 'A deliberately long description' "$tmp/wrap-output"; then
+	printf 'Test descriptions should not appear during execution.\n' >&2
+	exit 1
+fi
 
 printf 'Test runner tests passed.\n'
