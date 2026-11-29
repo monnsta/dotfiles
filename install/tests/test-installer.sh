@@ -12,7 +12,7 @@ sh -x "$install_root/tests/test-ui.sh"
 
 repo=$tmp/repo
 home=$tmp/home
-mkdir -p "$repo/install/actions" "$repo/install/lib" "$repo/config/demo" "$repo/config/tmux" "$repo/config/fish" "$repo/platform/linux/config/demo" "$repo/home/.local/bin" "$home/Downloads"
+mkdir -p "$repo/install/actions" "$repo/install/lib" "$repo/config/demo" "$repo/config/tmux" "$repo/config/fish" "$repo/config/fish/conf.d" "$repo/platform/linux/config/demo" "$repo/home/.local/bin" "$home/Downloads"
 # Match the installer, which canonicalizes its repository root with pwd -P.
 repo=$(CDPATH= cd -- "$repo" && pwd -P)
 cp "$source_installer" "$repo/install/actions/deploy-config.sh"
@@ -21,6 +21,7 @@ cp "$source_ui" "$repo/install/lib/ui.sh"
 printf 'shared\n' > "$repo/config/demo/shared.conf"
 printf 'tmux config\n' > "$repo/config/tmux/tmux.conf"
 printf 'fish config\n' > "$repo/config/fish/config.fish"
+printf 'chroot startup\n' > "$repo/config/fish/conf.d/00-termux-chroot.fish"
 printf 'linux override\n' > "$repo/platform/linux/config/demo/shared.conf"
 printf 'overlay only\n' > "$repo/platform/linux/config/demo/linux.conf"
 printf 'home file\n' > "$repo/home/.local/bin/demo"
@@ -41,6 +42,7 @@ run_installer --non-interactive > "$tmp/first-run.log"
 [ "$(readlink "$home/config/demo/linux.conf")" = "$repo/platform/linux/config/demo/linux.conf" ]
 [ "$(readlink "$home/.local/bin/demo")" = "$repo/home/.local/bin/demo" ]
 [ "$(cat "$home/config/demo/shared.conf")" = 'linux override' ]
+[ -L "$home/config/fish/conf.d/00-termux-chroot.fish" ]
 
 run_installer --non-interactive > "$tmp/second-run.log"
 grep -q 'Already linked' "$tmp/second-run.log"
@@ -51,6 +53,13 @@ grep -q 'tmux/tmux.conf' "$home/state/dotfiles/managed-links"
 
 run_installer --component demo --non-interactive > "$tmp/demo-only.log"
 [ -L "$home/config/demo/shared.conf" ]
+run_installer --component fish --include fish/conf.d/00-termux-chroot.fish --remove-managed --dry-run > "$tmp/remove-chroot-dry-run.log"
+grep -q 'Remove link:' "$tmp/remove-chroot-dry-run.log"
+[ -L "$home/config/fish/conf.d/00-termux-chroot.fish" ]
+run_installer --component fish --include fish/conf.d/00-termux-chroot.fish --remove-managed > "$tmp/remove-chroot.log"
+[ ! -e "$home/config/fish/conf.d/00-termux-chroot.fish" ]
+[ -L "$home/config/fish/config.fish" ]
+grep -q 'tmux/tmux.conf' "$home/state/dotfiles/managed-links"
 if run_installer --component missing --dry-run > "$tmp/missing-component.log" 2>&1; then
 	printf 'An unknown configuration component should be rejected.\n' >&2
 	exit 1
