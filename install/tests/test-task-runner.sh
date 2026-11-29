@@ -229,7 +229,7 @@ CALLS=$tmp/skipped-cleanup-calls sh -c '
 	repo_root=$1
 	. "$repo_root/install/tasks/registry.sh"
 	. "$repo_root/install/lib/task-runner.sh"
-	skip_list=" config.fish.termux-chroot "
+	skip_list=" config.fish.chroot "
 	deploy_config() { printf "%s\\n" "$*" >> "$CALLS"; }
 	cleanup_skipped_deployments
 ' sh "$repo_root"
@@ -240,13 +240,13 @@ chroot_source=$repo_root/platform/termux/config/fish/conf.d/00-termux-chroot.fis
 mkdir -p "$(dirname "$chroot_link")" "$XDG_STATE_HOME/dotfiles"
 ln -s "$chroot_source" "$chroot_link"
 printf 'config\tfish/conf.d/00-termux-chroot.fish\tplatform/termux/config/fish/conf.d/00-termux-chroot.fish\n' > "$XDG_STATE_HOME/dotfiles/managed-links"
-sh "$runner" --task environment.preflight --skip config.fish.termux-chroot --platform termux --dry-run > "$tmp/skipped-cleanup-dry-run"
+sh "$runner" --task environment.preflight --skip config.fish.chroot --platform termux --dry-run > "$tmp/skipped-cleanup-dry-run"
 grep -q 'Remove link: .*00-termux-chroot.fish' "$tmp/skipped-cleanup-dry-run"
 [ -L "$chroot_link" ] || {
 	printf 'Dry-run cleanup removed the existing chroot link.\n' >&2
 	exit 1
 }
-sh "$runner" --task environment.preflight --skip config.fish.termux-chroot --platform termux > "$tmp/skipped-cleanup-run"
+sh "$runner" --task environment.preflight --skip config.fish.chroot --platform termux > "$tmp/skipped-cleanup-run"
 [ ! -e "$chroot_link" ] && [ ! -L "$chroot_link" ] || {
 	printf 'Skipping the chroot config task did not remove its managed link.\n' >&2
 	exit 1
