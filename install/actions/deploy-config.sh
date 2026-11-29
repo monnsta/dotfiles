@@ -223,6 +223,7 @@ expected_link_source() {
 	expected_rel=$2
 	expected_source=$3
 	expected_link=$repo_root/$expected_source
+	# Fish reads this startup file before chroot makes /home available.
 	if [ "$platform" = termux ] && [ "$expected_kind" = config ] &&
 		[ "$expected_rel" = fish/conf.d/00-termux-chroot.fish ] && [ -n "${PREFIX:-}" ]; then
 		case "$repo_root" in
