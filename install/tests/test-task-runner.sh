@@ -137,7 +137,7 @@ termux_bin=$tmp/termux-bin
 mkdir -p "$termux_bin"
 printf '#!/bin/sh\nexit 0\n' > "$termux_bin/pkg"
 chmod +x "$termux_bin/pkg"
-termux_platform=$(sh -c 'repo_root=$2; . "$1"; platform=; PREFIX=; PATH=$3; uname() { printf "Linux\n"; }; detect_platform' sh "$install_root/tasks/handlers/environment.sh" "$repo_root" "$termux_bin")
+termux_platform=$(sh -c 'repo_root=$2; . "$1"; platform=; PREFIX=/data/data/com.termux/files/usr; PATH=$3; uname() { printf "Linux\n"; }; detect_platform' sh "$install_root/tasks/handlers/environment.sh" "$repo_root" "$termux_bin")
 [ "$termux_platform" = termux ]
 
 if sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup unknown-tool apt-get' sh "$install_root/lib/packages.sh" "$repo_root"; then
@@ -306,7 +306,7 @@ chmod +x "$skip_bin/fish" "$skip_bin/pkg"
 skip_source=$repo_root/platform/termux/config/fish/conf.d/00-termux-chroot.fish
 ln -s "$skip_source" "$skip_config/fish/conf.d/00-termux-chroot.fish"
 printf 'config\tfish/conf.d/00-termux-chroot.fish\tplatform/termux/config/fish/conf.d/00-termux-chroot.fish\n' > "$skip_state/dotfiles/managed-links"
-PATH="$skip_bin:$PATH" HOME=$skip_home XDG_CONFIG_HOME=$skip_config XDG_STATE_HOME=$skip_state PREFIX=/data/data/com.termux/files/usr \
+PATH="$skip_bin:$PATH" HOME=$skip_home XDG_CONFIG_HOME=$skip_config XDG_STATE_HOME=$skip_state PREFIX= \
 	sh "$runner" --task config.fish --skip config.fish.termux-chroot --platform termux --non-interactive > "$tmp/skipped-config-cleanup.log"
 if [ -e "$skip_config/fish/conf.d/00-termux-chroot.fish" ] || [ -L "$skip_config/fish/conf.d/00-termux-chroot.fish" ]; then
 	printf 'Skipping the chroot config task left its previously managed symlink in place.\n' >&2
