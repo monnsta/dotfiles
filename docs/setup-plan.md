@@ -46,7 +46,7 @@ The core rules are:
 
 ### Termux
 
-- Use Termux directly without requiring a proot or chroot startup layer.
+- Keep normal Termux operation available without proot or chroot. The chroot startup integration remains enabled by default, with separate install and Fish deployment tasks that can both be skipped.
 - Keep Termux:API integrations, Android clipboard commands, notification behavior, Android SDK environment settings, and Termux properties in the Termux overlay.
 - Keep `.termux/termux.properties` and `.termux/colors.properties` under the Termux home overlay.
 - Do not bundle the local font binary. Its metadata identifies it as JetBrainsMono Nerd Font, but the exact Nerd Fonts source/release is unverified. Fetch a distributable release with its license during setup.
