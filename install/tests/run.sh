@@ -176,8 +176,8 @@ print_failure_log() {
 		}
 	}
 	function print_segment(segment, mode,    count, tokens, i) {
-		if (mode == "plain") {
-			if (tolower(segment) ~ /(error|failed|not found|assertion)/) {
+		if (mode == "plain" || mode == "error") {
+			if (mode == "error") {
 				printf "%s%s%s\n", operator_color, segment, reset
 			} else {
 				printf "%s\n", segment
@@ -199,6 +199,9 @@ print_failure_log() {
 		printf "%s\n", reset
 	}
 	function wrap_and_print(line, mode,    break_at, i, segment) {
+		if (mode == "plain" && tolower(line) ~ /(error|failed|not found|assertion|unterminated|syntax)/) {
+			mode = "error"
+		}
 		while (length(line) > width) {
 			break_at = 0
 			for (i = width; i > 0; i--) {
