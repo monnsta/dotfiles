@@ -119,6 +119,25 @@ run_termux_chroot_cleanup > "$tmp/preserve-custom-chroot.log"
 grep -q 'Kept changed symlink:' "$tmp/preserve-custom-chroot.log"
 rm "$legacy_chroot_link"
 
+migration_home=$tmp/migration-home
+migration_repo=$migration_home/Projects/0/dotfiles
+mkdir -p "$migration_repo/install/actions" "$migration_repo/install/lib" "$migration_repo/config/fish" "$migration_home/.config/fish"
+migration_repo=$(CDPATH= cd -- "$migration_repo" && pwd -P)
+cp "$source_installer" "$migration_repo/install/actions/deploy-config.sh"
+cp "$source_ui" "$migration_repo/install/lib/ui.sh"
+printf 'fish config\n' > "$migration_repo/config/fish/config.fish"
+ln -s /home/Projects/0/dotfiles/config/fish/config.fish "$migration_home/.config/fish/config.fish"
+mkdir -p "$migration_home/.local/state/dotfiles"
+printf 'config\tfish/config.fish\tconfig/fish/config.fish\n' > "$migration_home/.local/state/dotfiles/managed-links"
+HOME=$migration_home XDG_CONFIG_HOME=$migration_home/.config XDG_STATE_HOME=$migration_home/.local/state PREFIX= \
+	sh "$migration_repo/install/actions/deploy-config.sh" --platform termux --component fish --non-interactive > "$tmp/migrate-chroot-links.log"
+[ -L "$migration_home/.config/fish/config.fish" ]
+[ "$(readlink "$migration_home/.config/fish/config.fish")" != /* ]
+[ "$(cat "$migration_home/.config/fish/config.fish")" = 'fish config' ] || {
+	printf 'A legacy chroot link was not migrated to a working relative link.\n' >&2
+	exit 1
+}
+
 printf 'replace me\n' > "$repo/config/fish/conf.d/replaced.fish"
 run_installer --component fish --non-interactive > "$tmp/fish-redeploy.log"
 rm "$home/config/fish/conf.d/replaced.fish"
