@@ -30,14 +30,14 @@ task_field() {
 }
 
 task_roots() {
-	while IFS="$task_registry_tab" read -r registry_id registry_parent; do
+	while IFS="$task_registry_tab" read -r registry_id registry_parent registry_description registry_dependencies registry_handler registry_argument registry_mode registry_cleanup; do
 		case "$registry_id" in ''|'#'*) continue ;; esac
 		[ "$registry_parent" = "-" ] && printf '%s\n' "$registry_id"
 	done < "$task_registry_file"
 }
 
 task_ids() {
-	while IFS="$task_registry_tab" read -r registry_id; do
+	while IFS="$task_registry_tab" read -r registry_id registry_parent registry_description registry_dependencies registry_handler registry_argument registry_mode registry_cleanup; do
 		case "$registry_id" in ''|'#'*) continue ;; esac
 		printf '%s ' "$registry_id"
 	done < "$task_registry_file"
@@ -109,7 +109,7 @@ task_run() {
 	task_run_id=$1
 	task_run_handler=
 	task_run_argument=
-	while IFS="$task_registry_tab" read -r registry_id registry_parent registry_description registry_dependencies registry_handler registry_argument; do
+	while IFS="$task_registry_tab" read -r registry_id registry_parent registry_description registry_dependencies registry_handler registry_argument registry_mode registry_cleanup; do
 		[ "$registry_id" = "$task_run_id" ] || continue
 		task_run_handler=$registry_handler
 		task_run_argument=$registry_argument
