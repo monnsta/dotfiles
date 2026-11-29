@@ -258,6 +258,80 @@ sh "$runner" --task environment.preflight --skip config.fish.chroot --platform t
 	cat "$XDG_STATE_HOME/dotfiles/managed-links" >&2
 	exit 1
 }
+
+cleanup_skipped_tasks() {
+	SKIP_LIST=$1 DRY_RUN=$2 sh -c '
+		repo_root=$1
+		dry_run=$DRY_RUN
+		skip_list=$SKIP_LIST
+		. "$repo_root/install/tasks/registry.sh"
+		. "$repo_root/install/lib/task-runner.sh"
+		cleanup_skipped_deployments
+	' sh "$repo_root"
+}
+
+tpm_dir=$XDG_CONFIG_HOME/tmux/plugins/tpm
+mkdir -p "$tpm_dir"
+git -C "$tpm_dir" init -q
+git -C "$tpm_dir" remote add origin https://github.com/tmux-plugins/tpm
+printf '#!/bin/sh\n' > "$tpm_dir/tpm"
+chmod +x "$tpm_dir/tpm"
+git -C "$tpm_dir" add tpm
+git -C "$tpm_dir" -c user.name=dotfiles -c user.email=dotfiles@example.invalid commit -q -m fixture
+cleanup_skipped_tasks 'config.tmux.tpm' 1 > "$tmp/tpm-cleanup-dry-run"
+grep -q 'Remove managed TPM checkout' "$tmp/tpm-cleanup-dry-run"
+[ -x "$tpm_dir/tpm" ] || {
+	printf 'Dry-run cleanup removed TPM.\n' >&2
+	exit 1
+}
+cleanup_skipped_tasks 'config.tmux.tpm' 0 > "$tmp/tpm-cleanup"
+[ ! -e "$tpm_dir" ] || {
+	printf 'Skipping the TPM task did not remove its managed checkout.\n' >&2
+	exit 1
+}
+
+mkdir -p "$tpm_dir"
+git -C "$tpm_dir" init -q
+git -C "$tpm_dir" remote add origin https://github.com/tmux-plugins/tpm
+printf '#!/bin/sh\n# user change\n' > "$tpm_dir/tpm"
+chmod +x "$tpm_dir/tpm"
+git -C "$tpm_dir" add tpm
+git -C "$tpm_dir" -c user.name=dotfiles -c user.email=dotfiles@example.invalid commit -q -m fixture
+printf '# local modification\n' >> "$tpm_dir/tpm"
+cleanup_skipped_tasks 'config.tmux.tpm' 0 > "$tmp/tpm-cleanup-modified"
+[ -f "$tpm_dir/tpm" ] || {
+	printf 'Skipped TPM cleanup removed a modified checkout.\n' >&2
+	exit 1
+}
+rm -rf "$tpm_dir"
+
+dictionary_dir=$XDG_CONFIG_HOME/sdcv/dic/stardict-dictd_www.dict.org_wn-2.4.2
+mkdir -p "$dictionary_dir"
+for dictionary_file in dictd_www.dict.org_wn.dict.dz dictd_www.dict.org_wn.idx dictd_www.dict.org_wn.idx.oft dictd_www.dict.org_wn.ifo; do
+	printf 'dictionary fixture\n' > "$dictionary_dir/$dictionary_file"
+done
+cleanup_skipped_tasks 'config.sdcv.dictionary' 1 > "$tmp/dictionary-cleanup-dry-run"
+grep -q 'Remove managed WordNet dictionary' "$tmp/dictionary-cleanup-dry-run"
+[ -d "$dictionary_dir" ] || {
+	printf 'Dry-run cleanup removed WordNet data.\n' >&2
+	exit 1
+}
+cleanup_skipped_tasks 'config.sdcv.dictionary' 0 > "$tmp/dictionary-cleanup"
+[ ! -e "$dictionary_dir" ] || {
+	printf 'Skipping the WordNet task did not remove its managed data.\n' >&2
+	exit 1
+}
+
+mkdir -p "$dictionary_dir"
+printf 'dictionary fixture\n' > "$dictionary_dir/dictd_www.dict.org_wn.ifo"
+printf 'user dictionary\n' > "$dictionary_dir/custom.dict"
+cleanup_skipped_tasks 'config.sdcv.dictionary' 0 > "$tmp/dictionary-cleanup-custom"
+[ -f "$dictionary_dir/custom.dict" ] && [ -f "$dictionary_dir/dictd_www.dict.org_wn.ifo" ] || {
+	printf 'Skipped WordNet cleanup removed user data.\n' >&2
+	exit 1
+}
+rm -rf "$XDG_CONFIG_HOME/sdcv"
+
 sh "$runner" --task config.tmux --dry-run > "$tmp/task-tmux"
 if ! grep -q '^  \[i\] Platform:' "$tmp/task-tmux"; then
 	printf 'Selected root task logs should use the same simple prefix.\n' >&2
