@@ -91,7 +91,11 @@ run_installer --component demo --non-interactive > "$tmp/demo-refresh.log"
 
 run_installer --component fish --non-interactive > "$tmp/fish-only.log"
 [ -L "$home/config/fish/config.fish" ]
-grep -q 'demo/shared.conf' "$home/state/dotfiles/managed-links"
+if ! awk -F "\t" '$2 == "demo/shared.conf" { found=1 } END { exit !found }' "$home/state/dotfiles/managed-links"; then
+	printf "Fish-only deployment discarded an unrelated managed entry. Manifest follows:\\n" >&2
+	cat "$home/state/dotfiles/managed-links" >&2
+	exit 1
+fi
 
 run_installer --component demo --non-interactive > "$tmp/demo-only.log"
 [ -L "$home/config/demo/shared.conf" ]
