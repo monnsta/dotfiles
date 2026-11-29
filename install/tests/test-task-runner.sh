@@ -242,11 +242,13 @@ CALLS=$tmp/skipped-cleanup-calls sh -c '
 	repo_root=$1
 	. "$repo_root/install/tasks/registry.sh"
 	. "$repo_root/install/lib/task-runner.sh"
-	skip_list=" config.fish.chroot "
+	skip_list=" config.fish.config config.fish.chroot config.nvim "
 	deploy_config() { printf "%s\\n" "$*" >> "$CALLS"; }
 	cleanup_skipped_deployments
 ' sh "$repo_root"
+grep -Fx 'fish --exclude fish/conf.d/00-termux-chroot.fish --remove-managed' "$tmp/skipped-cleanup-calls"
 grep -Fx 'fish --include fish/conf.d/00-termux-chroot.fish --remove-managed' "$tmp/skipped-cleanup-calls"
+grep -Fx 'nvim --remove-managed' "$tmp/skipped-cleanup-calls"
 
 chroot_link=$XDG_CONFIG_HOME/fish/conf.d/00-termux-chroot.fish
 chroot_source=$tmp/old-termux-home/platform/termux/config/fish/conf.d/00-termux-chroot.fish
