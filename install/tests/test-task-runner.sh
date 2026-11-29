@@ -211,6 +211,7 @@ if grep -q 'Set up tmux' "$tmp/task-fish"; then
 	exit 1
 fi
 sh "$runner" --task config.fish --skip environment.termux-chroot --skip config.fish.termux-chroot --dry-run > "$tmp/task-fish-no-chroot"
+grep -q 'Cleaning skipped task: config.fish.termux-chroot' "$tmp/task-fish-no-chroot"
 grep -q 'Deploy Fish configuration' "$tmp/task-fish-no-chroot"
 if grep -q 'Termux chroot' "$tmp/task-fish-no-chroot"; then
 	printf 'Skipped chroot tasks still appeared in Fish setup.\n' >&2
