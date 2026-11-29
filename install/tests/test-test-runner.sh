@@ -32,16 +32,16 @@ if TEST_LOG_DIR="$tmp/logs" DOTFILES_TEST_WIDTH=40 DOTFILES_TEST_REGISTRY="$tmp/
 	printf 'A failing fixture should make the runner fail.\n' >&2
 	exit 1
 fi
-grep -Eq 'pass.first[[:space:]]+PASS \\([0-9]+s\\)' "$tmp/output"
-grep -Eq 'pass.second[[:space:]]+PASS \\([0-9]+s\\)' "$tmp/output"
-grep -Eq 'fail.main[[:space:]]+FAIL \\([0-9]+s\\)' "$tmp/output"
+grep -Eq 'pass.first[[:space:]]+PASS \([0-9]+s\)' "$tmp/output"
+grep -Eq 'pass.second[[:space:]]+PASS \([0-9]+s\)' "$tmp/output"
+grep -Eq 'fail.main[[:space:]]+FAIL \([0-9]+s\)' "$tmp/output"
 grep -q 'Tests: 2 passed, 1 failed, 0 skipped (3 total)' "$tmp/output"
 grep -q 'failure fixture output' "$tmp/output"
 awk '
 	/Last 35 log lines/ { in_log=1; next }
 	/Full log:/ { in_log=0 }
 	in_log && length($0) > 40 {
-		printf "Failure output exceeds 40 columns (%d): %s\\n", length($0), $0 > "/dev/stderr"
+		printf "Failure output exceeds 40 columns (%d): %s\n", length($0), $0 > "/dev/stderr"
 		failed=1
 	}
 	END { exit failed }
