@@ -147,6 +147,17 @@ assert_relative_link "$migration_home/.config/fish/config.fish"
 	exit 1
 }
 
+malformed_target=$(readlink "$migration_home/.config/fish/config.fish")
+rm "$migration_home/.config/fish/config.fish"
+ln -s "\${malformed_target}\n" "$migration_home/.config/fish/config.fish"
+HOME=$migration_home XDG_CONFIG_HOME=$migration_home/.config XDG_STATE_HOME=$migration_home/.local/state PREFIX= \
+	sh "$migration_repo/install/actions/deploy-config.sh" --platform termux --component fish --non-interactive > "$tmp/repair-malformed-link.log"
+assert_relative_link "$migration_home/.config/fish/config.fish"
+[ "$(cat "$migration_home/.config/fish/config.fish")" = 'fish config' ] || {
+	printf 'A malformed relative link was not repaired.\n' >&2
+	exit 1
+}
+
 printf 'replace me\n' > "$repo/config/fish/conf.d/replaced.fish"
 run_installer --component fish --non-interactive > "$tmp/fish-redeploy.log"
 rm "$home/config/fish/conf.d/replaced.fish"
