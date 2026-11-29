@@ -46,7 +46,7 @@ assert_relative_link() {
 run_installer --dry-run > "$tmp/dry-run.log"
 [ ! -e "$home/config/demo/shared.conf" ]
 [ ! -e "$home/state/dotfiles/managed-links" ]
-grep -Eq 'Dry[[:space:]]+run[[:space:]]+complete' "$tmp/dry-run.log"
+tr '\n' ' ' < "$tmp/dry-run.log" | grep -Fq 'Dry run complete'
 
 run_installer --non-interactive > "$tmp/first-run.log"
 assert_relative_link "$home/config/demo/shared.conf"
