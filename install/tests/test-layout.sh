@@ -22,6 +22,7 @@ tasks/registry.sh
 tasks/registry.tsv
 tasks/handlers/configuration.sh
 tasks/handlers/environment.sh
+tasks/handlers/tools.sh
 tests/test-cli.sh
 tests/test-installer.sh
 tests/test-layout.sh
