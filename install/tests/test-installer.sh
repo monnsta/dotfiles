@@ -37,7 +37,7 @@ run_installer() {
 assert_relative_link() {
 	case "$(readlink "$1")" in
 		/*)
-			printf 'Expected a relative symlink target: %s -> %s\\n' "$1" "$(readlink "$1")" >&2
+			printf 'Expected a relative symlink target: %s -> %s\n' "$1" "$(readlink "$1")" >&2
 			exit 1
 			;;
 	esac
