@@ -1,7 +1,6 @@
 #!/bin/sh
 
 run_selected_tasks() {
-	cleanup_skipped_tasks || die "failed to clean skipped task configuration"
 	roots=$selected_tasks
 	[ "$roots" != ' ' ] || roots=" $(task_roots) "
 	resolved_tasks=' '
@@ -13,6 +12,7 @@ run_selected_tasks() {
 	set -- $resolved_tasks
 	selected_count=$#
 	[ "$selected_count" -gt 0 ] || die "no tasks selected"
+	cleanup_skipped_tasks || die "failed to clean skipped task configuration"
 	ui_banner
 	ui_info "Platform: ${platform:-auto-detect}"
 	ui_info "Selected $selected_count task actions"
