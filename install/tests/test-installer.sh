@@ -40,9 +40,12 @@ run_installer --dry-run > "$tmp/dry-run.log"
 grep -q 'Dry run complete' "$tmp/dry-run.log"
 
 run_installer --non-interactive > "$tmp/first-run.log"
-[ "$(readlink "$home/config/demo/shared.conf")" = "$repo/platform/linux/config/demo/shared.conf" ]
-[ "$(readlink "$home/config/demo/linux.conf")" = "$repo/platform/linux/config/demo/linux.conf" ]
-[ "$(readlink "$home/.local/bin/demo")" = "$repo/home/.local/bin/demo" ]
+[ "$(readlink "$home/config/demo/shared.conf")" != /* ]
+[ "$(cat "$home/config/demo/shared.conf")" = 'linux override' ]
+[ "$(readlink "$home/config/demo/linux.conf")" != /* ]
+[ "$(cat "$home/config/demo/linux.conf")" = 'overlay only' ]
+[ "$(readlink "$home/.local/bin/demo")" != /* ]
+[ "$(cat "$home/.local/bin/demo")" = 'home file' ]
 [ "$(cat "$home/config/demo/shared.conf")" = 'linux override' ]
 [ -L "$home/config/fish/conf.d/00-termux-chroot.fish" ]
 
@@ -286,7 +289,7 @@ if subprocess.call(["sh", "-c", "command -v tput >/dev/null 2>&1"]) == 0:
 for name in ("a.conf", "b.conf"):
 	destination = os.path.join(home, "config", "demo", name)
 	expected_source = os.path.join(repo, "config", "demo", name)
-	if not os.path.islink(destination) or os.readlink(destination) != expected_source:
+	if not os.path.islink(destination) or os.path.isabs(os.readlink(destination)) or os.path.realpath(destination) != expected_source:
 		sys.stderr.write("Interactive installer did not deploy " + name + ".\n")
 		sys.stderr.buffer.write(output)
 		sys.exit(1)
@@ -305,7 +308,8 @@ printf 'shared config\n' > "$macos_repo/config/demo/shared.conf"
 printf 'macOS override\n' > "$macos_repo/platform/macos/config/demo/shared.conf"
 HOME=$macos_home XDG_CONFIG_HOME=$macos_home/config XDG_STATE_HOME=$macos_home/state PREFIX= \
 	sh "$macos_repo/install/actions/deploy-config.sh" --platform macos --component demo --non-interactive > "$tmp/macos-run.log"
-[ "$(readlink "$macos_home/config/demo/shared.conf")" = "$macos_repo/platform/macos/config/demo/shared.conf" ]
+[ "$(readlink "$macos_home/config/demo/shared.conf")" != /* ]
+[ "$(cat "$macos_home/config/demo/shared.conf")" = 'macOS override' ]
 [ "$(cat "$macos_home/config/demo/shared.conf")" = 'macOS override' ]
 
 printf 'Installer tests passed.\n'
