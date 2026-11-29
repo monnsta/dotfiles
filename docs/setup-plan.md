@@ -46,7 +46,7 @@ The core rules are:
 
 ### Termux
 
-- Preserve the existing `termux-chroot` startup behavior.
+- Use Termux directly without requiring a proot or chroot startup layer.
 - Keep Termux:API integrations, Android clipboard commands, notification behavior, Android SDK environment settings, and Termux properties in the Termux overlay.
 - Keep `.termux/termux.properties` and `.termux/colors.properties` under the Termux home overlay.
 - Do not bundle the local font binary. Its metadata identifies it as JetBrainsMono Nerd Font, but the exact Nerd Fonts source/release is unverified. Fetch a distributable release with its license during setup.
@@ -77,7 +77,7 @@ The core rules are:
 ### Fish
 
 - Shared portable startup, aliases, functions, plugin declarations, prompt, and common snippets live under `config/fish/`.
-- Termux-only chroot startup, Termux:API notifications, Android SDK environment, and clipboard integration live under `platform/termux/config/fish/`.
+- Termux:API notifications, Android SDK environment, and clipboard integration live under `platform/termux/config/fish/`.
 - Use distinct filenames for additive `conf.d` snippets. Use same-path overrides only when a complete replacement is necessary.
 - Track `fish_plugins`, not Fisher-generated runtime files or `fish_variables`.
 - Keep existing working key bindings and prompt behavior unless portability testing reveals an issue.
