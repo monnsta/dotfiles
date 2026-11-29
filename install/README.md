@@ -98,7 +98,7 @@ To keep Termux chroot entirely disabled, skip both its environment installation 
 dotfiles install --skip environment.termux-chroot --skip config.fish.termux-chroot
 ```
 
-Skipping only config.fish.termux-chroot removes the startup link but does not prevent the separate environment.termux-chroot task from installing proot. Backups and the manifest live under $XDG_STATE_HOME/dotfiles, or $HOME/.local/state/dotfiles when XDG state is unset. Backups are never placed in Downloads.
+Skipping only config.fish.termux-chroot removes the startup link but does not prevent the separate environment.termux-chroot task from installing proot. Skipping environment.termux-chroot prevents a new installation during that run; it does not uninstall proot if it was already installed. Backups and the manifest live under $XDG_STATE_HOME/dotfiles, or $HOME/.local/state/dotfiles when XDG state is unset. Backups are never placed in Downloads.
 
 ## Tests
 
