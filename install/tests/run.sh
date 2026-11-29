@@ -81,7 +81,7 @@ run_case() {
 		fi
 	else
 		failed=$((failed + 1))
-		print_case "$test_id" "FAIL (exit $status)" "$color_red"
+		print_case "$test_id" "FAIL" "$color_red"
 		printf '\nFailure details: %s\n' "$log_file"
 		printf '%s\n' '--- last 35 log lines ---'
 		tail -n 35 "$log_file"
