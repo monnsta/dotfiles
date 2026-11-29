@@ -248,10 +248,9 @@ managed_target_matches() {
 	managed_target=$4
 	expected_target=$(expected_link_source "$managed_kind" "$managed_rel" "$managed_source")
 	[ "$managed_target" = "$expected_target" ] && return 0
-	case "$managed_source" in
-		config/*|home/*|platform/*/config/*|platform/*/home/*) ;;
-		*) return 1 ;;
-	esac
+	[ "$managed_kind" = config ] || return 1
+	[ "$managed_rel" = fish/conf.d/00-termux-chroot.fish ] || return 1
+	[ "$managed_source" = platform/termux/config/fish/conf.d/00-termux-chroot.fish ] || return 1
 	case "$managed_target" in
 		*/"$managed_source") return 0 ;;
 	esac
