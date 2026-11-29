@@ -43,7 +43,7 @@ awk '
 		in_fixture=1
 	}
 	in_fixture && length($0) > 40 {
-		printf "Failure fixture section exceeds 40 columns (%d): %s\\n", length($0), $0 > "/dev/stderr"
+		printf "Fixture line too wide (%d): %s\\n", length($0), $0 > "/dev/stderr"
 		failed=1
 	}
 	in_fixture && $0 == "false" { in_fixture=0 }
