@@ -4,13 +4,15 @@ repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd -P)
 . "$repo_root/install/lib/ui.sh"
 ui_init
 dry_run=0
-if [ "$#" -gt 0 ]; then
-	[ "$#" -eq 1 ] && [ "$1" = --dry-run ] || {
-		ui_error "Usage: $0 [--dry-run]"
-		exit 2
-	}
-	dry_run=1
-fi
+remove_managed=0
+while [ "$#" -gt 0 ]; do
+	case "$1" in
+		--dry-run) dry_run=1 ;;
+		--remove-managed) remove_managed=1 ;;
+		*) ui_error "Usage: $0 [--dry-run] [--remove-managed]"; exit 2 ;;
+	esac
+	shift
+done
 
 [ -n "${HOME:-}" ] || {
 	ui_error 'HOME is not set.'
@@ -24,6 +26,35 @@ case "$config_root" in
 esac
 
 tpm_dir=$config_root/tmux/plugins/tpm
+
+if [ "$remove_managed" -eq 1 ]; then
+	if [ ! -e "$tpm_dir" ] && [ ! -L "$tpm_dir" ]; then
+		ui_info 'TPM is not installed.'
+		exit 0
+	fi
+	if [ -L "$tpm_dir" ] || [ ! -d "$tpm_dir" ] || [ ! -x "$tpm_dir/tpm" ]; then
+		ui_warning "Kept unmanaged TPM destination: $tpm_dir"
+		exit 0
+	fi
+	origin=$(git -C "$tpm_dir" remote get-url origin 2>/dev/null || true)
+	case "$origin" in
+		https://github.com/tmux-plugins/tpm|https://github.com/tmux-plugins/tpm.git|git@github.com:tmux-plugins/tpm.git) ;;
+		*) ui_warning "Kept TPM directory with an unrecognized origin: $tpm_dir"; exit 0 ;;
+	esac
+	if [ -n "$(git -C "$tpm_dir" status --porcelain 2>/dev/null || true)" ]; then
+		ui_warning "Kept modified TPM checkout: $tpm_dir"
+		exit 0
+	fi
+	if [ "$dry_run" -eq 1 ]; then
+		ui_info "Remove managed TPM checkout: $tpm_dir"
+	else
+		rm -rf "$tpm_dir"
+		rmdir "$(dirname "$tpm_dir")" 2>/dev/null || true
+		ui_success "Removed managed TPM checkout: $tpm_dir"
+	fi
+	exit 0
+fi
+
 if [ -x "$tpm_dir/tpm" ]; then
 	ui_success "TPM is already installed: $tpm_dir"
 	exit 0
