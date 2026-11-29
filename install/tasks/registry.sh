@@ -83,7 +83,9 @@ task_argument() {
 
 task_cleanup_action() {
 	cleanup_action=$(task_field "$1" 8) || return 1
-	[ -z "$cleanup_action" ] || [ "$cleanup_action" = "-" ] && return 0
+	if [ -z "$cleanup_action" ] || [ "$cleanup_action" = "-" ]; then
+		return 0
+	fi
 	printf '%s\n' "$cleanup_action"
 }
 
