@@ -238,6 +238,16 @@ grep -q 'Remove link: .*00-termux-chroot.fish' "$tmp/skipped-cleanup-dry-run"
 	printf 'Dry-run cleanup removed the existing chroot link.\n' >&2
 	exit 1
 }
+sh "$runner" --task environment.preflight --skip config.fish.termux-chroot --platform termux > "$tmp/skipped-cleanup-run"
+[ ! -e "$chroot_link" ] && [ ! -L "$chroot_link" ] || {
+	printf 'Skipping the chroot config task did not remove its managed link.\n' >&2
+	exit 1
+}
+[ ! -s "$XDG_STATE_HOME/dotfiles/managed-links" ] || {
+	printf 'Skipped config link remained in the ownership manifest.\n' >&2
+	cat "$XDG_STATE_HOME/dotfiles/managed-links" >&2
+	exit 1
+}
 sh "$runner" --task config.tmux --dry-run > "$tmp/task-tmux"
 if ! grep -q '^  \[i\] Platform:' "$tmp/task-tmux"; then
 	printf 'Selected root task logs should use the same simple prefix.\n' >&2
