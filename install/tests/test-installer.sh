@@ -8,7 +8,7 @@ source_ui=$install_root/lib/ui.sh
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 
-sh -x "$install_root/tests/test-ui.sh"
+sh "$install_root/tests/test-ui.sh"
 
 repo=$tmp/repo
 home=$tmp/home
@@ -88,6 +88,12 @@ run_installer --component demo --non-interactive > "$tmp/demo-refresh.log"
 	printf 'Deleting a repo config file did not remove its managed symlink.\n' >&2
 	exit 1
 }
+
+if ! awk -F "\t" '$2 == "demo/shared.conf" { found=1 } END { exit !found }' "$home/state/dotfiles/managed-links"; then
+	printf "Demo deployment did not record its managed link. Manifest follows:\\n" >&2
+	cat "$home/state/dotfiles/managed-links" >&2
+	exit 1
+fi
 
 run_installer --component fish --non-interactive > "$tmp/fish-only.log"
 [ -L "$home/config/fish/config.fish" ]
