@@ -80,6 +80,18 @@ task_argument() {
 	printf '%s\n' "$argument"
 }
 
+task_cleanup_handler() {
+	handler=$(task_field "$1" 7) || return 1
+	[ "$handler" = "-" ] && return 0
+	printf '%s\n' "$handler"
+}
+
+task_cleanup_argument() {
+	argument=$(task_field "$1" 8) || return 1
+	[ "$argument" = "-" ] && return 0
+	printf '%s\n' "$argument"
+}
+
 task_run() {
 	task_id=$1
 	task_record=$(awk -F '\t' -v task_id="$task_id" '
