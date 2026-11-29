@@ -53,7 +53,7 @@ task_exists() {
 
 task_children() {
 	registry_parent_id=$1
-	while IFS="$task_registry_tab" read -r registry_id registry_parent; do
+	while IFS="$task_registry_tab" read -r registry_id registry_parent registry_description registry_dependencies registry_handler registry_argument registry_mode registry_cleanup; do
 		case "$registry_id" in ''|'#'*) continue ;; esac
 		[ "$registry_parent" = "$registry_parent_id" ] && printf '%s\n' "$registry_id"
 	done < "$task_registry_file"
@@ -70,15 +70,16 @@ task_description() {
 }
 
 task_category() {
-	awk -F '\t' -v task_id="$1" '
-		$0 !~ /^[[:space:]]*#/ { parent[$1] = $2 }
-		END {
-			while (parent[task_id] != "" && parent[task_id] != "-") {
-				task_id = parent[task_id]
-			}
-			print toupper(task_id)
-		}
-	' "$task_registry_file"
+	registry_category_id=$1
+	while registry_category_parent=$(task_parent "$registry_category_id" || true) && [ -n "$registry_category_parent" ]; do
+		registry_category_id=$registry_category_parent
+	done
+	case "$registry_category_id" in
+		environment) printf 'ENVIRONMENT\n' ;;
+		config) printf 'CONFIG\n' ;;
+		tools) printf 'TOOLS\n' ;;
+		*) printf '%s\n' "$registry_category_id" | tr '[:lower:]' '[:upper:]' ;;
+	esac
 }
 
 task_dependencies() {
