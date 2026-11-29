@@ -263,7 +263,7 @@ cleanup_skipped_tasks() {
 	SKIP_LIST=$1 DRY_RUN=$2 sh -c '
 		repo_root=$1
 		dry_run=$DRY_RUN
-		skip_list=$SKIP_LIST
+		skip_list=" $SKIP_LIST "
 		. "$repo_root/install/tasks/registry.sh"
 		. "$repo_root/install/lib/task-runner.sh"
 		cleanup_skipped_deployments
