@@ -3,25 +3,14 @@
 cleanup_skipped_deployments() {
 	for task in $(task_ids); do
 		is_skipped "$task" || continue
-		handler=$(task_action "$task") || continue
+		cleanup_handler=$(task_cleanup_action "$task" || true)
+		[ -n "$cleanup_handler" ] || continue
 		argument=$(task_argument "$task" || true)
-		case "$handler" in
-			task_deploy_config)
-				deploy_config "$argument" --remove-managed || return 1
-				;;
-			task_deploy_fish_config)
-				deploy_config fish --exclude fish/conf.d/00-termux-chroot.fish --remove-managed || return 1
-				;;
-			task_deploy_termux_chroot_config)
-				deploy_config fish --include fish/conf.d/00-termux-chroot.fish --remove-managed || return 1
-				;;
-			task_install_sdcv_dictionary)
-				task_cleanup_sdcv_dictionary || return 1
-				;;
-			task_install_tpm)
-				task_cleanup_tpm || return 1
-				;;
-		esac
+		command -v "$cleanup_handler" >/dev/null 2>&1 || {
+			ui_error "Cleanup handler is unavailable for $task: $cleanup_handler"
+			return 1
+		}
+		"$cleanup_handler" "$argument" "$task" || return 1
 	done
 }
 
