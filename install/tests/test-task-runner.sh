@@ -192,6 +192,7 @@ if grep -Eq '^[0-9]+\[[0-9]+/\]' "$tmp/task-fish"; then
 fi
 grep -q '^\[1/6\] \[ENVIRONMENT\] Check prerequisites' "$tmp/task-fish"
 grep -q '^  \[done\] config.fish' "$tmp/task-fish"
+grep -q 'Install Termux chroot support' "$tmp/task-fish"
 grep -q 'Deploy Termux chroot startup integration' "$tmp/task-fish"
 grep -Fq 'Summary: 6 completed, 0 failed, 0 blocked' "$tmp/task-fish"
 summary_line=$(grep -n '^Summary:' "$tmp/task-fish" | cut -d: -f1)
@@ -210,13 +211,20 @@ if grep -q 'Set up tmux' "$tmp/task-fish"; then
 	printf 'Fish task unexpectedly ran the tmux task.\n' >&2
 	exit 1
 fi
-sh "$runner" --task config.fish --skip environment.termux-chroot --skip config.fish.termux-chroot --dry-run > "$tmp/task-fish-no-chroot"
+sh "$runner" --task config.fish --skip config.fish.chroot --dry-run > "$tmp/task-fish-no-chroot"
 grep -q 'Deploy Fish configuration' "$tmp/task-fish-no-chroot"
 if grep -q 'Termux chroot' "$tmp/task-fish-no-chroot"; then
 	printf 'Skipped chroot tasks still appeared in Fish setup.\n' >&2
 	exit 1
 fi
 grep -Fq 'Summary: 4 completed, 0 failed, 0 blocked' "$tmp/task-fish-no-chroot"
+sh "$runner" --task tools --dry-run > "$tmp/tools-no-chroot"
+if grep -q 'Install Termux chroot support' "$tmp/tools-no-chroot"; then
+	printf 'Dependency-only chroot tool ran as part of the tools group.\\n' >&2
+	exit 1
+fi
+sh "$runner" --task tools.chroot --dry-run > "$tmp/chroot-tool"
+grep -q 'Install Termux chroot support' "$tmp/chroot-tool"
 CALLS=$tmp/skipped-cleanup-calls sh -c '
 	repo_root=$1
 	. "$repo_root/install/tasks/registry.sh"
