@@ -276,9 +276,10 @@ managed_target_matches() {
 	legacy_newline_suffix='\n'
 	[ "$managed_target" = "$expected_target$legacy_newline_suffix" ] && return 0
 	[ "$managed_target" = "$repo_root/$managed_source" ] && return 0
-	case "$repo_root" in
+	case "$repo_root/" in
 		"$HOME"/*)
-			legacy_chroot_target=/home/${repo_root#"$HOME"/}/$managed_source
+			repo_home_relative=${repo_root#"$HOME"/}
+			legacy_chroot_target=/home/$repo_home_relative/$managed_source
 			[ "$managed_target" = "$legacy_chroot_target" ] && return 0
 			;;
 	esac
