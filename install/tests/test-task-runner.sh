@@ -139,7 +139,7 @@ detect_platform_for_test() (
 	platform=
 	PREFIX=
 	unset TERMUX_CHROOT TERMUX_PREFIX
-	uname() { printf '%s\\n' "$system_override"; }
+	uname() { printf '%s\n' "$system_override"; }
 	detect_platform
 )
 
@@ -148,7 +148,7 @@ test_platform_detection() {
 	expected=$2
 	detected=$(detect_platform_for_test "$system")
 	[ "$detected" = "$expected" ] || {
-		printf 'Expected %s for %s, got %s.\\n' "$expected" "$system" "$detected" >&2
+		printf 'Expected %s for %s, got %s.\n' "$expected" "$system" "$detected" >&2
 		exit 1
 	}
 }
@@ -161,7 +161,7 @@ termux_chroot_platform=$(
 	platform=
 	PREFIX=
 	TERMUX_CHROOT=1
-	uname() { printf 'Linux\\n'; }
+	uname() { printf 'Linux\n'; }
 	detect_platform
 )
 [ "$termux_chroot_platform" = termux ]
@@ -173,7 +173,7 @@ chroot_shell_setup=$(sh -c '
 	ui_init
 	dry_run=0
 	TERMUX_CHROOT=1
-	chsh() { printf "chsh should not run inside chroot\\n" >&2; return 1; }
+	chsh() { printf "chsh should not run inside chroot\n" >&2; return 1; }
 	task_environment_set_shell
 ' sh "$repo_root")
 printf '%s\n' "$chroot_shell_setup" | tr -d '[:space:]' | grep -Fq 'leavingtheTermuxloginshellunchanged'
@@ -186,7 +186,7 @@ termux_platform=$(
 	platform=
 	PREFIX=/data/data/com.termux/files/usr
 	PATH=$termux_bin
-	uname() { printf 'Linux\\n'; }
+	uname() { printf 'Linux\n'; }
 	detect_platform
 )
 [ "$termux_platform" = termux ]
@@ -272,7 +272,7 @@ fi
 grep -Fq 'Summary: 4 completed, 0 failed, 0 blocked' "$tmp/task-fish-no-chroot"
 sh "$runner" --task tools --dry-run > "$tmp/tools-no-chroot"
 if grep -q 'Install Termux chroot support' "$tmp/tools-no-chroot"; then
-	printf 'Dependency-only chroot tool ran as part of the tools group.\\n' >&2
+	printf 'Dependency-only chroot tool ran as part of the tools group.\n' >&2
 	exit 1
 fi
 sh "$runner" --task tools.chroot --dry-run > "$tmp/chroot-tool"
@@ -282,7 +282,7 @@ CALLS=$tmp/skipped-cleanup-calls sh -c '
 	. "$repo_root/install/tasks/registry.sh"
 	. "$repo_root/install/lib/task-runner.sh"
 	skip_list=" config.fish.config config.fish.chroot config.nvim "
-	deploy_config() { printf "%s\\n" "$*" >> "$CALLS"; }
+	deploy_config() { printf "%s\n" "$*" >> "$CALLS"; }
 	cleanup_skipped_deployments
 ' sh "$repo_root"
 grep -Fx 'fish --exclude fish/conf.d/00-termux-chroot.fish --remove-managed' "$tmp/skipped-cleanup-calls"
