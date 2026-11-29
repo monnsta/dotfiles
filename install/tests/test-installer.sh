@@ -149,7 +149,7 @@ assert_relative_link "$migration_home/.config/fish/config.fish"
 
 malformed_target=$(readlink "$migration_home/.config/fish/config.fish")
 rm "$migration_home/.config/fish/config.fish"
-ln -s "\${malformed_target}\n" "$migration_home/.config/fish/config.fish"
+ln -s "${malformed_target}\n" "$migration_home/.config/fish/config.fish"
 HOME=$migration_home XDG_CONFIG_HOME=$migration_home/.config XDG_STATE_HOME=$migration_home/.local/state PREFIX= \
 	sh "$migration_repo/install/actions/deploy-config.sh" --platform termux --component fish --non-interactive > "$tmp/repair-malformed-link.log"
 assert_relative_link "$migration_home/.config/fish/config.fish"
