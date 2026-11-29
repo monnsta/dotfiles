@@ -319,12 +319,31 @@ reconcile_managed_entries() {
 	done < "$manifest"
 }
 
+remove_legacy_chroot_link() {
+	[ "$platform" = termux ] || return 0
+	[ "$component" = fish ] || return 0
+	[ "$include_path" = fish/conf.d/00-termux-chroot.fish ] || return 0
+
+	destination=$config_root/$include_path
+	[ -L "$destination" ] || return 0
+	current_target=$(readlink "$destination")
+	legacy_source=platform/termux/config/fish/conf.d/00-termux-chroot.fish
+
+	if managed_target_matches config "$include_path" "$legacy_source" "$current_target"; then
+		if [ "$dry_run" -eq 1 ]; then
+			ui_info "Remove legacy chroot link: $destination"
+		else
+			rm -f "$destination"
+			ui_success "Removed legacy chroot link: $destination"
+		fi
+	else
+		ui_warning "Kept changed symlink: $destination"
+	fi
+}
+
 remove_managed_entries() {
-	[ -f "$manifest" ] || {
-		ui_info 'No managed links to remove.'
-		return 0
-	}
-	while IFS="$(printf '\t')" read -r old_kind old_rel old_source; do
+	if [ -f "$manifest" ]; then
+		while IFS="$(printf '\t')" read -r old_kind old_rel old_source; do
 		[ -n "$old_kind" ] || continue
 		selected=0
 		case "$old_kind" in
@@ -365,7 +384,11 @@ remove_managed_entries() {
 		elif [ -e "$destination" ]; then
 			ui_warning "Kept replaced file: $destination"
 		fi
-	done < "$manifest"
+		done < "$manifest"
+	else
+		ui_info 'No managed links to remove.'
+	fi
+	remove_legacy_chroot_link
 	if [ "$dry_run" -eq 1 ]; then
 		ui_success 'Managed-link cleanup preview complete. No files changed.'
 		return 0
