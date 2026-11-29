@@ -217,6 +217,15 @@ if grep -q 'Termux chroot' "$tmp/task-fish-no-chroot"; then
 	exit 1
 fi
 grep -Fq 'Summary: 4 completed, 0 failed, 0 blocked' "$tmp/task-fish-no-chroot"
+CALLS=$tmp/skipped-cleanup-calls sh -c '
+	repo_root=$1
+	. "$repo_root/install/tasks/registry.sh"
+	. "$repo_root/install/lib/task-runner.sh"
+	skip_list=" config.fish.termux-chroot "
+	deploy_config() { printf "%s\\n" "$*" >> "$CALLS"; }
+	cleanup_skipped_deployments
+' sh "$repo_root"
+grep -Fx 'fish --include fish/conf.d/00-termux-chroot.fish --remove-managed' "$tmp/skipped-cleanup-calls"
 sh "$runner" --task config.tmux --dry-run > "$tmp/task-tmux"
 if ! grep -q '^  \[i\] Platform:' "$tmp/task-tmux"; then
 	printf 'Selected root task logs should use the same simple prefix.\n' >&2
