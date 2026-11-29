@@ -12,7 +12,7 @@ export XDG_STATE_HOME=$tmp/state
 mkdir -p "$HOME"
 sh "$runner" --list > "$tmp/task-list"
 repo_root=$(CDPATH= cd -- "$install_root/.." && pwd -P)
-. "$install_root/lib/packages.sh"
+. "$install_root/tasks/handlers/environment.sh"
 
 lookup_package() (
 	platform=$1
@@ -133,12 +133,21 @@ if grep -q '^tools\.firefox\|^tools\.browsh' "$tmp/task-list"; then
 fi
 
 
+detect_platform_for_test() (
+	system_override=$1
+	platform=
+	PREFIX=
+	unset TERMUX_CHROOT TERMUX_PREFIX
+	uname() { printf '%s\\n' "$system_override"; }
+	detect_platform
+)
+
 test_platform_detection() {
 	system=$1
 	expected=$2
-	detected=$(sh -c 'repo_root=$2; expected_system=$3; . "$1"; platform=; PREFIX=; unset TERMUX_CHROOT TERMUX_PREFIX; uname() { printf "%s\n" "$expected_system"; }; detect_platform' sh "$install_root/tasks/handlers/environment.sh" "$repo_root" "$system")
+	detected=$(detect_platform_for_test "$system")
 	[ "$detected" = "$expected" ] || {
-		printf 'Expected %s for %s, got %s.\n' "$expected" "$system" "$detected" >&2
+		printf 'Expected %s for %s, got %s.\\n' "$expected" "$system" "$detected" >&2
 		exit 1
 	}
 }
@@ -147,7 +156,13 @@ test_platform_detection Linux linux
 test_platform_detection Darwin macos
 test_platform_detection FreeBSD freebsd
 test_platform_detection OpenBSD openbsd
-termux_chroot_platform=$(sh -c 'repo_root=$2; . "$1"; platform=; PREFIX=; TERMUX_CHROOT=1; uname() { printf "Linux\\n"; }; detect_platform' sh "$install_root/tasks/handlers/environment.sh" "$repo_root")
+termux_chroot_platform=$(
+	platform=
+	PREFIX=
+	TERMUX_CHROOT=1
+	uname() { printf 'Linux\\n'; }
+	detect_platform
+)
 [ "$termux_chroot_platform" = termux ]
 chroot_shell_setup=$(sh -c '
 	repo_root=$1
@@ -166,10 +181,17 @@ termux_bin=$tmp/termux-bin
 mkdir -p "$termux_bin"
 printf '#!/bin/sh\nexit 0\n' > "$termux_bin/pkg"
 chmod +x "$termux_bin/pkg"
-termux_platform=$(sh -c 'repo_root=$2; . "$1"; platform=; PREFIX=/data/data/com.termux/files/usr; PATH=$3; uname() { printf "Linux\n"; }; detect_platform' sh "$install_root/tasks/handlers/environment.sh" "$repo_root" "$termux_bin")
+termux_platform=$(
+	platform=
+	PREFIX=/data/data/com.termux/files/usr
+	PATH=$termux_bin
+	uname() { printf 'Linux\\n'; }
+	detect_platform
+)
 [ "$termux_platform" = termux ]
 
-if sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup unknown-tool apt-get' sh "$install_root/lib/packages.sh" "$repo_root"; then
+platform=linux
+if package_catalog_lookup unknown-tool apt-get; then
 	printf 'Unknown package mapping should fail.\n' >&2
 	exit 1
 fi
