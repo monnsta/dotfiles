@@ -15,6 +15,12 @@ cleanup_skipped_deployments() {
 			task_deploy_termux_chroot_config)
 				deploy_config fish --include fish/conf.d/00-termux-chroot.fish --remove-managed || return 1
 				;;
+			task_install_sdcv_dictionary)
+				task_cleanup_sdcv_dictionary || return 1
+				;;
+			task_install_tpm)
+				task_cleanup_tpm || return 1
+				;;
 		esac
 	done
 }
