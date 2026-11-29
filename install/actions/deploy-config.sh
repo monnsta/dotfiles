@@ -107,6 +107,10 @@ case "$component" in
 esac
 
 [ -n "${HOME:-}" ] || die "HOME is not set"
+home_root=$HOME
+if [ -d "$HOME" ]; then
+	home_root=$(CDPATH= cd -- "$HOME" && pwd -P)
+fi
 config_root=${XDG_CONFIG_HOME:-"$HOME/.config"}
 case "$config_root" in
 	/*) ;;
@@ -278,16 +282,10 @@ managed_target_matches() {
 	[ "$managed_target" = "$repo_root/$managed_source" ] && return 0
 	if [ "$managed_kind" = config ]; then
 		case "$repo_root" in
-			"$HOME"/*)
-				repo_home_relative=${repo_root#"$HOME"/}
+			"$home_root"/*)
+				repo_home_relative=${repo_root#"$home_root"/}
 				legacy_chroot_target=/home/$repo_home_relative/$managed_source
 				[ "$managed_target" = "$legacy_chroot_target" ] && return 0
-				if [ "$managed_kind" = config ]; then
-					ui_detail "Legacy-link check: HOME=$HOME"
-					ui_detail "Legacy-link check: repository=$repo_root"
-					ui_detail "Legacy-link check: expected=$legacy_chroot_target"
-					ui_detail "Legacy-link check: actual=$managed_target"
-				fi
 				;;
 		esac
 	fi
