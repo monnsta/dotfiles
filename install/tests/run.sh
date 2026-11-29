@@ -294,7 +294,11 @@ run_case() {
 		status=127
 		printf 'Test script not found: %s\n' "$test_script" > "$log_file"
 	else
-		sh -x "$test_script" > "$log_file" 2>&1
+		if [ "${DOTFILES_TEST_TRACE:-0}" = 1 ]; then
+			sh -x "$test_script" > "$log_file" 2>&1
+		else
+			sh "$test_script" > "$log_file" 2>&1
+		fi
 		status=$?
 	fi
 
