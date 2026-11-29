@@ -96,7 +96,8 @@ case "$component" in
 	all) ;;
 	""|.|..|*/*|*[!A-Za-z0-9._-]*) die "invalid configuration component: $component" ;;
 	*)
-		if [ ! -d "$repo_root/config/$component" ] &&
+		if [ "$remove_managed" -eq 0 ] &&
+			[ ! -d "$repo_root/config/$component" ] &&
 			[ ! -d "$repo_root/platform/$platform/config/$component" ]; then
 			die "unsupported configuration component: $component"
 		fi
