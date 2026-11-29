@@ -200,6 +200,7 @@ Add task metadata to tasks/registry.tsv rather than adding parallel task-ID, hie
 - task_install_browsh prepares the relevant repository or Homebrew tap before installing Browsh.
 - The config.sdcv.dictionary task downloads and installs dictionary data under the user's config directory; keep large or generated data out of Git.
 - Add new tool tasks under the tools group, then make the related config task depend on its tool task.
+- For tasks that create reversible user-level artifacts, declare a cleanup handler in the eighth registry column. The task runner invokes it when the task or an ancestor is skipped. Keep shared system packages installed; do not automatically uninstall tools that may be used elsewhere.
 - task_deploy_config deploys a component directory from config/ or the selected platform overlay.
 - task_install_tpm handles the tmux plugin-manager bootstrap.
 - task_link_cli creates or refreshes the global dotfiles symlink.
