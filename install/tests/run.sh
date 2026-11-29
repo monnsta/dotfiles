@@ -46,54 +46,15 @@ is_skipped() {
 
 print_case() {
 	case_id=$1
-	description=$2
-	status_text=$3
-	status_color=$4
-	prefix="$case_id  "
-	prefix_width=${#prefix}
-	status_width=${#status_text}
-	description_width=$((UI_WIDTH - prefix_width - status_width - 2))
-	[ "$description_width" -ge 1 ] || description_width=1
-
-	case "$-" in
-		*f*) restore_glob=0 ;;
-		*) restore_glob=1; set -f ;;
-	esac
-	set -- $description
-	line=
-	first=1
-	while [ "$#" -gt 0 ]; do
-		word=$1
-		shift
-		if [ -n "$line" ] && [ $((${#line} + 1 + ${#word})) -gt "$description_width" ]; then
-			if [ "$first" -eq 1 ]; then
-				printf '%s%s\n' "$prefix" "$line"
-				first=0
-			else
-				printf '%*s%s\n' "$prefix_width" '' "$line"
-			fi
-			line=
-		fi
-		if [ -n "$line" ]; then
-			line="$line $word"
-		else
-			line=$word
-		fi
-	done
-
-	if [ "$first" -eq 1 ]; then
-		printf '%s%s  %s%s%s\n' "$prefix" "$line" "$status_color" "$status_text" "$color_reset"
-	else
-		printf '%*s%s  %s%s%s\n' "$prefix_width" '' "$line" "$status_color" "$status_text" "$color_reset"
-	fi
-	[ "$restore_glob" -eq 0 ] || set +f
+	status_text=$2
+	status_color=$3
+	printf '%-24s %s%s%s\n' "$case_id" "$status_color" "$status_text" "$color_reset"
 }
 
 run_case() {
 	test_id=$1
 	suite=$2
 	test_script=$3
-	description=$4
 	log_file=$log_dir/$test_id.log
 	started=$(date +%s)
 
@@ -101,7 +62,7 @@ run_case() {
 
 	if is_skipped "$suite"; then
 		skipped=$((skipped + 1))
-		print_case "$test_id" "$description" "SKIP" "$color_yellow"
+		print_case "$test_id" "SKIP" "$color_yellow"
 		return
 	fi
 
@@ -117,13 +78,13 @@ run_case() {
 	duration=$((finished - started))
 	if [ "$status" -eq 0 ]; then
 		passed=$((passed + 1))
-		print_case "$test_id" "$description" "PASS (${duration}s)" "$color_green"
+		print_case "$test_id" "PASS" "$color_green"
 		if [ "$verbose" = 1 ]; then
 			cat "$log_file"
 		fi
 	else
 		failed=$((failed + 1))
-		print_case "$test_id" "$description" "FAIL (${duration}s, exit $status)" "$color_red"
+		print_case "$test_id" "FAIL (exit $status)" "$color_red"
 		printf '\nFailure details: %s\n' "$log_file"
 		printf '%s\n' '--- last 35 log lines ---'
 		tail -n 35 "$log_file"
@@ -165,7 +126,7 @@ while IFS="$(printf '\t')" read -r suite case_id script description; do
 			/*) test_script=$script ;;
 			*) test_script=$repo_root/$script ;;
 		esac
-		run_case "$test_id" "$suite" "$test_script" "$description"
+		run_case "$test_id" "$suite" "$test_script"
 	fi
 done < "$registry"
 
