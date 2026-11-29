@@ -340,7 +340,7 @@ if [ "$found" -eq 0 ]; then
 	exit 2
 fi
 
-printf '\n%s========================================%s\n' "$color_blue" "$color_reset"
+printf '\n'
 run_finished=$(date +%s)
 run_duration=$((run_finished - run_started))
 printf '%sTests:%s %s%s%s passed, %s%s%s failed, %s%s%s skipped (%s%s%s total)\n' \
