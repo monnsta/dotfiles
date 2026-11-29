@@ -3,6 +3,7 @@ set -eu
 
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
 install_root=$(CDPATH= cd -- "$script_dir/.." && pwd -P)
+repo_root=$(CDPATH= cd -- "$install_root/.." && pwd -P)
 task_list=$(mktemp)
 trap 'rm -f "$task_list"' EXIT HUP INT TERM
 
