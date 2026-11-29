@@ -323,6 +323,8 @@ remove_legacy_chroot_link() {
 	[ "$platform" = termux ] || return 0
 	[ "$component" = fish ] || return 0
 	[ "$include_path" = fish/conf.d/00-termux-chroot.fish ] || return 0
+	legacy_manifest_source=$(manifest_source_for config "$include_path" || true)
+	[ -z "$legacy_manifest_source" ] || return 0
 
 	destination=$config_root/$include_path
 	[ -L "$destination" ] || return 0
@@ -344,47 +346,47 @@ remove_legacy_chroot_link() {
 remove_managed_entries() {
 	if [ -f "$manifest" ]; then
 		while IFS="$(printf '\t')" read -r old_kind old_rel old_source; do
-		[ -n "$old_kind" ] || continue
-		selected=0
-		case "$old_kind" in
-			config)
-				if [ "$component" = all ]; then
-					selected_config_path "$old_rel" && selected=1
-				else
-					case "$old_rel" in
-						"$component"/*) selected_config_path "$old_rel" && selected=1 ;;
-					esac
-				fi
-				;;
-			home)
-				[ "$component" = all ] && selected=1
-				;;
-		esac
-		if [ "$selected" -eq 0 ]; then
-			printf '%s\t%s\t%s\n' "$old_kind" "$old_rel" "$old_source" >> "$manifest_tmp"
-			continue
-		fi
-		case "$old_kind" in
-			config) destination=$config_root/$old_rel ;;
-			home) destination=$HOME/$old_rel ;;
-			*) continue ;;
-		esac
-		if [ -L "$destination" ]; then
-			current_target=$(readlink "$destination")
-			if managed_target_matches "$old_kind" "$old_rel" "$old_source" "$current_target"; then
-				if [ "$dry_run" -eq 1 ]; then
-					ui_info "Remove link: $destination"
-				else
-					rm -f "$destination"
-					ui_success "Removed managed link: $destination"
-				fi
-			else
-				ui_warning "Kept changed symlink: $destination"
+			[ -n "$old_kind" ] || continue
+			selected=0
+			case "$old_kind" in
+				config)
+					if [ "$component" = all ]; then
+						selected_config_path "$old_rel" && selected=1
+					else
+						case "$old_rel" in
+							"$component"/*) selected_config_path "$old_rel" && selected=1 ;;
+						esac
+					fi
+					;;
+				home)
+					[ "$component" = all ] && selected=1
+					;;
+			esac
+			if [ "$selected" -eq 0 ]; then
+				printf '%s\t%s\t%s\n' "$old_kind" "$old_rel" "$old_source" >> "$manifest_tmp"
+				continue
 			fi
-		elif [ -e "$destination" ]; then
-			ui_warning "Kept replaced file: $destination"
-		fi
-		done < "$manifest"
+			case "$old_kind" in
+				config) destination=$config_root/$old_rel ;;
+				home) destination=$HOME/$old_rel ;;
+				*) continue ;;
+			esac
+			if [ -L "$destination" ]; then
+				current_target=$(readlink "$destination")
+				if managed_target_matches "$old_kind" "$old_rel" "$old_source" "$current_target"; then
+					if [ "$dry_run" -eq 1 ]; then
+						ui_info "Remove link: $destination"
+					else
+						rm -f "$destination"
+						ui_success "Removed managed link: $destination"
+					fi
+				else
+					ui_warning "Kept changed symlink: $destination"
+				fi
+			elif [ -e "$destination" ]; then
+				ui_warning "Kept replaced file: $destination"
+			fi
+			done < "$manifest"
 	else
 		ui_info 'No managed links to remove.'
 	fi
