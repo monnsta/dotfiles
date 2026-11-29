@@ -10,11 +10,11 @@ tools.kew	tools	Install Kew	environment.preflight	task_install_tool	kew
 tools.ranger	tools	Install Ranger	environment.preflight	task_install_tool	ranger
 tools.qalc	tools	Install Qalculate	environment.preflight	task_install_tool	qalculate
 tools.sdcv	tools	Install SDCV	environment.preflight	task_install_tool	sdcv
-tools.fish	tools	Install Fish	environment.preflight	task_install_tool	fish
+tools.fish	tools	Install Fish shell	environment.preflight	task_install_tool	fish
 tools.tmux	tools	Install tmux	environment.preflight	task_install_tool	tmux
 tools.firefox	tools	Install Firefox	-	task_install_firefox	-
 tools.browsh	tools	Install Browsh	tools.firefox	task_install_browsh	-
-tools.chroot	tools	Install Termux chroot	environment.preflight	task_install_chroot	-	dependency
+tools.chroot	tools	Install Termux chroot support	environment.preflight	task_install_chroot	-	dependency
 config.fish	config	Set up Fish configuration	tools.fish	task_noop	-
 config.fish.config	config.fish	Deploy Fish configuration	tools.fish	task_deploy_fish_config	-
 config.fish.chroot	config.fish	Deploy Termux chroot startup integration	tools.chroot	task_deploy_termux_chroot_config	-
