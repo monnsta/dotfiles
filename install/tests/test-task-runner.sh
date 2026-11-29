@@ -121,7 +121,7 @@ fi
 test_platform_detection() {
 	system=$1
 	expected=$2
-	detected=$(sh -c 'repo_root=$2; expected_system=$3; . "$1"; platform=; PREFIX=; uname() { printf "%s\n" "$expected_system"; }; detect_platform' sh "$install_root/tasks/handlers/environment.sh" "$repo_root" "$system")
+	detected=$(sh -c 'repo_root=$2; expected_system=$3; . "$1"; platform=; PREFIX=; unset TERMUX_CHROOT TERMUX_PREFIX; uname() { printf "%s\n" "$expected_system"; }; detect_platform' sh "$install_root/tasks/handlers/environment.sh" "$repo_root" "$system")
 	[ "$detected" = "$expected" ] || {
 		printf 'Expected %s for %s, got %s.\n' "$expected" "$system" "$detected" >&2
 		exit 1
