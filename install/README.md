@@ -174,7 +174,8 @@ dotfiles
     │   ├── registry.sh
     │   └── handlers/
     │       ├── configuration.sh
-    │       └── environment.sh
+    │       ├── environment.sh
+    │       └── tools.sh
     └── tests/
         ├── test-cli.sh
         ├── test-installer.sh
