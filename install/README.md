@@ -70,6 +70,8 @@ dotfiles install --task config.tmux --dry-run
 
 The installer supports Termux, generic Linux, macOS, FreeBSD, and OpenBSD. Windows is not supported natively because the setup scripts require a POSIX shell and Unix symlinks; WSL is detected as Linux.
 
+The environment group checks the platform and package manager, installs the optional Termux proot support by default, creates the global dotfiles command symlink, and offers to set Fish as the login shell. The chroot install task and Fish startup integration are independently selectable, so skip both `environment.termux-chroot` and `config.fish.termux-chroot` to use Termux directly. Fish and tmux are package-install tasks under tools; the environment group depends on both so selecting it still prepares the shell and terminal tools. Logical tool IDs, executable names, platform support, and package names are mapped in data/package-catalog.tsv. Package-manager detection and command adapters live in lib/packages.sh.
+
 The environment group checks the platform and package manager, creates the global dotfiles command symlink, and offers to set Fish as the login shell. Fish and tmux are package-install tasks under tools; the environment group depends on both so selecting it still prepares the shell and terminal tools. Logical tool IDs, executable names, platform support, and package names are mapped in data/package-catalog.tsv. Package-manager detection and command adapters live in lib/packages.sh.
 
 The SDCV setup task installs the WordNet StarDict dictionary into $XDG_CONFIG_HOME/sdcv/dic, defaulting to ~/.config/sdcv/dic. The dictionary is downloaded at install time and is never stored in this repository.
