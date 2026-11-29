@@ -22,6 +22,7 @@ printf 'shared\n' > "$repo/config/demo/shared.conf"
 printf 'tmux config\n' > "$repo/config/tmux/tmux.conf"
 printf 'fish config\n' > "$repo/config/fish/config.fish"
 printf 'chroot startup\n' > "$repo/config/fish/conf.d/00-termux-chroot.fish"
+printf 'stale config\n' > "$repo/config/demo/stale.conf"
 printf 'linux override\n' > "$repo/platform/linux/config/demo/shared.conf"
 printf 'overlay only\n' > "$repo/platform/linux/config/demo/linux.conf"
 printf 'home file\n' > "$repo/home/.local/bin/demo"
@@ -46,6 +47,13 @@ run_installer --non-interactive > "$tmp/first-run.log"
 
 run_installer --non-interactive > "$tmp/second-run.log"
 grep -q 'Already linked' "$tmp/second-run.log"
+[ -L "$home/config/demo/stale.conf" ]
+rm "$repo/config/demo/stale.conf"
+run_installer --component demo --non-interactive > "$tmp/demo-refresh.log"
+[ ! -e "$home/config/demo/stale.conf" ] && [ ! -L "$home/config/demo/stale.conf" ] || {
+	printf 'Deleting a repo config file did not remove its managed symlink.\\n' >&2
+	exit 1
+}
 
 run_installer --component fish --non-interactive > "$tmp/fish-only.log"
 [ -L "$home/config/fish/config.fish" ]
