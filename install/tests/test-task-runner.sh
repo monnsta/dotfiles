@@ -134,6 +134,17 @@ test_platform_detection FreeBSD freebsd
 test_platform_detection OpenBSD openbsd
 termux_chroot_platform=$(sh -c 'repo_root=$2; . "$1"; platform=; PREFIX=; TERMUX_CHROOT=1; uname() { printf "Linux\\n"; }; detect_platform' sh "$install_root/tasks/handlers/environment.sh" "$repo_root")
 [ "$termux_chroot_platform" = termux ]
+chroot_shell_setup=$(sh -c '
+	repo_root=$1
+	. "$repo_root/install/lib/ui.sh"
+	. "$repo_root/install/tasks/handlers/environment.sh"
+	ui_init
+	dry_run=0
+	TERMUX_CHROOT=1
+	chsh() { printf "chsh should not run inside chroot\\n" >&2; return 1; }
+	task_environment_set_shell
+' sh "$repo_root")
+printf '%s\\n' "$chroot_shell_setup" | grep -q 'leaving the Termux login shell unchanged'
 
 termux_bin=$tmp/termux-bin
 mkdir -p "$termux_bin"
