@@ -41,7 +41,7 @@ if [ "$remove_managed" -eq 1 ]; then
 		https://github.com/tmux-plugins/tpm|https://github.com/tmux-plugins/tpm.git|git@github.com:tmux-plugins/tpm.git) ;;
 		*) ui_warning "Kept TPM directory with an unrecognized origin: $tpm_dir"; exit 0 ;;
 	esac
-	if [ -n "$(git -C "$tpm_dir" status --porcelain 2>/dev/null || true)" ]; then
+	if [ -n "$(git -C "$tpm_dir" status --porcelain --untracked-files=all --ignored=matching 2>/dev/null || true)" ]; then
 		ui_warning "Kept modified TPM checkout: $tpm_dir"
 		exit 0
 	fi
