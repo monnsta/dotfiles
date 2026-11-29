@@ -228,8 +228,8 @@ print_failure_log() {
 	}
 	{
 		line = $0
-		if (line ~ /^\+[[:space:]]*/) {
-			sub(/^\+[[:space:]]*/, "", line)
+		if (line ~ /^([+][[:space:]]*)+/) {
+			sub(/^([+][[:space:]]*)+/, "", line)
 			command_seen = 0
 			regex_open = 0
 			wrap_and_print(line, "trace")
