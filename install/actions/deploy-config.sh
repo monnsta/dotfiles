@@ -221,23 +221,37 @@ manifest_source_for() {
 }
 
 relative_link_target() {
-	target=$1
-	link_dir=$2
-	awk -v target="$target" -v link_dir="$link_dir" '
-		BEGIN {
-			n = split(link_dir, base, "/")
-			m = split(target, source, "/")
-			while (common <= n && common <= m && base[common] == source[common]) common++
-			for (i = common; i <= n; i++) if (base[i] != "") printf "../"
-			for (i = common; i <= m; i++) {
-				if (source[i] != "") {
-					if (printed) printf "/"
-					printf "%s", source[i]
-					printed = 1
-				}
-			}
-			if (!printed) printf "."
-		}'
+	target_path=${1#/}
+	link_path=${2#/}
+	while [ -n "$target_path" ] && [ -n "$link_path" ]; do
+		target_component=${target_path%%/*}
+		link_component=${link_path%%/*}
+		[ "$target_component" = "$link_component" ] || break
+		case "$target_path" in
+			*/*) target_path=${target_path#*/} ;;
+			*) target_path= ;;
+		esac
+		case "$link_path" in
+			*/*) link_path=${link_path#*/} ;;
+			*) link_path= ;;
+		esac
+	done
+
+	relative=
+	while [ -n "$link_path" ]; do
+		relative=${relative}../
+		case "$link_path" in
+			*/*) link_path=${link_path#*/} ;;
+			*) link_path= ;;
+		esac
+	done
+	if [ -n "$target_path" ]; then
+		relative=${relative}$target_path
+	else
+		relative=${relative%/}
+		[ -n "$relative" ] || relative=.
+	fi
+	printf '%s\\n' "$relative"
 }
 
 expected_link_source() {
