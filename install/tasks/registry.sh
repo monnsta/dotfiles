@@ -34,6 +34,7 @@ task_roots() {
 		case "$registry_id" in ''|'#'*) continue ;; esac
 		[ "$registry_parent" = "-" ] && printf '%s\n' "$registry_id"
 	done < "$task_registry_file"
+	return 0
 }
 
 task_ids() {
@@ -41,6 +42,7 @@ task_ids() {
 		case "$registry_id" in ''|'#'*) continue ;; esac
 		printf '%s ' "$registry_id"
 	done < "$task_registry_file"
+	return 0
 }
 
 task_exists() {
@@ -57,6 +59,7 @@ task_children() {
 		case "$registry_id" in ''|'#'*) continue ;; esac
 		[ "$registry_parent" = "$registry_parent_id" ] && printf '%s\n' "$registry_id"
 	done < "$task_registry_file"
+	return 0
 }
 
 task_parent() {
