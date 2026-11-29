@@ -1,6 +1,6 @@
 # Setup plan
 
-Status: installer extensibility merged; expanded platform support in review; remaining configuration imports and deployment validation are pending.
+Status: Fish, Neovim, tmux, and Browsh configurations are imported. The task registry, package catalog, configuration deployment engine, and registry-driven test runner are merged. Remaining utility imports, Concord setup integration, package coverage, and deployment validation are pending.
 
 This document records decisions made during the Termux and dotfiles audit. It is a working plan; implementation and test status must remain distinct from inspection status.
 
@@ -104,8 +104,8 @@ The core rules are:
 - Keep Browsh's Firefox profile, browsing history, cache, and session state outside the repository.
 - Browsh requires Firefox and a terminal with true-colour support; verify the Termux executable paths and package mapping during implementation.
 - The current Termux setup has Browsh 1.8.3 and Firefox available on `PATH`; its config uses `path = "firefox"` and the `browsh-default` profile.
-- The current config's HTTP server bind address is `0.0.0.0`, which listens on all interfaces. Review whether this should be changed to loopback before tracking the config.
-- Review the existing config for user-specific values before copying it into the repository.
+- The imported config retains `bind = "0.0.0.0"` for the HTTP server on port `4333`, which listens on all interfaces. Review whether this should be changed to loopback before live deployment.
+- The reviewed preferences are tracked in the repository. Firefox profile contents, history, cache, and session state remain excluded.
 
 ### Concord
 
@@ -145,9 +145,9 @@ Final package names and platform availability must be checked during implementat
 
 The configuration deployment engine is maintained at `install/actions/deploy-config.sh` and is invoked by the task-oriented CLI in `install/install.sh`. The installer uses a recursive task tree declared in `install/tasks/registry.tsv`. Each row stores its parent, description, dependencies, action handler, and handler argument. The package catalog in `install/data/package-catalog.tsv` maps logical tools to platform/package-manager package names and the executable used to detect an existing install. Package-manager adapters are isolated in `install/lib/packages.sh`. Configuration components are discovered from shared and platform config directories, rather than an allowlist. Parent tasks run their own action and then their descendants. Every node can be selected or skipped with `--task` and `--skip`, and dependencies are resolved automatically. Deployment retains XDG path resolution, platform overlays, dry-run, managed-link tracking, explicit conflict backups, and noninteractive conflict preflight.
 
-The shell syntax checks and installer fixture tests passed in the Termux environment on November 24, 2026. A real configuration deployment has not been performed. Generic Linux validation is also pending.
+The shell syntax checks and installer fixture tests passed in the Termux environment. The registry-driven test runner is merged and is used by CI. A real configuration deployment has not been performed. Generic Linux validation is also pending.
 
-The package catalog currently covers Fish and tmux on Termux, supported Linux package managers, macOS, FreeBSD, and OpenBSD, plus the Termux proot prerequisite. The remaining planned package mappings, Android SDK migration, and Concord checkout/patch/build automation are not implemented yet.
+The package catalog currently includes mappings for Fish, tmux, Neovim, Kew, Ranger, Qalculate, SDCV, Firefox, and Browsh across the explicitly supported platform/package-manager combinations. Coverage is not complete for every planned utility or platform. GitHub CLI and the remaining planned utility mappings are still outstanding. Android SDK migration and Concord checkout/patch/build automation are not implemented yet.
 
 ## Installer requirements
 
@@ -174,24 +174,25 @@ The package catalog currently covers Fish and tmux on Termux, supported Linux pa
 | Area | Status |
 | --- | --- |
 | Repository bootstrap | Complete; repository structure and base documentation merged |
-| Fish inventory and portability split | Audited; configuration import pending |
-| tmux config and plugin inventory | Imported in PR; TPM bootstrap added; live deployment and plugin installation test pending |
-| Installer and task CLI | Recursive task runner and terminal presentation merged; package catalog and declarative task registry in review; component deployment supports directory-discovered configs |
-| Browsh config | Imported in PR #17; Firefox dependency and supported install methods included; HTTP bind address review remains pending |
-| Concord config | Reviewed; final secret check before tracking |
+| Fish inventory and portability split | Imported; shared config and Termux overlay are tracked |
+| tmux config and plugin inventory | Imported; shared config and Termux platform config are tracked; live deployment and TPM installation test pending |
+| Installer and task CLI | Recursive task runner, declarative task registry, package catalog, directory-discovered config deployment, terminal UI, and registry-driven test runner merged; CI runs the test suites |
+| Browsh config | Imported in PR #17; Firefox dependency and supported install methods included; review the all-interface HTTP bind address before live deployment |
+| Concord config | Not yet imported; perform a final secret check before tracking |
 | Concord Termux source diff | Captured, validated against a clean checkout, stored in `patches/concord/termux.patch`; prior Termux build/run confirmed |
-| Neovim Lua files and metadata | Audited; imported in PR #16; no explicit Android-specific references found |
-| Utility configs | Audited; Kew, Qalculate, and GitHub CLI selected; import pending |
+| Neovim Lua files and metadata | Imported in PR #16; no explicit Android-specific references found |
+| Utility configs | Kew, Qalculate, and GitHub CLI selected; import pending |
 | Android SDK inventory | Audited; safe migration and verification pending |
 | Termux properties and colors | Audited; overlay placement documented; import pending |
 | Termux font | Family identified; exact upstream Nerd Fonts release unverified |
 
 ## Next steps
 
-1. Review and merge the installer extensibility PR. Then expand package mappings and setup tasks for the remaining planned tools, keeping each package and stage independently skippable.
-2. Review the installer dry-run against the imported files, including the tmux destinations, and resolve each destination conflict deliberately.
-3. Deploy the reviewed configuration set on Termux, then verify the affected applications before expanding the set.
-4. Add package installation as a separate stage after checking current package names and availability on Termux and supported Linux distributions.
-5. Validate the generic Linux path in a Linux environment.
-6. Plan Android SDK migration as a separate operation. Reuse the existing SDK, verify the new location, and retain the original until testing succeeds.
-7. Add Concord checkout, patch application, and build steps separately. Do not modify an existing checkout with unrelated working-tree changes.
+1. Review the installer dry-run against the imported configurations, including the tmux destinations, and resolve each destination conflict deliberately.
+2. Review Browsh's HTTP server bind address and decide whether it should be restricted to loopback before deployment.
+3. Deploy the reviewed configurations on Termux and verify Fish, Neovim, tmux, and Browsh before expanding the set.
+4. Import the selected Kew, Qalculate, and GitHub CLI configurations after checking for user data and secrets.
+5. Complete package mappings and setup tasks for the remaining planned tools, keeping each package and stage independently skippable.
+6. Validate the generic Linux path in a Linux environment.
+7. Plan Android SDK migration as a separate operation. Reuse the existing SDK, verify the new location, and retain the original until testing succeeds.
+8. Add Concord config review, checkout, patch application, and build steps separately. Do not modify an existing checkout with unrelated working-tree changes.
