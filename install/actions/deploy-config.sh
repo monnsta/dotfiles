@@ -282,6 +282,12 @@ managed_target_matches() {
 				repo_home_relative=${repo_root#"$HOME"/}
 				legacy_chroot_target=/home/$repo_home_relative/$managed_source
 				[ "$managed_target" = "$legacy_chroot_target" ] && return 0
+				if [ "$managed_kind" = config ]; then
+					ui_detail "Legacy-link check: HOME=$HOME"
+					ui_detail "Legacy-link check: repository=$repo_root"
+					ui_detail "Legacy-link check: expected=$legacy_chroot_target"
+					ui_detail "Legacy-link check: actual=$managed_target"
+				fi
 				;;
 		esac
 	fi
