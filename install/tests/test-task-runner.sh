@@ -137,7 +137,7 @@ termux_bin=$tmp/termux-bin
 mkdir -p "$termux_bin"
 printf '#!/bin/sh\nexit 0\n' > "$termux_bin/pkg"
 chmod +x "$termux_bin/pkg"
-termux_platform=$(sh -c 'repo_root=$2; . "$1"; platform=; PREFIX=/data/data/com.termux/files/usr; PATH=$3; uname() { printf "Linux\n"; }; detect_platform' sh "$install_root/tasks/handlers/environment.sh" "$repo_root" "$termux_bin")
+termux_platform=$(sh -c 'repo_root=$2; . "$1"; platform=; PREFIX=; PATH=$3; uname() { printf "Linux\n"; }; detect_platform' sh "$install_root/tasks/handlers/environment.sh" "$repo_root" "$termux_bin")
 [ "$termux_platform" = termux ]
 
 if sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup unknown-tool apt-get' sh "$install_root/lib/packages.sh" "$repo_root"; then
