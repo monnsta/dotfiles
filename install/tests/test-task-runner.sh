@@ -138,6 +138,7 @@ chroot_shell_setup=$(sh -c '
 	repo_root=$1
 	. "$repo_root/install/lib/ui.sh"
 	. "$repo_root/install/tasks/handlers/environment.sh"
+	UI_WIDTH=80
 	ui_init
 	dry_run=0
 	TERMUX_CHROOT=1
