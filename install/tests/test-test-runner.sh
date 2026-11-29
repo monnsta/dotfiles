@@ -42,11 +42,12 @@ awk '
 		seen_fixture=1
 		in_fixture=1
 	}
+	in_fixture && $0 ~ /^Tests:/ { in_fixture=0 }
 	in_fixture && length($0) > 40 {
 		printf "Fixture line too wide (%d): %s\n", length($0), $0 > "/dev/stderr"
 		failed=1
 	}
-	in_fixture && ($0 == "false" || $0 ~ /^Tests:/) { in_fixture=0 }
+	in_fixture && $0 == "false" { in_fixture=0 }
 	END {
 		if (!seen_fixture) {
 			print "Failure fixture marker was not found." > "/dev/stderr"
