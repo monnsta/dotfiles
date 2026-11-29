@@ -24,6 +24,23 @@ if ! awk -F '\t' '$1 == "config.fish.chroot" && $4 == "tools.chroot" { found=1 }
 	exit 1
 fi
 
+assert_cleanup_handler() {
+	task_id=$1
+	expected_handler=$2
+	if ! awk -F '\t' -v task_id="$task_id" -v expected_handler="$expected_handler" '$1 == task_id && $8 == expected_handler { found=1 } END { exit !found }' "$install_root/tasks/registry.tsv"; then
+		printf 'Task %s must declare cleanup handler %s.\n' "$task_id" "$expected_handler" >&2
+		exit 1
+	fi
+}
+
+assert_cleanup_handler config.fish.config task_cleanup_fish_config
+assert_cleanup_handler config.fish.chroot task_cleanup_termux_chroot_config
+assert_cleanup_handler config.nvim task_cleanup_config
+assert_cleanup_handler config.sdcv.dictionary task_cleanup_sdcv_dictionary
+assert_cleanup_handler config.tmux.tpm task_cleanup_tpm
+assert_cleanup_handler config.tmux.config task_cleanup_config
+assert_cleanup_handler config.browsh task_cleanup_config
+
 UI_WIDTH=52 sh "$install_root/install.sh" --list > "$task_list"
 if ! awk '($0 == sprintf("%28s", "") "environment") { found=1 } END { exit !found }' "$task_list"; then
 	printf 'Wrapped task descriptions must align with the first description column.\n' >&2
