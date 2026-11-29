@@ -50,6 +50,13 @@ grep -q 'Already linked' "$tmp/second-run.log"
 run_installer --component fish --non-interactive > "$tmp/fish-only.log"
 [ -L "$home/config/fish/config.fish" ]
 grep -q 'tmux/tmux.conf' "$home/state/dotfiles/managed-links"
+printf 'replace me\n' > "$repo/config/fish/conf.d/replaced.fish"
+run_installer --component fish --non-interactive > "$tmp/fish-redeploy.log"
+rm "$home/config/fish/conf.d/replaced.fish"
+printf 'user replacement\n' > "$home/config/fish/conf.d/replaced.fish"
+run_installer --component fish --remove-managed > "$tmp/remove-fish.log"
+[ "$(cat "$home/config/fish/conf.d/replaced.fish")" = 'user replacement' ]
+[ ! -L "$home/config/fish/config.fish" ]
 
 run_installer --component demo --non-interactive > "$tmp/demo-only.log"
 [ -L "$home/config/demo/shared.conf" ]
