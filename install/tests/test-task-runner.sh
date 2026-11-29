@@ -403,6 +403,7 @@ rm -rf "$XDG_CONFIG_HOME/sdcv"
 
 phase=task-selection-and-formatting
 phase=task-selection-tmux
+sh "$runner" --task config.tmux --dry-run > "$tmp/task-tmux"
 if ! grep -q '^  \[i\] Platform:' "$tmp/task-tmux"; then
 	printf 'Selected root task logs should use the same simple prefix.\n' >&2
 	cat "$tmp/task-tmux" >&2
