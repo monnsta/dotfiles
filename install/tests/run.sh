@@ -117,12 +117,11 @@ if [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ "${TERM:-dumb}" != dumb ]; then
 	color_green=$(printf '\033[32m')
 	color_red=$(printf '\033[31m')
 	color_yellow=$(printf '\033[33m')
-	color_dim=$(printf '\033[2m')
 	color_cyan=$(printf '\033[36m')
 	color_blue=$(printf '\033[1;34m')
 	color_reset=$(printf '\033[0m')
 else
-	color_green= color_red= color_yellow= color_dim= color_cyan= color_blue= color_reset=
+	color_green= color_red= color_yellow= color_cyan= color_blue= color_reset=
 fi
 
 UI_WIDTH=${DOTFILES_TEST_WIDTH:-${COLUMNS:-80}}
