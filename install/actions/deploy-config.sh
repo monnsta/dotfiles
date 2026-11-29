@@ -547,6 +547,10 @@ if [ "$non_interactive" -eq 1 ] && [ "$backup_replace" -eq 0 ]; then
 		if [ -n "$old_source" ] && managed_target_matches "$kind" "$rel" "$old_source" "$current_target"; then
 			continue
 		fi
+		if [ -n "$old_source" ]; then
+			ui_detail "Existing target: $current_target"
+			ui_detail "Recorded source: $old_source"
+		fi
 		ui_error "Conflict: $destination"
 		ui_detail 'Use --backup-and-replace to back up and replace it.'
 		conflicts=1
