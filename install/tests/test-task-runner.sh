@@ -12,25 +12,34 @@ export XDG_STATE_HOME=$tmp/state
 mkdir -p "$HOME"
 sh "$runner" --list > "$tmp/task-list"
 repo_root=$(CDPATH= cd -- "$install_root/.." && pwd -P)
-linux_fish=$(sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup fish apt-get' sh "$install_root/lib/packages.sh" "$repo_root")
+. "$install_root/lib/packages.sh"
+
+lookup_package() (
+	platform=$1
+	manager=$2
+	tool=$3
+	package_catalog_lookup "$tool" "$manager"
+)
+
+linux_fish=$(lookup_package linux apt-get fish)
 [ "$linux_fish" = fish ]
-termux_neovim=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_lookup neovim pkg' sh "$install_root/lib/packages.sh" "$repo_root")
-linux_neovim=$(sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup neovim apt-get' sh "$install_root/lib/packages.sh" "$repo_root")
-macos_neovim=$(sh -c '. "$1"; repo_root=$2; platform=macos; package_catalog_lookup neovim brew' sh "$install_root/lib/packages.sh" "$repo_root")
-freebsd_neovim=$(sh -c '. "$1"; repo_root=$2; platform=freebsd; package_catalog_lookup neovim pkg' sh "$install_root/lib/packages.sh" "$repo_root")
-openbsd_neovim=$(sh -c '. "$1"; repo_root=$2; platform=openbsd; package_catalog_lookup neovim pkg_add' sh "$install_root/lib/packages.sh" "$repo_root")
+termux_neovim=$(lookup_package termux pkg neovim)
+linux_neovim=$(lookup_package linux apt-get neovim)
+macos_neovim=$(lookup_package macos brew neovim)
+freebsd_neovim=$(lookup_package freebsd pkg neovim)
+openbsd_neovim=$(lookup_package openbsd pkg_add neovim)
 [ "$termux_neovim" = neovim ]
 [ "$linux_neovim" = neovim ]
 [ "$macos_neovim" = neovim ]
 [ "$freebsd_neovim" = neovim ]
 [ "$openbsd_neovim" = neovim ]
-termux_kew=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_lookup kew pkg' sh "$install_root/lib/packages.sh" "$repo_root")
-termux_ranger=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_lookup ranger pkg' sh "$install_root/lib/packages.sh" "$repo_root")
-termux_qalculate=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_lookup qalculate pkg' sh "$install_root/lib/packages.sh" "$repo_root")
-termux_sdcv=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_lookup sdcv pkg' sh "$install_root/lib/packages.sh" "$repo_root")
-linux_qalc=$(sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup qalculate apt-get' sh "$install_root/lib/packages.sh" "$repo_root")
-linux_pacman_qalc=$(sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup qalculate pacman' sh "$install_root/lib/packages.sh" "$repo_root")
-freebsd_kew=$(sh -c '. "$1"; repo_root=$2; platform=freebsd; package_catalog_lookup kew pkg' sh "$install_root/lib/packages.sh" "$repo_root")
+termux_kew=$(lookup_package termux pkg kew)
+termux_ranger=$(lookup_package termux pkg ranger)
+termux_qalculate=$(lookup_package termux pkg qalculate)
+termux_sdcv=$(lookup_package termux pkg sdcv)
+linux_qalc=$(lookup_package linux apt-get qalculate)
+linux_pacman_qalc=$(lookup_package linux pacman qalculate)
+freebsd_kew=$(lookup_package freebsd pkg kew)
 [ "$termux_kew" = kew ]
 [ "$termux_ranger" = ranger ]
 [ "$termux_qalculate" = qalculate ]
@@ -49,14 +58,20 @@ grep -q "tools.sdcv" "$tmp/task-list"
 grep -q "config.sdcv.dictionary" "$tmp/task-list"
 grep -q "tools.neovim" "$tmp/task-list"
 grep -q "config.nvim" "$tmp/task-list"
-macos_fish=$(sh -c '. "$1"; repo_root=$2; platform=macos; package_catalog_lookup fish brew' sh "$install_root/lib/packages.sh" "$repo_root")
-freebsd_tmux=$(sh -c '. "$1"; repo_root=$2; platform=freebsd; package_catalog_lookup tmux pkg' sh "$install_root/lib/packages.sh" "$repo_root")
-openbsd_fish=$(sh -c '. "$1"; repo_root=$2; platform=openbsd; package_catalog_lookup fish pkg_add' sh "$install_root/lib/packages.sh" "$repo_root")
-linux_emerge_fish=$(sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup fish emerge' sh "$install_root/lib/packages.sh" "$repo_root")
+macos_fish=$(lookup_package macos brew fish)
+freebsd_tmux=$(lookup_package freebsd pkg tmux)
+openbsd_fish=$(lookup_package openbsd pkg_add fish)
+linux_emerge_fish=$(lookup_package linux emerge fish)
 [ "$macos_fish" = fish ]
 [ "$freebsd_tmux" = tmux ]
 [ "$openbsd_fish" = fish ]
 [ "$linux_emerge_fish" = app-shells/fish ]
+
+detect_test_manager() (
+	platform=$1
+	PATH=$2
+	detect_package_manager
+)
 
 test_manager_detection() {
 	manager=$1
@@ -65,7 +80,7 @@ test_manager_detection() {
 	mkdir -p "$manager_dir"
 	printf '#!/bin/sh\nexit 0\n' > "$manager_dir/$manager"
 	chmod +x "$manager_dir/$manager"
-	detected=$(sh -c '. "$1"; platform=$2; PATH=$3; detect_package_manager' sh "$install_root/lib/packages.sh" "$test_platform" "$manager_dir")
+	detected=$(detect_test_manager "$test_platform" "$manager_dir")
 	[ "$detected" = "$manager" ] || {
 		printf 'Expected %s detection on %s, got %s.\n' "$manager" "$test_platform" "$detected" >&2
 		exit 1
@@ -85,13 +100,13 @@ test_manager_detection xbps-install linux
 test_manager_detection emerge linux
 test_manager_detection brew linux
 
-termux_firefox=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_lookup firefox pkg' sh "$install_root/lib/packages.sh" "$repo_root")
-linux_firefox=$(sh -c '. "$1"; repo_root=$2; platform=linux; package_catalog_lookup firefox apt-get' sh "$install_root/lib/packages.sh" "$repo_root")
-macos_firefox=$(sh -c '. "$1"; repo_root=$2; platform=macos; package_catalog_lookup firefox brew' sh "$install_root/lib/packages.sh" "$repo_root")
-freebsd_firefox=$(sh -c '. "$1"; repo_root=$2; platform=freebsd; package_catalog_lookup firefox pkg' sh "$install_root/lib/packages.sh" "$repo_root")
-openbsd_firefox=$(sh -c '. "$1"; repo_root=$2; platform=openbsd; package_catalog_lookup firefox pkg_add' sh "$install_root/lib/packages.sh" "$repo_root")
-termux_browsh=$(sh -c '. "$1"; repo_root=$2; platform=termux; package_catalog_lookup browsh pkg' sh "$install_root/lib/packages.sh" "$repo_root")
-macos_browsh=$(sh -c '. "$1"; repo_root=$2; platform=macos; package_catalog_lookup browsh brew' sh "$install_root/lib/packages.sh" "$repo_root")
+termux_firefox=$(lookup_package termux pkg firefox)
+linux_firefox=$(lookup_package linux apt-get firefox)
+macos_firefox=$(lookup_package macos brew firefox)
+freebsd_firefox=$(lookup_package freebsd pkg firefox)
+openbsd_firefox=$(lookup_package openbsd pkg_add firefox)
+termux_browsh=$(lookup_package termux pkg browsh)
+macos_browsh=$(lookup_package macos brew browsh)
 [ "$termux_firefox" = firefox ]
 [ "$linux_firefox" = firefox ]
 [ "$macos_firefox" = "--cask firefox" ]
