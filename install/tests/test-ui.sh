@@ -5,6 +5,8 @@ install_root=$(CDPATH= cd -- "$script_dir/.." && pwd -P)
 runner=$install_root/install.sh
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
+mkdir -p "$tmp/home" "$tmp/config" "$tmp/state"
+export HOME=$tmp/home XDG_CONFIG_HOME=$tmp/config XDG_STATE_HOME=$tmp/state
 UI_WIDTH=40 COLUMNS=40 sh "$runner" --help > "$tmp/help"
 UI_WIDTH=40 COLUMNS=40 sh "$runner" --list > "$tmp/list"
 UI_WIDTH=40 COLUMNS=40 sh "$runner" --task config.tmux --dry-run > "$tmp/install"
