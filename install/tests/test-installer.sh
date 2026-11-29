@@ -46,7 +46,7 @@ assert_relative_link() {
 run_installer --dry-run > "$tmp/dry-run.log"
 [ ! -e "$home/config/demo/shared.conf" ]
 [ ! -e "$home/state/dotfiles/managed-links" ]
-if ! tr '\n' ' ' < "$tmp/dry-run.log" | grep -Fq 'Dry run complete'; then
+if ! grep -q 'Dry run' "$tmp/dry-run.log" || ! grep -q 'complete\.' "$tmp/dry-run.log"; then
 	printf 'Dry-run completion message was missing. Output follows:\n' >&2
 	cat "$tmp/dry-run.log" >&2
 	exit 1
