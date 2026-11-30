@@ -136,7 +136,9 @@ task_run() {
 }
 
 print_task_tree() {
-	awk -F '\t' -v width="$UI_WIDTH" -v bold="$UI_BOLD" -v cyan="$UI_CYAN" -v reset="$UI_RESET" '
+	selected_task=${1:-}
+	max_depth=${2:--1}
+	awk -F '\t' -v width="$UI_WIDTH" -v bold="$UI_BOLD" -v cyan="$UI_CYAN" -v reset="$UI_RESET" -v selected_task="$selected_task" -v max_depth="$max_depth" '
 		function wrap_description(description, prefix, available, first_line, words, count, i, word, line) {
 			if (available < 1) available = 1
 			count = split(description, words, /[[:space:]]+/)
@@ -175,6 +177,7 @@ print_task_tree() {
 			printf "\n"
 		}
 		function render(id, depth, child, indent, padding, prefix, prefix_width) {
+			if (max_depth >= 0 && depth > max_depth) return
 			indent = sprintf("%*s", depth * 2, "")
 			if (width < 52) {
 				printf "%s%s%s%s%s\n", indent, bold, cyan, id, reset
@@ -206,9 +209,16 @@ print_task_tree() {
 			}
 		}
 		END {
-			for (i = 1; i <= root_count; i++) {
-				if (i > 1) printf "\n"
-				render(roots[i], 0)
+			if (selected_task != "") {
+				if (!(selected_task in description)) {
+					exit 1
+				}
+				render(selected_task, 0)
+			} else {
+				for (i = 1; i <= root_count; i++) {
+					if (i > 1) printf "\n"
+					render(roots[i], 0)
+				}
 			}
 		}
 	' "$task_registry_file"
