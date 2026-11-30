@@ -123,7 +123,7 @@ sh "$cli" list tasks > "$tmp/tasks"
 sh "$cli" l t config > "$tmp/tasks-short-alias"
 grep -q 'config.fish' "$tmp/tasks-short-alias"
 sh "$cli" l ts > "$tmp/tests-short-alias"
-grep -q '^  installer "$tmp/tests-short-alias"
+grep -Fqx '  installer' "$tmp/tests-short-alias"
 grep -q '^environment ' "$tmp/tasks"
 grep -q 'environment.cli-link' "$tmp/tasks"
 sh "$cli" list tasks --task config.tmux --depth 1 > "$tmp/tasks-tmux"
@@ -146,13 +146,13 @@ if sh "$cli" list tasks --depth nope > "$tmp/invalid-depth" 2>&1; then
 fi
 
 sh "$cli" list tests > "$tmp/tests"
-grep -q '^  installer "$tmp/tests" "$tmp/tests"
+grep -Fqx '  installer' "$tmp/tests"
 if grep -q 'installer.deployment' "$tmp/tests"; then
 	printf 'Test cases should be hidden unless --show-cases is enabled.\n' >&2
 	exit 1
 fi
 sh "$cli" list tests --show-cases y > "$tmp/tests-cases"
-grep -q '^  installer "$tmp/tests-cases" "$tmp/tests-cases"
+grep -Fqx '  installer' "$tmp/tests-cases"
 grep -q '^    installer.deployment$' "$tmp/tests-cases"
 grep -q '^  framework ' "$tmp/tests-cases"
 UI_WIDTH=40 sh "$cli" list tests --show-cases y > "$tmp/tests-narrow"
@@ -162,14 +162,14 @@ if awk 'length($0) > 40 { exit 1 }' "$tmp/tests-narrow"; then :; else
 fi
 grep -q '^    installer.deployment$' "$tmp/tests-narrow"
 sh "$cli" list tests --test installer.deployment --show-cases > "$tmp/tests-case"
-grep -q '^  installer "$tmp/tests-case" "$tmp/tests-case"
+grep -Fqx '  installer' "$tmp/tests-case"
 grep -q '^    installer.deployment$' "$tmp/tests-case"
 if grep -q 'runner.task-lifecycle' "$tmp/tests-case"; then
 	printf 'Filtered test listing included cases from other suites.\n' >&2
 	exit 1
 fi
 sh "$cli" list tests --test installer --show-cases n > "$tmp/tests-hidden"
-grep -q '^  installer "$tmp/tests-hidden" "$tmp/tests-hidden"
+grep -Fqx '  installer' "$tmp/tests-hidden"
 if grep -q 'installer.deployment' "$tmp/tests-hidden"; then
 	printf 'The explicit no value should hide test cases.\n' >&2
 	exit 1
