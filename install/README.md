@@ -15,7 +15,7 @@ dotfiles remove
 dotfiles list
 ```
 
-Aliases are `i`, `rm` / `r`, `l`, and `h`.
+Command aliases use one short form: `install|i`, `remove|r`, `list|l`, `help|h`, and the developer command `test|t`. List subcommands use `tasks|t` and `tests|ts`.
 
 Show documentation through the single help command. It accepts a command, a command section, or a topic:
 
@@ -30,7 +30,7 @@ dotfiles help backup
 dotfiles help chroot
 ```
 
-The main `dotfiles help` output lists all commands, list sections, and documentation topics. Available topics are `tasks`, `tests`, `cleanup`, `backup`, `chroot`, `configuration`, and `packages`. The index shows each as `help TOPIC`, using the same aligned command-description layout as commands and list subcommands.
+The main `dotfiles help` output lists all commands, list subcommands, and documentation topics. List accepts `tasks|t` and `tests|ts`, so `dotfiles l t config` lists the `config` task subtree. Documentation topics are `tasks`, `tests`, `cleanup`, `backup`, `chroot`, `configuration|config`, and `packages`.
 
 The global command symlink is created by the `environment.cli-link` task during installation. There is no separate link command; run `dotfiles install environment.cli-link` to refresh it after moving or recloning the repository.
 
@@ -74,7 +74,7 @@ Selecting a parent includes its descendants. Dependencies are added automaticall
 ## Remove
 
 ```sh
-dotfiles remove|rm|r [OPTIONS] [TASK]
+dotfiles remove|r [OPTIONS] [TASK]
 ```
 
 Removal runs only the cleanup handlers declared by selected tasks. It does not perform preflight checks, resolve installation dependencies, invoke package managers, or run setup actions. With no task selection, it removes every registered managed artifact. A positional task ID is equivalent to `--task`.
@@ -95,7 +95,7 @@ dotfiles remove config.fish.chroot
 dotfiles remove --task config.tmux
 dotfiles remove -t config.sdcv.dictionary -b y
 dotfiles remove --all --dry-run
-dotfiles rm -t config.fish -n
+dotfiles r -t config.fish -n
 ```
 
 Removing a parent processes its cleanup-enabled descendants. Tasks without cleanup handlers have no removable managed artifacts. The command does not uninstall shared system packages such as Fish, tmux, Firefox, or proot. In a non-interactive shell, removal is rejected unless `--non-interactive` is explicitly supplied; `--dry-run` never prompts.
@@ -104,7 +104,7 @@ Cleanup handlers verify ownership before removing data. Changed symlinks, replac
 
 ## List
 
-Task listing defaults to the complete hierarchy:
+Task listing defaults to the complete hierarchy. The `tasks|t` and `tests|ts` subcommand aliases are available, for example `dotfiles l t config` or `dotfiles l ts`:
 
 ```sh
 dotfiles list
