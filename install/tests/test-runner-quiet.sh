@@ -9,7 +9,7 @@ trap 'test_fixture_cleanup "$tmp"' EXIT HUP INT TERM
 mkdir -p "$tmp/tests"
 cat > "$tmp/tests/pass.sh" <<'EOF'
 #!/bin/sh
-printf 'quiet fixture\\n'
+printf 'quiet fixture\n'
 EOF
 cat > "$tmp/suites.tsv" <<EOF
 quiet	one	$tmp/tests/pass.sh	Quiet output case
