@@ -263,7 +263,6 @@ list_tests() {
 				fi
 				;;
 			--all|-a) selected_test= ;;
-
 			-*) ui_error "unknown list tests option: $1"; return 2 ;;
 			*)
 				[ -z "$selected_test" ] || { ui_error 'list tests accepts only one suite or case ID'; return 2; }
@@ -273,45 +272,40 @@ list_tests() {
 		shift
 	done
 
-	awk -F '\t' -v selected="$selected_test" -v show_cases="$show_cases" '
-		BEGIN {
-			if (selected ~ /^[^.]+\.[^.]+$/) selected_case = selected
-			else selected_suite = selected
-		}
-		$0 !~ /^[[:space:]]*#/ && NF >= 4 {
-			suite = $1
-			case_id = $2
-			full_case = suite "." case_id
-			if (selected_suite != "" && selected_suite != suite) next
-			if (selected_case != "" && selected_case != full_case) next
-			if (!seen[suite]++) {
-				order[++suite_count] = suite
-				descriptions[suite] = $4
-			}
-			case_order[suite] = case_order[suite] " " full_case
-		}
-		END {
-			for (i = 1; i <= suite_count; i++) {
-				suite = order[i]
-				printf "  %-16s %s\n", suite, descriptions[suite]
-				if (show_cases) {
-					count = split(case_order[suite], cases, /[[:space:]]+/)
-					for (j = 1; j <= count; j++) {
-						if (cases[j] != "") printf "    %s\n", cases[j]
-					}
-				}
-			}
-			if (suite_count == 0) exit 1
-		}
-	' "$repo_root/install/tests/suites.tsv" || {
+	ui_init
+	ui_banner 'Registered test suites and cases'
+	previous_suite=
+	found=0
+	while IFS="$(printf '\\t')" read -r suite case_id script description; do
+		case "$suite" in ''|'#'*) continue ;; esac
+		[ -n "$case_id" ] && [ -n "$script" ] && [ -n "$description" ] || continue
+		test_id=$suite.$case_id
+		case "$selected_test" in
+			'') ;;
+			"$suite") ;;
+			"$test_id") ;;
+			*) continue ;;
+		esac
+		found=1
+		if [ "$suite" != "$previous_suite" ]; then
+			[ -z "$previous_suite" ] || printf '\\n'
+			printf '  %s%s%s\\n' "$UI_BOLD$UI_CYAN" "$suite" "$UI_RESET"
+			ui_wrap_message '    ' 4 '    ' "$UI_DIM" "$description"
+			previous_suite=$suite
+		fi
+		if [ "$show_cases" -eq 1 ]; then
+			ui_wrap_message '    ' 4 '    ' "$UI_RESET" "$case_id"
+		fi
+	done < "$repo_root/install/tests/suites.tsv"
+	if [ "$found" -eq 0 ]; then
 		ui_error "unknown test suite or case: ${selected_test:-<none>}"
 		return 2
-	}
+	fi
+	printf '\\n'
 }
 
 run_tests() {
-	selected_suite=${1:-all}
-	exec sh "$repo_root/install/tests/run.sh" "$selected_suite"
+	exec sh "$repo_root/install/tests/run.sh" "$@"
 }
 
 reject_inline_help() (
