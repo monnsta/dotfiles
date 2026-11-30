@@ -17,17 +17,24 @@ cd dotfiles
 ./dotfiles install
 ```
 
-Setup creates ~/.local/bin/dotfiles, making the command available from any directory. Fish adds that directory to PATH when its configuration is deployed.
+Setup creates `~/.local/bin/dotfiles`, making the command available from any directory. Fish adds that directory to PATH when its configuration is deployed.
+
+The main commands are install, remove, list, and help:
 
 ```sh
 dotfiles install --dry-run
-dotfiles list
-dotfiles test
-dotfiles test --help
-dotfiles link
-dotfiles help
+dotfiles install config.tmux
+dotfiles install --rm config.fish.chroot
+dotfiles remove config.fish.chroot
+dotfiles list tasks
+dotfiles list tests --show-cases
+dotfiles list help
+dotfiles help --cmd install
+dotfiles help cleanup
 ```
 
-The root dotfiles command is the public entry point for setup, task listing, tests, and global linking. It delegates to the implementation scripts under install/. Run dotfiles link to refresh the global symlink after moving or recloning the repository; it refuses to overwrite unrelated files or symlinks.
+The `remove` command runs registered cleanup handlers without repeating installation or dependency checks. The `--rm` install option provides the same removal-only behavior. Both preserve changed symlinks, modified checkouts, custom dictionary data, and shared system packages.
 
-The installer provides a terminal-aware interface with task progress, width-aware wrapping, aligned continuation lines, and a final summary, without adding a runtime dependency. Set NO_COLOR=1 to disable ANSI colors.
+Use `dotfiles install environment.cli-link` to refresh the global command symlink after moving or recloning the repository. There is no separate link command.
+
+The installer provides a terminal-aware interface with task progress, width-aware wrapping, aligned continuation lines, and a final summary, without adding a runtime dependency. Set `NO_COLOR=1` to disable ANSI colors. Run `dotfiles test` to execute the registered test suites.
