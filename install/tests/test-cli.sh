@@ -23,6 +23,10 @@ if grep -q '^  link ' "$tmp/help" || grep -q '^  test ' "$tmp/help"; then
 fi
 
 sh "$cli" list help > "$tmp/list-help"
+sh "$cli" l h > "$tmp/list-help-alias"
+cmp "$tmp/list-help" "$tmp/list-help-alias"
+sh "$cli" list tasks h > "$tmp/list-tasks-help-alias"
+grep -q 'List command' "$tmp/list-tasks-help-alias"
 for term in 'dotfiles list|l tasks' 'dotfiles list|l tests' 'install|i' 'remove|r' 'cleanup' 'backup' 'chroot' 'dotfiles test'; do
 	grep -q "$term" "$tmp/list-help" || {
 		printf 'Missing command or topic in list help: %s\n' "$term" >&2
