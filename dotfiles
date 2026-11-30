@@ -45,6 +45,10 @@ general_usage() {
 	ui_help_option 'help|h' 'Show command or topic documentation'
 	ui_help_option 'test|t' 'Run registered tests (developer command)'
 
+	ui_section 'List subcommands'
+	ui_help_option 'list tasks|t' 'Show the task hierarchy'
+	ui_help_option 'list tests|ts' 'Show registered test suites and cases'
+
 	ui_section 'Documentation topics'
 	ui_help_option 'tasks' 'Task hierarchy, dependencies, and selection'
 	ui_help_option 'tests' 'Test suites, cases, and execution'
@@ -64,8 +68,8 @@ list_help() {
 	ui_detail 'List tasks by default, or use tests to browse registered test suites.'
 
 	ui_section 'Subcommands'
-	ui_help_option 'tasks' 'Show the task hierarchy (default)'
-	ui_help_option 'tests' 'Show registered test suites and cases'
+	ui_help_option 'tasks|t' 'Show the task hierarchy (default)'
+	ui_help_option 'tests|ts' 'Show registered test suites and cases'
 
 	ui_section 'Examples'
 	ui_command 'dotfiles list'
