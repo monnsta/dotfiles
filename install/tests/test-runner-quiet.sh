@@ -32,6 +32,9 @@ grep -Fqx '··' "$tmp/quiet" || test_fail 'quiet mode prints only one middle do
 test_assert_contains "$tmp/quiet" 'Tests: 2 passed, 0 failed, 0 skipped (2 total)'
 test_assert_not_contains "$tmp/quiet" 'quiet.one'
 
+DOTFILES_TEST_REGISTRY=$tmp/suites.tsv sh "$runner" --verbose quiet > "$tmp/verbose"
+test_assert_contains "$tmp/verbose" 'quiet fixture'
+
 DOTFILES_TEST_REGISTRY=$tmp/suites.tsv sh "$runner" -q quiet.one > "$tmp/quiet-single"
 grep -Fqx '·' "$tmp/quiet-single" || test_fail 'single-case quiet mode prints one middle dot'
 test_assert_contains "$tmp/quiet-single" 'Tests: 1 passed, 0 failed, 0 skipped (1 total)'
