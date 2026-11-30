@@ -23,6 +23,8 @@ dotfiles/
 │   │   └── tmux.conf
 │   ├── browsh/
 │   │   └── config.toml
+│   ├── kew/
+│   │   └── kewrc
 │   ├── concord/
 │   │   └── config.toml
 │   ├── gh/
