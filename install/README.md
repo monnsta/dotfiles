@@ -17,15 +17,17 @@ dotfiles list
 
 Aliases are `h`, `i`, `r`, and `l`. `dotfiles rm` is also accepted as an alias for `dotfiles remove`.
 
-Show documentation for one command or topic:
+Show documentation through the single help command. It accepts a command, a command section, or a topic:
 
 ```sh
-dotfiles help --cmd install
+dotfiles help install
 dotfiles help remove
+dotfiles help list
+dotfiles help list tasks
+dotfiles help list tests
 dotfiles help cleanup
 dotfiles help backup
 dotfiles help chroot
-dotfiles list help
 ```
 
 Available help topics are `tasks`, `tests`, `cleanup`, `backup`, `chroot`, `configuration`, and `packages`.
