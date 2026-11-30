@@ -29,7 +29,7 @@ grep -q '^  tasks ' "$tmp/help"
 grep -q '^  packages ' "$tmp/help"
 grep -q 'remove|r' "$tmp/help"
 if grep -q 'remove|rm|r' "$tmp/help"; then
-	printf 'Remove command should expose one short alias.\\n' >&2
+	printf 'Remove command should expose one short alias.\n' >&2
 	exit 1
 fi
 if grep -q '^  link ' "$tmp/help"; then
@@ -161,7 +161,7 @@ sh "$cli" list tests --test installer.deployment --show-cases > "$tmp/tests-case
 grep -q '^  installer ' "$tmp/tests-case"
 grep -q '^    installer.deployment$' "$tmp/tests-case"
 if grep -q 'runner.task-lifecycle' "$tmp/tests-case"; then
-	printf 'Filtered test listing included cases from other suites.\\n' >&2
+	printf 'Filtered test listing included cases from other suites.\n' >&2
 	exit 1
 fi
 sh "$cli" list tests --test installer --show-cases n > "$tmp/tests-hidden"
