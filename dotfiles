@@ -134,7 +134,7 @@ test_help() {
 	ui_section 'Usage'
 	ui_command 'dotfiles test [--quiet|-q] [--verbose|-v] [SUITE[.CASE]]'
 	ui_detail 'Run all registered test cases, one suite, or one case.'
-	ui_detail 'Quiet mode prints one colored dot per case and expands failures afterward. Verbose mode also prints successful case logs.'
+	ui_detail 'Quiet mode prints one colored dot per case and expands failures afterward.'
 	ui_detail 'Verbose mode includes successful case output.'
 	ui_detail 'Use dotfiles list tests --show-cases y to browse suites and cases.'
 	ui_section 'Examples'
