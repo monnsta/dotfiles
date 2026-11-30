@@ -175,6 +175,7 @@ Show successful suite traces or skip selected suites:
 ```sh
 dotfiles test --verbose
 DOTFILES_TEST_VERBOSE=1 dotfiles test
+dotfiles test --verbose runner.registry-invariants
 DOTFILES_TEST_SKIP=cli dotfiles test
 
 dotfiles test --quiet runner
