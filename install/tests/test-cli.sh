@@ -22,19 +22,29 @@ if grep -q '^  link ' "$tmp/help" || grep -q '^  test ' "$tmp/help"; then
 	exit 1
 fi
 
-sh "$cli" list help > "$tmp/list-help"
-sh "$cli" l h > "$tmp/list-help-alias"
-cmp "$tmp/list-help" "$tmp/list-help-alias"
-sh "$cli" list tasks h > "$tmp/list-tasks-help-alias"
-grep -q 'List command' "$tmp/list-tasks-help-alias"
-for term in 'dotfiles list|l tasks' 'dotfiles list|l tests' 'install|i' 'remove|r' 'cleanup' 'backup' 'chroot' 'dotfiles test'; do
-	grep -q "$term" "$tmp/list-help" || {
-		printf 'Missing command or topic in list help: %s\n' "$term" >&2
+sh "$cli" help > "$tmp/help"
+grep -q 'dotfiles help COMMAND' "$tmp/help"
+sh "$cli" help list > "$tmp/list-help"
+sh "$cli" help list tasks > "$tmp/list-tasks-help"
+sh "$cli" help list tests > "$tmp/list-tests-help"
+grep -q 'dotfiles list|l tasks' "$tmp/list-tasks-help"
+grep -q 'dotfiles list|l tests' "$tmp/list-tests-help"
+if sh "$cli" list help > "$tmp/removed-list-help" 2>&1; then
+	printf 'List should not expose a separate help subcommand.\n' >&2
+	exit 1
+fi
+if sh "$cli" list tasks help > "$tmp/removed-task-help" 2>&1; then
+	printf 'Task listing should not expose a help subcommand.\n' >&2
+	exit 1
+fi
+for term in 'install|i' 'remove|r' 'list|l' 'cleanup' 'backup' 'chroot'; do
+	grep -q "$term" "$tmp/help" || {
+		printf 'Missing command or topic in main help: %s\n' "$term" >&2
 		exit 1
 	}
 done
 
-UI_WIDTH=80 sh "$cli" help --cmd install > "$tmp/install-help"
+UI_WIDTH=80 sh "$cli" help install > "$tmp/install-help"
 grep -q 'dotfiles install|i \[OPTIONS\]' "$tmp/install-help"
 grep -q -- '--skip|-s' "$tmp/install-help"
 grep -q -- '--task|-t' "$tmp/install-help"
@@ -97,8 +107,6 @@ if grep -q 'installer.main' "$tmp/tests-hidden"; then
 	exit 1
 fi
 
-sh "$cli" test --help > "$tmp/test-help"
-grep -q 'dotfiles test \[SUITE\[.CASE\]\]' "$tmp/test-help"
 sh "$cli" test layout > "$tmp/test-layout"
 grep -q 'Tests: 1 passed, 0 failed' "$tmp/test-layout"
 
@@ -165,7 +173,5 @@ if grep -q 'Check prerequisites\|Selected [0-9][0-9]* task actions\|Install Fish
 fi
 find "$remove_home/.local/state/dotfiles/backups" -type l -name 00-termux-chroot.fish | grep -q .
 
-HOME=$tmp/dry-run-home sh "$cli" install --help > "$tmp/install-command-help"
-grep -q 'dotfiles install|i' "$tmp/install-command-help"
 
 printf 'Dotfiles CLI tests passed.\n'
