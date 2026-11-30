@@ -43,7 +43,11 @@ remove_selected_tasks() {
 		return 0
 	fi
 	ui_info "Selected $remove_count cleanup actions"
-	if [ "$dry_run" -eq 0 ] && [ "$non_interactive" -eq 0 ] && [ -t 0 ]; then
+	if [ "$dry_run" -eq 0 ] && [ "$non_interactive" -eq 0 ]; then
+		[ -t 0 ] || {
+			ui_error 'Removal requires terminal confirmation; use --non-interactive to proceed without a prompt.'
+			return 2
+		}
 		printf 'Remove the selected managed artifacts? [y/N] ' >&2
 		IFS= read -r remove_answer || remove_answer=
 		case "$remove_answer" in
