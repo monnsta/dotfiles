@@ -170,7 +170,7 @@ while [ "$#" -gt 0 ]; do
 			list_depth=$2
 			shift
 			;;
-		--print-help)
+		--help|-h|--print-help)
 			if [ "$remove_only" -eq 1 ]; then
 				remove_usage
 			else
