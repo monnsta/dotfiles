@@ -28,8 +28,8 @@ dotfiles install --rm config.fish.chroot
 dotfiles remove config.fish.chroot
 dotfiles list tasks
 dotfiles list tests --show-cases
-dotfiles list help
-dotfiles help --cmd install
+dotfiles help list
+dotfiles help install
 dotfiles help cleanup
 ```
 
