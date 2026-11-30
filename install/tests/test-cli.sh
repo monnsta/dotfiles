@@ -154,7 +154,7 @@ fi
 sh "$cli" list tests --show-cases y > "$tmp/tests-cases"
 grep -Fqx '  installer' "$tmp/tests-cases"
 grep -q '^    installer.deployment$' "$tmp/tests-cases"
-grep -q '^  framework ' "$tmp/tests-cases"
+grep -Fqx '  framework' "$tmp/tests-cases"
 UI_WIDTH=40 sh "$cli" list tests --show-cases y > "$tmp/tests-narrow"
 if awk 'length($0) > 40 { exit 1 }' "$tmp/tests-narrow"; then :; else
 	printf 'Test listing exceeded the configured narrow terminal width.\n' >&2
