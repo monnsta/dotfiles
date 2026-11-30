@@ -7,7 +7,10 @@ runner=$script_dir/run.sh
 tmp=$(test_fixture_create)
 trap 'test_fixture_cleanup "$tmp"' EXIT HUP INT TERM
 mkdir -p "$tmp/tests"
-printf '#!/bin/sh\nprintf "quiet fixture\n"\n' > "$tmp/tests/pass.sh"
+cat > "$tmp/tests/pass.sh" <<'EOF'
+#!/bin/sh
+printf 'quiet fixture\\n'
+EOF
 cat > "$tmp/suites.tsv" <<EOF
 quiet	one	$tmp/tests/pass.sh	Quiet output case
 quiet	two	$tmp/tests/pass.sh	Second quiet output case
