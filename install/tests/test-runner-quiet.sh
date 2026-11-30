@@ -3,6 +3,7 @@ set -eu
 
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
 . "$script_dir/lib/assertions.sh"
+. "$script_dir/lib/fixtures.sh"
 runner=$script_dir/run.sh
 tmp=$(test_fixture_create)
 trap 'test_fixture_cleanup "$tmp"' EXIT HUP INT TERM
