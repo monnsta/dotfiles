@@ -140,15 +140,20 @@ dotfiles test layout
 dotfiles test cli
 dotfiles test framework
 dotfiles test installer.deployment
+dotfiles test runner.registry-invariants
+dotfiles test framework.quiet-output
+dotfiles test --quiet
 ```
 
-The test runner discovers suites and cases from `tests/suites.tsv`. Each row contains a suite name, case name, script path, and description. Add a row and a shell script to expand a suite or introduce a new suite without editing the runner. Each case runs independently, so later cases still run after a failure. Output includes individually named PASS, FAIL, or SKIP cases and elapsed time. Failed cases include their execution trace and retain complete logs. Use `dotfiles test --quiet` or `dotfiles test -q` for one colored dot per case, followed by failure diagnostics and the normal summary. A case is SKIP only when its suite is explicitly excluded with `DOTFILES_TEST_SKIP`; selecting one case does not mark unrelated cases as skipped.
+The test runner discovers suites and cases from `tests/suites.tsv`. Each row contains a suite name, case ID, script path, and description. Keep related rows together and give every case a behavior-specific ID. Add a focused shell script and one registry row to extend a suite; do not add a generic `main` case. Shared assertions and fixture helpers live in `tests/lib/`. Each case runs independently, so later cases still run after a failure. Output includes individually named PASS, FAIL, or SKIP cases and elapsed time. Failed cases include their execution trace and retain complete logs. Use `dotfiles test --quiet` or `dotfiles test -q` for one colored dot per case, followed by failure diagnostics and the normal summary. A case is SKIP only when its suite is explicitly excluded with `DOTFILES_TEST_SKIP`; selecting one case does not mark unrelated cases as skipped.
 
 Show successful suite traces or skip selected suites:
 
 ```sh
 DOTFILES_TEST_VERBOSE=1 dotfiles test
 DOTFILES_TEST_SKIP=cli dotfiles test
+
+dotfiles test --quiet runner
 TEST_LOG_DIR=/tmp/dotfiles-test-logs dotfiles test installer
 ```
 
@@ -222,6 +227,8 @@ dotfiles
     └── tests/
         ├── suites.tsv
         ├── run.sh
+        ├── lib/
+        │   └── assertions.sh
         └── test-*.sh
 ```
 
