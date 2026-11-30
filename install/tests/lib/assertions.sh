@@ -1,7 +1,7 @@
 #!/bin/sh
 
 test_fail() (
-	printf 'FAIL: %s\\n' "$*" >&2
+	printf 'FAIL: %s\n' "$*" >&2
 	exit 1
 )
 
