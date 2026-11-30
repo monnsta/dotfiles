@@ -46,13 +46,13 @@ general_usage() {
 	ui_help_option 'test|t' 'Run registered tests (developer command)'
 
 	ui_section 'Documentation topics'
-	ui_help_option 'help tasks' 'Task hierarchy, dependencies, and selection'
-	ui_help_option 'help tests' 'Test suites, cases, and execution'
-	ui_help_option 'help cleanup' 'Managed artifact removal and preservation'
-	ui_help_option 'help backup' 'Backup behavior and storage location'
-	ui_help_option 'help chroot' 'Optional Termux chroot integration'
-	ui_help_option 'help configuration|config' 'Configuration deployment and symlinks'
-	ui_help_option 'help packages' 'Package catalog and platform setup'
+	ui_help_option 'tasks' 'Task hierarchy, dependencies, and selection'
+	ui_help_option 'tests' 'Test suites, cases, and execution'
+	ui_help_option 'cleanup' 'Managed artifact removal and preservation'
+	ui_help_option 'backup' 'Backup behavior and storage location'
+	ui_help_option 'chroot' 'Optional Termux chroot integration'
+	ui_help_option 'configuration|config' 'Configuration deployment and symlinks'
+	ui_help_option 'packages' 'Package catalog and platform setup'
 
 	ui_detail 'Run dotfiles help COMMAND [SECTION] or dotfiles help TOPIC for details.'
 }
