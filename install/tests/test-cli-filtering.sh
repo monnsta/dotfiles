@@ -26,4 +26,50 @@ if grep -q 'cli.help-routing' "$tmp/run"; then
 	printf 'Quiet test output should not print individual case IDs.\n' >&2
 	exit 1
 fi
+python3 - "$cli" <<'PY'
+import errno
+import os
+import pty
+import subprocess
+import sys
+
+cli = sys.argv[1]
+environment = os.environ.copy()
+environment.update({
+	"COLUMNS": "40",
+	"TERM": "xterm-256color",
+	"UI_WIDTH": "40",
+})
+master, slave = pty.openpty()
+process = subprocess.Popen(
+	["sh", cli, "list", "tests", "--show-cases", "y"],
+	stdin=slave,
+	stdout=slave,
+	stderr=slave,
+	env=environment,
+)
+os.close(slave)
+output = bytearray()
+try:
+	while True:
+		try:
+			chunk = os.read(master, 4096)
+		except OSError as error:
+			if error.errno == errno.EIO:
+				break
+			raise
+		if not chunk:
+			break
+		output.extend(chunk)
+finally:
+	os.close(master)
+if process.wait() != 0 or b"\\x1b[" not in output:
+	sys.stderr.write("Test listing did not render terminal colors.\\n")
+	sys.stderr.buffer.write(output)
+	sys.exit(1)
+if b"\\r\\n\\r\\n" not in output:
+	sys.stderr.write("Test listing did not separate suite sections with blank lines.\\n")
+	sys.stderr.buffer.write(output)
+	sys.exit(1)
+PY
 printf 'CLI test filtering tests passed.\n'
