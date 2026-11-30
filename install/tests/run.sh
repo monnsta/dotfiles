@@ -48,6 +48,7 @@ if [ -n "${TEST_LOG_DIR:-}" ]; then
 else
 	log_dir=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-tests.XXXXXX") || exit 1
 fi
+: > "$log_dir/failures.tsv"
 
 cleanup() {
 	if [ "$keep_logs" -eq 0 ]; then
