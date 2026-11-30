@@ -48,6 +48,17 @@ qalculate	macos	brew	qalc	qalculate
 qalculate	macos	port	qalc	qalculate
 qalculate	freebsd	pkg	qalc	qalculate
 qalculate	openbsd	pkg_add	qalc	qalculate
+gh	termux	pkg	gh	gh
+gh	linux	apt-get	gh	gh
+gh	linux	dnf	gh	gh
+gh	linux	pacman	gh	github-cli
+gh	linux	zypper	gh	gh
+gh	linux	apk	gh	github-cli
+gh	linux	emerge	gh	dev-util/github-cli
+gh	linux	brew	gh	gh
+gh	macos	brew	gh	gh
+gh	freebsd	pkg	gh	gh
+gh	openbsd	pkg_add	gh	github-cli
 sdcv	termux	pkg	sdcv	sdcv
 sdcv	linux	*	sdcv	sdcv
 sdcv	linux	emerge	sdcv	app-dicts/sdcv

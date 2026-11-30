@@ -12,6 +12,7 @@ sh "$install_root/install.sh" --list > "$task_list"
 grep -qE '^tools[[:space:]]+Install command-line tools' "$task_list"
 grep -qE '^  tools\.fish[[:space:]]+Install Fish shell' "$task_list"
 grep -qE '^  tools\.tmux[[:space:]]+Install tmux' "$task_list"
+grep -qE '^  tools\.gh[[:space:]]+Install GitHub CLI' "$task_list"
 grep -qE '^  tools\.firefox[[:space:]]+Install Firefox' "$task_list"
 grep -qE '^  tools\.browsh[[:space:]]+Install Browsh' "$task_list"
 grep -qE '^  tools\.chroot[[:space:]]+Install Termux chroot' "$task_list"
@@ -43,11 +44,17 @@ assert_cleanup_handler config.tmux.config task_cleanup_config
 assert_cleanup_handler config.browsh task_cleanup_config
 assert_cleanup_handler config.kew.config task_cleanup_config
 assert_cleanup_handler config.qalculate.config task_cleanup_config
+assert_cleanup_handler config.gh task_cleanup_config
 
 grep -q 'config.kew' "$task_list"
 grep -q 'config.qalculate' "$task_list"
+grep -q 'config.gh' "$task_list"
 if ! awk -F '\t' '$1 == "config.qalculate.config" && $4 == "tools.qalc" { found=1 } END { exit !found }' "$install_root/tasks/registry.tsv"; then
 	printf 'Qalculate configuration must depend on the Qalculate installation task.\n' >&2
+	exit 1
+fi
+if ! awk -F '\t' '$1 == "config.gh" && $4 == "tools.gh" { found=1 } END { exit !found }' "$install_root/tasks/registry.tsv"; then
+	printf 'GitHub CLI configuration must depend on the GitHub CLI installation task.\n' >&2
 	exit 1
 fi
 if ! awk -F '\t' '$1 == "config.kew.config" && $4 == "tools.kew" { found=1 } END { exit !found }' "$install_root/tasks/registry.tsv"; then
