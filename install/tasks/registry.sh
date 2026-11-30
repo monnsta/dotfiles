@@ -214,6 +214,5 @@ print_task_tree() (
 				}
 			}
 		}
-	'
 	' "$task_registry_file"
 )
