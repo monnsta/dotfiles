@@ -110,6 +110,17 @@ if sh "$cli" link > "$tmp/removed-link-command" 2>&1; then
 	exit 1
 fi
 
+link_home=$tmp/link-home
+HOME=$link_home sh "$cli" install environment.cli-link --dry-run > "$tmp/link-task-dry-run"
+grep -q 'Would link ' "$tmp/link-task-dry-run"
+[ ! -e "$link_home/.local/bin/dotfiles" ]
+HOME=$link_home sh "$cli" install environment.cli-link > "$tmp/link-task-run"
+link_path=$link_home/.local/bin/dotfiles
+[ -L "$link_path" ]
+[ "$(readlink "$link_path")" = "$cli" ]
+HOME=$link_home sh "$cli" install environment.cli-link > "$tmp/link-task-repeat"
+grep -q 'already linked' "$tmp/link-task-repeat"
+
 remove_home=$tmp/remove-home
 mkdir -p "$remove_home/.config/fish/conf.d"
 HOME=$remove_home XDG_CONFIG_HOME=$remove_home/.config XDG_STATE_HOME=$remove_home/.local/state TERMUX_CHROOT=1 \
