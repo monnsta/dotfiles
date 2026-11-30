@@ -1,12 +1,12 @@
 # suite	case	script	description
 installer	deployment	install/tests/test-installer.sh	Configuration deployment, conflicts, backups, and platform overlays
-installer	interface	install/tests/test-ui.sh	Installer interface, wrapping, colors, and summaries
 runner	task-lifecycle	install/tests/test-task-runner.sh	Task selection, dependencies, cleanup, and package handling
+runner	registry-invariants	install/tests/test-runner-registry.sh	Task registry lookup, ordering, and cleanup metadata
+runner	package-catalog	install/tests/test-runner-packages.sh	Platform package mappings and unsupported tools
+installer	interface	install/tests/test-ui.sh	Installer interface, wrapping, colors, and summaries
 hierarchy	tree-validation	install/tests/test-task-hierarchy.sh	Task hierarchy and registry invariants
 layout	repository-integrity	install/tests/test-layout.sh	Repository structure and POSIX shell syntax
 cli	command-contract	install/tests/test-cli.sh	Public commands, aliases, help, listing, and removal
 framework	runner-contract	install/tests/test-test-runner.sh	Test discovery, filtering, failure handling, and diagnostics
 framework	quiet-output	install/tests/test-runner-quiet.sh	Compact quiet mode and case progress output
 framework	failure-traceback	install/tests/test-runner-failures.sh	Failure IDs, shell traces, retained logs, and continued execution
-runner	registry-invariants	install/tests/test-runner-registry.sh	Task registry lookup, ordering, and cleanup metadata
-runner	package-catalog	install/tests/test-runner-packages.sh	Platform package mappings and unsupported tools
