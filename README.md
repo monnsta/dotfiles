@@ -19,7 +19,7 @@ cd dotfiles
 
 Setup creates `~/.local/bin/dotfiles`, making the command available from any directory. Fish adds that directory to PATH when its configuration is deployed.
 
-The main commands are `install|i`, `remove|rm|r`, `list|l`, `help|h`, and the developer `test|t` command:
+The main commands are `install|i`, `remove|r`, `list|l`, `help|h`, and the developer `test|t` command:
 
 ```sh
 dotfiles install --dry-run
