@@ -19,7 +19,7 @@ if awk 'length($0) > 40 { exit 1 }' "$tmp/list"; then :; else
 	exit 1
 fi
 
-sh "$cli" test --quiet cli.help-routing > "$tmp/run"
+sh "$cli" test --quiet cli.command-contract > "$tmp/run"
 grep -q '·' "$tmp/run"
 grep -q 'Tests: 1 passed, 0 failed, 0 skipped (1 total)' "$tmp/run"
 if grep -q 'cli.help-routing' "$tmp/run"; then
