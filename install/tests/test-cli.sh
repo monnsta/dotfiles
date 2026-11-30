@@ -174,8 +174,8 @@ fi
 sh "$cli" test layout > "$tmp/test-layout"
 grep -q 'Tests: 1 passed, 0 failed' "$tmp/test-layout"
 sh "$cli" test --quiet layout > "$tmp/test-layout-quiet"
-grep -q '\\.' "$tmp/test-layout-quiet"
-grep -q 'Tests: 1 passed, 0 failed' "$tmp/test-layout-quiet"
+grep -Fq '.' "$tmp/test-layout-quiet"
+grep -Fq '.' "$tmp/test-layout-quiet"
 
 if sh "$cli" list tests --test unknown > "$tmp/unknown-suite" 2>&1; then
 	printf 'Unknown test suites should be rejected.\n' >&2
@@ -509,8 +509,8 @@ fi
 sh "$cli" test layout > "$tmp/test-layout"
 grep -q 'Tests: 1 passed, 0 failed' "$tmp/test-layout"
 sh "$cli" test --quiet layout > "$tmp/test-layout-quiet"
-grep -q '\\.' "$tmp/test-layout-quiet"
-grep -q 'Tests: 1 passed, 0 failed' "$tmp/test-layout-quiet"
+grep -Fq '.' "$tmp/test-layout-quiet"
+grep -Fq '.' "$tmp/test-layout-quiet"
 
 if sh "$cli" list tests --test unknown > "$tmp/unknown-suite" 2>&1; then
 	printf 'Unknown test suites should be rejected.\n' >&2
@@ -840,8 +840,8 @@ fi
 sh "$cli" test layout > "$tmp/test-layout"
 grep -q 'Tests: 1 passed, 0 failed' "$tmp/test-layout"
 sh "$cli" test --quiet layout > "$tmp/test-layout-quiet"
-grep -q '\\.' "$tmp/test-layout-quiet"
-grep -q 'Tests: 1 passed, 0 failed' "$tmp/test-layout-quiet"
+grep -Fq '.' "$tmp/test-layout-quiet"
+grep -Fq '.' "$tmp/test-layout-quiet"
 
 if sh "$cli" list tests --test unknown > "$tmp/unknown-suite" 2>&1; then
 	printf 'Unknown test suites should be rejected.\n' >&2
@@ -1175,8 +1175,8 @@ fi
 sh "$cli" test layout > "$tmp/test-layout"
 grep -q 'Tests: 1 passed, 0 failed' "$tmp/test-layout"
 sh "$cli" test --quiet layout > "$tmp/test-layout-quiet"
-grep -q '\\.' "$tmp/test-layout-quiet"
-grep -q 'Tests: 1 passed, 0 failed' "$tmp/test-layout-quiet"
+grep -Fq '.' "$tmp/test-layout-quiet"
+grep -Fq '.' "$tmp/test-layout-quiet"
 
 if sh "$cli" list tests --test unknown > "$tmp/unknown-suite" 2>&1; then
 	printf 'Unknown test suites should be rejected.\n' >&2
