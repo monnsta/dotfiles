@@ -48,7 +48,6 @@ import sys
 
 runner, registry = sys.argv[1:]
 environment = os.environ.copy()
-environment.pop("NO_COLOR", None)
 environment.update({
 	"DOTFILES_TEST_REGISTRY": registry,
 	"TERM": "xterm-256color",
@@ -79,19 +78,19 @@ finally:
 	os.close(master)
 status = process.wait()
 if status == 0:
-	sys.stderr.write("Quiet runner should fail when a case fails.\\n")
+	sys.stderr.write("Quiet runner should fail when a case fails.\n")
 	sys.stderr.buffer.write(output)
 	sys.exit(1)
-if b"\\x1b[32m\\xc2\\xb7\\x1b[0m" not in output:
-	sys.stderr.write("Passing quiet case did not print a green middle dot.\\n")
+if b"\x1b[32m\xc2\xb7\x1b[0m" not in output:
+	sys.stderr.write("Passing quiet case did not print a green middle dot.\n")
 	sys.stderr.buffer.write(output)
 	sys.exit(1)
-if b"\\x1b[31m\\xc2\\xb7\\x1b[0m" not in output:
-	sys.stderr.write("Failing quiet case did not print a red middle dot.\\n")
+if b"\x1b[31m\xc2\xb7\x1b[0m" not in output:
+	sys.stderr.write("Failing quiet case did not print a red middle dot.\n")
 	sys.stderr.buffer.write(output)
 	sys.exit(1)
 if b"Failure: quiet.fail" not in output:
-	sys.stderr.write("Quiet failure diagnostics did not identify the case.\\n")
+	sys.stderr.write("Quiet failure diagnostics did not identify the case.\n")
 	sys.stderr.buffer.write(output)
 	sys.exit(1)
 PY
