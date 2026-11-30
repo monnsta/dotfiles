@@ -47,6 +47,14 @@ for term in 'install|i' 'remove|r' 'list|l' 'cleanup' 'backup' 'chroot'; do
 done
 
 UI_WIDTH=80 sh "$cli" help install > "$tmp/install-help"
+if sh "$cli" install --help > "$tmp/removed-install-help" 2>&1; then
+	printf 'Install should use the central help command.\n' >&2
+	exit 1
+fi
+if sh "$cli" remove --help > "$tmp/removed-remove-help" 2>&1; then
+	printf 'Remove should use the central help command.\n' >&2
+	exit 1
+fi
 grep -q 'dotfiles install|i \[OPTIONS\]' "$tmp/install-help"
 grep -q -- '--skip|-s' "$tmp/install-help"
 grep -q -- '--task|-t' "$tmp/install-help"
