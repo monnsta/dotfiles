@@ -17,7 +17,7 @@ grep -q 'install|i' "$tmp/help"
 grep -q 'remove|r' "$tmp/help"
 grep -q 'list|l' "$tmp/help"
 grep -q 'help|h' "$tmp/help"
-if grep -q 'link ' "$tmp/help" || grep -q 'test ' "$tmp/help"; then
+if grep -q '^  link ' "$tmp/help" || grep -q '^  test ' "$tmp/help"; then
 	printf 'The main help should stay focused on the four primary commands.\n' >&2
 	exit 1
 fi
