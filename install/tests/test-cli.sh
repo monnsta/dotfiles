@@ -17,8 +17,13 @@ grep -q 'install|i' "$tmp/help"
 grep -q 'remove|r' "$tmp/help"
 grep -q 'list|l' "$tmp/help"
 grep -q 'help|h' "$tmp/help"
-if grep -q '^  link ' "$tmp/help" || grep -q '^  test ' "$tmp/help"; then
-	printf 'The main help should stay focused on the four primary commands.\n' >&2
+grep -q 'test|t' "$tmp/help"
+grep -q 'tasks' "$tmp/help"
+grep -q 'tests' "$tmp/help"
+grep -q 'configuration' "$tmp/help"
+grep -q 'packages' "$tmp/help"
+if grep -q '^  link ' "$tmp/help"; then
+	printf 'The removed link command must not appear in main help.\\n' >&2
 	exit 1
 fi
 
