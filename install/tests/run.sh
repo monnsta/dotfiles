@@ -324,7 +324,7 @@ run_case() {
 		status=127
 		printf 'Test script not found: %s\n' "$test_script" > "$log_file"
 	else
-		PS4='+ ${0##*/}:${LINENO}: ' sh -x "$test_script" > "$log_file" 2>&1
+		PS4='+ ${0##*/}: ' sh -x "$test_script" > "$log_file" 2>&1
 		status=$?
 	fi
 
