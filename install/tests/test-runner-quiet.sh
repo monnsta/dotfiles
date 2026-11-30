@@ -7,7 +7,7 @@ runner=$script_dir/run.sh
 tmp=$(test_fixture_create)
 trap 'test_fixture_cleanup "$tmp"' EXIT HUP INT TERM
 mkdir -p "$tmp/tests"
-printf '#!/bin/sh\\nprintf "quiet fixture\\n"\\n' > "$tmp/tests/pass.sh"
+printf '#!/bin/sh\nprintf "quiet fixture\n"\n' > "$tmp/tests/pass.sh"
 cat > "$tmp/suites.tsv" <<EOF
 quiet	one	$tmp/tests/pass.sh	Quiet output case
 quiet	two	$tmp/tests/pass.sh	Second quiet output case
@@ -27,4 +27,4 @@ test_assert_not_contains "$tmp/quiet" 'quiet.one'
 DOTFILES_TEST_REGISTRY=$tmp/suites.tsv sh "$runner" -q quiet.one > "$tmp/quiet-single"
 test_assert_contains "$tmp/quiet-single" '.'
 test_assert_contains "$tmp/quiet-single" 'Tests: 1 passed, 0 failed, 0 skipped (1 total)'
-printf 'Quiet output tests passed.\\n'
+printf 'Quiet output tests passed.\n'
