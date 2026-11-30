@@ -65,12 +65,12 @@ try:
 		output.extend(chunk)
 finally:
 	os.close(master)
-if process.wait() != 0 or b"\\x1b[" not in output:
-	sys.stderr.write("Test listing did not render terminal colors.\\n")
+if process.wait() != 0 or b"\x1b[" not in output:
+	sys.stderr.write("Test listing did not render terminal colors.\n")
 	sys.stderr.buffer.write(output)
 	sys.exit(1)
-if b"\\r\\n\\r\\n" not in output:
-	sys.stderr.write("Test listing did not separate suite sections with blank lines.\\n")
+if b"\r\n\r\n" not in output:
+	sys.stderr.write("Test listing did not separate suite sections with blank lines.\n")
 	sys.stderr.buffer.write(output)
 	sys.exit(1)
 PY
