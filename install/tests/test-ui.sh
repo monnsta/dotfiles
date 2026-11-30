@@ -17,7 +17,7 @@ for output in "$tmp/help" "$tmp/list" "$tmp/install"; do
 		exit 1
 	fi
 done
-grep -q "^Install command\$" "$tmp/help"
+grep -q '^Install command$' "$tmp/help"
 grep -q 'dotfiles install|i \[OPTIONS\]' "$tmp/help"
 grep -q -- '--skip|-s' "$tmp/help"
 grep -q '^  environment.preflight$' "$tmp/list"
