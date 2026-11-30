@@ -22,6 +22,11 @@ grep -q 'tasks' "$tmp/help"
 grep -q 'tests' "$tmp/help"
 grep -q 'configuration' "$tmp/help"
 grep -q 'packages' "$tmp/help"
+grep -q '^  list tasks ' "$tmp/help"
+grep -q '^  list tests ' "$tmp/help"
+grep -q '^  help tasks ' "$tmp/help"
+grep -q '^  help packages ' "$tmp/help"
+grep -q 'remove|rm|r' "$tmp/help"
 if grep -q '^  link ' "$tmp/help"; then
 	printf 'The removed link command must not appear in main help.\n' >&2
 	exit 1
@@ -34,8 +39,21 @@ grep -q 'dotfiles list|l tasks' "$tmp/list-tasks-help-alias"
 sh "$cli" help list > "$tmp/list-help"
 sh "$cli" help list tasks > "$tmp/list-tasks-help"
 sh "$cli" help list tests > "$tmp/list-tests-help"
+grep -q 'dotfiles list|l \[tasks|tests\] \[OPTIONS\]' "$tmp/list-help"
+grep -q 'list tasks' "$tmp/list-help"
+grep -q 'list tests' "$tmp/list-help"
+grep -q -- '--task|-t' "$tmp/list-tasks-help"
+grep -q -- '--depth|-d' "$tmp/list-tasks-help"
+grep -q -- '--all|-a' "$tmp/list-tasks-help"
+grep -q -- '--test|-t' "$tmp/list-tests-help"
+grep -q -- '--show-cases|-s' "$tmp/list-tests-help"
 grep -q 'dotfiles list|l tasks' "$tmp/list-tasks-help"
 grep -q 'dotfiles list|l tests' "$tmp/list-tests-help"
+UI_WIDTH=40 sh "$cli" help > "$tmp/help-narrow"
+if awk 'length($0) > 40 { exit 1 }' "$tmp/help-narrow"; then :; else
+	printf 'Main help exceeded the configured narrow terminal width.\n' >&2
+	exit 1
+fi
 if sh "$cli" list help > "$tmp/removed-list-help" 2>&1; then
 	printf 'List should not expose a separate help subcommand.\n' >&2
 	exit 1
@@ -61,13 +79,14 @@ if sh "$cli" remove --help > "$tmp/removed-remove-help" 2>&1; then
 	exit 1
 fi
 grep -q 'dotfiles install|i \[OPTIONS\]' "$tmp/install-help"
+grep -q -- '--rm|-r' "$tmp/install-help"
 grep -q -- '--skip|-s' "$tmp/install-help"
 grep -q -- '--task|-t' "$tmp/install-help"
 grep -q -- '--platform|-p' "$tmp/install-help"
 grep -q -- '--backup|-b' "$tmp/install-help"
 grep -q -- '--dry-run|-d' "$tmp/install-help"
 UI_WIDTH=80 sh "$cli" help remove > "$tmp/remove-help"
-grep -q 'dotfiles remove|r \[OPTIONS\]' "$tmp/remove-help"
+grep -q 'dotfiles remove|rm|r \[OPTIONS\]' "$tmp/remove-help"
 grep -q -- '--non-interactive|-n' "$tmp/remove-help"
 grep -q 'without checking or installing' "$tmp/remove-help"
 grep -q 'dependencies' "$tmp/remove-help"
