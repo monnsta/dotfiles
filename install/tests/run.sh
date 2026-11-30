@@ -373,9 +373,7 @@ case "$UI_WIDTH" in ''|*[!0-9]*) UI_WIDTH=80 ;; esac
 
 case_count=$(awk -F '\t' -v selected="$selected_test" 'NF >= 4 && $1 !~ /^#/ { id=$1 "." $2; if (selected == "all" || selected == $1 || selected == id) count++ } END { print count + 0 }' "$registry")
 run_started=$(date +%s)
-if [ "$quiet" -eq 1 ]; then
-	printf 'DOTFILES TESTS  '
-else
+if [ "$quiet" -eq 0 ]; then
 	printf '\nDOTFILES TESTS\ncollected %s test cases\n\n' "$case_count"
 fi
 
