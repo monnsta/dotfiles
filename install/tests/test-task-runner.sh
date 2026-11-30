@@ -145,6 +145,7 @@ grep -q 'Deploy Termux settings' "$tmp/task-termux"
 grep -Fq "Create link: $HOME/.termux/termux.properties" "$tmp/task-termux"
 grep -Fq "Create link: $HOME/.termux/colors.properties" "$tmp/task-termux"
 grep -Fq "Create link: $HOME/.hushlogin" "$tmp/task-termux"
+grep -Fq "JetBrainsMono Nerd Font Regular v3.5.1 to $HOME/.termux/font.ttf" "$tmp/task-termux"
 if grep -Fq "Create link: $XDG_CONFIG_HOME/" "$tmp/task-termux"; then
 	printf 'Termux home settings task unexpectedly redeployed XDG configuration.\n' >&2
 	exit 1

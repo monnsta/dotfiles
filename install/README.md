@@ -191,6 +191,7 @@ Run an individual test script directly when debugging:
 sh install/tests/test-installer.sh
 sh install/tests/test-task-runner.sh
 sh install/tests/test-task-hierarchy.sh
+sh install/tests/test-termux-font.sh
 sh install/tests/test-layout.sh
 sh install/tests/test-cli.sh
 sh install/tests/test-test-runner.sh
@@ -224,6 +225,8 @@ Package managers requiring elevated access use root, sudo, or doas. Homebrew mus
 Browsh setup installs Firefox first. On Termux, it enables the X11 repository for Firefox and the Termux User Repository for Browsh. On macOS, it adds the official Browsh Homebrew tap. Other platforms need Browsh installed using the upstream package or binary instructions before deploying its config.
 
 The SDCV setup task installs the WordNet StarDict dictionary into `$XDG_CONFIG_HOME/sdcv/dic`, defaulting to `~/.config/sdcv/dic`. The archive defaults to a pinned upstream commit and is downloaded at install time. Set `DOTFILES_SDCV_DICTIONARY_URL` to a compatible mirror URL when needed. The dictionary is never stored in this repository.
+
+On Termux, `config.termux.font` downloads JetBrainsMono Nerd Font Regular v3.5.1 and its SIL Open Font License 1.1 text from the pinned Nerd Fonts source. Both files are verified against their Git object hashes before installation. The font is installed at `~/.termux/font.ttf`; an existing different font is preserved unless `--backup y` is supplied. Removing the task deletes only files recorded as managed and still matching the pinned content hashes.
 
 ## Configuration management and backups
 
@@ -274,6 +277,7 @@ Add task metadata to `tasks/registry.tsv` and use an existing handler when possi
 - `task_install_browsh` prepares the relevant repository or Homebrew tap before installing Browsh.
 - `task_deploy_config` deploys a component directory from `config/` or the selected platform overlay.
 - `task_install_tpm` handles the tmux plugin-manager bootstrap.
+- `task_install_termux_font` installs the pinned Termux Nerd Font and its license.
 - `task_link_cli` creates or refreshes the global dotfiles symlink.
 
 For tasks that create reversible user-level artifacts, declare a cleanup handler in the eighth registry column. The remove command and install's `--rm` mode invoke only those handlers. Keep shared system packages installed; do not automatically uninstall tools that may be used elsewhere.

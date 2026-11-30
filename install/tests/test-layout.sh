@@ -11,6 +11,7 @@ README.md
 actions/deploy-config.sh
 actions/install-tpm.sh
 actions/install-sdcv-dictionary.sh
+actions/install-termux-font.sh
 actions/link-cli.sh
 data/package-catalog.tsv
 lib/backup.sh

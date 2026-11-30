@@ -68,3 +68,20 @@ task_cleanup_tpm() {
 	[ "$backup_replace" -eq 0 ] || set -- "$@" --backup
 	sh "$repo_root/install/actions/install-tpm.sh" "$@"
 }
+
+
+task_install_termux_font() {
+	[ "$platform" = termux ] || return 0
+	set --
+	[ "$dry_run" -eq 0 ] || set -- "$@" --dry-run
+	[ "$backup_replace" -eq 0 ] || set -- "$@" --backup
+	sh "$repo_root/install/actions/install-termux-font.sh" "$@"
+}
+
+task_cleanup_termux_font() {
+	[ "$platform" = termux ] || return 0
+	set -- --remove-managed
+	[ "$dry_run" -eq 0 ] || set -- "$@" --dry-run
+	[ "$backup_replace" -eq 0 ] || set -- "$@" --backup
+	sh "$repo_root/install/actions/install-termux-font.sh" "$@"
+}
