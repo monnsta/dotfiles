@@ -47,7 +47,7 @@ theme=
 # 2 = Colors derived from TrueColor theme,
 
 # Color Mode:
-colorMode=0
+colorMode=2
 
 # Terminal color theme is default.theme in
 # ~/.config/kew/themes (on Linux/FreeBSD/Android),
