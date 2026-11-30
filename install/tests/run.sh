@@ -30,7 +30,7 @@ failed=0
 skipped=0
 total=0
 keep_logs=0
-failed_cases=
+
 skipped_cases=
 
 case "$selected_test" in
@@ -340,8 +340,8 @@ run_case() {
 	else
 		failed=$((failed + 1))
 		print_case "$test_id" "FAIL (${duration}s)" "$color_red"
-		failed_cases="$failed_cases $test_id"
-		printf '%s\\t%s\\n' "$test_id" "$test_script" >> "$log_dir/failures.tsv"
+
+		printf '%s\t%s\n' "$test_id" "$test_script" >> "$log_dir/failures.tsv"
 		if [ "$quiet" -eq 0 ]; then
 			printf '\nFailure: %s\nTest file: %s\nTraceback (shell execution trace):\n' "$test_id" "$test_script"
 			print_failure_log "$log_file"
