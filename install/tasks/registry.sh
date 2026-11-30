@@ -6,7 +6,7 @@
 task_registry_file=$repo_root/install/tasks/registry.tsv
 task_registry_tab=$(printf '\t')
 
-task_field() {
+task_field() (
 	registry_lookup_id=$1
 	registry_field_number=$2
 	while IFS="$task_registry_tab" read -r registry_id registry_parent registry_description registry_dependencies registry_handler registry_argument registry_mode registry_cleanup; do
@@ -27,23 +27,23 @@ task_field() {
 		return 0
 	done < "$task_registry_file"
 	return 1
-}
+)
 
-task_roots() {
+task_roots() (
 	while IFS="$task_registry_tab" read -r registry_id registry_parent registry_description registry_dependencies registry_handler registry_argument registry_mode registry_cleanup; do
 		case "$registry_id" in ''|'#'*) continue ;; esac
 		[ "$registry_parent" = "-" ] && printf '%s\n' "$registry_id"
 	done < "$task_registry_file"
 	return 0
-}
+)
 
-task_ids() {
+task_ids() (
 	while IFS="$task_registry_tab" read -r registry_id registry_parent registry_description registry_dependencies registry_handler registry_argument registry_mode registry_cleanup; do
 		case "$registry_id" in ''|'#'*) continue ;; esac
 		printf '%s ' "$registry_id"
 	done < "$task_registry_file"
 	return 0
-}
+)
 
 task_exists() {
 	if [ -z "${TASK_IDS+x}" ]; then
@@ -53,26 +53,26 @@ task_exists() {
 	return 1
 }
 
-task_children() {
+task_children() (
 	registry_parent_id=$1
 	while IFS="$task_registry_tab" read -r registry_id registry_parent registry_description registry_dependencies registry_handler registry_argument registry_mode registry_cleanup; do
 		case "$registry_id" in ''|'#'*) continue ;; esac
 		[ "$registry_parent" = "$registry_parent_id" ] && printf '%s\n' "$registry_id"
 	done < "$task_registry_file"
 	return 0
-}
+)
 
-task_parent() {
+task_parent() (
 	parent_id=$(task_field "$1" 2) || return 1
 	[ "$parent_id" != "-" ] || return 1
 	printf '%s\n' "$parent_id"
-}
+)
 
-task_description() {
+task_description() (
 	task_field "$1" 3
-}
+)
 
-task_category() {
+task_category() (
 	registry_category_id=$1
 	while registry_category_parent=$(task_parent "$registry_category_id" || true) && [ -n "$registry_category_parent" ]; do
 		registry_category_id=$registry_category_parent
@@ -83,31 +83,31 @@ task_category() {
 		tools) printf 'TOOLS\n' ;;
 		*) printf '%s\n' "$registry_category_id" | tr '[:lower:]' '[:upper:]' ;;
 	esac
-}
+)
 
-task_dependencies() {
+task_dependencies() (
 	dependencies=$(task_field "$1" 4) || return 1
 	[ "$dependencies" = "-" ] && return 0
 	printf '%s\n' "$dependencies"
-}
+)
 
-task_action() {
+task_action() (
 	task_field "$1" 5
-}
+)
 
-task_argument() {
+task_argument() (
 	argument=$(task_field "$1" 6) || return 1
 	[ "$argument" = "-" ] && return 0
 	printf '%s\n' "$argument"
-}
+)
 
-task_cleanup_action() {
+task_cleanup_action() (
 	cleanup_action=$(task_field "$1" 8) || return 1
 	if [ -z "$cleanup_action" ] || [ "$cleanup_action" = "-" ]; then
 		return 0
 	fi
 	printf '%s\n' "$cleanup_action"
-}
+)
 
 task_run() {
 	task_run_id=$1
@@ -135,9 +135,15 @@ task_run() {
 	"$task_run_handler" "$task_run_argument" "$task_run_id"
 }
 
-print_task_tree() {
-	awk -F '\t' -v width="$UI_WIDTH" -v bold="$UI_BOLD" -v cyan="$UI_CYAN" -v reset="$UI_RESET" '
-		function wrap_description(description, prefix, available, first_line, words, count, i, word, line) {
+print_task_tree() (
+	selected_task=${1:-}
+	max_depth=${2:--1}
+	awk -F '\t' -v width="$UI_WIDTH" -v bold="$UI_BOLD" -v cyan="$UI_CYAN" -v reset="$UI_RESET" -v selected_task="$selected_task" -v max_depth="$max_depth" '
+		function print_description_line(line, first_line, indent_width) {
+			if (!first_line) printf "%*s", indent_width, ""
+			printf "%s\n", line
+		}
+		function wrap_description(description, indent_width, available, first_line, words, count, i, word, line) {
 			if (available < 1) available = 1
 			count = split(description, words, /[[:space:]]+/)
 			line = ""
@@ -145,15 +151,12 @@ print_task_tree() {
 				word = words[i]
 				while (length(word) > available) {
 					if (line != "") {
-						if (first_line) printf "%s", line
-						else printf "%s%s", prefix, line
-						printf "\n"
+						print_description_line(line, first_line, indent_width)
 						first_line = 0
 						line = ""
 					}
-					if (first_line) printf "%s", substr(word, 1, available)
-					else printf "%s%s", prefix, substr(word, 1, available)
-					printf "\n"
+					if (first_line) printf "%s\n", substr(word, 1, available)
+					else printf "%*s%s\n", indent_width, "", substr(word, 1, available)
 					first_line = 0
 					word = substr(word, available + 1)
 				}
@@ -161,33 +164,26 @@ print_task_tree() {
 				if (line == "") line = word
 				else if (length(line) + 1 + length(word) <= available) line = line " " word
 				else {
-					if (first_line) printf "%s", line
-					else printf "%s%s", prefix, line
-					printf "\n"
+					print_description_line(line, first_line, indent_width)
 					first_line = 0
 					line = word
 				}
 			}
-			if (line != "") {
-				if (first_line) printf "%s", line
-				else printf "%s%s", prefix, line
-			}
-			printf "\n"
+			if (line != "") print_description_line(line, first_line, indent_width)
 		}
-		function render(id, depth, child, indent, padding, prefix, prefix_width) {
+		function render(id, depth, child, indent, padding, indent_width) {
+			if (max_depth >= 0 && depth > max_depth) return
 			indent = sprintf("%*s", depth * 2, "")
 			if (width < 52) {
 				printf "%s%s%s%s%s\n", indent, bold, cyan, id, reset
-				prefix = indent "  "
-				prefix_width = length(prefix)
-				wrap_description(description[id], prefix, width - prefix_width, 0)
+				indent_width = length(indent) + 2
+				wrap_description(description[id], indent_width, width - indent_width, 0)
 			} else {
 				padding = 28 - length(id)
 				if (padding < 2) padding = 2
 				printf "%s%s%s%s%*s", indent, bold cyan, id, reset, padding, ""
-				prefix = indent id sprintf("%*s", padding, "")
-				prefix_width = length(prefix)
-				wrap_description(description[id], sprintf("%*s", prefix_width, ""), width - prefix_width, 1)
+				indent_width = length(indent) + length(id) + padding
+				wrap_description(description[id], indent_width, width - indent_width, 1)
 			}
 			for (child = first_child[id]; child != ""; child = next_sibling[child]) {
 				render(child, depth + 1)
@@ -206,10 +202,17 @@ print_task_tree() {
 			}
 		}
 		END {
-			for (i = 1; i <= root_count; i++) {
-				if (i > 1) printf "\n"
-				render(roots[i], 0)
+			if (selected_task != "") {
+				if (!(selected_task in description)) {
+					exit 1
+				}
+				render(selected_task, 0)
+			} else {
+				for (i = 1; i <= root_count; i++) {
+					if (i > 1) printf "\n"
+					render(roots[i], 0)
+				}
 			}
 		}
 	' "$task_registry_file"
-}
+)

@@ -1,145 +1,191 @@
 # Installer
 
-The public dotfiles command delegates setup to the task-oriented installer in install.sh and uses a recursive task tree declared in tasks/registry.tsv. Each row defines a task ID, parent, description, dependencies, handler, handler argument, and optional selection-mode and cleanup-handler fields. Dependency-only tasks are pulled in by their consumers instead of running as part of their parent group. Running a task runs its own action followed by its descendants. Dependencies are resolved automatically before the task that needs them. When a selected task is skipped, its declared cleanup handler removes task-owned artifacts where safe. Task behavior lives in separate action modules, so adding a config deployment or a catalog-backed tool does not require editing task-tree lookup functions.
+The public `dotfiles` command manages task installation, removal, task listings, documentation, and registered tests. Task IDs and their hierarchy are declared in `tasks/registry.tsv`; test suites and cases are declared in `tests/suites.tsv`.
 
-The repository-level dotfiles command is the public entry point for common workflows. It delegates to the installer, task listing, test suites, and global symlink action. The installer creates ~/.local/bin/dotfiles automatically through the environment.cli-link task. Fish adds ~/.local/bin to PATH when its configuration is deployed. Run dotfiles link to refresh the symlink after moving or recloning the repository.
+The installer is POSIX shell and supports Termux, Linux, macOS, FreeBSD, and OpenBSD. Windows is not supported natively; WSL is detected as Linux.
 
-The installer uses a small POSIX shell interface with colored task states, flat task headings, category labels, aligned descriptions, and a final summary. It reads the terminal width once and wraps only messages that exceed the available space, keeping continuation lines aligned without repeatedly probing the terminal or starting a formatter for every short message. No presentation package or extra runtime dependency is required. Color is enabled only for interactive terminals and can be disabled with NO_COLOR=1.
+## Commands
 
-## Main command
+The main help lists every command and documentation topic:
 
 ```sh
-dotfiles install
-dotfiles install --dry-run
-dotfiles list
-dotfiles test
-dotfiles test installer
-dotfiles test runner
-dotfiles test hierarchy
-dotfiles test layout
-dotfiles test cli
-dotfiles test framework
-dotfiles test installer.main
-dotfiles link
 dotfiles help
-```
-
-For a fresh setup, clone the repository and run ./dotfiles install. The installer creates the global command symlink during setup.
-
-## Installer options
-
-List the task tree:
-
-```sh
+dotfiles install
+dotfiles remove
 dotfiles list
 ```
 
-Run every root task:
+Command aliases use one short form: `install|i`, `remove|r`, `list|l`, `help|h`, and the developer command `test|t`. List subcommands use `tasks|t` and `tests|ts`.
+
+Show documentation through the single help command. It accepts a command, a command section, or a topic:
+
+```sh
+dotfiles help install
+dotfiles help remove
+dotfiles help list
+dotfiles help list tasks
+dotfiles help list tests
+dotfiles help cleanup
+dotfiles help backup
+dotfiles help chroot
+```
+
+The main `dotfiles help` output lists all commands, list subcommands, and documentation topics. List accepts `tasks|t` and `tests|ts`, so `dotfiles l t config` lists the `config` task subtree. Documentation topics are `tasks`, `tests`, `cleanup`, `backup`, `chroot`, `configuration|config`, and `packages`.
+
+The global command symlink is created by the `environment.cli-link` task during installation. There is no separate link command; run `dotfiles install environment.cli-link` to refresh it after moving or recloning the repository.
+
+## Install
+
+```sh
+dotfiles install [OPTIONS] [TASK]
+```
+
+With no task selection, all root tasks are installed. A positional task ID is equivalent to `--task`.
+
+| Option | Meaning |
+| --- | --- |
+| `--task` / `-t ID` | Install a task and its descendants. Repeatable. |
+| `--skip` / `-s ID` | Skip a task and its descendants. Repeatable. |
+| `--all` / `-a` | Install every root task (the default). |
+| `--platform` / `-p NAME` | Force `termux`, `linux`, `macos`, `freebsd`, or `openbsd`. |
+| `--backup` / `-b [y\|n]` | Back up unmanaged conflicts before replacing them. Supplying the option without a value means yes. |
+| `--dry-run` / `-d` | Preview without changing files. |
+| `--non-interactive` / `-n` | Never prompt; fail on conflicts unless backup replacement is enabled. |
+| `--rm` / `-r ID` | Remove that task's managed artifacts without running installation or dependency checks. |
+
+Examples:
 
 ```sh
 dotfiles install
-```
-
-Run one task and its nested tasks, or skip a task subtree:
-
-```sh
-dotfiles install --task config
-dotfiles install --task config.tmux
-dotfiles install --task config.tmux --skip config.tmux.tpm
-dotfiles install --task config.tmux.config
-dotfiles install --task tools.neovim
-dotfiles install --task tools.fish
-dotfiles install --task tools.tmux
-dotfiles install --task config.nvim
-dotfiles install --task tools.kew
-dotfiles install --task tools.ranger
-dotfiles install --task tools.qalc
-dotfiles install --task config.sdcv
-dotfiles install --task environment.set-shell
-```
-
-Preview before making changes:
-
-```sh
 dotfiles install --dry-run
-dotfiles install --task tools.firefox
-dotfiles install --task tools.browsh
-dotfiles install --task config.browsh
-dotfiles install --task config.tmux --dry-run
+dotfiles install config.tmux
+dotfiles install --task config.tmux --skip config.tmux.tpm
+dotfiles install -t tools.neovim -p termux
+dotfiles install --skip config.fish.chroot
+dotfiles install --rm config.fish.chroot
+dotfiles install environment.cli-link
+dotfiles install --backup y
 ```
 
-The installer supports Termux, generic Linux, macOS, FreeBSD, and OpenBSD. Windows is not supported natively because the setup scripts require a POSIX shell and Unix symlinks; WSL is detected as Linux.
+Selecting a parent includes its descendants. Dependencies are added automatically before the task that needs them. Selecting `config.fish` also prepares the Fish dependency; skipping a required dependency causes the install selection to fail.
 
-The environment group checks the platform and package manager, creates the global dotfiles command symlink, and offers to set Fish as the login shell. The `tools.chroot` task installs Termux proot only when pulled in as a dependency of `config.fish.chroot`. Skip `config.fish.chroot` to avoid both the startup integration and its installation. Fish and tmux are package-install tasks under tools; the environment group depends on both so selecting it still prepares the shell and terminal tools. Logical tool IDs, executable names, platform support, and package names are mapped in data/package-catalog.tsv. Package-manager detection and command adapters live in lib/packages.sh.
+`--rm` is a removal-only shortcut. For example, `dotfiles install --rm config.fish.chroot` invokes the cleanup handler for that task and returns without running the installer.
 
-The environment group checks the platform and package manager, creates the global dotfiles command symlink, and offers to set Fish as the login shell. Fish and tmux are package-install tasks under tools; the environment group depends on both so selecting it still prepares the shell and terminal tools. Logical tool IDs, executable names, platform support, and package names are mapped in data/package-catalog.tsv. Package-manager detection and command adapters live in lib/packages.sh.
-
-The SDCV setup task installs the WordNet StarDict dictionary into $XDG_CONFIG_HOME/sdcv/dic, defaulting to ~/.config/sdcv/dic. The dictionary is downloaded at install time and is never stored in this repository.
-
-Supported package managers are:
-
-- Termux: pkg
-- Linux: apt, DNF, Pacman, Zypper, APK, XBPS, Gentoo Portage, and Linuxbrew as a fallback
-- macOS: Homebrew or MacPorts
-- FreeBSD: pkg
-- OpenBSD: pkg_add
-
-Package managers that require elevated access use root, sudo, or doas. Homebrew must run as the installing user. Package names can differ by distribution, so add explicit catalog rows when a package manager uses a different name.
-
-Browsh setup installs Firefox first. On Termux, it enables the X11 repository for Firefox and the Termux User Repository for Browsh. On macOS, it adds the official Browsh Homebrew tap. Other platforms need Browsh installed using the upstream package or binary instructions before deploying its config. Firefox is available through the platform package catalog.
-
-The tmux task has separate TPM and configuration children. TPM can be skipped independently with --skip config.tmux.tpm.
-
-The configuration tasks deploy individual file symlinks, platform overlays, conflict preflight, explicit backups, and a persistent ownership manifest. Each deployment reconciles the selected component against the repository: new files are linked, modified files are reflected automatically through their symlinks, and deleted or renamed files have their stale managed links removed. Deploying one component preserves ownership records for other components. Reconciliation removes only links that still match their recorded source; changed symlinks and replaced files are preserved. Use --dry-run to preview link creation, updates, and removals.
-
-When a config task is skipped after a previous full install, the installer removes its previously managed links and task-owned data when safe. This includes the Fish chroot startup link, the TPM checkout, and the WordNet dictionary. Modified TPM checkouts and dictionary directories containing unrecognized files are preserved. Skipping a task does not uninstall system packages or reverse unrelated system changes.
-
-To keep Termux chroot disabled:
+## Remove
 
 ```sh
-dotfiles install --skip config.fish.chroot
+dotfiles remove|r [OPTIONS] [TASK]
 ```
 
-Skipping `config.fish.chroot` also prevents a new proot installation during that run. It does not uninstall proot if it was already installed. Removing the startup link does not eject the shell that is currently running inside chroot; open a fresh Termux session to verify that startup now occurs outside chroot. Backups and the manifest live under $XDG_STATE_HOME/dotfiles, or $HOME/.local/state/dotfiles when XDG state is unset. Backups are never placed in Downloads.
+Removal runs only the cleanup handlers declared by selected tasks. It does not perform preflight checks, resolve installation dependencies, invoke package managers, or run setup actions. With no task selection, it removes every registered managed artifact. A positional task ID is equivalent to `--task`.
+
+| Option | Meaning |
+| --- | --- |
+| `--task` / `-t ID` | Remove managed artifacts for a task and its descendants. Repeatable. |
+| `--all` / `-a` | Remove every registered managed artifact (the default). |
+| `--dry-run` / `-d` | Preview removal without changing files. |
+| `--non-interactive` / `-n` | Do not ask for confirmation. |
+| `--backup` / `-b [y\|n]` | Move recognized artifacts into the state backup directory instead of deleting them. Default: no backup. |
+| `--platform` / `-p NAME` | Force the platform used for platform-specific cleanup. |
+
+Examples:
+
+```sh
+dotfiles remove config.fish.chroot
+dotfiles remove --task config.tmux
+dotfiles remove -t config.sdcv.dictionary -b y
+dotfiles remove --all --dry-run
+dotfiles r -t config.fish -n
+```
+
+Removing a parent processes its cleanup-enabled descendants. Tasks without cleanup handlers have no removable managed artifacts. The command does not uninstall shared system packages such as Fish, tmux, Firefox, or proot. In a non-interactive shell, removal is rejected unless `--non-interactive` is explicitly supplied; `--dry-run` never prompts.
+
+Cleanup handlers verify ownership before removing data. Changed symlinks, replaced files, modified TPM checkouts, and WordNet directories containing unrecognized files are preserved. With `--backup y`, recognized managed symlinks, TPM, and WordNet data are moved into the backup directory instead.
+
+## List
+
+Task listing defaults to the complete hierarchy. The `tasks|t` and `tests|ts` subcommand aliases are available, for example `dotfiles l t config` or `dotfiles l ts`:
+
+```sh
+dotfiles list
+dotfiles list tasks
+dotfiles list tasks --task config.tmux
+dotfiles list tasks --task config.tmux --depth 1
+dotfiles list tasks -t config.fish -d 0
+```
+
+`--depth 0` shows only the selected task. Increasing the depth reveals more descendants. Use `--all` / `-a` to show the full hierarchy.
+
+List registered test suites and cases:
+
+```sh
+dotfiles list tests
+dotfiles list tests --show-cases y
+dotfiles list tests --test installer
+dotfiles list tests --test installer.deployment --show-cases
+```
+
+Test cases are hidden by default. `--show-cases` / `-s` displays each suite together with its case IDs; pass `n` to hide them again. `--all` / `-a` restores the full list.
 
 ## Tests
 
-Run every suite:
+Running tests remains available as a developer command:
 
 ```sh
 dotfiles test
-```
-
-Run an individual suite:
-
-```sh
 dotfiles test installer
 dotfiles test runner
 dotfiles test hierarchy
 dotfiles test layout
 dotfiles test cli
 dotfiles test framework
-dotfiles test installer.main
+dotfiles test installer.deployment
+dotfiles test runner.registry-invariants
+dotfiles test framework.assertion-library
+dotfiles test framework.assertion-library
+dotfiles test framework.quiet-output
+dotfiles test --quiet
 ```
 
-The test runner discovers suites and cases from `tests/suites.tsv`. Each row contains a suite name, case name, script path, and description. Add another row and a shell script to expand an existing suite, or introduce a new suite without editing the runner. Run `dotfiles test installer` for every installer case or `dotfiles test installer.main` for one case. Each case runs independently, so later cases still execute after a failure. Output includes a per-suite PASS, FAIL, or SKIP result and elapsed time. Failed suites show the last 35 log lines and preserve the complete `sh -x` trace. The `tests/run.sh` runner also supports selecting one suite or one `SUITE.CASE`.
+The test runner discovers suites and cases from `tests/suites.tsv`. Each row contains a suite name, case ID, script path, and description. Keep related rows together and give every case a behavior-specific ID. Add a focused shell script and one registry row to extend a suite; do not add a generic `main` case. Shared assertions and fixture helpers live in `tests/lib/`. Each case runs independently, so later cases still run after a failure. Output includes individually named PASS, FAIL, or SKIP cases and elapsed time. Failed cases include their execution trace and retain complete logs. Use `dotfiles test --quiet` or `dotfiles test -q` for one green dot per passing case and one red dot per failing case, followed by failure diagnostics and the normal summary. `--verbose|-v` includes successful case output. A case is SKIP only when its suite is explicitly excluded with `DOTFILES_TEST_SKIP`; this is a manual suite exclusion, not an operating-system condition. Selecting one case does not mark unrelated cases as skipped.
 
-Show successful suite traces too:
+### Writing a test case
+
+Keep each case independent. It must create its own temporary fixture, clean it up on every exit path, and avoid relying on files created by another case. Use mocks and temporary `HOME`, `PATH`, and XDG directories instead of changing the real environment.
+
+A typical case starts like this:
 
 ```sh
+#!/bin/sh
+set -eu
+
+script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+. "$script_dir/lib/assertions.sh"
+. "$script_dir/lib/fixtures.sh"
+. "$script_dir/lib/commands.sh" # Only when a test needs captured command output.
+tmp=$(test_fixture_create)
+trap 'test_fixture_cleanup "$tmp"' EXIT HUP INT TERM
+
+test_assert_equal expected "$actual" 'description'
+test_assert_contains "$tmp/output" 'expected text'
+```
+
+The test libraries have separate responsibilities: `assertions.sh` provides `test_fail`, `test_assert`, `test_assert_equal`, `test_assert_contains`, `test_assert_not_contains`, `test_assert_file`, `test_assert_directory`, `test_assert_symlink`, `test_assert_nonempty`, `test_assert_success`, and `test_assert_failure`; `fixtures.sh` provides `test_fixture_create` and `test_fixture_cleanup`; `commands.sh` provides `test_run` to capture a command's output. Assertion and command helpers use subshell scope so their temporary variables do not overwrite variables in the test.
+
+Register the case in `tests/suites.tsv` with four tab-separated fields: suite, specific case ID, script path, and description. Use a behavior name such as `registry-invariants` or `quiet-output`; `main` is intentionally rejected. Run a new case directly with `dotfiles test SUITE.CASE` before running the complete suite.
+Show successful suite traces or skip selected suites:
+
+```sh
+dotfiles test --verbose
 DOTFILES_TEST_VERBOSE=1 dotfiles test
+dotfiles test --verbose runner.registry-invariants
 DOTFILES_TEST_SKIP=cli dotfiles test
-```
 
-Keep logs in a chosen directory:
-
-```sh
+dotfiles test --quiet runner
 TEST_LOG_DIR=/tmp/dotfiles-test-logs dotfiles test installer
 ```
 
-GitHub Actions runs every registered suite.
-
-The individual test scripts can also be run directly when debugging a suite:
+Run an individual test script directly when debugging:
 
 ```sh
 sh install/tests/test-installer.sh
@@ -150,22 +196,55 @@ sh install/tests/test-cli.sh
 sh install/tests/test-test-runner.sh
 ```
 
-## Directory layout
+## Task model and package setup
+
+Each task row defines an ID, parent, description, dependencies, handler, handler argument, optional selection mode, and optional cleanup handler. Dependency-only tasks are pulled in by their consumers rather than running as part of their parent group. Task behavior lives in handler and action modules; the registry owns task hierarchy and cleanup declarations.
+
+The `environment` group checks the platform and package manager, creates the global command symlink, and offers to set Fish as the login shell. Fish and tmux are package tasks under `tools`; the environment group depends on both. The Termux `tools.chroot` task installs proot only when pulled in by `config.fish.chroot`.
+
+The Termux chroot startup integration is the `config.fish.chroot` task. Skip it during installation or remove it later:
+
+```sh
+dotfiles install --skip config.fish.chroot
+dotfiles remove config.fish.chroot
+```
+
+Neither command uninstalls proot if it is already installed. Removing the startup link does not eject a shell already running inside chroot; open a fresh Termux session to verify startup outside chroot.
+
+Logical tool IDs, executable names, platform support, and package arguments are mapped in `data/package-catalog.tsv`. The fifth column is a comma-separated argument list, so spaces inside an individual argument are preserved. Package-manager detection and command adapters live in `lib/packages.sh`. Supported managers are:
+
+- Termux: `pkg`
+- Linux: apt, DNF, Pacman, Zypper, APK, XBPS, Gentoo Portage, and Linuxbrew as a fallback
+- macOS: Homebrew or MacPorts
+- FreeBSD: `pkg`
+- OpenBSD: `pkg_add`
+
+Package managers requiring elevated access use root, sudo, or doas. Homebrew must run as the installing user.
+
+Browsh setup installs Firefox first. On Termux, it enables the X11 repository for Firefox and the Termux User Repository for Browsh. On macOS, it adds the official Browsh Homebrew tap. Other platforms need Browsh installed using the upstream package or binary instructions before deploying its config.
+
+The SDCV setup task installs the WordNet StarDict dictionary into `$XDG_CONFIG_HOME/sdcv/dic`, defaulting to `~/.config/sdcv/dic`. The archive defaults to a pinned upstream commit and is downloaded at install time. Set `DOTFILES_SDCV_DICTIONARY_URL` to a compatible mirror URL when needed. The dictionary is never stored in this repository.
+
+## Configuration management and backups
+
+Configuration tasks deploy individual file symlinks, platform overlays, conflict preflight, explicit backups, and a persistent ownership manifest. Links use relative targets so they resolve from native Termux and the optional chroot. Each deployment reconciles the selected component against the repository: new files are linked, edits are reflected through symlinks, and deleted or renamed files have stale managed links removed. Deploying one component preserves ownership records for other components.
+
+The manifest records ownership under `$XDG_STATE_HOME/dotfiles`, defaulting to `~/.local/state/dotfiles`. Backups are stored under `$XDG_STATE_HOME/dotfiles/backups`. The installer never cleans Downloads. Configuration conflicts are preserved unless replacement is approved or backup replacement is enabled.
+
+TPM cleanup preserves modified checkouts. WordNet cleanup preserves directories containing custom files. Skipping or removing a task does not uninstall system packages or reverse unrelated system changes.
+
+## Repository layout
 
 ```text
 dotfiles
-├── dotfiles                    Public command-line entry point
+├── dotfiles
 └── install/
-    ├── install.sh              Task-oriented installer
-    ├── README.md               Installer usage and extension guide
+    ├── install.sh
+    ├── README.md
     ├── actions/
-    │   ├── deploy-config.sh
-    │   ├── install-tpm.sh
-    │   ├── install-sdcv-dictionary.sh
-    │   └── link-cli.sh
     ├── data/
-    │   └── package-catalog.tsv
     ├── lib/
+    │   ├── backup.sh
     │   ├── packages.sh
     │   ├── task-runner.sh
     │   └── ui.sh
@@ -173,38 +252,30 @@ dotfiles
     │   ├── registry.tsv
     │   ├── registry.sh
     │   └── handlers/
-    │       ├── configuration.sh
-    │       ├── environment.sh
-    │       └── tools.sh
     └── tests/
-        ├── test-cli.sh
-        ├── test-installer.sh
-        ├── test-layout.sh
-        ├── test-task-hierarchy.sh
-        ├── test-task-runner.sh
-        ├── test-test-runner.sh
-        ├── test-ui.sh
+        ├── suites.tsv
         ├── run.sh
-        └── suites.tsv
+        ├── lib/
+        │   ├── assertions.sh
+        │   ├── commands.sh
+        │   └── fixtures.sh
+        └── test-*.sh
 ```
 
-The installer entry point handles command-line options and delegates task selection and execution to the task runner. Shared modules are kept in lib/, standalone operations in actions/, task metadata and handlers in tasks/, package data in data/, and test suites in tests/. Keep new files in the directory matching their responsibility rather than adding helper scripts directly under install/.
+The installer entry point handles command-line options and delegates task selection and execution to the task runner. Shared modules live in `lib/`, standalone operations in `actions/`, task metadata and handlers in `tasks/`, package data in `data/`, and test suites in `tests/`.
 
 ## Extending the installer
 
-Add task metadata to tasks/registry.tsv rather than adding parallel task-ID, hierarchy, dependency, and description cases. Use an existing handler when possible:
+Add task metadata to `tasks/registry.tsv` and use an existing handler when possible:
 
-- task_install_tool installs a logical tool using data/package-catalog.tsv.
-- task_install_chroot installs the Termux proot tool when required by the Fish chroot config.
-- task_install_firefox installs the Firefox runtime required by Browsh.
-- task_install_browsh prepares the relevant repository or Homebrew tap before installing Browsh.
-- The config.sdcv.dictionary task downloads and installs dictionary data under the user's config directory; keep large or generated data out of Git.
-- Add new tool tasks under the tools group, then make the related config task depend on its tool task.
-- For tasks that create reversible user-level artifacts, declare a cleanup handler in the eighth registry column. The task runner invokes it when the task or an ancestor is skipped. Keep shared system packages installed; do not automatically uninstall tools that may be used elsewhere.
-- task_deploy_config deploys a component directory from config/ or the selected platform overlay.
-- task_install_tpm handles the tmux plugin-manager bootstrap.
-- task_link_cli creates or refreshes the global dotfiles symlink.
+- `task_install_tool` installs a logical tool using `data/package-catalog.tsv`.
+- `task_install_chroot` installs Termux proot when required by the Fish chroot config.
+- `task_install_firefox` installs the Firefox runtime required by Browsh.
+- `task_install_browsh` prepares the relevant repository or Homebrew tap before installing Browsh.
+- `task_deploy_config` deploys a component directory from `config/` or the selected platform overlay.
+- `task_install_tpm` handles the tmux plugin-manager bootstrap.
+- `task_link_cli` creates or refreshes the global dotfiles symlink.
 
-Add a package catalog row for each supported platform and package-manager mapping. The catalog keeps the command used to detect an existing installation separate from the package name, which can differ. New package-manager adapters belong in lib/packages.sh.
+For tasks that create reversible user-level artifacts, declare a cleanup handler in the eighth registry column. The remove command and install's `--rm` mode invoke only those handlers. Keep shared system packages installed; do not automatically uninstall tools that may be used elsewhere.
 
-Configuration component names are discovered from the repository directories, so adding config/nvim/ does not require changing a component allowlist.
+Add a package catalog row for each supported platform and package-manager mapping. The catalog keeps the command used to detect an existing installation separate from the package name, which can differ. New package-manager adapters belong in `lib/packages.sh`.

@@ -25,16 +25,22 @@ EOF
 cat > "$tmp/suites.tsv" <<EOF
 pass	first	$tmp/tests/pass.sh	First passing case
 pass	second	$tmp/tests/second.sh	Second passing case
-fail	main	$tmp/tests/fail.sh	Failing case
+fail	failure-reporting	$tmp/tests/fail.sh	Failing case
 EOF
 
 if TEST_LOG_DIR="$tmp/logs" DOTFILES_TEST_WIDTH=40 DOTFILES_TEST_REGISTRY="$tmp/suites.tsv" sh "$runner" all > "$tmp/output" 2>&1; then
 	printf 'A failing fixture should make the runner fail.\n' >&2
 	exit 1
 fi
-grep -Eq 'pass.first[[:space:]]+PASS \([0-9]+s\)' "$tmp/output"
-grep -Eq 'pass.second[[:space:]]+PASS \([0-9]+s\)' "$tmp/output"
-grep -Eq 'fail.main[[:space:]]+FAIL \([0-9]+s\)' "$tmp/output"
+awk '
+	/pass[.]first$/ { case_id="pass.first"; next }
+	case_id == "pass.first" && /PASS [(][0-9]+s[)]/ { first=1; case_id="" }
+	/pass[.]second$/ { case_id="pass.second"; next }
+	case_id == "pass.second" && /PASS [(][0-9]+s[)]/ { second=1; case_id="" }
+	/fail[.]failure-reporting$/ { case_id="fail.failure-reporting"; next }
+	case_id == "fail.failure-reporting" && /FAIL [(][0-9]+s[)]/ { failure=1; case_id="" }
+	END { exit !(first && second && failure) }
+' "$tmp/output"
 grep -q 'Tests: 2 passed, 1 failed, 0 skipped (3 total)' "$tmp/output"
 grep -q 'FIXTURE_FAILURE_MARKER' "$tmp/output"
 awk '
@@ -56,11 +62,11 @@ awk '
 		exit failed
 	}
 ' "$tmp/output"
-[ -s "$tmp/logs/fail.main.log" ]
-grep -q 'FIXTURE_FAILURE_MARKER' "$tmp/logs/fail.main.log"
+[ -s "$tmp/logs/fail.failure-reporting.log" ]
+grep -q 'FIXTURE_FAILURE_MARKER' "$tmp/logs/fail.failure-reporting.log"
 
 DOTFILES_TEST_REGISTRY="$tmp/suites.tsv" DOTFILES_TEST_SKIP=fail sh "$runner" all > "$tmp/skip-output"
-grep -q 'fail.main .*SKIP' "$tmp/skip-output"
+grep -q 'fail.failure-reporting .*SKIP' "$tmp/skip-output"
 grep -q 'Tests: 2 passed, 0 failed, 1 skipped (3 total)' "$tmp/skip-output"
 
 DOTFILES_TEST_REGISTRY="$tmp/suites.tsv" sh "$runner" pass > "$tmp/suite-output"
@@ -80,8 +86,8 @@ grep -q 'Unknown test suite or case: missing' "$tmp/unknown-output"
 cat > "$tmp/wrap.tsv" <<EOF
 wrap	long	$tmp/tests/pass.sh	A deliberately long description that must not appear during execution
 EOF
-DOTFILES_TEST_REGISTRY="$tmp/wrap.tsv" sh "$runner" wrap.long > "$tmp/wrap-output"
-grep -Eq '^wrap\.long[[:space:]]+PASS \([0-9]+s\)$' "$tmp/wrap-output"
+DOTFILES_TEST_WIDTH=80 DOTFILES_TEST_REGISTRY="$tmp/wrap.tsv" sh "$runner" wrap.long > "$tmp/wrap-output"
+grep -Eq '^[[:space:]]*wrap\.long[[:space:]]+PASS \([0-9]+s\)$' "$tmp/wrap-output"
 if grep -q 'A deliberately long description' "$tmp/wrap-output"; then
 	printf 'Test descriptions should not appear during execution.\n' >&2
 	exit 1

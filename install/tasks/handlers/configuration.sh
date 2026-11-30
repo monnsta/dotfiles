@@ -46,17 +46,15 @@ task_install_tpm() {
 }
 
 task_cleanup_sdcv_dictionary() {
-	if [ "$dry_run" -eq 1 ]; then
-		sh "$repo_root/install/actions/install-sdcv-dictionary.sh" --remove-managed --dry-run
-	else
-		sh "$repo_root/install/actions/install-sdcv-dictionary.sh" --remove-managed
-	fi
+	set -- --remove-managed
+	[ "$dry_run" -eq 0 ] || set -- "$@" --dry-run
+	[ "$backup_replace" -eq 0 ] || set -- "$@" --backup
+	sh "$repo_root/install/actions/install-sdcv-dictionary.sh" "$@"
 }
 
 task_cleanup_tpm() {
-	if [ "$dry_run" -eq 1 ]; then
-		sh "$repo_root/install/actions/install-tpm.sh" --remove-managed --dry-run
-	else
-		sh "$repo_root/install/actions/install-tpm.sh" --remove-managed
-	fi
+	set -- --remove-managed
+	[ "$dry_run" -eq 0 ] || set -- "$@" --dry-run
+	[ "$backup_replace" -eq 0 ] || set -- "$@" --backup
+	sh "$repo_root/install/actions/install-tpm.sh" "$@"
 }

@@ -5,14 +5,33 @@ script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
 install_root=$(CDPATH= cd -- "$script_dir/.." && pwd -P)
 repo_root=$(CDPATH= cd -- "$install_root/.." && pwd -P)
 registry=${DOTFILES_TEST_REGISTRY:-$script_dir/suites.tsv}
-selected_test=${1:-all}
+selected_test=all
+quiet=0
 verbose=${DOTFILES_TEST_VERBOSE:-0}
+while [ "$#" -gt 0 ]; do
+	case "$1" in
+		--quiet|-q) quiet=1 ;;
+		--verbose|-v) verbose=1 ;;
+		--help|-h)
+			printf 'Usage: dotfiles test [--quiet|-q] [--verbose|-v] [SUITE[.CASE]]\n'
+			exit 0
+			;;
+		-*) printf 'Unknown test option: %s\n' "$1" >&2; exit 2 ;;
+		*)
+			[ "$selected_test" = all ] || { printf 'Only one suite or case may be selected.\n' >&2; exit 2; }
+			selected_test=$1
+			;;
+	esac
+	shift
+done
 skip_suites=${DOTFILES_TEST_SKIP:-}
 passed=0
 failed=0
 skipped=0
 total=0
 keep_logs=0
+
+skipped_cases=
 
 case "$selected_test" in
 	-h|--help|help)
@@ -29,6 +48,7 @@ if [ -n "${TEST_LOG_DIR:-}" ]; then
 else
 	log_dir=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-tests.XXXXXX") || exit 1
 fi
+: > "$log_dir/failures.tsv"
 
 cleanup() {
 	if [ "$keep_logs" -eq 0 ]; then
@@ -48,12 +68,20 @@ print_case() {
 	case_id=$1
 	status_text=$2
 	status_color=$3
-	printf '%-24s %s%s%s\n' "$case_id" "$status_color" "$status_text" "$color_reset"
+	if [ "$quiet" -eq 1 ]; then
+		printf '%s·%s' "$status_color" "$color_reset"
+	else
+		if [ "$UI_WIDTH" -lt 48 ]; then
+			printf '  %s%s%s\n    %s%s%s\n' "$color_cyan" "$case_id" "$color_reset" "$status_color" "$status_text" "$color_reset"
+		else
+			printf '  %s%-28s%s %s%s%s\n' "$color_cyan" "$case_id" "$color_reset" "$status_color" "$status_text" "$color_reset"
+		fi
+	fi
 }
 
 print_failure_log() {
 	log_file=$1
-	tail -n 35 "$log_file" | awk \
+	tail -n 60 "$log_file" | awk \
 		-v width="$UI_WIDTH" \
 		-v command_color="$color_blue" \
 		-v variable_color="$color_cyan" \
@@ -281,12 +309,15 @@ run_case() {
 	test_script=$3
 	log_file=$log_dir/$test_id.log
 	started=$(date +%s)
-
 	total=$((total + 1))
 
 	if is_skipped "$suite"; then
 		skipped=$((skipped + 1))
+		skipped_cases="$skipped_cases $test_id"
 		print_case "$test_id" "SKIP" "$color_yellow"
+		if [ "$quiet" -eq 0 ]; then
+			printf '    Reason: suite excluded by DOTFILES_TEST_SKIP\n'
+		fi
 		return
 	fi
 
@@ -294,11 +325,7 @@ run_case() {
 		status=127
 		printf 'Test script not found: %s\n' "$test_script" > "$log_file"
 	else
-		if [ "${DOTFILES_TEST_TRACE:-0}" = 1 ]; then
-			sh -x "$test_script" > "$log_file" 2>&1
-		else
-			sh "$test_script" > "$log_file" 2>&1
-		fi
+		PS4='+ ${0##*/}: ' sh -x "$test_script" > "$log_file" 2>&1
 		status=$?
 	fi
 
@@ -307,13 +334,18 @@ run_case() {
 	if [ "$status" -eq 0 ]; then
 		passed=$((passed + 1))
 		print_case "$test_id" "PASS (${duration}s)" "$color_green"
-		if [ "$verbose" = 1 ]; then
+		if [ "$quiet" -eq 0 ] && [ "$verbose" = 1 ]; then
 			cat "$log_file"
 		fi
 	else
 		failed=$((failed + 1))
 		print_case "$test_id" "FAIL (${duration}s)" "$color_red"
-		print_failure_log "$log_file"
+
+		printf '%s\t%s\n' "$test_id" "$test_script" >> "$log_dir/failures.tsv"
+		if [ "$quiet" -eq 0 ]; then
+			printf '\nFailure: %s\nTest file: %s\nTraceback (shell execution trace):\n' "$test_id" "$test_script"
+			print_failure_log "$log_file"
+		fi
 		keep_logs=1
 	fi
 }
@@ -341,7 +373,9 @@ case "$UI_WIDTH" in ''|*[!0-9]*) UI_WIDTH=80 ;; esac
 
 case_count=$(awk -F '\t' -v selected="$selected_test" 'NF >= 4 && $1 !~ /^#/ { id=$1 "." $2; if (selected == "all" || selected == $1 || selected == id) count++ } END { print count + 0 }' "$registry")
 run_started=$(date +%s)
-printf '\nDOTFILES TESTS\ncollected %s test cases\n\n' "$case_count"
+if [ "$quiet" -eq 0 ]; then
+	printf '\nDOTFILES TESTS\ncollected %s test cases\n\n' "$case_count"
+fi
 
 found=0
 while IFS="$(printf '\t')" read -r suite case_id script description; do
@@ -367,6 +401,17 @@ if [ "$found" -eq 0 ]; then
 fi
 
 printf '\n'
+for skipped_case in $skipped_cases; do
+	if [ "$quiet" -eq 1 ]; then
+		printf 'Skipped: %s (excluded by DOTFILES_TEST_SKIP)\n' "$skipped_case"
+	fi
+done
+while IFS="$(printf '\t')" read -r failed_case failed_script; do
+	if [ "$quiet" -eq 1 ]; then
+		printf '\nFailure: %s\nTest file: %s\nTraceback (shell execution trace):\n' "$failed_case" "$failed_script"
+		print_failure_log "$log_dir/$failed_case.log"
+	fi
+done < "$log_dir/failures.tsv"
 run_finished=$(date +%s)
 run_duration=$((run_finished - run_started))
 printf '%sTests:%s %s%s%s passed, %s%s%s failed, %s%s%s skipped (%s%s%s total)\n' \

@@ -5,6 +5,7 @@ script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
 install_root=$(CDPATH= cd -- "$script_dir/.." && pwd -P)
 source_installer=$install_root/actions/deploy-config.sh
 source_ui=$install_root/lib/ui.sh
+source_backup=$install_root/lib/backup.sh
 tmp=$(mktemp -d)
 phase=initialization
 cleanup_test() {
@@ -18,9 +19,6 @@ cleanup_test() {
 trap cleanup_test EXIT
 trap 'exit 1' HUP INT TERM
 
-phase=installer-ui
-sh "$install_root/tests/test-ui.sh"
-
 repo=$tmp/repo
 home=$tmp/home
 mkdir -p "$repo/install/actions" "$repo/install/lib" "$repo/config/demo" "$repo/config/tmux" "$repo/config/fish" "$repo/config/fish/conf.d" "$repo/platform/linux/config/demo" "$repo/platform/termux/config/fish/conf.d" "$repo/home/.local/bin" "$home/Downloads"
@@ -28,6 +26,7 @@ mkdir -p "$repo/install/actions" "$repo/install/lib" "$repo/config/demo" "$repo/
 repo=$(CDPATH= cd -- "$repo" && pwd -P)
 cp "$source_installer" "$repo/install/actions/deploy-config.sh"
 cp "$source_ui" "$repo/install/lib/ui.sh"
+cp "$source_backup" "$repo/install/lib/backup.sh"
 
 printf 'shared\n' > "$repo/config/demo/shared.conf"
 printf 'tmux config\n' > "$repo/config/tmux/tmux.conf"
@@ -90,7 +89,7 @@ run_installer --component demo --non-interactive > "$tmp/demo-add.log"
 
 rm "$repo/config/demo/stale.conf"
 run_installer --component demo --dry-run > "$tmp/demo-delete-dry-run.log"
-grep -q 'Remove stale link:' "$tmp/demo-delete-dry-run.log"
+grep -q 'Remove stale managed link:' "$tmp/demo-delete-dry-run.log"
 grep -q 'stale.conf' "$tmp/demo-delete-dry-run.log"
 [ -L "$home/config/demo/stale.conf" ] || {
 	printf 'Dry-run refresh removed a stale link.\n' >&2
@@ -119,7 +118,7 @@ fi
 run_installer --component demo --non-interactive > "$tmp/demo-only.log"
 [ -L "$home/config/demo/shared.conf" ]
 run_installer --component fish --include fish/conf.d/00-termux-chroot.fish --remove-managed --dry-run > "$tmp/remove-chroot-dry-run.log"
-grep -q 'Remove link:' "$tmp/remove-chroot-dry-run.log"
+grep -q 'Remove managed link:' "$tmp/remove-chroot-dry-run.log"
 [ -L "$home/config/fish/conf.d/00-termux-chroot.fish" ]
 run_installer --component fish --include fish/conf.d/00-termux-chroot.fish --remove-managed > "$tmp/remove-chroot.log"
 [ ! -e "$home/config/fish/conf.d/00-termux-chroot.fish" ]
@@ -166,6 +165,7 @@ ln -s "$migration_home_physical" "$migration_home"
 migration_repo=$(CDPATH= cd -- "$migration_repo" && pwd -P)
 cp "$source_installer" "$migration_repo/install/actions/deploy-config.sh"
 cp "$source_ui" "$migration_repo/install/lib/ui.sh"
+cp "$source_backup" "$migration_repo/install/lib/backup.sh"
 printf 'fish config\n' > "$migration_repo/config/fish/config.fish"
 ln -s /home/Projects/0/dotfiles/config/fish/config.fish "$migration_home/.config/fish/config.fish"
 mkdir -p "$migration_home/.local/state/dotfiles"
@@ -224,7 +224,6 @@ run_installer --non-interactive --backup-and-replace > "$tmp/backup.log"
 [ "$(cat "$home/Downloads/keep.txt")" = 'keep me' ]
 find "$home/state/dotfiles/backups" -type f -name conflict.conf | grep -q .
 
-
 phase=interactive-installer
 interactive_repo=$tmp/interactive-repo
 interactive_home=$tmp/interactive-home
@@ -232,6 +231,7 @@ mkdir -p "$interactive_repo/install/actions" "$interactive_repo/install/lib" "$i
 interactive_repo=$(CDPATH= cd -- "$interactive_repo" && pwd -P)
 cp "$source_installer" "$interactive_repo/install/actions/deploy-config.sh"
 cp "$source_ui" "$interactive_repo/install/lib/ui.sh"
+cp "$source_backup" "$interactive_repo/install/lib/backup.sh"
 printf 'a config\n' > "$interactive_repo/config/demo/a.conf"
 printf 'b config\n' > "$interactive_repo/config/demo/b.conf"
 printf 'user a\n' > "$interactive_home/config/demo/a.conf"
@@ -381,6 +381,7 @@ mkdir -p "$macos_repo/install/actions" "$macos_repo/install/lib" "$macos_repo/co
 macos_repo=$(CDPATH= cd -- "$macos_repo" && pwd -P)
 cp "$source_installer" "$macos_repo/install/actions/deploy-config.sh"
 cp "$source_ui" "$macos_repo/install/lib/ui.sh"
+cp "$source_backup" "$macos_repo/install/lib/backup.sh"
 printf 'shared config\n' > "$macos_repo/config/demo/shared.conf"
 printf 'macOS override\n' > "$macos_repo/platform/macos/config/demo/shared.conf"
 HOME=$macos_home XDG_CONFIG_HOME=$macos_home/config XDG_STATE_HOME=$macos_home/state PREFIX= \

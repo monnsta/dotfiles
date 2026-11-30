@@ -3,15 +3,18 @@ set -eu
 
 repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd -P)
 . "$repo_root/install/lib/ui.sh"
+. "$repo_root/install/lib/backup.sh"
 ui_init
 
 dry_run=0
 remove_managed=0
+backup_managed=0
 while [ "$#" -gt 0 ]; do
 	case "$1" in
 		--dry-run) dry_run=1 ;;
 		--remove-managed) remove_managed=1 ;;
-		*) ui_error "Usage: $0 [--dry-run] [--remove-managed]"; exit 2 ;;
+		--backup) backup_managed=1 ;;
+		*) ui_error "Usage: $0 [--dry-run] [--remove-managed] [--backup]"; exit 2 ;;
 	esac
 	shift
 done
@@ -31,7 +34,7 @@ dictionary_name=stardict-dictd_www.dict.org_wn-2.4.2
 dictionary_root=$config_root/sdcv/dic
 destination=$dictionary_root/$dictionary_name
 archive_name=$dictionary_name.tar.xz
-archive_url=https://raw.githubusercontent.com/shanyouli/stardict/3d14395f2ad47d20874ace4835c63f6cb5b2f7f4/$archive_name
+archive_url=${DOTFILES_SDCV_DICTIONARY_URL:-https://raw.githubusercontent.com/shanyouli/stardict/3d14395f2ad47d20874ace4835c63f6cb5b2f7f4/$archive_name}
 files='dictd_www.dict.org_wn.dict.dz dictd_www.dict.org_wn.idx dictd_www.dict.org_wn.idx.oft dictd_www.dict.org_wn.ifo'
 
 if [ "$remove_managed" -eq 1 ]; then
@@ -59,7 +62,14 @@ if [ "$remove_managed" -eq 1 ]; then
 		exit 0
 	fi
 	if [ "$dry_run" -eq 1 ]; then
-		ui_info "Remove managed WordNet dictionary: $destination"
+		if [ "$backup_managed" -eq 1 ]; then
+			ui_info "Back up managed WordNet dictionary: $destination"
+		else
+			ui_info "Remove managed WordNet dictionary: $destination"
+		fi
+	elif [ "$backup_managed" -eq 1 ]; then
+		backup_move "$destination" "config/sdcv/dic/$dictionary_name"
+		rmdir "$dictionary_root" 2>/dev/null || true
 	else
 		for file in $files; do
 			[ ! -e "$destination/$file" ] && [ ! -L "$destination/$file" ] || rm -f "$destination/$file"

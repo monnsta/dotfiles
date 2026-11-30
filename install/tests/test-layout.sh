@@ -13,10 +13,14 @@ actions/install-tpm.sh
 actions/install-sdcv-dictionary.sh
 actions/link-cli.sh
 data/package-catalog.tsv
+lib/backup.sh
 lib/packages.sh
 lib/task-runner.sh
 lib/ui.sh
 tests/run.sh
+tests/lib/assertions.sh
+tests/lib/commands.sh
+tests/lib/fixtures.sh
 tests/suites.tsv
 tasks/registry.sh
 tasks/registry.tsv

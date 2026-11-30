@@ -14,6 +14,70 @@ cleanup_skipped_deployments() {
 	done
 }
 
+task_selected_for_removal() {
+	[ "$selected_tasks" = ' ' ] && return 0
+	remove_candidate=$1
+	while [ -n "$remove_candidate" ]; do
+		case "$selected_tasks" in
+			*" $remove_candidate "*) return 0 ;;
+		esac
+		remove_candidate=$(task_parent "$remove_candidate" || true)
+	done
+	return 1
+}
+
+remove_selected_tasks() {
+	removal_tasks=
+	for task in $(task_ids); do
+		cleanup_handler=$(task_cleanup_action "$task" || true)
+		[ -n "$cleanup_handler" ] || continue
+		task_selected_for_removal "$task" || continue
+		removal_tasks="$removal_tasks $task"
+	done
+
+	set -- $removal_tasks
+	remove_count=$#
+	ui_banner 'Remove managed task artifacts'
+	if [ "$remove_count" -eq 0 ]; then
+		ui_info 'No removable managed artifacts are registered for the selected task.'
+		return 0
+	fi
+	ui_info "Selected $remove_count cleanup actions"
+	if [ "$dry_run" -eq 0 ] && [ "$non_interactive" -eq 0 ]; then
+		[ -t 0 ] || {
+			ui_error 'Removal requires terminal confirmation; use --non-interactive to proceed without a prompt.'
+			return 2
+		}
+		printf 'Remove the selected managed artifacts? [y/N] ' >&2
+		IFS= read -r remove_answer || remove_answer=
+		case "$remove_answer" in
+			y|Y|yes|YES) ;;
+			*) ui_info 'Removal cancelled.'; return 0 ;;
+		esac
+	fi
+
+	completed=0
+	failed=0
+	step=0
+	for task do
+		step=$((step + 1))
+		description=$(task_description "$task")
+		category=$(task_category "$task")
+		ui_task_start "$step" "$remove_count" "$description" "$category"
+		cleanup_handler=$(task_cleanup_action "$task")
+		argument=$(task_argument "$task" || true)
+		if "$cleanup_handler" "$argument" "$task"; then
+			completed=$((completed + 1))
+			ui_task_complete "$task"
+		else
+			failed=$((failed + 1))
+			ui_task_failed "$task"
+		fi
+	done
+	ui_summary "$completed" "$failed" 0
+	[ "$failed" -eq 0 ]
+}
+
 run_selected_tasks() {
 	roots=$selected_tasks
 	[ "$roots" != ' ' ] || roots=" $(task_roots) "

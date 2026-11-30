@@ -27,6 +27,7 @@ die() {
 
 repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd -P)
 . "$repo_root/install/lib/ui.sh"
+. "$repo_root/install/lib/backup.sh"
 ui_init
 platform=
 dry_run=0
@@ -61,7 +62,7 @@ while [ "$#" -gt 0 ]; do
 			shift
 			;;
 		--remove-managed) remove_managed=1 ;;
-		--backup-and-replace) backup_replace=1 ;;
+		--backup|--backup-and-replace) backup_replace=1 ;;
 		--non-interactive) non_interactive=1 ;;
 		--help|-h) usage; exit 0 ;;
 		*) die "unknown option: $1" ;;
@@ -126,13 +127,7 @@ esac
 state_dir=$state_root/dotfiles
 manifest=$state_dir/managed-links
 backup_root=$state_dir/backups
-timestamp=$(date '+%Y%m%d-%H%M%S')
-backup_dir=$backup_root/$timestamp
-backup_suffix=0
-while [ -e "$backup_dir" ]; do
-	backup_suffix=$((backup_suffix + 1))
-	backup_dir=$backup_root/$timestamp-$backup_suffix
-done
+backup_dir=$(backup_next_directory "$backup_root")
 manifest_tmp=
 plan_tmp=
 
@@ -326,6 +321,25 @@ plan_contains_entry() {
 	return 1
 }
 
+remove_managed_link() {
+	managed_destination=$1
+	managed_kind=$2
+	managed_rel=$3
+	managed_label=$4
+	if [ "$dry_run" -eq 1 ]; then
+		if [ "$backup_replace" -eq 1 ]; then
+			ui_info "Back up $managed_label: $managed_destination"
+		else
+			ui_info "Remove $managed_label: $managed_destination"
+		fi
+	elif [ "$backup_replace" -eq 1 ]; then
+		backup_move "$managed_destination" "$managed_kind/$managed_rel"
+	else
+		rm -f "$managed_destination"
+		ui_success "Removed $managed_label: $managed_destination"
+	fi
+}
+
 reconcile_managed_entries() {
 	[ -f "$manifest" ] || return 0
 	while IFS="$(printf '\t')" read -r old_kind old_rel old_source; do
@@ -345,12 +359,7 @@ reconcile_managed_entries() {
 		if [ -L "$destination" ]; then
 			current_target=$(readlink "$destination")
 			if managed_target_matches "$old_kind" "$old_rel" "$old_source" "$current_target"; then
-				if [ "$dry_run" -eq 1 ]; then
-					ui_info "Remove stale link: $destination"
-				else
-					rm -f "$destination"
-					ui_success "Removed stale managed link: $destination"
-				fi
+				remove_managed_link "$destination" "$old_kind" "$old_rel" 'stale managed link'
 			else
 				ui_warning "Kept changed symlink: $destination"
 			fi
@@ -373,12 +382,7 @@ remove_legacy_chroot_link() {
 	legacy_source=platform/termux/config/fish/conf.d/00-termux-chroot.fish
 
 	if managed_target_matches config "$include_path" "$legacy_source" "$current_target"; then
-		if [ "$dry_run" -eq 1 ]; then
-			ui_info "Remove legacy chroot link: $destination"
-		else
-			rm -f "$destination"
-			ui_success "Removed legacy chroot link: $destination"
-		fi
+		remove_managed_link "$destination" config "$include_path" 'legacy chroot link'
 	else
 		ui_warning "Kept changed symlink: $destination"
 	fi
@@ -415,12 +419,7 @@ remove_managed_entries() {
 			if [ -L "$destination" ]; then
 				current_target=$(readlink "$destination")
 				if managed_target_matches "$old_kind" "$old_rel" "$old_source" "$current_target"; then
-					if [ "$dry_run" -eq 1 ]; then
-						ui_info "Remove link: $destination"
-					else
-						rm -f "$destination"
-						ui_success "Removed managed link: $destination"
-					fi
+					remove_managed_link "$destination" "$old_kind" "$old_rel" 'managed link'
 				else
 					ui_warning "Kept changed symlink: $destination"
 				fi

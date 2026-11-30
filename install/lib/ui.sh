@@ -39,7 +39,7 @@ ui_make_spaces() {
 	done
 }
 
-ui_wrap_message() {
+ui_wrap_message() (
 	UI_WRAP_PREFIX=$1
 	UI_WRAP_WIDTH=$2
 	UI_WRAP_CONTINUATION=$3
@@ -92,7 +92,7 @@ ui_wrap_message() {
 		printf '%s%s%s%s\n' "$UI_WRAP_CONTINUATION" "$UI_WRAP_COLOR" "$UI_WRAP_LINE" "$UI_RESET"
 	fi
 	[ "$UI_WRAP_RESTORE_GLOB" -eq 0 ] || set +f
-}
+)
 
 
 ui_banner() {

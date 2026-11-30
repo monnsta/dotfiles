@@ -2,14 +2,17 @@
 set -eu
 repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd -P)
 . "$repo_root/install/lib/ui.sh"
+. "$repo_root/install/lib/backup.sh"
 ui_init
 dry_run=0
 remove_managed=0
+backup_managed=0
 while [ "$#" -gt 0 ]; do
 	case "$1" in
 		--dry-run) dry_run=1 ;;
 		--remove-managed) remove_managed=1 ;;
-		*) ui_error "Usage: $0 [--dry-run] [--remove-managed]"; exit 2 ;;
+		--backup) backup_managed=1 ;;
+		*) ui_error "Usage: $0 [--dry-run] [--remove-managed] [--backup]"; exit 2 ;;
 	esac
 	shift
 done
@@ -46,7 +49,14 @@ if [ "$remove_managed" -eq 1 ]; then
 		exit 0
 	fi
 	if [ "$dry_run" -eq 1 ]; then
-		ui_info "Remove managed TPM checkout: $tpm_dir"
+		if [ "$backup_managed" -eq 1 ]; then
+			ui_info "Back up managed TPM checkout: $tpm_dir"
+		else
+			ui_info "Remove managed TPM checkout: $tpm_dir"
+		fi
+	elif [ "$backup_managed" -eq 1 ]; then
+		backup_move "$tpm_dir" config/tmux/plugins/tpm
+		rmdir "$(dirname "$tpm_dir")" 2>/dev/null || true
 	else
 		rm -rf "$tpm_dir"
 		rmdir "$(dirname "$tpm_dir")" 2>/dev/null || true

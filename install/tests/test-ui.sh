@@ -8,6 +8,8 @@ trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 mkdir -p "$tmp/home" "$tmp/config" "$tmp/state"
 export HOME=$tmp/home XDG_CONFIG_HOME=$tmp/config XDG_STATE_HOME=$tmp/state
 UI_WIDTH=40 COLUMNS=40 sh "$runner" --help > "$tmp/help"
+UI_WIDTH=40 COLUMNS=40 sh "$runner" --print-help > "$tmp/print-help"
+cmp "$tmp/help" "$tmp/print-help"
 UI_WIDTH=40 COLUMNS=40 sh "$runner" --list > "$tmp/list"
 UI_WIDTH=40 COLUMNS=40 sh "$runner" --task config.tmux --dry-run > "$tmp/install"
 for output in "$tmp/help" "$tmp/list" "$tmp/install"; do
@@ -17,7 +19,9 @@ for output in "$tmp/help" "$tmp/list" "$tmp/install"; do
 		exit 1
 	fi
 done
-grep -q '^    Show the recursive task list' "$tmp/help"
+grep -q '^Install command$' "$tmp/help"
+grep -q 'dotfiles install|i \[OPTIONS\]' "$tmp/help"
+grep -q -- '--skip|-s' "$tmp/help"
 grep -q '^  environment.preflight$' "$tmp/list"
 grep -q '^    Check prerequisites' "$tmp/list"
 grep -q '^  \[i\] Platform:' "$tmp/install"
@@ -59,6 +63,17 @@ sh -c '
 	ui_summary 1 1 1
 ' sh "$install_root/lib/ui.sh" > "$tmp/summary-failed"
 grep -Fq 'BOLDREDSummary: RED1 completed, 1 failed, 1 blockedRESET' "$tmp/summary-failed"
+
+sh -c '
+	. "$1"
+	UI_WIDTH=40
+	UI_RESET=
+	UI_WRAP_MESSAGE=preserved-message
+	UI_WRAP_LINE=preserved-line
+	ui_wrap_message "" 0 "" "" "A short message" >/dev/null
+	[ "$UI_WRAP_MESSAGE" = preserved-message ]
+	[ "$UI_WRAP_LINE" = preserved-line ]
+' sh "$install_root/lib/ui.sh"
 
 sh -n "$install_root/lib/ui.sh"
 sh -n "$runner"

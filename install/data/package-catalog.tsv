@@ -1,4 +1,4 @@
-# tool	platform	package_manager	command	package_name
+# tool	platform	package_manager	command	package_arguments
 fish	termux	pkg	fish	fish
 fish	linux	*	fish	fish
 fish	linux	emerge	fish	app-shells/fish
@@ -60,7 +60,7 @@ proot	termux	pkg	termux-chroot	proot
 firefox	termux	pkg	firefox	firefox
 firefox	linux	*	firefox	firefox
 firefox	linux	emerge	firefox	www-client/firefox
-firefox	macos	brew	firefox	--cask firefox
+firefox	macos	brew	firefox	--cask,firefox
 firefox	macos	port	firefox	firefox
 firefox	freebsd	pkg	firefox	firefox
 firefox	openbsd	pkg_add	firefox	firefox
