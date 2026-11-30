@@ -93,6 +93,16 @@ if sh "$cli" remove --help > "$tmp/removed-remove-help" 2>&1; then
 	printf 'Remove should use the central help command.\n' >&2
 	exit 1
 fi
+grep -q 'Use dotfiles help install' "$tmp/removed-install-help"
+grep -q 'Use dotfiles help remove' "$tmp/removed-remove-help"
+if sh "$cli" install -h > "$tmp/removed-install-short-help" 2>&1; then
+	printf 'Install should reject its inline short help flag.\n' >&2
+	exit 1
+fi
+if sh "$cli" remove -h > "$tmp/removed-remove-short-help" 2>&1; then
+	printf 'Remove should reject its inline short help flag.\n' >&2
+	exit 1
+fi
 grep -q 'dotfiles install|i \[OPTIONS\]' "$tmp/install-help"
 grep -q -- '--rm|-r' "$tmp/install-help"
 grep -q -- '--skip|-s' "$tmp/install-help"
