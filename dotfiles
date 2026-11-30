@@ -40,38 +40,84 @@ general_usage() {
 
 	ui_section 'Commands'
 	ui_help_option 'install|i' 'Install or update tasks and configurations'
-	ui_help_option 'remove|r' 'Remove managed artifacts without reinstalling'
+	ui_help_option 'remove|rm|r' 'Remove managed artifacts without reinstalling'
 	ui_help_option 'list|l' 'List tasks or registered test suites'
 	ui_help_option 'help|h' 'Show command or topic documentation'
 	ui_help_option 'test|t' 'Run registered tests (developer command)'
-	ui_detail 'List sections: dotfiles list tasks, dotfiles list tests'
+
+	ui_section 'List subcommands'
+	ui_help_option 'list tasks' 'Show the task hierarchy with optional filtering and depth'
+	ui_help_option 'list tests' 'Show registered test suites and optional test cases'
 
 	ui_section 'Documentation topics'
-	ui_help_option 'tasks' 'Task hierarchy, dependencies, and selection'
-	ui_help_option 'tests' 'Test suites, cases, and execution'
-	ui_help_option 'cleanup' 'Managed artifact removal and preservation'
-	ui_help_option 'backup' 'Backup behavior and storage location'
-	ui_help_option 'chroot' 'Optional Termux chroot integration'
-	ui_help_option 'configuration' 'Configuration deployment and symlinks'
-	ui_help_option 'packages' 'Package catalog and platform setup'
+	ui_help_option 'help tasks' 'Task hierarchy, dependencies, and selection'
+	ui_help_option 'help tests' 'Test suites, cases, and execution'
+	ui_help_option 'help cleanup' 'Managed artifact removal and preservation'
+	ui_help_option 'help backup' 'Backup behavior and storage location'
+	ui_help_option 'help chroot' 'Optional Termux chroot integration'
+	ui_help_option 'help configuration' 'Configuration deployment and symlinks'
+	ui_help_option 'help packages' 'Package catalog and platform setup'
 
-	ui_detail 'Use dotfiles help COMMAND [SECTION] or dotfiles help TOPIC for details.'
+	ui_detail 'Run dotfiles help COMMAND [SECTION] or dotfiles help TOPIC for details.'
+}
+
+list_help() {
+	ui_banner 'List command'
+	ui_section 'Usage'
+	ui_command 'dotfiles list|l [tasks|tests] [OPTIONS]'
+	ui_detail 'List tasks by default, or use tests to browse registered test suites.'
+
+	ui_section 'Subcommands'
+	ui_help_option 'tasks' 'Show the task hierarchy (default)'
+	ui_help_option 'tests' 'Show registered test suites and cases'
+
+	ui_section 'Examples'
+	ui_command 'dotfiles list'
+	ui_command 'dotfiles list tasks --task config.tmux'
+	ui_command 'dotfiles list tests --show-cases'
+
+	ui_section 'Notes'
+	ui_detail 'Use dotfiles help list tasks or dotfiles help list tests for subcommand options.'
 }
 
 list_tasks_help() {
 	ui_banner 'List tasks'
 	ui_section 'Usage'
-	ui_command 'dotfiles list|l tasks [--task|-t ID] [--depth|-d N] [--all|-a]'
+	ui_command 'dotfiles list|l tasks [OPTIONS] [TASK]'
 	ui_detail 'Show the task hierarchy, optionally filtered to one task and its descendants.'
+
+	ui_section 'Task selection'
+	ui_help_option '--task|-t [ID]' 'Show the selected task and its descendants'
+	ui_help_option '[TASK]' 'A positional task ID, equivalent to --task'
+	ui_help_option '--all|-a' 'Show the complete task hierarchy (the default)'
+
+	ui_section 'Display'
+	ui_help_option '--depth|-d [N]' 'Limit the number of descendant levels shown'
+
+	ui_section 'Examples'
+	ui_command 'dotfiles list tasks'
+	ui_command 'dotfiles list tasks --task config.tmux'
 	ui_command 'dotfiles list tasks --task config.tmux --depth 1'
 }
 
 list_tests_help() {
 	ui_banner 'List tests'
 	ui_section 'Usage'
-	ui_command 'dotfiles list|l tests [--test|-t ID] [--show-cases|-s [y|n]] [--all|-a]'
+	ui_command 'dotfiles list|l tests [OPTIONS] [SUITE[.CASE]]'
 	ui_detail 'Show registered test suites, optionally filtered to one suite or case.'
+
+	ui_section 'Test selection'
+	ui_help_option '--test|-t [ID]' 'Show one suite or test case'
+	ui_help_option '[SUITE[.CASE]]' 'A positional suite or case ID'
+	ui_help_option '--all|-a' 'Show every registered suite (the default)'
+
+	ui_section 'Display'
+	ui_help_option '--show-cases|-s [y|n]' 'Show or hide test case IDs (default: hidden)'
+
+	ui_section 'Examples'
+	ui_command 'dotfiles list tests'
 	ui_command 'dotfiles list tests --show-cases y'
+	ui_command 'dotfiles list tests --test installer.main --show-cases'
 }
 
 install_help() {
@@ -152,7 +198,7 @@ command_help() {
 			case "${2:-}" in
 				tasks) [ "$#" -eq 2 ] || return 1; list_tasks_help ;;
 				tests) [ "$#" -eq 2 ] || return 1; list_tests_help ;;
-				'') [ "$#" -eq 1 ] || return 1; ui_banner 'List command'; ui_section 'Usage'; ui_command 'dotfiles list|l [tasks|tests] [OPTIONS]'; ui_detail 'List tasks by default, or use tests to browse registered test suites.' ;;
+				'') [ "$#" -eq 1 ] || return 1; list_help ;;
 				*) return 1 ;;
 			esac
 			;;
