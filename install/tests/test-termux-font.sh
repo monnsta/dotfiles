@@ -61,6 +61,7 @@ PATH=$mock_bin:$PATH sh "$install_root/actions/install-termux-font.sh" --remove-
 [ ! -e "$HOME/.termux/JetBrainsMono-Nerd-Font-OFL.txt" ]
 [ ! -e "$HOME/.termux/.dotfiles-font-managed" ]
 
+mkdir -p "$HOME/.termux"
 printf 'user font\n' > "$HOME/.termux/font.ttf"
 if sh "$install_root/actions/install-termux-font.sh" > "$tmp/conflict" 2>&1; then
 	printf 'Font installer replaced an unmanaged font without approval.\n' >&2
