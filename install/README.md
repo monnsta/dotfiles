@@ -122,7 +122,7 @@ List registered test suites and cases:
 dotfiles list tests
 dotfiles list tests --show-cases y
 dotfiles list tests --test installer
-dotfiles list tests --test installer.main --show-cases
+dotfiles list tests --test installer.deployment --show-cases
 ```
 
 Test cases are hidden by default. `--show-cases` / `-s` displays each suite together with its case IDs; pass `n` to hide them again. `--all` / `-a` restores the full list.
@@ -139,10 +139,10 @@ dotfiles test hierarchy
 dotfiles test layout
 dotfiles test cli
 dotfiles test framework
-dotfiles test installer.main
+dotfiles test installer.deployment
 ```
 
-The test runner discovers suites and cases from `tests/suites.tsv`. Each row contains a suite name, case name, script path, and description. Add a row and a shell script to expand a suite or introduce a new suite without editing the runner. Each case runs independently, so later cases still run after a failure. Output includes per-case PASS, FAIL, or SKIP status and elapsed time. Failed suites retain their complete logs.
+The test runner discovers suites and cases from `tests/suites.tsv`. Each row contains a suite name, case name, script path, and description. Add a row and a shell script to expand a suite or introduce a new suite without editing the runner. Each case runs independently, so later cases still run after a failure. Output includes individually named PASS, FAIL, or SKIP cases and elapsed time. Failed cases include their execution trace and retain complete logs. Use `dotfiles test --quiet` or `dotfiles test -q` for one colored dot per case, followed by failure diagnostics and the normal summary. A case is SKIP only when its suite is explicitly excluded with `DOTFILES_TEST_SKIP`; selecting one case does not mark unrelated cases as skipped.
 
 Show successful suite traces or skip selected suites:
 
