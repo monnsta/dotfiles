@@ -31,4 +31,4 @@ test_assert_contains "$tmp/output" 'diagnostics.continues'
 test_assert_contains "$tmp/output" 'Tests: 1 passed, 1 failed, 0 skipped (2 total)'
 test_assert_file "$tmp/logs/diagnostics.assertion.log"
 test_assert_contains "$tmp/logs/diagnostics.assertion.log" '+ false'
-printf 'Failure diagnostic tests passed.\\n'
+printf 'Failure diagnostic tests passed.\n'
