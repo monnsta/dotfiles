@@ -6,7 +6,7 @@
 task_registry_file=$repo_root/install/tasks/registry.tsv
 task_registry_tab=$(printf '\t')
 
-task_field() {
+task_field() (
 	registry_lookup_id=$1
 	registry_field_number=$2
 	while IFS="$task_registry_tab" read -r registry_id registry_parent registry_description registry_dependencies registry_handler registry_argument registry_mode registry_cleanup; do
@@ -29,7 +29,7 @@ task_field() {
 	return 1
 )
 
-task_roots() {
+task_roots() (
 	while IFS="$task_registry_tab" read -r registry_id registry_parent registry_description registry_dependencies registry_handler registry_argument registry_mode registry_cleanup; do
 		case "$registry_id" in ''|'#'*) continue ;; esac
 		[ "$registry_parent" = "-" ] && printf '%s\n' "$registry_id"
@@ -37,7 +37,7 @@ task_roots() {
 	return 0
 )
 
-task_ids() {
+task_ids() (
 	while IFS="$task_registry_tab" read -r registry_id registry_parent registry_description registry_dependencies registry_handler registry_argument registry_mode registry_cleanup; do
 		case "$registry_id" in ''|'#'*) continue ;; esac
 		printf '%s ' "$registry_id"
@@ -53,7 +53,7 @@ task_exists() {
 	return 1
 }
 
-task_children() {
+task_children() (
 	registry_parent_id=$1
 	while IFS="$task_registry_tab" read -r registry_id registry_parent registry_description registry_dependencies registry_handler registry_argument registry_mode registry_cleanup; do
 		case "$registry_id" in ''|'#'*) continue ;; esac
@@ -62,17 +62,17 @@ task_children() {
 	return 0
 )
 
-task_parent() {
+task_parent() (
 	parent_id=$(task_field "$1" 2) || return 1
 	[ "$parent_id" != "-" ] || return 1
 	printf '%s\n' "$parent_id"
 )
 
-task_description() {
+task_description() (
 	task_field "$1" 3
 )
 
-task_category() {
+task_category() (
 	registry_category_id=$1
 	while registry_category_parent=$(task_parent "$registry_category_id" || true) && [ -n "$registry_category_parent" ]; do
 		registry_category_id=$registry_category_parent
@@ -85,23 +85,23 @@ task_category() {
 	esac
 )
 
-task_dependencies() {
+task_dependencies() (
 	dependencies=$(task_field "$1" 4) || return 1
 	[ "$dependencies" = "-" ] && return 0
 	printf '%s\n' "$dependencies"
 )
 
-task_action() {
+task_action() (
 	task_field "$1" 5
 )
 
-task_argument() {
+task_argument() (
 	argument=$(task_field "$1" 6) || return 1
 	[ "$argument" = "-" ] && return 0
 	printf '%s\n' "$argument"
 )
 
-task_cleanup_action() {
+task_cleanup_action() (
 	cleanup_action=$(task_field "$1" 8) || return 1
 	if [ -z "$cleanup_action" ] || [ "$cleanup_action" = "-" ]; then
 		return 0
@@ -135,7 +135,7 @@ task_run() {
 	"$task_run_handler" "$task_run_argument" "$task_run_id"
 }
 
-print_task_tree() {
+print_task_tree() (
 	selected_task=${1:-}
 	max_depth=${2:--1}
 	awk -F '\t' -v width="$UI_WIDTH" -v bold="$UI_BOLD" -v cyan="$UI_CYAN" -v reset="$UI_RESET" -v selected_task="$selected_task" -v max_depth="$max_depth" '

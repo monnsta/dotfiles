@@ -39,7 +39,7 @@ ui_make_spaces() {
 	done
 }
 
-ui_wrap_message() {
+ui_wrap_message() (
 	UI_WRAP_PREFIX=$1
 	UI_WRAP_WIDTH=$2
 	UI_WRAP_CONTINUATION=$3
