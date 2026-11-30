@@ -42,15 +42,6 @@ test_assert_directory() (
 	[ -d "$test_path" ] || test_fail "expected directory: $test_path"
 )
 
-test_fixture_create() {
-	mktemp -d "${TMPDIR:-/tmp}/dotfiles-fixture.XXXXXX"
-}
-
-test_fixture_cleanup() {
-	[ "$#" -gt 0 ] || return 0
-	rm -rf "$1"
-}
-
 test_assert_symlink() (
 	test_path=$1
 	[ -L "$test_path" ] || test_fail "expected symlink: $test_path"
@@ -68,10 +59,4 @@ test_assert_success() (
 test_assert_failure() (
 	"$@" && test_fail "command unexpectedly succeeded: $*"
 	return 0
-)
-
-test_run() (
-	test_output_file=$1
-	shift
-	"$@" > "$test_output_file" 2>&1
 )
