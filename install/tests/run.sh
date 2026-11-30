@@ -68,7 +68,7 @@ print_case() {
 	status_text=$2
 	status_color=$3
 	if [ "$quiet" -eq 1 ]; then
-		printf '%s·%s' "$status_color" "$color_reset"
+		printf '%s.%s' "$status_color" "$color_reset"
 	else
 		if [ "$UI_WIDTH" -lt 48 ]; then
 			printf '  %s%s%s\\n    %s%s%s\\n' "$color_cyan" "$case_id" "$color_reset" "$status_color" "$status_text" "$color_reset"
