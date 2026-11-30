@@ -45,7 +45,7 @@ sh -n "$repo_root/dotfiles"
 	exit 1
 }
 
-for test_name in test-installer.sh test-task-runner.sh test-task-hierarchy.sh test-layout.sh test-cli.sh test-test-runner.sh; do
+for test_name in test-installer.sh test-task-runner.sh test-task-hierarchy.sh test-termux-font.sh test-layout.sh test-cli.sh test-test-runner.sh; do
 	if ! grep -Fq "sh install/tests/$test_name" "$install_root/README.md"; then
 		printf 'Installer README is missing the %s test command.\n' "$test_name" >&2
 		exit 1
