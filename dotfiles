@@ -291,16 +291,19 @@ list_tests() {
 		found=1
 		if [ "$suite" != "$previous_suite" ]; then
 			[ -z "$previous_suite" ] || printf '\n'
-			ui_section "$suite"
-			ui_detail "$description"
+			printf '  %s%s%s\n' "$UI_BOLD$UI_CYAN" "$suite" "$UI_RESET"
+			if [ "$show_cases" -eq 0 ]; then
+				ui_wrap_message '    ' 4 '    ' "$UI_DIM" "$description"
+			fi
 			previous_suite=$suite
 		fi
 		if [ "$show_cases" -eq 1 ]; then
-			ui_detail "$test_id"
+			ui_wrap_message '    ' 4 '    ' "$UI_CYAN" "$test_id"
+			ui_wrap_message '      ' 6 '      ' "$UI_DIM" "$description"
 		fi
 	done < "$repo_root/install/tests/suites.tsv"
 	if [ "$found" -eq 0 ]; then
-		ui_error "unknown test suite or case: $selected_test"
+		ui_error "unknown test suite or case: ${selected_test:-<none>}"
 		return 2
 	fi
 	printf '\n'
