@@ -137,7 +137,7 @@ if grep -q 'Check prerequisites\|Selected [0-9][0-9]* task actions\|Install Fish
 	exit 1
 fi
 if HOME=$remove_home XDG_CONFIG_HOME=$remove_home/.config XDG_STATE_HOME=$remove_home/.local/state TERMUX_CHROOT=1 \
-	sh "$cli" remove --task config.fish.chroot > "$tmp/remove-unconfirmed" 2>&1; then
+	sh "$cli" remove --task config.fish.chroot </dev/null > "$tmp/remove-unconfirmed" 2>&1; then
 	printf 'Removal without a terminal or --non-interactive should be rejected.\n' >&2
 	exit 1
 fi
