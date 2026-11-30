@@ -107,7 +107,7 @@ source_parent=$(CDPATH= cd -- "$source_parent" && pwd -P)
 source_dir=$source_parent/$source_name
 
 if [ -e "$source_dir" ]; then
-	[ -d "$source_dir/.git" ] || die "Refusing to use a non-Git or non-Concord directory: $source_dir"
+	[ -e "$source_dir/.git" ] || die "Refusing to use a non-Git or non-Concord directory: $source_dir"
 	origin=$(git -C "$source_dir" remote get-url origin) || die 'Unable to read the checkout origin.'
 	case "$origin" in
 		https://github.com/chojs23/concord.git|https://github.com/chojs23/concord|git@github.com:chojs23/concord.git|git@github.com:chojs23/concord) ;;
@@ -160,6 +160,7 @@ mkdir -p "$install_dir"
 destination=$install_dir/concord
 
 if [ -e "$destination" ] || [ -L "$destination" ]; then
+	[ -f "$destination" ] || [ -L "$destination" ] || die "Refusing to replace a non-file at $destination."
 	if [ -f "$destination" ] && cmp -s "$binary" "$destination"; then
 		ui_success 'The installed Concord binary is already up to date.'
 		exit 0
