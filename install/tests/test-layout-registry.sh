@@ -4,6 +4,7 @@ set -eu
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
 install_root=$(CDPATH= cd -- "$script_dir/.." && pwd -P)
 repo_root=$(CDPATH= cd -- "$install_root/.." && pwd -P)
+. "$script_dir/lib/assertions.sh"
 registry=$install_root/tests/suites.tsv
 
 awk -F '\t' '
@@ -20,7 +21,7 @@ awk -F '\t' '
 
 while IFS="$(printf '\t')" read -r suite case_id script description; do
 	case "$suite" in ''|'#'*) continue ;; esac
-	[ -f "$repo_root/$script" ] || {
+	test_assert_file "$repo_root/$script" || {
 		printf 'Missing registered test script: %s\n' "$script" >&2
 		exit 1
 	}
