@@ -145,12 +145,12 @@ grep -q 'Deploy Termux settings' "$tmp/task-termux"
 grep -Fq "Create link: $HOME/.termux/termux.properties" "$tmp/task-termux"
 grep -Fq "Create link: $HOME/.termux/colors.properties" "$tmp/task-termux"
 if grep -Fq "Create link: $XDG_CONFIG_HOME/" "$tmp/task-termux"; then
-	printf 'Termux home settings task unexpectedly redeployed XDG configuration.\\n' >&2
+	printf 'Termux home settings task unexpectedly redeployed XDG configuration.\n' >&2
 	exit 1
 fi
 sh "$runner" --task config.termux --platform linux --dry-run > "$tmp/task-termux-linux"
 if grep -Fq 'Create link:' "$tmp/task-termux-linux"; then
-	printf 'Termux settings task unexpectedly deployed on generic Linux.\\n' >&2
+	printf 'Termux settings task unexpectedly deployed on generic Linux.\n' >&2
 	exit 1
 fi
 grep -q "tools.sdcv" "$tmp/task-list"
