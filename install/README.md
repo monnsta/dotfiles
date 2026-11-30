@@ -161,6 +161,8 @@ set -eu
 
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
 . "$script_dir/lib/assertions.sh"
+. "$script_dir/lib/fixtures.sh"
+. "$script_dir/lib/commands.sh" # Only when a test needs captured command output.
 tmp=$(test_fixture_create)
 trap 'test_fixture_cleanup "$tmp"' EXIT HUP INT TERM
 
@@ -168,7 +170,7 @@ test_assert_equal expected "$actual" 'description'
 test_assert_contains "$tmp/output" 'expected text'
 ```
 
-The shared library provides `test_fail`, `test_assert`, `test_assert_equal`, `test_assert_contains`, `test_assert_not_contains`, `test_assert_file`, `test_assert_directory`, `test_fixture_create`, and `test_fixture_cleanup`. Assertion helpers use subshell scope so their temporary variables do not overwrite variables in the test.
+The test libraries have separate responsibilities: `assertions.sh` provides `test_fail`, `test_assert`, `test_assert_equal`, `test_assert_contains`, `test_assert_not_contains`, `test_assert_file`, `test_assert_directory`, `test_assert_symlink`, `test_assert_nonempty`, `test_assert_success`, and `test_assert_failure`; `fixtures.sh` provides `test_fixture_create` and `test_fixture_cleanup`; `commands.sh` provides `test_run` to capture a command's output. Assertion and command helpers use subshell scope so their temporary variables do not overwrite variables in the test.
 
 Register the case in `tests/suites.tsv` with four tab-separated fields: suite, specific case ID, script path, and description. Use a behavior name such as `registry-invariants` or `quiet-output`; `main` is intentionally rejected. Run a new case directly with `dotfiles test SUITE.CASE` before running the complete suite.
 Show successful suite traces or skip selected suites:
