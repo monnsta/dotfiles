@@ -14,6 +14,7 @@ Options:
   --include PATH             Deploy only one config-relative file
   --exclude PATH             Omit one config-relative file
   --remove-managed           Remove selected links recorded in the ownership manifest
+  --home-only                Limit deployment and cleanup to home-directory files
   --backup-and-replace      Back up unmanaged conflicts before replacing them
   --non-interactive         Stop on conflicts unless backup-and-replace is set
   --help                    Show this help
@@ -97,6 +98,7 @@ esac
 case "$include_path$exclude_path" in
 	*../*|../*|*/..) die 'include and exclude paths must stay inside the config tree' ;;
 esac
+[ "$home_only" -eq 0 ] || [ "$component" = all ] || die '--home-only requires --component all'
 case "$component" in
 	all) ;;
 	""|.|..|*/*|*[!A-Za-z0-9._-]*) die "invalid configuration component: $component" ;;

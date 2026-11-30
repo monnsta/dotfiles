@@ -10,10 +10,12 @@ task_deploy_config() {
 }
 
 task_deploy_termux_home_config() {
+	[ "$platform" = termux ] || return 0
 	deploy_home_config
 }
 
 task_cleanup_termux_home_config() {
+	[ "$platform" = termux ] || return 0
 	deploy_home_config --remove-managed
 }
 
