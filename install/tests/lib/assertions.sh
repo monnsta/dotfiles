@@ -50,3 +50,28 @@ test_fixture_cleanup() {
 	[ "$#" -gt 0 ] || return 0
 	rm -rf "$1"
 }
+
+test_assert_symlink() (
+	test_path=$1
+	[ -L "$test_path" ] || test_fail "expected symlink: $test_path"
+)
+
+test_assert_nonempty() (
+	test_path=$1
+	[ -s "$test_path" ] || test_fail "expected non-empty file: $test_path"
+)
+
+test_assert_success() (
+	"$@" || test_fail "command failed: $*"
+)
+
+test_assert_failure() (
+	"$@" && test_fail "command unexpectedly succeeded: $*"
+	return 0
+)
+
+test_run() {
+	test_output_file=$1
+	shift
+	"$@" > "$test_output_file" 2>&1
+}
