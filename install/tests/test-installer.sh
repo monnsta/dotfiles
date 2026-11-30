@@ -121,7 +121,7 @@ fi
 run_installer --component demo --non-interactive > "$tmp/demo-only.log"
 [ -L "$home/config/demo/shared.conf" ]
 run_installer --component fish --include fish/conf.d/00-termux-chroot.fish --remove-managed --dry-run > "$tmp/remove-chroot-dry-run.log"
-grep -q 'Remove link:' "$tmp/remove-chroot-dry-run.log"
+grep -q 'Remove managed link:' "$tmp/remove-chroot-dry-run.log"
 [ -L "$home/config/fish/conf.d/00-termux-chroot.fish" ]
 run_installer --component fish --include fish/conf.d/00-termux-chroot.fish --remove-managed > "$tmp/remove-chroot.log"
 [ ! -e "$home/config/fish/conf.d/00-termux-chroot.fish" ]
