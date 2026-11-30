@@ -23,7 +23,9 @@ if grep -q '^  link ' "$tmp/help" || grep -q '^  test ' "$tmp/help"; then
 fi
 
 sh "$cli" help > "$tmp/help"
-grep -q 'dotfiles help COMMAND' "$tmp/help"
+grep -q 'dotfiles help \[COMMAND \[SECTION\]\|TOPIC\]' "$tmp/help"
+sh "$cli" h list tasks > "$tmp/list-tasks-help-alias"
+grep -q 'dotfiles list|l tasks' "$tmp/list-tasks-help-alias"
 sh "$cli" help list > "$tmp/list-help"
 sh "$cli" help list tasks > "$tmp/list-tasks-help"
 sh "$cli" help list tests > "$tmp/list-tests-help"
