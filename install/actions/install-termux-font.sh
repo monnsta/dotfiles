@@ -16,7 +16,7 @@ while [ "$#" -gt 0 ]; do
 	esac
 	shift
 done
-[ -n "\${HOME:-}" ] || { ui_error 'HOME is not set.'; exit 1; }
+[ -n "${HOME:-}" ] || { ui_error 'HOME is not set.'; exit 1; }
 font_version=v3.5.1
 font_name=JetBrainsMonoNerdFont-Regular.ttf
 font_url=https://raw.githubusercontent.com/ryanoasis/nerd-fonts/v3.5.1/patched-fonts/JetBrainsMono/Ligatures/JetBrainsMonoNerdFont-Regular.ttf
@@ -65,7 +65,7 @@ if [ "$remove_managed" -eq 1 ]; then
 				ui_info "Would remove managed Termux font artifact: $artifact_path"
 			fi
 		elif [ "$backup_managed" -eq 1 ]; then
-			backup_move "$artifact_path" "platform/termux/home/.termux/\${artifact_path##*/}"
+			backup_move "$artifact_path" "platform/termux/home/.termux/${artifact_path##*/}"
 		else
 			rm -f "$artifact_path"
 			ui_success "Removed managed Termux font artifact: $artifact_path"
@@ -136,7 +136,7 @@ else
 	ui_error 'Termux font download requires curl or wget.'
 	exit 1
 fi
-work_dir=$(mktemp -d "\${TMPDIR:-/tmp}/dotfiles-termux-font.XXXXXX")
+work_dir=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-termux-font.XXXXXX")
 trap 'rm -rf "$work_dir"' EXIT HUP INT TERM
 download_file() {
 	source_url=$1
