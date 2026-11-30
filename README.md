@@ -37,4 +37,4 @@ The `remove` command runs registered cleanup handlers without repeating installa
 
 Use `dotfiles install environment.cli-link` to refresh the global command symlink after moving or recloning the repository. There is no separate link command.
 
-The installer provides a terminal-aware interface with task progress, width-aware wrapping, aligned continuation lines, and a final summary, without adding a runtime dependency. Set `NO_COLOR=1` to disable ANSI colors. Run `dotfiles test` to execute the registered test suites.
+The installer provides a terminal-aware interface with task progress, width-aware wrapping, aligned continuation lines, and a final summary, without adding a runtime dependency. Set `NO_COLOR=1` to disable ANSI colors. Run `dotfiles test` to execute individually registered test cases, or `dotfiles test --quiet` for compact colored progress dots.
