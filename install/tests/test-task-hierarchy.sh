@@ -44,8 +44,8 @@ assert_cleanup_handler config.browsh task_cleanup_config
 assert_cleanup_handler config.kew.config task_cleanup_config
 
 grep -q 'config.kew' "$task_list"
-if ! awk -F '\\t' '$1 == "config.kew.config" && $4 == "tools.kew" { found=1 } END { exit !found }' "$install_root/tasks/registry.tsv"; then
-	printf 'Kew configuration must depend on the Kew installation task.\\n' >&2
+if ! awk -F '\t' '$1 == "config.kew.config" && $4 == "tools.kew" { found=1 } END { exit !found }' "$install_root/tasks/registry.tsv"; then
+	printf 'Kew configuration must depend on the Kew installation task.\n' >&2
 	exit 1
 fi
 
