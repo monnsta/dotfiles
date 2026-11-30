@@ -71,9 +71,9 @@ print_case() {
 		printf '%s·%s' "$status_color" "$color_reset"
 	else
 		if [ "$UI_WIDTH" -lt 48 ]; then
-			printf '  %s%s%s\\n    %s%s%s\\n' "$color_cyan" "$case_id" "$color_reset" "$status_color" "$status_text" "$color_reset"
+			printf '  %s%s%s\n    %s%s%s\n' "$color_cyan" "$case_id" "$color_reset" "$status_color" "$status_text" "$color_reset"
 		else
-			printf '  %s%-28s%s %s%s%s\\n' "$color_cyan" "$case_id" "$color_reset" "$status_color" "$status_text" "$color_reset"
+			printf '  %s%-28s%s %s%s%s\n' "$color_cyan" "$case_id" "$color_reset" "$status_color" "$status_text" "$color_reset"
 		fi
 	fi
 }
@@ -403,7 +403,7 @@ fi
 printf '\n'
 for skipped_case in $skipped_cases; do
 	if [ "$quiet" -eq 1 ]; then
-		printf 'Skipped: %s (excluded by DOTFILES_TEST_SKIP)\\n' "$skipped_case"
+		printf 'Skipped: %s (excluded by DOTFILES_TEST_SKIP)\n' "$skipped_case"
 	fi
 done
 for failed_case in $failed_cases; do
