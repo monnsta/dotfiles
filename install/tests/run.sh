@@ -67,7 +67,7 @@ print_case() {
 	status_text=$2
 	status_color=$3
 	if [ "$quiet" -eq 1 ]; then
-		printf '%s.%s' "$status_color" "$color_reset"
+		printf '%s·%s' "$status_color" "$color_reset"
 	else
 		printf '  %s%-28s%s %s%s%s\n' "$color_cyan" "$case_id" "$color_reset" "$status_color" "$status_text" "$color_reset"
 	fi
@@ -318,7 +318,7 @@ run_case() {
 		status=127
 		printf 'Test script not found: %s\n' "$test_script" > "$log_file"
 	else
-		sh -x "$test_script" > "$log_file" 2>&1
+		PS4='+ ${0##*/}:${LINENO}: ' sh -x "$test_script" > "$log_file" 2>&1
 		status=$?
 	fi
 
