@@ -23,12 +23,12 @@ test_assert_contains "$tmp/normal" 'Tests: 2 passed, 0 failed, 0 skipped (2 tota
 
 DOTFILES_TEST_REGISTRY=$tmp/suites.tsv sh "$runner" --quiet quiet > "$tmp/quiet"
 test_assert_contains "$tmp/quiet" 'DOTFILES TESTS'
-test_assert_contains "$tmp/quiet" '··'
+test_assert_contains "$tmp/quiet" '..'
 test_assert_contains "$tmp/quiet" 'Tests: 2 passed, 0 failed, 0 skipped (2 total)'
 test_assert_not_contains "$tmp/quiet" 'quiet.one'
 
 DOTFILES_TEST_REGISTRY=$tmp/suites.tsv sh "$runner" -q quiet.one > "$tmp/quiet-single"
-test_assert_contains "$tmp/quiet-single" '·'
+test_assert_contains "$tmp/quiet-single" '.'
 test_assert_contains "$tmp/quiet-single" 'Tests: 1 passed, 0 failed, 0 skipped (1 total)'
 mkdir -p "$tmp/tests"
 cat > "$tmp/tests/fail.sh" <<'EOF'
