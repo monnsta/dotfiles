@@ -86,7 +86,7 @@ grep -q 'Unknown test suite or case: missing' "$tmp/unknown-output"
 cat > "$tmp/wrap.tsv" <<EOF
 wrap	long	$tmp/tests/pass.sh	A deliberately long description that must not appear during execution
 EOF
-DOTFILES_TEST_REGISTRY="$tmp/wrap.tsv" sh "$runner" wrap.long > "$tmp/wrap-output"
+DOTFILES_TEST_WIDTH=80 DOTFILES_TEST_REGISTRY="$tmp/wrap.tsv" sh "$runner" wrap.long > "$tmp/wrap-output"
 grep -Eq '^wrap\.long[[:space:]]+PASS \([0-9]+s\)$' "$tmp/wrap-output"
 if grep -q 'A deliberately long description' "$tmp/wrap-output"; then
 	printf 'Test descriptions should not appear during execution.\n' >&2
