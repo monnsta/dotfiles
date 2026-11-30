@@ -34,7 +34,7 @@ if TEST_LOG_DIR="$tmp/logs" DOTFILES_TEST_WIDTH=40 DOTFILES_TEST_REGISTRY="$tmp/
 fi
 grep -Eq 'pass.first[[:space:]]+PASS \([0-9]+s\)' "$tmp/output"
 grep -Eq 'pass.second[[:space:]]+PASS \([0-9]+s\)' "$tmp/output"
-grep -Eq 'fail.main[[:space:]]+FAIL \([0-9]+s\)' "$tmp/output"
+grep -Eq 'fail.failure-reporting[[:space:]]+FAIL \([0-9]+s\)' "$tmp/output"
 grep -q 'Tests: 2 passed, 1 failed, 0 skipped (3 total)' "$tmp/output"
 grep -q 'FIXTURE_FAILURE_MARKER' "$tmp/output"
 awk '
@@ -56,11 +56,11 @@ awk '
 		exit failed
 	}
 ' "$tmp/output"
-[ -s "$tmp/logs/fail.main.log" ]
-grep -q 'FIXTURE_FAILURE_MARKER' "$tmp/logs/fail.main.log"
+[ -s "$tmp/logs/fail.failure-reporting.log" ]
+grep -q 'FIXTURE_FAILURE_MARKER' "$tmp/logs/fail.failure-reporting.log"
 
 DOTFILES_TEST_REGISTRY="$tmp/suites.tsv" DOTFILES_TEST_SKIP=fail sh "$runner" all > "$tmp/skip-output"
-grep -q 'fail.main .*SKIP' "$tmp/skip-output"
+grep -q 'fail.failure-reporting .*SKIP' "$tmp/skip-output"
 grep -q 'Tests: 2 passed, 0 failed, 1 skipped (3 total)' "$tmp/skip-output"
 
 DOTFILES_TEST_REGISTRY="$tmp/suites.tsv" sh "$runner" pass > "$tmp/suite-output"
