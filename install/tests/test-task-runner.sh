@@ -312,6 +312,8 @@ cmp "$tmp/deploy-config-expected" "$tmp/deploy-config-arguments"
 
 phase=task-list-and-help
 UI_WIDTH=80 sh "$runner" --print-help > "$tmp/help"
+UI_WIDTH=80 sh "$runner" --help > "$tmp/help-alias"
+cmp "$tmp/help" "$tmp/help-alias"
 grep -q 'Install command' "$tmp/help"
 grep -q 'dotfiles install|i \[OPTIONS\]' "$tmp/help"
 grep -q -- '--skip|-s' "$tmp/help"
