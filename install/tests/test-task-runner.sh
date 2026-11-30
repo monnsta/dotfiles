@@ -412,7 +412,7 @@ mkdir -p "$(dirname "$chroot_link")" "$XDG_STATE_HOME/dotfiles" "$(dirname "$chr
 ln -s "$chroot_source" "$chroot_link"
 printf 'config\tfish/conf.d/00-termux-chroot.fish\tplatform/termux/config/fish/conf.d/00-termux-chroot.fish\n' > "$XDG_STATE_HOME/dotfiles/managed-links"
 sh "$runner" --task environment.preflight --skip config.fish.chroot --platform termux --dry-run > "$tmp/skipped-cleanup-dry-run"
-grep -q 'Remove link: .*00-termux-chroot.fish' "$tmp/skipped-cleanup-dry-run"
+grep -q 'Remove managed link: .*00-termux-chroot.fish' "$tmp/skipped-cleanup-dry-run"
 [ -L "$chroot_link" ] || {
 	printf 'Dry-run cleanup removed the existing chroot link.\n' >&2
 	exit 1
