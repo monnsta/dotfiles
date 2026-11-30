@@ -7,7 +7,6 @@ script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
 install_root=$(CDPATH= cd -- "$script_dir/.." && pwd -P)
 runner=$install_root/install.sh
 tmp=$(test_fixture_create)
-. "$script_dir/lib/fixtures.sh"
 trap 'test_fixture_cleanup "$tmp"' EXIT HUP INT TERM
 mkdir -p "$tmp/home" "$tmp/config" "$tmp/state"
 export HOME=$tmp/home
