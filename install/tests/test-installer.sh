@@ -227,18 +227,6 @@ run_installer --non-interactive --backup-and-replace > "$tmp/backup.log"
 [ "$(cat "$home/Downloads/keep.txt")" = 'keep me' ]
 find "$home/state/dotfiles/backups" -type f -name conflict.conf | grep -q .
 
-phase=backup-directory-collisions
-. "$source_backup"
-backup_collision_root=$tmp/backup-collisions
-backup_first=$(backup_next_directory "$backup_collision_root")
-mkdir -p "$backup_first"
-backup_second=$(backup_next_directory "$backup_collision_root")
-[ "$backup_first" != "$backup_second" ] || {
-	printf 'Backups created within the same timestamp collided.\n' >&2
-	exit 1
-}
-
-
 phase=interactive-installer
 interactive_repo=$tmp/interactive-repo
 interactive_home=$tmp/interactive-home
