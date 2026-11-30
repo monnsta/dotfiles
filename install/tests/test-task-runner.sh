@@ -84,6 +84,28 @@ lookup_package() (
 phase=package-mappings
 linux_fish=$(lookup_package linux apt-get fish)
 [ "$linux_fish" = fish ]
+termux_gh=$(lookup_package termux pkg gh)
+linux_gh=$(lookup_package linux apt-get gh)
+linux_pacman_gh=$(lookup_package linux pacman gh)
+linux_apk_gh=$(lookup_package linux apk gh)
+linux_emerge_gh=$(lookup_package linux emerge gh)
+linux_dnf_gh=$(lookup_package linux dnf gh)
+linux_zypper_gh=$(lookup_package linux zypper gh)
+linux_brew_gh=$(lookup_package linux brew gh)
+macos_brew_gh=$(lookup_package macos brew gh)
+freebsd_gh=$(lookup_package freebsd pkg gh)
+openbsd_gh=$(lookup_package openbsd pkg_add gh)
+[ "$termux_gh" = gh ]
+[ "$linux_gh" = gh ]
+[ "$linux_pacman_gh" = github-cli ]
+[ "$linux_apk_gh" = github-cli ]
+[ "$linux_emerge_gh" = dev-util/github-cli ]
+[ "$linux_dnf_gh" = gh ]
+[ "$linux_zypper_gh" = gh ]
+[ "$linux_brew_gh" = gh ]
+[ "$macos_brew_gh" = gh ]
+[ "$freebsd_gh" = gh ]
+[ "$openbsd_gh" = github-cli ]
 termux_neovim=$(lookup_package termux pkg neovim)
 linux_neovim=$(lookup_package linux apt-get neovim)
 macos_neovim=$(lookup_package macos brew neovim)
@@ -115,6 +137,9 @@ if ! awk -F '\t' '$1 == "tools.ranger" && $6 == "ranger" { found=1 } END { exit 
 	exit 1
 fi
 grep -q "tools.qalc" "$tmp/task-list"
+grep -q "tools.gh" "$tmp/task-list"
+sh "$runner" --task config.gh --dry-run > "$tmp/task-gh"
+grep -q 'Deploy GitHub CLI configuration' "$tmp/task-gh"
 grep -q "tools.sdcv" "$tmp/task-list"
 grep -q "config.sdcv.dictionary" "$tmp/task-list"
 grep -q "tools.neovim" "$tmp/task-list"

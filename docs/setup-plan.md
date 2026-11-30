@@ -1,6 +1,6 @@
 # Setup plan
 
-Status: Fish, Neovim, tmux, Browsh, Kew, and Qalculate configurations are imported. The task registry, package catalog, configuration deployment engine, and registry-driven test runner are merged. Remaining utility imports, Concord setup integration, package coverage, and deployment validation are pending.
+Status: Fish, Neovim, tmux, Browsh, Kew, Qalculate, and GitHub CLI configurations are imported. The task registry, package catalog, configuration deployment engine, and registry-driven test runner are merged. Remaining utility imports, Concord setup integration, package coverage, and deployment validation are pending.
 
 This document records decisions made during the Termux and dotfiles audit. It is a working plan; implementation and test status must remain distinct from inspection status.
 
@@ -124,14 +124,14 @@ The core rules are:
 
 - Kew: keep the full `kewrc` in the shared config and a complete Termux override for `/storage/emulated/0/Music`. The shared config uses `~/Music`. Preserve the selected progress-bar glyphs and key bindings. Exclude `kewstaterc`, `library.dat`, and Kew's bundled themes and theme packs; the app manages those assets.
 - Qalculate: keep `qalc.cfg`; exclude history and runtime state.
-- GitHub CLI: keep the non-secret `config.yml`; exclude `hosts.yml`.
+- GitHub CLI: keep the non-secret `config.yml`; exclude `hosts.yml`. The imported preferences use HTTPS for Git operations and add the `co` alias for `pr checkout`.
 - Omit Ranger and lazygit configs unless a later audit finds intentional settings worth retaining.
 
 ## Packages
 
 Planned utilities include GitHub CLI, lazygit, fzf, fd, jq, ripgrep, rsync, lsd, Starship, htop, lsof, uv, Ruff, scc, ffmpeg, exiftool, mpv, Qalculate, sdcv, translate-shell, rclone, Browsh, Kew, and Ranger.
 
-Final package names and platform availability must be checked during implementation. Fish, Neovim, tmux, Git, and required build tools are setup dependencies. Other packages should be individually skippable, with useful category skips.
+GitHub CLI package mappings are included for Termux, apt, DNF, Pacman, Zypper, APK, Portage, Linuxbrew, Homebrew, FreeBSD, and OpenBSD. Final package names and platform availability must be checked during implementation. Fish, Neovim, tmux, Git, and required build tools are setup dependencies. Other packages should be individually skippable, with useful category skips.
 
 ## Android SDK
 
@@ -147,7 +147,7 @@ The configuration deployment engine is maintained at `install/actions/deploy-con
 
 The shell syntax checks and installer fixture tests passed in the Termux environment. The registry-driven test runner is merged and is used by CI. A real configuration deployment has not been performed. Generic Linux validation is also pending.
 
-The package catalog currently includes mappings for Fish, tmux, Neovim, Kew, Ranger, Qalculate, SDCV, Firefox, and Browsh across the explicitly supported platform/package-manager combinations. Coverage is not complete for every planned utility or platform. GitHub CLI and the remaining planned utility mappings are still outstanding. Android SDK migration and Concord checkout/patch/build automation are not implemented yet.
+The package catalog currently includes mappings for Fish, tmux, Neovim, Kew, Ranger, Qalculate, GitHub CLI, SDCV, Firefox, and Browsh across the explicitly supported platform/package-manager combinations. Coverage is not complete for every planned utility or platform. The remaining planned utility mappings are still outstanding. Android SDK migration and Concord checkout/patch/build automation are not implemented yet.
 
 ## Installer requirements
 
@@ -181,7 +181,7 @@ The package catalog currently includes mappings for Fish, tmux, Neovim, Kew, Ran
 | Concord config | Not yet imported; perform a final secret check before tracking |
 | Concord Termux source diff | Captured, validated against a clean checkout, stored in `patches/concord/termux.patch`; prior Termux build/run confirmed |
 | Neovim Lua files and metadata | Imported in PR #16; no explicit Android-specific references found |
-| Utility configs | Kew and Qalculate imported; GitHub CLI import pending |
+| Utility configs | Kew, Qalculate, and GitHub CLI imported |
 | Android SDK inventory | Audited; safe migration and verification pending |
 | Termux properties and colors | Audited; overlay placement documented; import pending |
 | Termux font | Family identified; exact upstream Nerd Fonts release unverified |
@@ -191,7 +191,7 @@ The package catalog currently includes mappings for Fish, tmux, Neovim, Kew, Ran
 1. Review the installer dry-run against the imported configurations, including the tmux destinations, and resolve each destination conflict deliberately.
 2. Review Browsh's HTTP server bind address and decide whether it should be restricted to loopback before deployment.
 3. Deploy the reviewed configurations on Termux and verify Fish, Neovim, tmux, and Browsh before expanding the set.
-4. Import the selected GitHub CLI configuration after checking for credentials and secrets.
+4. Audit the remaining utility configurations and decide which are worth importing.
 5. Complete package mappings and setup tasks for the remaining planned tools, keeping each package and stage independently skippable.
 6. Validate the generic Linux path in a Linux environment.
 7. Plan Android SDK migration as a separate operation. Reuse the existing SDK, verify the new location, and retain the original until testing succeeds.
