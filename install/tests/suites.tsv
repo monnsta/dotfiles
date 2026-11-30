@@ -10,7 +10,7 @@ layout	repository-integrity	install/tests/test-layout.sh	Repository structure an
 layout	registry-contract	install/tests/test-layout-registry.sh	Test registry schema, unique IDs, and script paths
 cli	command-contract	install/tests/test-cli.sh	Public commands, aliases, help, listing, and removal
 cli	test-filtering	install/tests/test-cli-filtering.sh	Filtered test listings and quiet case selection
-framework	assertion-library	install/tests/test-runner-assertions.sh	Reusable assertions and isolated fixture helpers
 framework	runner-contract	install/tests/test-test-runner.sh	Test discovery, filtering, failure handling, and diagnostics
+framework	assertion-library	install/tests/test-runner-assertions.sh	Reusable assertions and isolated fixture helpers
 framework	quiet-output	install/tests/test-runner-quiet.sh	Compact quiet mode and case progress output
 framework	failure-traceback	install/tests/test-runner-failures.sh	Failure IDs, shell traces, retained logs, and continued execution
