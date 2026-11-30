@@ -184,7 +184,7 @@ list_tasks() {
 				shift
 				;;
 			--all|-a) selected_task= ;;
-			-h|--help|help) list_command_help; return 0 ;;
+			-h|--help|help|h) list_command_help; return 0 ;;
 			-*) ui_error "unknown list tasks option: $1"; return 2 ;;
 			*)
 				task_exists "$1" || { ui_error "unknown task: $1"; return 2; }
@@ -221,7 +221,7 @@ list_tests() {
 				fi
 				;;
 			--all|-a) selected_test= ;;
-			-h|--help|help) list_command_help; return 0 ;;
+			-h|--help|help|h) list_command_help; return 0 ;;
 			-*) ui_error "unknown list tests option: $1"; return 2 ;;
 			*)
 				[ -z "$selected_test" ] || { ui_error 'list tests accepts only one suite or case ID'; return 2; }
@@ -290,7 +290,7 @@ case "$command_name" in
 		case "$list_section" in
 			tasks) list_tasks "$@" ;;
 			tests) list_tests "$@" ;;
-			help) [ "$#" -eq 0 ] || { ui_error 'Usage: dotfiles list help'; exit 2; }; list_help ;;
+			help|h) [ "$#" -eq 0 ] || { ui_error 'Usage: dotfiles list help'; exit 2; }; list_help ;;
 			-h|--help) list_help ;;
 			*) ui_error "unknown list section: $list_section"; list_help >&2; exit 2 ;;
 		esac
