@@ -176,9 +176,9 @@ if grep -q 'installer.deployment' "$tmp/tests-hidden"; then
 	exit 1
 fi
 
-sh "$cli" test layout > "$tmp/test-layout"
+sh "$cli" test layout.repository-integrity > "$tmp/test-layout"
 grep -q 'Tests: 1 passed, 0 failed' "$tmp/test-layout"
-sh "$cli" test --quiet layout > "$tmp/test-layout-quiet"
+sh "$cli" test --quiet layout.repository-integrity > "$tmp/test-layout-quiet"
 grep -Fq '·' "$tmp/test-layout-quiet"
 grep -q 'Tests: 1 passed, 0 failed' "$tmp/test-layout-quiet"
 
