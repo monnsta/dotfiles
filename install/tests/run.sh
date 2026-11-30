@@ -307,7 +307,10 @@ run_case() {
 
 	if is_skipped "$suite"; then
 		skipped=$((skipped + 1))
-		print_case "$test_id" "SKIP (excluded by DOTFILES_TEST_SKIP)" "$color_yellow"
+		print_case "$test_id" "SKIP" "$color_yellow"
+		if [ "$quiet" -eq 0 ]; then
+			printf '    Reason: suite excluded by DOTFILES_TEST_SKIP\\n'
+		fi
 		return
 	fi
 
