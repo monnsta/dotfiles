@@ -40,7 +40,6 @@ install_usage() {
 	usage_option '--backup|-b [y|n]' 'Back up managed links and replace conflicts (default: y)'
 	usage_option '--dry-run|-d' 'Preview actions without changing files'
 	usage_option '--non-interactive|-n' 'Do not prompt during installation'
-	usage_option '--help|-h' 'Show this help'
 
 	ui_section 'Examples'
 	ui_command 'dotfiles install'
@@ -176,7 +175,7 @@ while [ "$#" -gt 0 ]; do
 			list_depth=$2
 			shift
 			;;
-		--help|-h)
+		--print-help)
 			if [ "$remove_only" -eq 1 ]; then
 				remove_usage
 			else
