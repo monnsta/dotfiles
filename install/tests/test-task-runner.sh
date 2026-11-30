@@ -337,7 +337,7 @@ grep -q '^config *Set up application configurations' "$tmp/task-list"
 grep -q '^  environment.preflight' "$tmp/task-list"
 grep -q '^    config.tmux.config' "$tmp/task-list"
 grep -q '^    config.tmux.tpm' "$tmp/task-list"
-COLUMNS=60 sh "$runner" --list > "$tmp/task-list-narrow"
+UI_WIDTH=60 COLUMNS=60 sh "$runner" --list > "$tmp/task-list-narrow"
 awk '
 	/^  environment\.preflight/ { description_column = index($0, "Check prerequisites") }
 	/the platform/ { continuation_column = index($0, "the platform") }
