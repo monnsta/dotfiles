@@ -132,13 +132,15 @@ remove_help() {
 test_help() {
 	ui_banner 'Test command'
 	ui_section 'Usage'
-	ui_command 'dotfiles test [SUITE[.CASE]]'
+	ui_command 'dotfiles test [--quiet|-q] [SUITE[.CASE]]'
 	ui_detail 'Run all registered test cases, one suite, or one case.'
+	ui_detail 'Quiet mode prints one colored dot per case and expands failures afterward.'
 	ui_detail 'Use dotfiles list tests --show-cases y to browse suites and cases.'
 	ui_section 'Examples'
 	ui_command 'dotfiles test'
 	ui_command 'dotfiles test installer'
-	ui_command 'dotfiles test installer.main'
+	ui_command 'dotfiles test installer.deployment'
+	ui_command 'dotfiles test --quiet'
 }
 
 topic_help() {
@@ -355,11 +357,7 @@ case "$command_name" in
 		;;
 	test|t)
 		reject_inline_help test "$@"
-		[ "$#" -le 1 ] || {
-			ui_error 'Usage: dotfiles test [SUITE[.CASE]]'
-			exit 2
-		}
-		run_tests "${1:-all}"
+		run_tests "$@"
 		;;
 	*)
 		ui_error "unknown command: $command_name"
