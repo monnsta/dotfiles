@@ -15,7 +15,7 @@ dotfiles remove
 dotfiles list
 ```
 
-Aliases are `h`, `i`, `r`, and `l`. `dotfiles rm` is also accepted as an alias for `dotfiles remove`.
+Aliases are `i`, `rm` / `r`, `l`, and `h`.
 
 Show documentation through the single help command. It accepts a command, a command section, or a topic:
 
@@ -30,7 +30,7 @@ dotfiles help backup
 dotfiles help chroot
 ```
 
-The main `dotfiles help` output lists all commands, list sections, and documentation topics. Available topics are `tasks`, `tests`, `cleanup`, `backup`, `chroot`, `configuration`, and `packages`.
+The main `dotfiles help` output lists all commands, list sections, and documentation topics. Available topics are `tasks`, `tests`, `cleanup`, `backup`, `chroot`, `configuration`, and `packages`. The index shows each as `help TOPIC`, using the same aligned command-description layout as commands and list subcommands.
 
 The global command symlink is created by the `environment.cli-link` task during installation. There is no separate link command; run `dotfiles install environment.cli-link` to refresh it after moving or recloning the repository.
 
@@ -62,7 +62,7 @@ dotfiles install config.tmux
 dotfiles install --task config.tmux --skip config.tmux.tpm
 dotfiles install -t tools.neovim -p termux
 dotfiles install --skip config.fish.chroot
-dotfiles install --rm config.fish.chroot
+dotfiles install --rm|-r config.fish.chroot
 dotfiles install environment.cli-link
 dotfiles install --backup y
 ```
@@ -74,7 +74,7 @@ Selecting a parent includes its descendants. Dependencies are added automaticall
 ## Remove
 
 ```sh
-dotfiles remove [OPTIONS] [TASK]
+dotfiles remove|rm|r [OPTIONS] [TASK]
 ```
 
 Removal runs only the cleanup handlers declared by selected tasks. It does not perform preflight checks, resolve installation dependencies, invoke package managers, or run setup actions. With no task selection, it removes every registered managed artifact. A positional task ID is equivalent to `--task`.
