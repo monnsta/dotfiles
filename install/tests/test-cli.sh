@@ -39,7 +39,7 @@ if sh "$cli" list tasks help > "$tmp/removed-task-help" 2>&1; then
 	printf 'Task listing should not expose a help subcommand.\n' >&2
 	exit 1
 fi
-for term in 'install|i' 'remove|r' 'list|l' 'cleanup' 'backup' 'chroot'; do
+for term in 'install|i' 'remove|r' 'list|l' 'help|h' 'test|t' 'tasks' 'tests' 'cleanup' 'backup' 'chroot' 'configuration' 'packages'; do
 	grep -q "$term" "$tmp/help" || {
 		printf 'Missing command or topic in main help: %s\n' "$term" >&2
 		exit 1
