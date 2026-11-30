@@ -32,6 +32,7 @@ dotfiles/
 │   ├── qalculate/
 │   │   └── qalc.cfg
 ├── home/                           # Shared files mapped relative to $HOME
+│   └── .hushlogin                 # Suppress login messages where supported
 ├── platform/
 │   ├── termux/
 │   │   ├── config/                 # Termux files mapped into $XDG_CONFIG_HOME

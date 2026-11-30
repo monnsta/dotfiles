@@ -49,6 +49,7 @@ The core rules are:
 - Keep normal Termux operation available without proot or chroot. The chroot startup integration remains enabled by default, with separate install and Fish deployment tasks that can both be skipped.
 - Keep Termux:API integrations, Android clipboard commands, notification behavior, Android SDK environment settings, and Termux properties in the Termux overlay.
 - Keep `.termux/termux.properties` and `.termux/colors.properties` under `platform/termux/home/.termux/`; deploy them through the scoped home-config task.
+- Keep the shared `.hushlogin` marker at `home/.hushlogin`; it is deployed alongside home files and is not Termux-specific.
 - Do not bundle the local font binary. Its metadata identifies it as JetBrainsMono Nerd Font, but the exact Nerd Fonts source/release is unverified. Fetch a distributable release with its license during setup.
 - Preserve `allow-external-apps=true` only with documentation of its security implications.
 
