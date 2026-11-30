@@ -69,13 +69,13 @@ print_case() {
 	if [ "$quiet" -eq 1 ]; then
 		printf '%s.%s' "$status_color" "$color_reset"
 	else
-		printf '%-28s %s%s%s\n' "$case_id" "$status_color" "$status_text" "$color_reset"
+		printf '  %s%-28s%s %s%s%s\n' "$color_cyan" "$case_id" "$color_reset" "$status_color" "$status_text" "$color_reset"
 	fi
 }
 
 print_failure_log() {
 	log_file=$1
-	tail -n 35 "$log_file" | awk \
+	tail -n 60 "$log_file" | awk \
 		-v width="$UI_WIDTH" \
 		-v command_color="$color_blue" \
 		-v variable_color="$color_cyan" \
@@ -335,7 +335,7 @@ run_case() {
 		print_case "$test_id" "FAIL (${duration}s)" "$color_red"
 		failed_cases="$failed_cases $test_id"
 		if [ "$quiet" -eq 0 ]; then
-			printf '\nFailure: %s\nTraceback (shell execution trace):\n' "$test_id"
+			printf '\nFailure: %s\nTest file: %s\nTraceback (shell execution trace):\n' "$test_id" "$test_script"
 			print_failure_log "$log_file"
 		fi
 		keep_logs=1
@@ -397,7 +397,7 @@ fi
 printf '\n'
 for failed_case in $failed_cases; do
 	if [ "$quiet" -eq 1 ]; then
-		printf '\nFailure: %s\nTraceback (shell execution trace):\n' "$failed_case"
+		printf '\nFailure: %s\nTest log: %s\nTraceback (shell execution trace):\n' "$failed_case" "$log_dir/$failed_case.log"
 		print_failure_log "$log_dir/$failed_case.log"
 	fi
 done
