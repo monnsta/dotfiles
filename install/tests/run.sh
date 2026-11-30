@@ -340,6 +340,7 @@ run_case() {
 		failed=$((failed + 1))
 		print_case "$test_id" "FAIL (${duration}s)" "$color_red"
 		failed_cases="$failed_cases $test_id"
+		printf '%s\\t%s\\n' "$test_id" "$test_script" >> "$log_dir/failures.tsv"
 		if [ "$quiet" -eq 0 ]; then
 			printf '\nFailure: %s\nTest file: %s\nTraceback (shell execution trace):\n' "$test_id" "$test_script"
 			print_failure_log "$log_file"
@@ -406,12 +407,12 @@ for skipped_case in $skipped_cases; do
 		printf 'Skipped: %s (excluded by DOTFILES_TEST_SKIP)\n' "$skipped_case"
 	fi
 done
-for failed_case in $failed_cases; do
+while IFS="$(printf '\t')" read -r failed_case failed_script; do
 	if [ "$quiet" -eq 1 ]; then
-		printf '\nFailure: %s\nTest log: %s\nTraceback (shell execution trace):\n' "$failed_case" "$log_dir/$failed_case.log"
+		printf '\nFailure: %s\nTest file: %s\nTraceback (shell execution trace):\n' "$failed_case" "$failed_script"
 		print_failure_log "$log_dir/$failed_case.log"
 	fi
-done
+done < "$log_dir/failures.tsv"
 run_finished=$(date +%s)
 run_duration=$((run_finished - run_started))
 printf '%sTests:%s %s%s%s passed, %s%s%s failed, %s%s%s skipped (%s%s%s total)\n' \
