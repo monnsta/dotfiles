@@ -348,6 +348,8 @@ awk '
 		}
 	}
 ' "$tmp/task-list-narrow"
+sh "$runner" --task config.qalculate --dry-run > "$tmp/task-qalculate"
+grep -q 'Deploy Qalculate configuration' "$tmp/task-qalculate"
 sh "$runner" --task config.sdcv --dry-run > "$tmp/task-sdcv"
 grep -q 'WordNet dictionary' "$tmp/task-sdcv"
 grep -q 'stardict-dictd_www.dict.org_wn-2.4.2' "$tmp/task-sdcv"
