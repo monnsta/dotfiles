@@ -11,84 +11,87 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 
 UI_WIDTH=80 sh "$cli" help > "$tmp/help"
-grep -q '^DOTFILES SETUP$' "$tmp/help"
-grep -q '^Command-line reference$' "$tmp/help"
-grep -q '^  dotfiles COMMAND \[OPTIONS\]' "$tmp/help"
-grep -q '^  install ' "$tmp/help"
-grep -q '^  test ' "$tmp/help"
-grep -q '^  link ' "$tmp/help"
-grep -q '^Common workflows' "$tmp/help"
-for suite in installer runner hierarchy layout cli framework; do
-	grep -q "^  $suite " "$tmp/help" || {
-		printf 'Missing test suite in CLI help: %s\n' "$suite" >&2
+grep -q '^DOTFILES$' "$tmp/help"
+grep -q '^dotfiles COMMAND \[OPTIONS\]$' "$tmp/help"
+grep -q 'install|i' "$tmp/help"
+grep -q 'remove|r' "$tmp/help"
+grep -q 'list|l' "$tmp/help"
+grep -q 'help|h' "$tmp/help"
+if grep -q 'link ' "$tmp/help" || grep -q 'test ' "$tmp/help"; then
+	printf 'The main help should stay focused on the four primary commands.\n' >&2
+	exit 1
+fi
+
+sh "$cli" list help > "$tmp/list-help"
+for term in 'dotfiles list|l tasks' 'dotfiles list|l tests' 'install|i' 'remove|r' 'cleanup' 'backup' 'chroot' 'dotfiles test'; do
+	grep -q "$term" "$tmp/list-help" || {
+		printf 'Missing command or topic in list help: %s\n' "$term" >&2
 		exit 1
 	}
 done
-awk '
-	/Installer behavior and interface/ { if (index($0, "Installer behavior") != 27) exit 1; found++ }
-	/Task execution and dependencies/ { if (index($0, "Task execution") != 27) exit 1; found++ }
-	END { if (found != 2) exit 1 }
-' "$tmp/help"
 
-UI_WIDTH=80 sh "$cli" test --help > "$tmp/test-help"
-grep -q '^Test command reference' "$tmp/test-help"
-grep -q 'Available suites' "$tmp/test-help"
-grep -q 'dotfiles test hierarchy' "$tmp/test-help"
-grep -q 'framework' "$tmp/test-help"
+UI_WIDTH=80 sh "$cli" help --cmd install > "$tmp/install-help"
+grep -q 'dotfiles install|i \[OPTIONS\]' "$tmp/install-help"
+grep -q -- '--skip|-s' "$tmp/install-help"
+grep -q -- '--task|-t' "$tmp/install-help"
+grep -q -- '--platform|-p' "$tmp/install-help"
+grep -q -- '--backup|-b' "$tmp/install-help"
+grep -q -- '--dry-run|-d' "$tmp/install-help"
+UI_WIDTH=80 sh "$cli" help remove > "$tmp/remove-help"
+grep -q 'dotfiles remove|r \[OPTIONS\]' "$tmp/remove-help"
+grep -q -- '--non-interactive|-n' "$tmp/remove-help"
+grep -q 'without checking or installing dependencies' "$tmp/remove-help"
+sh "$cli" help cleanup > "$tmp/cleanup-help"
+grep -q 'does not install packages' "$tmp/cleanup-help"
+sh "$cli" help chroot > "$tmp/chroot-help"
+grep -q 'dotfiles install --rm config.fish.chroot' "$tmp/chroot-help"
 
-UI_WIDTH=80 sh "$cli" install --help > "$tmp/install-help"
-grep -q 'dotfiles install \[OPTIONS\]' "$tmp/install-help"
-grep -q 'dotfiles install --task config.tmux' "$tmp/install-help"
-if grep -q 'sh install/install.sh' "$tmp/install-help"; then
-	printf 'Installer help should use the public dotfiles command.\n' >&2
+sh "$cli" list tasks > "$tmp/tasks"
+grep -q '^environment ' "$tmp/tasks"
+grep -q 'environment.cli-link' "$tmp/tasks"
+sh "$cli" list tasks --task config.tmux --depth 1 > "$tmp/tasks-tmux"
+grep -q 'config.tmux' "$tmp/tasks-tmux"
+grep -q 'config.tmux.tpm' "$tmp/tasks-tmux"
+grep -q 'config.tmux.config' "$tmp/tasks-tmux"
+if grep -q '^config ' "$tmp/tasks-tmux" || grep -q 'config.fish' "$tmp/tasks-tmux"; then
+	printf 'Filtered task listing included tasks outside the selected subtree.\n' >&2
+	exit 1
+fi
+sh "$cli" l tasks -t config.tmux -d 0 > "$tmp/tasks-tmux-root"
+grep -q 'config.tmux' "$tmp/tasks-tmux-root"
+if grep -q 'config.tmux.tpm' "$tmp/tasks-tmux-root"; then
+	printf 'Depth zero should show only the selected task.\n' >&2
+	exit 1
+fi
+if sh "$cli" list tasks --depth nope > "$tmp/invalid-depth" 2>&1; then
+	printf 'Invalid task-list depth should be rejected.\n' >&2
 	exit 1
 fi
 
-sh "$cli" list > "$tmp/list"
-grep -q '^environment ' "$tmp/list"
-grep -q 'environment.cli-link' "$tmp/list"
-
-HOME=$tmp/dry-run-home sh "$cli" link --dry-run > "$tmp/link-dry-run"
-grep -q 'Would link ' "$tmp/link-dry-run"
-[ ! -e "$tmp/dry-run-home/.local/bin" ]
-
-HOME=$tmp/home sh "$cli" link > "$tmp/link-first"
-link_path=$tmp/home/.local/bin/dotfiles
-[ -L "$link_path" ]
-[ "$(readlink "$link_path")" = "$cli" ]
-HOME=$tmp/home sh "$cli" link > "$tmp/link-second"
-grep -q 'already linked' "$tmp/link-second"
-
-"$link_path" list > "$tmp/symlink-list"
-grep -q '^environment ' "$tmp/symlink-list"
-PATH="$tmp/home/.local/bin:$PATH" sh -c 'dotfiles list' > "$tmp/path-list"
-grep -q '^environment ' "$tmp/path-list"
-
-rm "$link_path"
-ln -s /old/checkout/dotfiles "$link_path"
-HOME=$tmp/home sh "$cli" link > "$tmp/link-refresh"
-[ "$(readlink "$link_path")" = "$cli" ]
-
-rm "$link_path"
-printf 'keep this file\n' > "$link_path"
-if HOME=$tmp/home sh "$cli" link > "$tmp/link-file-conflict" 2>&1; then
-	printf 'The link action should reject an existing regular file.\n' >&2
+sh "$cli" list tests > "$tmp/tests"
+grep -q '^  installer ' "$tmp/tests"
+if grep -q 'installer.main' "$tmp/tests"; then
+	printf 'Test cases should be hidden unless --show-cases is enabled.\n' >&2
 	exit 1
 fi
-[ "$(cat "$link_path")" = 'keep this file' ]
-
-rm "$link_path"
-ln -s /usr/bin/env "$link_path"
-if HOME=$tmp/home sh "$cli" link > "$tmp/link-symlink-conflict" 2>&1; then
-	printf 'The link action should reject an unrelated symlink.\n' >&2
+sh "$cli" list tests --show-cases y > "$tmp/tests-cases"
+grep -q '^  installer ' "$tmp/tests-cases"
+grep -q '^    installer.main ' "$tmp/tests-cases"
+grep -q '^  framework ' "$tmp/tests-cases"
+sh "$cli" list tests --test installer.main --show-cases > "$tmp/tests-case"
+grep -q '^  installer ' "$tmp/tests-case"
+grep -q '^    installer.main ' "$tmp/tests-case"
+if grep -q 'runner.main' "$tmp/tests-case"; then
+	printf 'Filtered test listing included cases from other suites.\n' >&2
 	exit 1
 fi
-[ "$(readlink "$link_path")" = /usr/bin/env ]
 
+sh "$cli" test --help > "$tmp/test-help"
+grep -q 'dotfiles test \[SUITE\[.CASE\]\]' "$tmp/test-help"
 sh "$cli" test layout > "$tmp/test-layout"
 grep -q 'Tests: 1 passed, 0 failed' "$tmp/test-layout"
 
-if sh "$cli" test unknown > "$tmp/unknown-suite" 2>&1; then
+if sh "$cli" list tests --test unknown > "$tmp/unknown-suite" 2>&1; then
 	printf 'Unknown test suites should be rejected.\n' >&2
 	exit 1
 fi
@@ -96,5 +99,39 @@ if sh "$cli" unknown > "$tmp/unknown-command" 2>&1; then
 	printf 'Unknown commands should be rejected.\n' >&2
 	exit 1
 fi
+if sh "$cli" link > "$tmp/removed-link-command" 2>&1; then
+	printf 'The old link command should no longer be public.\n' >&2
+	exit 1
+fi
+
+remove_home=$tmp/remove-home
+mkdir -p "$remove_home/.config/fish/conf.d"
+HOME=$remove_home XDG_CONFIG_HOME=$remove_home/.config XDG_STATE_HOME=$remove_home/.local/state TERMUX_CHROOT=1 \
+	sh "$repo_root/install/actions/deploy-config.sh" --platform termux --component fish --include fish/conf.d/00-termux-chroot.fish --non-interactive > "$tmp/remove-fixture.log"
+remove_link=$remove_home/.config/fish/conf.d/00-termux-chroot.fish
+[ -L "$remove_link" ]
+HOME=$remove_home XDG_CONFIG_HOME=$remove_home/.config XDG_STATE_HOME=$remove_home/.local/state TERMUX_CHROOT=1 \
+	sh "$cli" remove --task config.fish.chroot --dry-run --non-interactive > "$tmp/remove-dry-run"
+grep -q 'Remove managed link' "$tmp/remove-dry-run"
+[ -L "$remove_link" ]
+if grep -q 'Check prerequisites\|Selected [0-9][0-9]* task actions\|Install Fish' "$tmp/remove-dry-run"; then
+	printf 'Removal unexpectedly ran installation or dependency checks.\n' >&2
+	exit 1
+fi
+
+HOME=$remove_home XDG_CONFIG_HOME=$remove_home/.config XDG_STATE_HOME=$remove_home/.local/state TERMUX_CHROOT=1 \
+	sh "$cli" remove --task config.fish.chroot --non-interactive > "$tmp/remove-run"
+[ ! -e "$remove_link" ] && [ ! -L "$remove_link" ]
+[ ! -s "$remove_home/.local/state/dotfiles/managed-links" ]
+
+HOME=$remove_home XDG_CONFIG_HOME=$remove_home/.config XDG_STATE_HOME=$remove_home/.local/state TERMUX_CHROOT=1 \
+	sh "$repo_root/install/actions/deploy-config.sh" --platform termux --component fish --include fish/conf.d/00-termux-chroot.fish --non-interactive > "$tmp/remove-fixture-backup.log"
+HOME=$remove_home XDG_CONFIG_HOME=$remove_home/.config XDG_STATE_HOME=$remove_home/.local/state TERMUX_CHROOT=1 \
+	sh "$cli" install --rm config.fish.chroot --backup y --non-interactive > "$tmp/install-rm"
+[ ! -e "$remove_link" ] && [ ! -L "$remove_link" ]
+find "$remove_home/.local/state/dotfiles/backups" -type l -name 00-termux-chroot.fish | grep -q .
+
+HOME=$tmp/dry-run-home sh "$cli" install --help > "$tmp/install-command-help"
+grep -q 'dotfiles install|i' "$tmp/install-command-help"
 
 printf 'Dotfiles CLI tests passed.\n'
