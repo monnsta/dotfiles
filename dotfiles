@@ -44,7 +44,7 @@ general_usage() {
 	ui_help_option 'list|l' 'List tasks or registered test suites'
 	ui_help_option 'help|h' 'Show documentation for a command, section, or topic'
 
-	ui_detail 'Run dotfiles help COMMAND for command options, or dotfiles help TOPIC for additional documentation.'
+	ui_detail 'Use dotfiles help COMMAND [SECTION] or dotfiles help TOPIC for documentation.'
 }
 
 list_tasks_help() {
