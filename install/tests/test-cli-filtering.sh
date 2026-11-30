@@ -3,12 +3,13 @@ set -eu
 
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
 repo_root=$(CDPATH= cd -- "$script_dir/../.." && pwd -P)
+. "$script_dir/lib/assertions.sh"
 cli=$repo_root/dotfiles
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 
 UI_WIDTH=40 COLUMNS=40 sh "$cli" list tests --test framework.quiet-output --show-cases y > "$tmp/list"
-grep -q 'framework.quiet-output' "$tmp/list"
+test_assert_contains "$tmp/list" 'framework.quiet-output'
 if grep -q 'cli.command-contract' "$tmp/list"; then
 	printf 'Filtered test listing included another suite.\n' >&2
 	exit 1
@@ -20,7 +21,7 @@ if awk 'length($0) > 40 { exit 1 }' "$tmp/list"; then :; else
 fi
 
 sh "$cli" test --quiet cli.command-contract > "$tmp/run"
-grep -q '·' "$tmp/run"
+test_assert_contains "$tmp/run" '·'
 grep -q 'Tests: 1 passed, 0 failed, 0 skipped (1 total)' "$tmp/run"
 if grep -q 'cli.help-routing' "$tmp/run"; then
 	printf 'Quiet test output should not print individual case IDs.\n' >&2
