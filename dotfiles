@@ -33,7 +33,7 @@ UI_TASK_INDENT=
 ui_init
 
 general_usage() {
-	ui_banner 'DOTFILES'
+	ui_banner
 	ui_section 'Usage'
 	ui_command 'dotfiles COMMAND [OPTIONS]'
 
