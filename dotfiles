@@ -230,17 +230,21 @@ list_tests() {
 	done
 
 	awk -F '\t' -v selected="$selected_test" -v show_cases="$show_cases" '
+		BEGIN {
+			if (selected ~ /^[^.]+\.[^.]+$/) selected_case = selected
+			else selected_suite = selected
+		}
 		$0 !~ /^[[:space:]]*#/ && NF >= 4 {
 			suite = $1
 			case_id = $2
 			full_case = suite "." case_id
-			if (selected != "" && selected != suite && selected != full_case) next
+			if (selected_suite != "" && selected_suite != suite) next
+			if (selected_case != "" && selected_case != full_case) next
 			if (!seen[suite]++) {
 				order[++suite_count] = suite
 				descriptions[suite] = $4
 			}
 			case_order[suite] = case_order[suite] " " full_case
-			case_descriptions[full_case] = $4
 		}
 		END {
 			for (i = 1; i <= suite_count; i++) {
@@ -249,7 +253,7 @@ list_tests() {
 				if (show_cases) {
 					count = split(case_order[suite], cases, /[[:space:]]+/)
 					for (j = 1; j <= count; j++) {
-						if (cases[j] != "") printf "    %-20s %s\n", cases[j], case_descriptions[cases[j]]
+						if (cases[j] != "") printf "    %s\n", cases[j]
 					}
 				}
 			}
