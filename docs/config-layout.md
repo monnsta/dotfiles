@@ -38,9 +38,9 @@ dotfiles/
 │   │   │   └── kew/
 │   │   │       └── kewrc
 │   │   └── home/                   # Termux files mapped relative to $HOME
-│       └── .termux/
-│           ├── termux.properties
-│           └── colors.properties
+│   │       └── .termux/
+│   │           ├── termux.properties
+│   │           └── colors.properties
 │   ├── linux/
 │   ├── macos/
 │   ├── freebsd/
