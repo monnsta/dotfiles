@@ -13,7 +13,7 @@ while [ "$#" -gt 0 ]; do
 		--quiet|-q) quiet=1 ;;
 		--verbose|-v) verbose=1 ;;
 		--help|-h)
-			printf 'Usage: dotfiles test [--quiet|-q] [SUITE[.CASE]]\n'
+			printf 'Usage: dotfiles test [--quiet|-q] [--verbose|-v] [SUITE[.CASE]]\n'
 			exit 0
 			;;
 		-*) printf 'Unknown test option: %s\n' "$1" >&2; exit 2 ;;
