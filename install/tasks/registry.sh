@@ -141,7 +141,7 @@ print_task_tree() (
 	awk -F '\t' -v width="$UI_WIDTH" -v bold="$UI_BOLD" -v cyan="$UI_CYAN" -v reset="$UI_RESET" -v selected_task="$selected_task" -v max_depth="$max_depth" '
 		function print_description_line(line, first_line, indent_width) {
 			if (!first_line) printf "%*s", indent_width, ""
-			printf "%s\\n", line
+			printf "%s\n", line
 		}
 		function wrap_description(description, indent_width, available, first_line, words, count, i, word, line) {
 			if (available < 1) available = 1
@@ -155,8 +155,8 @@ print_task_tree() (
 						first_line = 0
 						line = ""
 					}
-					if (first_line) printf "%s\\n", substr(word, 1, available)
-					else printf "%*s%s\\n", indent_width, "", substr(word, 1, available)
+					if (first_line) printf "%s\n", substr(word, 1, available)
+					else printf "%*s%s\n", indent_width, "", substr(word, 1, available)
 					first_line = 0
 					word = substr(word, available + 1)
 				}
@@ -175,7 +175,7 @@ print_task_tree() (
 			if (max_depth >= 0 && depth > max_depth) return
 			indent = sprintf("%*s", depth * 2, "")
 			if (width < 52) {
-				printf "%s%s%s%s%s\\n", indent, bold, cyan, id, reset
+				printf "%s%s%s%s%s\n", indent, bold, cyan, id, reset
 				indent_width = length(indent) + 2
 				wrap_description(description[id], indent_width, width - indent_width, 0)
 			} else {
@@ -209,7 +209,7 @@ print_task_tree() (
 				render(selected_task, 0)
 			} else {
 				for (i = 1; i <= root_count; i++) {
-					if (i > 1) printf "\\n"
+					if (i > 1) printf "\n"
 					render(roots[i], 0)
 				}
 			}
