@@ -58,7 +58,7 @@ list_help() {
 	ui_help_option 'remove|r' 'Remove managed artifacts from selected tasks'
 	ui_help_option 'list|l' 'List tasks, tests, or this command reference'
 	ui_help_option 'help|h' 'Show documentation for a command or topic'
-	ui_help_option 'test' 'Run registered test suites (developer command)'
+	ui_help_option 'test|t' 'Run registered test suites (developer command)'
 
 	ui_section 'Topics'
 	ui_help_option 'tasks' 'Task IDs, dependencies, and task selection'
@@ -161,7 +161,7 @@ command_help() {
 		remove|rm|r) remove_help ;;
 		list|l) list_command_help ;;
 		help|h) general_usage ;;
-		test) test_help ;;
+		test|t) test_help ;;
 		*) topic_help "$1" || return 1 ;;
 	esac
 }
@@ -314,7 +314,7 @@ case "$command_name" in
 			exit 2
 		fi
 		;;
-	test)
+	test|t)
 		[ "$#" -le 1 ] || {
 			ui_error 'Usage: dotfiles test [SUITE[.CASE]]'
 			exit 2
