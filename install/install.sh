@@ -81,6 +81,7 @@ remove_usage() {
 
 	ui_section 'Notes'
 	ui_detail 'Only task cleanup handlers run. Installation tasks, dependency checks, and package-manager detection are skipped.'
+	ui_detail 'Without a terminal, removal is rejected unless --non-interactive is explicitly supplied.'
 	ui_detail 'System packages such as Fish, tmux, and proot are left installed. Modified TPM checkouts and custom dictionary files are preserved.'
 }
 
