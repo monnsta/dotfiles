@@ -253,7 +253,9 @@ dotfiles
         ├── suites.tsv
         ├── run.sh
         ├── lib/
-        │   └── assertions.sh
+        │   ├── assertions.sh
+        │   ├── commands.sh
+        │   └── fixtures.sh
         └── test-*.sh
 ```
 
