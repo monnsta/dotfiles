@@ -5,8 +5,25 @@ script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
 install_root=$(CDPATH= cd -- "$script_dir/.." && pwd -P)
 repo_root=$(CDPATH= cd -- "$install_root/.." && pwd -P)
 registry=${DOTFILES_TEST_REGISTRY:-$script_dir/suites.tsv}
-selected_test=${1:-all}
+selected_test=all
+quiet=0
 verbose=${DOTFILES_TEST_VERBOSE:-0}
+while [ "$#" -gt 0 ]; do
+	case "$1" in
+		--quiet|-q) quiet=1 ;;
+		--verbose|-v) verbose=1 ;;
+		--help|-h)
+			printf 'Usage: dotfiles test [--quiet|-q] [SUITE[.CASE]]\\n'
+			exit 0
+			;;
+		-*) printf 'Unknown test option: %s\\n' "$1" >&2; exit 2 ;;
+		*)
+			[ "$selected_test" = all ] || { printf 'Only one suite or case may be selected.\\n' >&2; exit 2; }
+			selected_test=$1
+			;;
+	esac
+	shift
+done
 skip_suites=${DOTFILES_TEST_SKIP:-}
 passed=0
 failed=0
@@ -294,11 +311,7 @@ run_case() {
 		status=127
 		printf 'Test script not found: %s\n' "$test_script" > "$log_file"
 	else
-		if [ "${DOTFILES_TEST_TRACE:-0}" = 1 ]; then
-			sh -x "$test_script" > "$log_file" 2>&1
-		else
-			sh "$test_script" > "$log_file" 2>&1
-		fi
+		sh -x "$test_script" > "$log_file" 2>&1
 		status=$?
 	fi
 
@@ -307,12 +320,15 @@ run_case() {
 	if [ "$status" -eq 0 ]; then
 		passed=$((passed + 1))
 		print_case "$test_id" "PASS (${duration}s)" "$color_green"
-		if [ "$verbose" = 1 ]; then
+		if [ "$quiet" -eq 0 ] && [ "$verbose" = 1 ]; then
 			cat "$log_file"
 		fi
 	else
 		failed=$((failed + 1))
 		print_case "$test_id" "FAIL (${duration}s)" "$color_red"
+		if [ "$quiet" -eq 1 ]; then printf '\\n'; fi
+		printf '\\n%sFailure: %s%s\\n' "$color_red" "$test_id" "$color_reset"
+		printf '%sTraceback (shell execution trace):%s\\n' "$color_blue" "$color_reset"
 		print_failure_log "$log_file"
 		keep_logs=1
 	fi
