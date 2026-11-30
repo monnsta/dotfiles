@@ -40,14 +40,14 @@ general_usage() {
 
 	ui_section 'Commands'
 	ui_help_option 'install|i' 'Install or update tasks and configurations'
-	ui_help_option 'remove|rm|r' 'Remove managed artifacts without reinstalling'
+	ui_help_option 'remove|r' 'Remove managed artifacts without reinstalling'
 	ui_help_option 'list|l' 'List tasks or registered test suites'
 	ui_help_option 'help|h' 'Show command or topic documentation'
 	ui_help_option 'test|t' 'Run registered tests (developer command)'
 
 	ui_section 'List subcommands'
-	ui_help_option 'list tasks' 'Show the task hierarchy with optional filtering and depth'
-	ui_help_option 'list tests' 'Show registered test suites and optional test cases'
+	ui_help_option 'list tasks|t' 'Show the task hierarchy with optional filtering and depth'
+	ui_help_option 'list tests|ts' 'Show registered test suites and optional test cases'
 
 	ui_section 'Documentation topics'
 	ui_help_option 'help tasks' 'Task hierarchy, dependencies, and selection'
@@ -55,8 +55,7 @@ general_usage() {
 	ui_help_option 'help cleanup' 'Managed artifact removal and preservation'
 	ui_help_option 'help backup' 'Backup behavior and storage location'
 	ui_help_option 'help chroot' 'Optional Termux chroot integration'
-	ui_help_option 'help configuration' 'Configuration deployment and symlinks'
-	ui_help_option 'help config' 'Alias for the configuration topic'
+	ui_help_option 'help configuration|config' 'Configuration deployment and symlinks'
 	ui_help_option 'help packages' 'Package catalog and platform setup'
 
 	ui_detail 'Run dotfiles help COMMAND [SECTION] or dotfiles help TOPIC for details.'
@@ -65,7 +64,7 @@ general_usage() {
 list_help() {
 	ui_banner 'List command'
 	ui_section 'Usage'
-	ui_command 'dotfiles list|l [tasks|tests] [OPTIONS]'
+	ui_command 'dotfiles list|l [tasks|t|tests|ts] [OPTIONS]'
 	ui_detail 'List tasks by default, or use tests to browse registered test suites.'
 
 	ui_section 'Subcommands'
@@ -84,7 +83,7 @@ list_help() {
 list_tasks_help() {
 	ui_banner 'List tasks'
 	ui_section 'Usage'
-	ui_command 'dotfiles list|l tasks [OPTIONS] [TASK]'
+	ui_command 'dotfiles list|l tasks|t [OPTIONS] [TASK]'
 	ui_detail 'Show the task hierarchy, optionally filtered to one task and its descendants.'
 
 	ui_section 'Task selection'
@@ -104,7 +103,7 @@ list_tasks_help() {
 list_tests_help() {
 	ui_banner 'List tests'
 	ui_section 'Usage'
-	ui_command 'dotfiles list|l tests [OPTIONS] [SUITE[.CASE]]'
+	ui_command 'dotfiles list|l tests|ts [OPTIONS] [SUITE[.CASE]]'
 	ui_detail 'Show registered test suites, optionally filtered to one suite or case.'
 
 	ui_section 'Test selection'
@@ -194,11 +193,11 @@ topic_help() {
 command_help() {
 	case "$1" in
 		install|i) [ "$#" -eq 1 ] || return 1; install_help ;;
-		remove|rm|r) [ "$#" -eq 1 ] || return 1; remove_help ;;
+		remove|r) [ "$#" -eq 1 ] || return 1; remove_help ;;
 		list|l)
 			case "${2:-}" in
-				tasks) [ "$#" -eq 2 ] || return 1; list_tasks_help ;;
-				tests) [ "$#" -eq 2 ] || return 1; list_tests_help ;;
+				tasks|t) [ "$#" -eq 2 ] || return 1; list_tasks_help ;;
+				tests|ts) [ "$#" -eq 2 ] || return 1; list_tests_help ;;
 				'') [ "$#" -eq 1 ] || return 1; list_help ;;
 				*) return 1 ;;
 			esac
@@ -324,15 +323,15 @@ case "$command_name" in
 	install|i)
 		exec sh "$repo_root/install/install.sh" "$@"
 		;;
-	remove|rm|r)
+	remove|r)
 		exec sh "$repo_root/install/install.sh" --remove "$@"
 		;;
 	list|l)
 		list_section=${1:-tasks}
 		if [ "$#" -gt 0 ]; then shift; fi
 		case "$list_section" in
-			tasks) list_tasks "$@" ;;
-			tests) list_tests "$@" ;;
+			tasks|t) list_tasks "$@" ;;
+			tests|ts) list_tests "$@" ;;
 			*) ui_error "unknown list section: $list_section"; general_usage >&2; exit 2 ;;
 		esac
 		;;
