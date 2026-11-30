@@ -39,6 +39,12 @@ fi
 
 sh "$cli" help > "$tmp/help"
 grep -q 'dotfiles help \[COMMAND \[SECTION\]\|TOPIC\]' "$tmp/help"
+sh "$cli" help i > "$tmp/install-help-alias"
+grep -q 'dotfiles install|i' "$tmp/install-help-alias"
+sh "$cli" help r > "$tmp/remove-help-alias"
+grep -q 'dotfiles remove|r' "$tmp/remove-help-alias"
+sh "$cli" help config > "$tmp/config-topic-alias"
+grep -q 'Topic: configuration' "$tmp/config-topic-alias"
 sh "$cli" h list tasks > "$tmp/list-tasks-help-alias"
 grep -q 'dotfiles list|l tasks|t' "$tmp/list-tasks-help-alias"
 sh "$cli" help list t > "$tmp/list-tasks-short-help"
@@ -188,7 +194,7 @@ HOME=$remove_home XDG_CONFIG_HOME=$remove_home/.config XDG_STATE_HOME=$remove_ho
 remove_link=$remove_home/.config/fish/conf.d/00-termux-chroot.fish
 [ -L "$remove_link" ]
 HOME=$remove_home XDG_CONFIG_HOME=$remove_home/.config XDG_STATE_HOME=$remove_home/.local/state TERMUX_CHROOT=1 \
-	sh "$cli" remove --task config.fish.chroot --dry-run --non-interactive > "$tmp/remove-dry-run"
+	sh "$cli" r --task config.fish.chroot --dry-run --non-interactive > "$tmp/remove-dry-run"
 grep -q 'Remove managed link' "$tmp/remove-dry-run"
 [ -L "$remove_link" ]
 if grep -q 'Check prerequisites\|Selected [0-9][0-9]* task actions\|Install Fish' "$tmp/remove-dry-run"; then
