@@ -41,6 +41,13 @@ assert_cleanup_handler config.sdcv.dictionary task_cleanup_sdcv_dictionary
 assert_cleanup_handler config.tmux.tpm task_cleanup_tpm
 assert_cleanup_handler config.tmux.config task_cleanup_config
 assert_cleanup_handler config.browsh task_cleanup_config
+assert_cleanup_handler config.kew.config task_cleanup_config
+
+grep -q 'config.kew' "$task_list"
+if ! awk -F '\t' '$1 == "config.kew.config" && $4 == "tools.kew" { found=1 } END { exit !found }' "$install_root/tasks/registry.tsv"; then
+	printf 'Kew configuration must depend on the Kew installation task.\n' >&2
+	exit 1
+fi
 
 UI_WIDTH=52 sh "$install_root/install.sh" --list > "$task_list"
 if ! awk '($0 == sprintf("%28s", "") "environment") { found=1 } END { exit !found }' "$task_list"; then

@@ -23,6 +23,8 @@ dotfiles/
 │   │   └── tmux.conf
 │   ├── browsh/
 │   │   └── config.toml
+│   ├── kew/
+│   │   └── kewrc
 │   ├── concord/
 │   │   └── config.toml
 │   ├── gh/
@@ -124,7 +126,7 @@ The installer should record enough ownership information to distinguish its own 
 
 - GitHub CLI: deploy only `config/gh/config.yml`; never deploy or track `hosts.yml`.
 - Qalculate: deploy `config/qalculate/qalc.cfg`; keep history and runtime state out.
-- Kew: keep the current Termux-specific music path in the Termux overlay. Because the config uses a single path setting and no include mechanism has been verified, use a complete platform-specific `kewrc` override rather than inventing an include syntax.
+- Kew: keep the shared configuration at `config/kew/kewrc` and use a complete Termux override at `platform/termux/config/kew/kewrc` for the Android music path. Kew has no verified include mechanism, so the platform file intentionally replaces the shared file. Do not copy bundled themes or layouts; Kew manages its included themes, and custom assets should be added only when the user creates them.
 - Do not deploy Ranger or lazygit configs unless a later audit identifies intentional non-default settings worth keeping.
 
 ### Termux settings

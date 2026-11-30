@@ -25,3 +25,5 @@ config.tmux	config	Set up tmux	tools.tmux	task_noop	-
 config.tmux.tpm	config.tmux	Install or verify TPM	tools.tmux	task_install_tpm	-	-	task_cleanup_tpm
 config.tmux.config	config.tmux	Deploy tmux configuration	tools.tmux	task_deploy_config	tmux	-	task_cleanup_config
 config.browsh	config	Deploy Browsh configuration	tools.browsh	task_deploy_config	browsh	-	task_cleanup_config
+config.kew	config	Set up Kew configuration	tools.kew	task_noop	-
+config.kew.config	config.kew	Deploy Kew configuration	tools.kew	task_deploy_config	kew	-	task_cleanup_config
