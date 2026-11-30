@@ -141,15 +141,39 @@ dotfiles test cli
 dotfiles test framework
 dotfiles test installer.deployment
 dotfiles test runner.registry-invariants
+dotfiles test framework.assertion-library
 dotfiles test framework.quiet-output
 dotfiles test --quiet
 ```
 
-The test runner discovers suites and cases from `tests/suites.tsv`. Each row contains a suite name, case ID, script path, and description. Keep related rows together and give every case a behavior-specific ID. Add a focused shell script and one registry row to extend a suite; do not add a generic `main` case. Shared assertions and fixture helpers live in `tests/lib/`. Each case runs independently, so later cases still run after a failure. Output includes individually named PASS, FAIL, or SKIP cases and elapsed time. Failed cases include their execution trace and retain complete logs. Use `dotfiles test --quiet` or `dotfiles test -q` for one colored dot per case, followed by failure diagnostics and the normal summary. A case is SKIP only when its suite is explicitly excluded with `DOTFILES_TEST_SKIP`; selecting one case does not mark unrelated cases as skipped.
+The test runner discovers suites and cases from `tests/suites.tsv`. Each row contains a suite name, case ID, script path, and description. Keep related rows together and give every case a behavior-specific ID. Add a focused shell script and one registry row to extend a suite; do not add a generic `main` case. Shared assertions and fixture helpers live in `tests/lib/`. Each case runs independently, so later cases still run after a failure. Output includes individually named PASS, FAIL, or SKIP cases and elapsed time. Failed cases include their execution trace and retain complete logs. Use `dotfiles test --quiet` or `dotfiles test -q` for one green dot per passing case and one red dot per failing case, followed by failure diagnostics and the normal summary. `--verbose|-v` includes successful case output. A case is SKIP only when its suite is explicitly excluded with `DOTFILES_TEST_SKIP`; this is a manual suite exclusion, not an operating-system condition. Selecting one case does not mark unrelated cases as skipped.
 
+### Writing a test case
+
+Keep each case independent. It must create its own temporary fixture, clean it up on every exit path, and avoid relying on files created by another case. Use mocks and temporary `HOME`, `PATH`, and XDG directories instead of changing the real environment.
+
+A typical case starts like this:
+
+```sh
+#!/bin/sh
+set -eu
+
+script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+. "$script_dir/lib/assertions.sh"
+tmp=$(test_fixture_create)
+trap 'test_fixture_cleanup "$tmp"' EXIT HUP INT TERM
+
+test_assert_equal expected "$actual" 'description'
+test_assert_contains "$tmp/output" 'expected text'
+```
+
+The shared library provides `test_fail`, `test_assert`, `test_assert_equal`, `test_assert_contains`, `test_assert_not_contains`, `test_assert_file`, `test_assert_directory`, `test_fixture_create`, and `test_fixture_cleanup`. Assertion helpers use subshell scope so their temporary variables do not overwrite variables in the test.
+
+Register the case in `tests/suites.tsv` with four tab-separated fields: suite, specific case ID, script path, and description. Use a behavior name such as `registry-invariants` or `quiet-output`; `main` is intentionally rejected. Run a new case directly with `dotfiles test SUITE.CASE` before running the complete suite.
 Show successful suite traces or skip selected suites:
 
 ```sh
+dotfiles test --verbose
 DOTFILES_TEST_VERBOSE=1 dotfiles test
 DOTFILES_TEST_SKIP=cli dotfiles test
 
