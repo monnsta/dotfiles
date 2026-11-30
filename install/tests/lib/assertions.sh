@@ -70,8 +70,8 @@ test_assert_failure() (
 	return 0
 )
 
-test_run() {
+test_run() (
 	test_output_file=$1
 	shift
 	"$@" > "$test_output_file" 2>&1
-}
+)
