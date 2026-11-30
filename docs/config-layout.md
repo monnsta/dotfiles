@@ -38,6 +38,9 @@ dotfiles/
 │   │   │   └── kew/
 │   │   │       └── kewrc
 │   │   └── home/                   # Termux files mapped relative to $HOME
+│       └── .termux/
+│           ├── termux.properties
+│           └── colors.properties
 │   ├── linux/
 │   ├── macos/
 │   ├── freebsd/
@@ -131,7 +134,7 @@ The installer should record enough ownership information to distinguish its own 
 
 ### Termux settings
 
-- Put `.termux/termux.properties` and `.termux/colors.properties` under `platform/termux/home/.termux/`.
+- Put `.termux/termux.properties` and `.termux/colors.properties` under `platform/termux/home/.termux/`. Deploy them with the dedicated home-only task so selecting it does not redeploy every XDG configuration.
 - Fetch a licensed Nerd Font distribution during setup rather than committing the locally installed font binary.
 - Explain the security implications of `allow-external-apps=true` in setup documentation.
 

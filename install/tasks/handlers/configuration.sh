@@ -9,6 +9,14 @@ task_deploy_config() {
 	deploy_config "$component"
 }
 
+task_deploy_termux_home_config() {
+	deploy_home_config
+}
+
+task_cleanup_termux_home_config() {
+	deploy_home_config --remove-managed
+}
+
 task_deploy_fish_config() {
 	deploy_config fish --exclude fish/conf.d/00-termux-chroot.fish
 }

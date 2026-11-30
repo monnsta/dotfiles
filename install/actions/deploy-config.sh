@@ -37,6 +37,7 @@ component=all
 include_path=
 exclude_path=
 remove_managed=0
+home_only=0
 
 while [ "$#" -gt 0 ]; do
 	case "$1" in
@@ -62,6 +63,7 @@ while [ "$#" -gt 0 ]; do
 			shift
 			;;
 		--remove-managed) remove_managed=1 ;;
+		--home-only) home_only=1 ;;
 		--backup|--backup-and-replace) backup_replace=1 ;;
 		--non-interactive) non_interactive=1 ;;
 		--help|-h) usage; exit 0 ;;
@@ -199,8 +201,10 @@ plan_overlay_only() {
 	done
 }
 
-plan_tree "$repo_root/config" config
-plan_overlay_only "$repo_root/platform/$platform/config" config
+if [ "$home_only" -eq 0 ]; then
+	plan_tree "$repo_root/config" config
+	plan_overlay_only "$repo_root/platform/$platform/config" config
+fi
 if [ "$component" = all ]; then
 	plan_tree "$repo_root/home" home
 	plan_overlay_only "$repo_root/platform/$platform/home" home
@@ -298,6 +302,7 @@ manifest_entry_in_scope() {
 	scope_rel=$2
 	case "$scope_kind" in
 		config)
+			[ "$home_only" -eq 0 ] || return 1
 			if [ "$component" = all ]; then
 				selected_config_path "$scope_rel"
 			else
@@ -395,7 +400,9 @@ remove_managed_entries() {
 			selected=0
 			case "$old_kind" in
 				config)
-					if [ "$component" = all ]; then
+					if [ "$home_only" -eq 1 ]; then
+						selected=0
+					elif [ "$component" = all ]; then
 						selected_config_path "$old_rel" && selected=1
 					else
 						case "$old_rel" in
