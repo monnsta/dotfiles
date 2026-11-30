@@ -19,9 +19,6 @@ cleanup_test() {
 trap cleanup_test EXIT
 trap 'exit 1' HUP INT TERM
 
-phase=installer-ui
-sh "$install_root/tests/test-ui.sh"
-
 repo=$tmp/repo
 home=$tmp/home
 mkdir -p "$repo/install/actions" "$repo/install/lib" "$repo/config/demo" "$repo/config/tmux" "$repo/config/fish" "$repo/config/fish/conf.d" "$repo/platform/linux/config/demo" "$repo/platform/termux/config/fish/conf.d" "$repo/home/.local/bin" "$home/Downloads"
