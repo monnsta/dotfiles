@@ -19,6 +19,8 @@ lib/task-runner.sh
 lib/ui.sh
 tests/run.sh
 tests/lib/assertions.sh
+tests/lib/commands.sh
+tests/lib/fixtures.sh
 tests/suites.tsv
 tasks/registry.sh
 tasks/registry.tsv
