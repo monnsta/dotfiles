@@ -62,7 +62,7 @@ dotfiles install config.tmux
 dotfiles install --task config.tmux --skip config.tmux.tpm
 dotfiles install -t tools.neovim -p termux
 dotfiles install --skip config.fish.chroot
-dotfiles install --rm|-r config.fish.chroot
+dotfiles install --rm config.fish.chroot
 dotfiles install environment.cli-link
 dotfiles install --backup y
 ```
