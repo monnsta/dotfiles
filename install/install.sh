@@ -70,7 +70,6 @@ remove_usage() {
 	usage_option '--dry-run|-d' 'Preview removals without changing files'
 	usage_option '--non-interactive|-n' 'Do not ask for confirmation'
 	usage_option '--platform|-p [NAME]' 'Force the platform used for platform-specific cleanup'
-	usage_option '--help|-h' 'Show this help'
 
 	ui_section 'Examples'
 	ui_command 'dotfiles remove config.fish.chroot'
