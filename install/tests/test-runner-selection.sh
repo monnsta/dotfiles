@@ -3,6 +3,7 @@ set -eu
 
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
 . "$script_dir/lib/assertions.sh"
+. "$script_dir/lib/fixtures.sh"
 install_root=$(CDPATH= cd -- "$script_dir/.." && pwd -P)
 runner=$install_root/install.sh
 tmp=$(test_fixture_create)
