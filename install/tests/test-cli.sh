@@ -23,7 +23,7 @@ grep -q 'tests' "$tmp/help"
 grep -q 'configuration' "$tmp/help"
 grep -q 'packages' "$tmp/help"
 if grep -q '^  link ' "$tmp/help"; then
-	printf 'The removed link command must not appear in main help.\\n' >&2
+	printf 'The removed link command must not appear in main help.\n' >&2
 	exit 1
 fi
 
