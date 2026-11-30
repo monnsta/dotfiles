@@ -13,12 +13,12 @@ while [ "$#" -gt 0 ]; do
 		--quiet|-q) quiet=1 ;;
 		--verbose|-v) verbose=1 ;;
 		--help|-h)
-			printf 'Usage: dotfiles test [--quiet|-q] [SUITE[.CASE]]\\n'
+			printf 'Usage: dotfiles test [--quiet|-q] [SUITE[.CASE]]\n'
 			exit 0
 			;;
-		-*) printf 'Unknown test option: %s\\n' "$1" >&2; exit 2 ;;
+		-*) printf 'Unknown test option: %s\n' "$1" >&2; exit 2 ;;
 		*)
-			[ "$selected_test" = all ] || { printf 'Only one suite or case may be selected.\\n' >&2; exit 2; }
+			[ "$selected_test" = all ] || { printf 'Only one suite or case may be selected.\n' >&2; exit 2; }
 			selected_test=$1
 			;;
 	esac
@@ -309,7 +309,7 @@ run_case() {
 		skipped=$((skipped + 1))
 		print_case "$test_id" "SKIP" "$color_yellow"
 		if [ "$quiet" -eq 0 ]; then
-			printf '    Reason: suite excluded by DOTFILES_TEST_SKIP\\n'
+			printf '    Reason: suite excluded by DOTFILES_TEST_SKIP\n'
 		fi
 		return
 	fi
