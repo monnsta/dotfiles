@@ -43,38 +43,23 @@ general_usage() {
 	ui_help_option 'list|l' 'List tasks, test suites, or command help'
 	ui_help_option 'help|h' 'Show command or topic documentation'
 
-	ui_detail 'Run dotfiles list help for the full command reference.'
+	ui_detail 'Run dotfiles help COMMAND for command options, or dotfiles help TOPIC for additional documentation.'
 }
 
-list_help() {
-	ui_banner 'List command reference'
+list_tasks_help() {
+	ui_banner 'List tasks'
 	ui_section 'Usage'
 	ui_command 'dotfiles list|l tasks [--task|-t ID] [--depth|-d N] [--all|-a]'
-	ui_command 'dotfiles list|l tests [--test|-t ID] [--show-cases|-s [y|n]] [--all|-a]'
-	ui_command 'dotfiles list|l help'
-
-	ui_section 'Commands'
-	ui_help_option 'install|i' 'Install all tasks or selected task IDs'
-	ui_help_option 'remove|r' 'Remove managed artifacts from selected tasks'
-	ui_help_option 'list|l' 'List tasks, tests, or this command reference'
-	ui_help_option 'help|h' 'Show documentation for a command or topic'
-	ui_help_option 'test|t' 'Run registered test suites (developer command)'
-
-	ui_section 'Topics'
-	ui_help_option 'tasks' 'Task IDs, dependencies, and task selection'
-	ui_help_option 'tests' 'Registered suites, cases, and running tests'
-	ui_help_option 'cleanup' 'What remove deletes and what it preserves'
-	ui_help_option 'backup' 'Backups during installation and removal'
-	ui_help_option 'chroot' 'Optional Termux chroot integration'
-	ui_help_option 'configuration' 'Config deployment and managed symlinks'
-	ui_help_option 'packages' 'Package installation and shared tools'
-
-	ui_section 'Examples'
+	ui_detail 'Show the task hierarchy, optionally filtered to one task and its descendants.'
 	ui_command 'dotfiles list tasks --task config.tmux --depth 1'
+}
+
+list_tests_help() {
+	ui_banner 'List tests'
+	ui_section 'Usage'
+	ui_command 'dotfiles list|l tests [--test|-t ID] [--show-cases|-s [y|n]] [--all|-a]'
+	ui_detail 'Show registered test suites, optionally filtered to one suite or case.'
 	ui_command 'dotfiles list tests --show-cases y'
-	ui_command 'dotfiles help -c install'
-	ui_command 'dotfiles help cleanup'
-	ui_command 'dotfiles test runner'
 }
 
 install_help() {
@@ -85,14 +70,6 @@ remove_help() {
 	sh "$repo_root/install/install.sh" --remove --help
 }
 
-list_command_help() {
-	ui_banner 'List command'
-	ui_section 'Usage'
-	ui_command 'dotfiles list|l tasks [OPTIONS]'
-	ui_command 'dotfiles list|l tests [OPTIONS]'
-	ui_command 'dotfiles list|l help'
-	ui_detail 'Use dotfiles list help for all commands and documentation topics.'
-}
 
 test_help() {
 	ui_banner 'Test command'
@@ -112,7 +89,7 @@ topic_help() {
 			ui_banner 'Topic: tasks'
 			ui_detail 'Tasks are declared in install/tasks/registry.tsv. Each task has an ID, parent, description, dependencies, handler, and optional cleanup handler.'
 			ui_detail 'Selecting a parent includes its descendants. Dependencies are added before the task that requires them. Dependency-only tasks run only when required.'
-			ui_detail 'Use dotfiles list tasks to browse task IDs, and dotfiles list tasks --task ID --depth N to inspect a subtree.'
+			ui_detail 'Use dotfiles list tasks to browse task IDs, and dotfiles help list tasks for listing options.'
 			;;
 		tests)
 			ui_banner 'Topic: tests'
@@ -157,12 +134,19 @@ topic_help() {
 
 command_help() {
 	case "$1" in
-		install|i) install_help ;;
-		remove|rm|r) remove_help ;;
-		list|l) list_command_help ;;
-		help|h) general_usage ;;
-		test|t) test_help ;;
-		*) topic_help "$1" || return 1 ;;
+		install|i) [ "$#" -eq 1 ] || return 1; install_help ;;
+		remove|rm|r) [ "$#" -eq 1 ] || return 1; remove_help ;;
+		list|l)
+			case "${2:-}" in
+				tasks) [ "$#" -eq 2 ] || return 1; list_tasks_help ;;
+				tests) [ "$#" -eq 2 ] || return 1; list_tests_help ;;
+				'') [ "$#" -eq 1 ] || return 1; ui_banner 'List command'; ui_section 'Usage'; ui_command 'dotfiles list|l [tasks|tests] [OPTIONS]'; ui_detail 'List tasks by default, or use tests to browse registered test suites.' ;;
+				*) return 1 ;;
+			esac
+			;;
+		help|h) [ "$#" -eq 1 ] || return 1; general_usage ;;
+		test|t) [ "$#" -eq 1 ] || return 1; test_help ;;
+		*) [ "$#" -eq 1 ] || return 1; topic_help "$1" || return 1 ;;
 	esac
 }
 
@@ -184,7 +168,7 @@ list_tasks() {
 				shift
 				;;
 			--all|-a) selected_task= ;;
-			-h|--help|help|h) list_command_help; return 0 ;;
+
 			-*) ui_error "unknown list tasks option: $1"; return 2 ;;
 			*)
 				task_exists "$1" || { ui_error "unknown task: $1"; return 2; }
@@ -221,7 +205,7 @@ list_tests() {
 				fi
 				;;
 			--all|-a) selected_test= ;;
-			-h|--help|help|h) list_command_help; return 0 ;;
+
 			-*) ui_error "unknown list tests option: $1"; return 2 ;;
 			*)
 				[ -z "$selected_test" ] || { ui_error 'list tests accepts only one suite or case ID'; return 2; }
@@ -290,27 +274,15 @@ case "$command_name" in
 		case "$list_section" in
 			tasks) list_tasks "$@" ;;
 			tests) list_tests "$@" ;;
-			help|h) [ "$#" -eq 0 ] || { ui_error 'Usage: dotfiles list help'; exit 2; }; list_help ;;
-			-h|--help) list_help ;;
-			*) ui_error "unknown list section: $list_section"; list_help >&2; exit 2 ;;
+			*) ui_error "unknown list section: $list_section"; general_usage >&2; exit 2 ;;
 		esac
 		;;
-	help|h|-h|--help)
-		help_target=
-		if [ "${1:-}" = '--cmd' ] || [ "${1:-}" = '-c' ]; then
-			[ "$#" -ge 2 ] || { ui_error 'help --cmd requires a command name'; exit 2; }
-			help_target=$2
-			shift 2
-		else
-			help_target=${1:-}
-			[ "$#" -eq 0 ] || shift
-		fi
-		[ "$#" -eq 0 ] || { ui_error 'help accepts one command or topic'; exit 2; }
-		if [ -z "$help_target" ]; then
+	help|h)
+		if [ "$#" -eq 0 ]; then
 			general_usage
-		elif ! command_help "$help_target"; then
-			ui_error "unknown command or topic: $help_target"
-			list_help >&2
+		elif ! command_help "$@"; then
+			ui_error "unknown command or help topic: $*"
+			general_usage >&2
 			exit 2
 		fi
 		;;
@@ -319,9 +291,6 @@ case "$command_name" in
 			ui_error 'Usage: dotfiles test [SUITE[.CASE]]'
 			exit 2
 		}
-		case "${1:-}" in
-			-h|--help|help) test_help; exit 0 ;;
-		esac
 		run_tests "${1:-all}"
 		;;
 	*)
