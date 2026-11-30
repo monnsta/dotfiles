@@ -31,6 +31,7 @@ skipped=0
 total=0
 keep_logs=0
 failed_cases=
+skipped_cases=
 
 case "$selected_test" in
 	-h|--help|help)
@@ -69,7 +70,11 @@ print_case() {
 	if [ "$quiet" -eq 1 ]; then
 		printf '%s·%s' "$status_color" "$color_reset"
 	else
-		printf '  %s%-28s%s %s%s%s\n' "$color_cyan" "$case_id" "$color_reset" "$status_color" "$status_text" "$color_reset"
+		if [ "$UI_WIDTH" -lt 48 ]; then
+			printf '  %s%s%s\\n    %s%s%s\\n' "$color_cyan" "$case_id" "$color_reset" "$status_color" "$status_text" "$color_reset"
+		else
+			printf '  %s%-28s%s %s%s%s\\n' "$color_cyan" "$case_id" "$color_reset" "$status_color" "$status_text" "$color_reset"
+		fi
 	fi
 }
 
@@ -307,6 +312,7 @@ run_case() {
 
 	if is_skipped "$suite"; then
 		skipped=$((skipped + 1))
+		skipped_cases="$skipped_cases $test_id"
 		print_case "$test_id" "SKIP" "$color_yellow"
 		if [ "$quiet" -eq 0 ]; then
 			printf '    Reason: suite excluded by DOTFILES_TEST_SKIP\n'
@@ -395,6 +401,11 @@ if [ "$found" -eq 0 ]; then
 fi
 
 printf '\n'
+for skipped_case in $skipped_cases; do
+	if [ "$quiet" -eq 1 ]; then
+		printf 'Skipped: %s (excluded by DOTFILES_TEST_SKIP)\\n' "$skipped_case"
+	fi
+done
 for failed_case in $failed_cases; do
 	if [ "$quiet" -eq 1 ]; then
 		printf '\nFailure: %s\nTest log: %s\nTraceback (shell execution trace):\n' "$failed_case" "$log_dir/$failed_case.log"
