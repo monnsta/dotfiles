@@ -142,6 +142,7 @@ dotfiles test framework
 dotfiles test installer.deployment
 dotfiles test runner.registry-invariants
 dotfiles test framework.assertion-library
+dotfiles test framework.assertion-library
 dotfiles test framework.quiet-output
 dotfiles test --quiet
 ```
