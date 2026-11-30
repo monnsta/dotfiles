@@ -117,7 +117,7 @@ list_tests_help() {
 	ui_section 'Examples'
 	ui_command 'dotfiles list tests'
 	ui_command 'dotfiles list tests --show-cases y'
-	ui_command 'dotfiles list tests --test installer.main --show-cases'
+	ui_command 'dotfiles list tests --test installer.deployment --show-cases'
 }
 
 install_help() {
