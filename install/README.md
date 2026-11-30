@@ -51,7 +51,7 @@ With no task selection, all root tasks are installed. A positional task ID is eq
 | `--backup` / `-b [y\|n]` | Back up unmanaged conflicts before replacing them. Supplying the option without a value means yes. |
 | `--dry-run` / `-d` | Preview without changing files. |
 | `--non-interactive` / `-n` | Never prompt; fail on conflicts unless backup replacement is enabled. |
-| `--rm ID` | Remove that task's managed artifacts without running installation or dependency checks. |
+| `--rm` / `-r ID` | Remove that task's managed artifacts without running installation or dependency checks. |
 
 Examples:
 
