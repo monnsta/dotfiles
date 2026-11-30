@@ -10,7 +10,7 @@ trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 
 UI_WIDTH=40 COLUMNS=40 sh "$cli" list tests --test framework.quiet-output --show-cases y > "$tmp/list"
 test_assert_contains "$tmp/list" 'framework.quiet-output'
-if grep -q 'cli.command-contract' "$tmp/list"; then
+if grep -q 'framework.assertion-library' "$tmp/list"; then
 	printf 'Filtered test listing included another suite.\n' >&2
 	exit 1
 fi
@@ -20,10 +20,10 @@ if awk 'length($0) > 40 { exit 1 }' "$tmp/list"; then :; else
 	exit 1
 fi
 
-sh "$cli" test --quiet cli.command-contract > "$tmp/run"
+sh "$cli" test --quiet framework.assertion-library > "$tmp/run"
 test_assert_contains "$tmp/run" '·'
 grep -q 'Tests: 1 passed, 0 failed, 0 skipped (1 total)' "$tmp/run"
-if grep -q 'cli.command-contract' "$tmp/run"; then
+if grep -q 'framework.assertion-library' "$tmp/run"; then
 	printf 'Quiet test output should not print individual case IDs.\n' >&2
 	exit 1
 fi
