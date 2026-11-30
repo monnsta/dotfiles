@@ -32,7 +32,7 @@ install_usage() {
 	usage_option '--skip|-s [ID]' 'Skip a task and its descendants during installation'
 	usage_option '--task|-t [ID]' 'Install a task and its descendants (repeatable)'
 	usage_option '--all|-a' 'Install every root task (the default)'
-	usage_option '--rm [ID]' 'Remove a task and its managed artifacts without installing'
+	usage_option '--rm|-r [ID]' 'Remove a task and its managed artifacts without installing'
 	usage_option '[TASK]' 'A positional task ID, equivalent to --task'
 
 	ui_section 'Execution'
@@ -57,7 +57,7 @@ install_usage() {
 remove_usage() {
 	ui_banner 'Remove command'
 	ui_section 'Usage'
-	ui_command 'dotfiles remove|r [OPTIONS] [TASK]'
+	ui_command 'dotfiles remove|rm|r [OPTIONS] [TASK]'
 	ui_detail 'Remove managed artifacts from selected tasks without checking or installing dependencies.'
 
 	ui_section 'Task selection'
