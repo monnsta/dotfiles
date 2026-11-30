@@ -23,7 +23,7 @@ fi
 sh "$cli" test --quiet cli.command-contract > "$tmp/run"
 test_assert_contains "$tmp/run" '·'
 grep -q 'Tests: 1 passed, 0 failed, 0 skipped (1 total)' "$tmp/run"
-if grep -q 'cli.help-routing' "$tmp/run"; then
+if grep -q 'cli.command-contract' "$tmp/run"; then
 	printf 'Quiet test output should not print individual case IDs.\n' >&2
 	exit 1
 fi
