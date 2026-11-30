@@ -12,7 +12,7 @@ while [ "$#" -gt 0 ]; do
 		--dry-run) dry_run=1 ;;
 		--remove-managed) remove_managed=1 ;;
 		--backup) backup_managed=1 ;;
-		*) ui_error "Usage: $0 [--dry-run] [--remove-managed]"; exit 2 ;;
+		*) ui_error "Usage: $0 [--dry-run] [--remove-managed] [--backup]"; exit 2 ;;
 	esac
 	shift
 done
