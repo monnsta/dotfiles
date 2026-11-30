@@ -64,11 +64,11 @@ list_tests_help() {
 }
 
 install_help() {
-	sh "$repo_root/install/install.sh" --help
+	sh "$repo_root/install/install.sh" --print-help
 }
 
 remove_help() {
-	sh "$repo_root/install/install.sh" --remove --help
+	sh "$repo_root/install/install.sh" --remove --print-help
 }
 
 
