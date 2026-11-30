@@ -35,10 +35,10 @@ output=
 url=
 while [ "$#" -gt 0 ]; do
 	case "$1" in
-		--output) output=$2; shift ;;
-		https://*) url=$1 ;;
+		--output) output=$2; shift 2 ;;
+		https://*) url=$1; shift ;;
+		*) shift ;;
 	esac
-	shift
 done
 [ -n "$output" ] && [ -n "$url" ] || exit 1
 case "$url" in
