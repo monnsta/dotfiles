@@ -48,6 +48,7 @@ import sys
 
 runner, registry = sys.argv[1:]
 environment = os.environ.copy()
+environment.pop("NO_COLOR", None)
 environment.update({
 	"DOTFILES_TEST_REGISTRY": registry,
 	"TERM": "xterm-256color",
