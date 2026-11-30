@@ -135,8 +135,10 @@ topic_help() {
 		chroot)
 			ui_banner 'Topic: chroot'
 			ui_detail 'The Termux chroot startup integration is the config.fish.chroot task. It can be skipped during install or removed later.'
-			ui_detail 'Use dotfiles remove config.fish.chroot or dotfiles install --rm config.fish.chroot. Open a fresh Termux session to leave an already-running chroot.'
-			ui_detail 'The proot package is shared system software and remains installed.'
+			ui_detail 'Remove the integration after installation with either command:'
+			ui_command 'dotfiles remove config.fish.chroot'
+			ui_command 'dotfiles install --rm config.fish.chroot'
+			ui_detail 'Open a fresh Termux session to leave an already-running chroot. The proot package is shared system software and remains installed.'
 			;;
 		configuration|config)
 			ui_banner 'Topic: configuration'
