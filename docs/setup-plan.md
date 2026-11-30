@@ -1,6 +1,6 @@
 # Setup plan
 
-Status: Fish, Neovim, tmux, and Browsh configurations are imported. The task registry, package catalog, configuration deployment engine, and registry-driven test runner are merged. Remaining utility imports, Concord setup integration, package coverage, and deployment validation are pending.
+Status: Fish, Neovim, tmux, Browsh, and Kew configurations are imported. The task registry, package catalog, configuration deployment engine, and registry-driven test runner are merged. Remaining utility imports, Concord setup integration, package coverage, and deployment validation are pending.
 
 This document records decisions made during the Termux and dotfiles audit. It is a working plan; implementation and test status must remain distinct from inspection status.
 
@@ -122,7 +122,7 @@ The core rules are:
 
 ### Utility configs
 
-- Kew: keep the current preferences. The Android music path requires a complete Termux-specific `kewrc` override because no include mechanism has been verified. Exclude `kewstaterc` and library data.
+- Kew: keep the full `kewrc` in the shared config and a complete Termux override for `/storage/emulated/0/Music`. The shared config uses `~/Music`. Preserve the selected progress-bar glyphs and key bindings. Exclude `kewstaterc`, `library.dat`, and Kew's bundled themes and theme packs; the app manages those assets.
 - Qalculate: keep `qalc.cfg`; exclude history and runtime state.
 - GitHub CLI: keep the non-secret `config.yml`; exclude `hosts.yml`.
 - Omit Ranger and lazygit configs unless a later audit finds intentional settings worth retaining.
