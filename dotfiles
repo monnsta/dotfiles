@@ -36,12 +36,13 @@ general_usage() {
 	ui_banner
 	ui_section 'Usage'
 	ui_command 'dotfiles COMMAND [OPTIONS]'
+	ui_command 'dotfiles help [COMMAND [SECTION]|TOPIC]'
 
 	ui_section 'Commands'
 	ui_help_option 'install|i' 'Install or update tasks and configurations'
 	ui_help_option 'remove|r' 'Remove managed artifacts without reinstalling'
-	ui_help_option 'list|l' 'List tasks, test suites, or command help'
-	ui_help_option 'help|h' 'Show command or topic documentation'
+	ui_help_option 'list|l' 'List tasks or registered test suites'
+	ui_help_option 'help|h' 'Show documentation for a command, section, or topic'
 
 	ui_detail 'Run dotfiles help COMMAND for command options, or dotfiles help TOPIC for additional documentation.'
 }
