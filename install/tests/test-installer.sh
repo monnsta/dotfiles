@@ -5,6 +5,7 @@ script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
 install_root=$(CDPATH= cd -- "$script_dir/.." && pwd -P)
 source_installer=$install_root/actions/deploy-config.sh
 source_ui=$install_root/lib/ui.sh
+source_backup=$install_root/lib/backup.sh
 tmp=$(mktemp -d)
 phase=initialization
 cleanup_test() {
@@ -28,6 +29,7 @@ mkdir -p "$repo/install/actions" "$repo/install/lib" "$repo/config/demo" "$repo/
 repo=$(CDPATH= cd -- "$repo" && pwd -P)
 cp "$source_installer" "$repo/install/actions/deploy-config.sh"
 cp "$source_ui" "$repo/install/lib/ui.sh"
+cp "$source_backup" "$repo/install/lib/backup.sh"
 
 printf 'shared\n' > "$repo/config/demo/shared.conf"
 printf 'tmux config\n' > "$repo/config/tmux/tmux.conf"
@@ -166,6 +168,7 @@ ln -s "$migration_home_physical" "$migration_home"
 migration_repo=$(CDPATH= cd -- "$migration_repo" && pwd -P)
 cp "$source_installer" "$migration_repo/install/actions/deploy-config.sh"
 cp "$source_ui" "$migration_repo/install/lib/ui.sh"
+cp "$source_backup" "$migration_repo/install/lib/backup.sh"
 printf 'fish config\n' > "$migration_repo/config/fish/config.fish"
 ln -s /home/Projects/0/dotfiles/config/fish/config.fish "$migration_home/.config/fish/config.fish"
 mkdir -p "$migration_home/.local/state/dotfiles"
@@ -232,6 +235,7 @@ mkdir -p "$interactive_repo/install/actions" "$interactive_repo/install/lib" "$i
 interactive_repo=$(CDPATH= cd -- "$interactive_repo" && pwd -P)
 cp "$source_installer" "$interactive_repo/install/actions/deploy-config.sh"
 cp "$source_ui" "$interactive_repo/install/lib/ui.sh"
+cp "$source_backup" "$interactive_repo/install/lib/backup.sh"
 printf 'a config\n' > "$interactive_repo/config/demo/a.conf"
 printf 'b config\n' > "$interactive_repo/config/demo/b.conf"
 printf 'user a\n' > "$interactive_home/config/demo/a.conf"
@@ -381,6 +385,7 @@ mkdir -p "$macos_repo/install/actions" "$macos_repo/install/lib" "$macos_repo/co
 macos_repo=$(CDPATH= cd -- "$macos_repo" && pwd -P)
 cp "$source_installer" "$macos_repo/install/actions/deploy-config.sh"
 cp "$source_ui" "$macos_repo/install/lib/ui.sh"
+cp "$source_backup" "$macos_repo/install/lib/backup.sh"
 printf 'shared config\n' > "$macos_repo/config/demo/shared.conf"
 printf 'macOS override\n' > "$macos_repo/platform/macos/config/demo/shared.conf"
 HOME=$macos_home XDG_CONFIG_HOME=$macos_home/config XDG_STATE_HOME=$macos_home/state PREFIX= \
