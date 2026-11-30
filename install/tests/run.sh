@@ -302,12 +302,11 @@ run_case() {
 	test_script=$3
 	log_file=$log_dir/$test_id.log
 	started=$(date +%s)
-
 	total=$((total + 1))
 
 	if is_skipped "$suite"; then
 		skipped=$((skipped + 1))
-		print_case "$test_id" "SKIP" "$color_yellow"
+		print_case "$test_id" "SKIP (excluded by DOTFILES_TEST_SKIP)" "$color_yellow"
 		return
 	fi
 
@@ -330,13 +329,9 @@ run_case() {
 	else
 		failed=$((failed + 1))
 		print_case "$test_id" "FAIL (${duration}s)" "$color_red"
-		if [ "$quiet" -eq 1 ]; then printf '\\n'; fi
-		printf '\\n%sFailure: %s%s\\n' "$color_red" "$test_id" "$color_reset"
-		printf '%sTraceback (shell execution trace):%s\\n' "$color_blue" "$color_reset"
-		if [ "$quiet" -eq 1 ]; then
-			failed_cases="$failed_cases $test_id"
-		else
-			printf '\nFailure: %s\nTraceback (last executed commands):\n' "$test_id"
+		failed_cases="$failed_cases $test_id"
+		if [ "$quiet" -eq 0 ]; then
+			printf '\nFailure: %s\nTraceback (shell execution trace):\n' "$test_id"
 			print_failure_log "$log_file"
 		fi
 		keep_logs=1
@@ -366,7 +361,9 @@ case "$UI_WIDTH" in ''|*[!0-9]*) UI_WIDTH=80 ;; esac
 
 case_count=$(awk -F '\t' -v selected="$selected_test" 'NF >= 4 && $1 !~ /^#/ { id=$1 "." $2; if (selected == "all" || selected == $1 || selected == id) count++ } END { print count + 0 }' "$registry")
 run_started=$(date +%s)
-if [ "$quiet" -eq 0 ]; then
+if [ "$quiet" -eq 1 ]; then
+	printf 'DOTFILES TESTS  '
+else
 	printf '\nDOTFILES TESTS\ncollected %s test cases\n\n' "$case_count"
 fi
 
@@ -393,15 +390,13 @@ if [ "$found" -eq 0 ]; then
 	exit 2
 fi
 
-if [ "$quiet" -eq 1 ]; then
-	printf '\n'
-	for failed_case in $failed_cases; do
-		printf '\nFailure: %s\nTraceback (last executed commands):\n' "$failed_case"
+printf '\n'
+for failed_case in $failed_cases; do
+	if [ "$quiet" -eq 1 ]; then
+		printf '\nFailure: %s\nTraceback (shell execution trace):\n' "$failed_case"
 		print_failure_log "$log_dir/$failed_case.log"
-	done
-else
-	printf '\n'
-fi
+	fi
+done
 run_finished=$(date +%s)
 run_duration=$((run_finished - run_started))
 printf '%sTests:%s %s%s%s passed, %s%s%s failed, %s%s%s skipped (%s%s%s total)\n' \
