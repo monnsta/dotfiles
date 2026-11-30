@@ -106,6 +106,21 @@ backup_option() {
 	fi
 }
 
+deploy_config() {
+	component=$1
+	shift
+	extra_args="$@"
+	set -- --component "$component"
+	[ "$dry_run" -eq 0 ] || set -- "$@" --dry-run
+	[ -z "$platform" ] || set -- "$@" --platform "$platform"
+	[ "$backup_replace" -eq 0 ] || set -- "$@" --backup-and-replace
+	[ "$non_interactive" -eq 0 ] || set -- "$@" --non-interactive
+	for extra_arg in $extra_args; do
+		set -- "$@" "$extra_arg"
+	done
+	sh "$repo_root/install/actions/deploy-config.sh" "$@"
+}
+
 while [ "$#" -gt 0 ]; do
 	case "$1" in
 		--list|list)
@@ -198,20 +213,5 @@ if [ "$remove_only" -eq 1 ]; then
 	remove_selected_tasks
 	exit $?
 fi
-
-deploy_config() {
-	component=$1
-	shift
-	extra_args="$@"
-	set -- --component "$component"
-	[ "$dry_run" -eq 0 ] || set -- "$@" --dry-run
-	[ -z "$platform" ] || set -- "$@" --platform "$platform"
-	[ "$backup_replace" -eq 0 ] || set -- "$@" --backup-and-replace
-	[ "$non_interactive" -eq 0 ] || set -- "$@" --non-interactive
-	for extra_arg in $extra_args; do
-		set -- "$@" "$extra_arg"
-	done
-	sh "$repo_root/install/actions/deploy-config.sh" "$@"
-}
 
 run_selected_tasks
