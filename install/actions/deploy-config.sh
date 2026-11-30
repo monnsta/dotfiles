@@ -419,7 +419,7 @@ remove_managed_entries() {
 			if [ -L "$destination" ]; then
 				current_target=$(readlink "$destination")
 				if managed_target_matches "$old_kind" "$old_rel" "$old_source" "$current_target"; then
-					remove_managed_link "$destination" "$old_kind" "$old_rel" 'managed link'
+					remove_managed_link "$destination" "$old_kind" "$old_rel" 'link'
 				else
 					ui_warning "Kept changed symlink: $destination"
 				fi
