@@ -147,6 +147,10 @@ HOME=$remove_home XDG_CONFIG_HOME=$remove_home/.config XDG_STATE_HOME=$remove_ho
 HOME=$remove_home XDG_CONFIG_HOME=$remove_home/.config XDG_STATE_HOME=$remove_home/.local/state TERMUX_CHROOT=1 \
 	sh "$cli" install --rm config.fish.chroot --backup y --non-interactive > "$tmp/install-rm"
 [ ! -e "$remove_link" ] && [ ! -L "$remove_link" ]
+if grep -q 'Check prerequisites\|Selected [0-9][0-9]* task actions\|Install Fish' "$tmp/install-rm"; then
+	printf 'The install --rm shortcut unexpectedly ran installation or dependency checks.\n' >&2
+	exit 1
+fi
 find "$remove_home/.local/state/dotfiles/backups" -type l -name 00-termux-chroot.fish | grep -q .
 
 HOME=$tmp/dry-run-home sh "$cli" install --help > "$tmp/install-command-help"
