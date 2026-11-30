@@ -412,7 +412,13 @@ mkdir -p "$(dirname "$chroot_link")" "$XDG_STATE_HOME/dotfiles" "$(dirname "$chr
 ln -s "$chroot_source" "$chroot_link"
 printf 'config\tfish/conf.d/00-termux-chroot.fish\tplatform/termux/config/fish/conf.d/00-termux-chroot.fish\n' > "$XDG_STATE_HOME/dotfiles/managed-links"
 sh "$runner" --task environment.preflight --skip config.fish.chroot --platform termux --dry-run > "$tmp/skipped-cleanup-dry-run"
-grep -q 'Remove managed link: .*00-termux-chroot.fish' "$tmp/skipped-cleanup-dry-run"
+if ! grep -q 'Remove managed link: .*00-termux-chroot.fish' "$tmp/skipped-cleanup-dry-run"; then
+	printf 'Expected managed chroot-link removal in dry-run output; got:\\n' >&2
+	cat "$tmp/skipped-cleanup-dry-run" >&2
+	printf 'Ownership manifest (%s):\\n' "$XDG_STATE_HOME/dotfiles/managed-links" >&2
+	cat "$XDG_STATE_HOME/dotfiles/managed-links" >&2
+	exit 1
+fi
 [ -L "$chroot_link" ] || {
 	printf 'Dry-run cleanup removed the existing chroot link.\n' >&2
 	exit 1
