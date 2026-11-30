@@ -27,3 +27,5 @@ config.tmux.config	config.tmux	Deploy tmux configuration	tools.tmux	task_deploy_
 config.browsh	config	Deploy Browsh configuration	tools.browsh	task_deploy_config	browsh	-	task_cleanup_config
 config.kew	config	Set up Kew configuration	tools.kew	task_noop	-
 config.kew.config	config.kew	Deploy Kew configuration	tools.kew	task_deploy_config	kew	-	task_cleanup_config
+config.qalculate	config	Set up Qalculate configuration	tools.qalc	task_noop	-
+config.qalculate.config	config.qalculate	Deploy Qalculate configuration	tools.qalc	task_deploy_config	qalculate	-	task_cleanup_config
