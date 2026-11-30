@@ -1,6 +1,10 @@
 # Setup plan
 
+<<<<<<< HEAD
 Status: Fish, Neovim, tmux, Browsh, Kew, Qalculate, GitHub CLI, Termux properties/colors, and the pinned Termux font installer are merged. Concord configuration and the Termux build task are proposed in PR #41 and await device validation. This change adds the first core CLI utility batch; remaining utility coverage, live deployment validation, and generic Linux validation are still pending.
+=======
+Status: Fish, Neovim, tmux, Browsh, Kew, Qalculate, GitHub CLI, and Concord configurations are imported. The task registry, package catalog, configuration deployment engine, and registry-driven test runner are merged. Remaining utility imports, Concord setup integration, package coverage, and deployment validation are pending.
+>>>>>>> 9d707ab (feat(concord): import user configuration)
 
 This document records decisions made during the Termux and dotfiles audit. It is a working plan; implementation and test status must remain distinct from inspection status.
 
@@ -110,7 +114,11 @@ The core rules are:
 
 ### Concord
 
+<<<<<<< HEAD
 - The reviewed user config is included in PR #41 at `config/concord/config.toml`; keep it pending device validation before merging.
+=======
+- Track the reviewed user config at `config/concord/config.toml`; the user confirmed it contains no secrets.
+>>>>>>> 9d707ab (feat(concord): import user configuration)
 - Never track logs or authentication state.
 - Generate `patches/concord/termux.patch` from the actual modified source checkout. Do not reconstruct it manually or maintain a fork.
 - The patch changes `Cargo.toml` and `src/tui/clipboard.rs` for Termux clipboard support.
@@ -179,7 +187,12 @@ The package catalog on `main` includes mappings for Fish, tmux, Neovim, Kew, Ran
 | tmux config and plugin inventory | Imported; shared config and Termux platform config are tracked; live deployment and TPM installation test pending |
 | Installer and task CLI | Recursive task runner, declarative task registry, package catalog, directory-discovered config deployment, terminal UI, and registry-driven test runner merged; CI runs the test suites |
 | Browsh config | Imported in PR #17; Firefox dependency and supported install methods included; review the all-interface HTTP bind address before live deployment |
+<<<<<<< HEAD
 | Concord config and Termux build task | Proposed in PR #41; config and patch are tracked there, pending device validation |
+=======
+| Concord config | Imported; runtime log and authentication state excluded |
+| Concord Termux source diff | Captured, validated against a clean checkout, stored in `patches/concord/termux.patch`; prior Termux build/run confirmed |
+>>>>>>> 9d707ab (feat(concord): import user configuration)
 | Neovim Lua files and metadata | Imported in PR #16; no explicit Android-specific references found |
 | Utility configs | Kew, Qalculate, and GitHub CLI imported |
 | Android SDK inventory | Audited; safe migration and verification pending |
@@ -188,9 +201,20 @@ The package catalog on `main` includes mappings for Fish, tmux, Neovim, Kew, Ran
 
 ## Next steps
 
+<<<<<<< HEAD
 1. Validate and merge PR #41 only after the Concord build/install path is tested on the device.
 2. Continue adding package mappings and individual tasks for the remaining planned utilities, verifying platform availability as each batch is added.
 3. Review Browsh's HTTP server bind address and decide whether it should be restricted to loopback before live deployment.
 4. Deploy the reviewed configurations on Termux and verify Fish, Neovim, tmux, and Browsh.
 5. Validate the generic Linux path in a Linux environment.
 6. Plan Android SDK migration as a separate operation. Reuse the existing SDK, verify the new location, and retain the original until testing succeeds.
+=======
+1. Review the installer dry-run against the imported configurations, including the tmux destinations, and resolve each destination conflict deliberately.
+2. Review Browsh's HTTP server bind address and decide whether it should be restricted to loopback before deployment.
+3. Deploy the reviewed configurations on Termux and verify Fish, Neovim, tmux, and Browsh before expanding the set.
+4. Audit the remaining utility configurations and decide which are worth importing.
+5. Complete package mappings and setup tasks for the remaining planned tools, keeping each package and stage independently skippable.
+6. Validate the generic Linux path in a Linux environment.
+7. Plan Android SDK migration as a separate operation. Reuse the existing SDK, verify the new location, and retain the original until testing succeeds.
+8. Add Concord checkout, patch application, and build steps separately. Do not modify an existing checkout with unrelated working-tree changes.
+>>>>>>> 9d707ab (feat(concord): import user configuration)

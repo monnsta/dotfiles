@@ -40,3 +40,4 @@ config.qalculate.config	config.qalculate	Deploy Qalculate configuration	tools.qa
 config.gh	config	Deploy GitHub CLI configuration	tools.gh	task_deploy_config	gh	-	task_cleanup_config
 config.termux	config	Deploy Termux settings	environment.preflight	task_deploy_termux_home_config	-	-	task_cleanup_termux_home_config
 config.termux.font	config.termux	Install JetBrainsMono Nerd Font Regular	environment.preflight	task_install_termux_font	-	-	task_cleanup_termux_font
+config.concord	config	Deploy Concord configuration	-	task_deploy_config	concord	-	task_cleanup_config

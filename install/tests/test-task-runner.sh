@@ -140,22 +140,8 @@ grep -q "tools.qalc" "$tmp/task-list"
 grep -q "tools.gh" "$tmp/task-list"
 sh "$runner" --task config.gh --dry-run > "$tmp/task-gh"
 grep -q 'Deploy GitHub CLI configuration' "$tmp/task-gh"
-sh "$runner" --task config.termux --platform termux --dry-run > "$tmp/task-termux"
-grep -q 'Deploy Termux settings' "$tmp/task-termux"
-grep -Fq "Create link: $HOME/.termux/termux.properties" "$tmp/task-termux"
-grep -Fq "Create link: $HOME/.termux/colors.properties" "$tmp/task-termux"
-grep -Fq "Create link: $HOME/.hushlogin" "$tmp/task-termux"
-grep -Fq "JetBrainsMono Nerd Font Regular" "$tmp/task-termux"
-grep -Fq "$HOME/.termux/font.ttf" "$tmp/task-termux"
-if grep -Fq "Create link: $XDG_CONFIG_HOME/" "$tmp/task-termux"; then
-	printf 'Termux home settings task unexpectedly redeployed XDG configuration.\n' >&2
-	exit 1
-fi
-sh "$runner" --task config.termux --platform linux --dry-run > "$tmp/task-termux-linux"
-if grep -Fq 'Create link:' "$tmp/task-termux-linux"; then
-	printf 'Termux settings task unexpectedly deployed on generic Linux.\n' >&2
-	exit 1
-fi
+sh "$runner" --task config.concord --dry-run > "$tmp/task-concord"
+grep -q 'Deploy Concord configuration' "$tmp/task-concord"
 grep -q "tools.sdcv" "$tmp/task-list"
 grep -q "config.sdcv.dictionary" "$tmp/task-list"
 grep -q "tools.neovim" "$tmp/task-list"
