@@ -154,11 +154,14 @@ if grep -q 'installer.deployment' "$tmp/tests"; then
 fi
 sh "$cli" list tests --show-cases y > "$tmp/tests-cases"
 grep -q '^  installer ' "$tmp/tests-cases"
-grep -q '^    deploymentgrep -q '^  framework ' "$tmp/tests-cases"
+grep -q '^    installer.deployment$' "$tmp/tests-cases"
+grep -q '^      Configuration deployment' "$tmp/tests-cases"
+grep -q '^  framework ' "$tmp/tests-cases"
 sh "$cli" list tests --test installer.deployment --show-cases > "$tmp/tests-case"
 grep -q '^  installer ' "$tmp/tests-case"
-grep -q '^    deploymentif grep -q 'runner.task-lifecycle' "$tmp/tests-case"; then
-	printf 'Filtered test listing included cases from other suites.\n' >&2
+grep -q '^    installer.deployment$' "$tmp/tests-case"
+if grep -q 'runner.task-lifecycle' "$tmp/tests-case"; then
+	printf 'Filtered test listing included cases from other suites.\\n' >&2
 	exit 1
 fi
 sh "$cli" list tests --test installer --show-cases n > "$tmp/tests-hidden"
