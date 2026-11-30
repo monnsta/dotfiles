@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-UI_WIDTH=
+UI_WIDTH=80
 export UI_WIDTH
 
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
