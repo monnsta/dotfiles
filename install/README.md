@@ -96,7 +96,7 @@ dotfiles remove --all --dry-run
 dotfiles rm -t config.fish -n
 ```
 
-Removing a parent processes its cleanup-enabled descendants. Tasks without cleanup handlers have no removable managed artifacts. The command does not uninstall shared system packages such as Fish, tmux, Firefox, or proot.
+Removing a parent processes its cleanup-enabled descendants. Tasks without cleanup handlers have no removable managed artifacts. The command does not uninstall shared system packages such as Fish, tmux, Firefox, or proot. In a non-interactive shell, removal is rejected unless `--non-interactive` is explicitly supplied; `--dry-run` never prompts.
 
 Cleanup handlers verify ownership before removing data. Changed symlinks, replaced files, modified TPM checkouts, and WordNet directories containing unrecognized files are preserved. With `--backup y`, recognized managed symlinks, TPM, and WordNet data are moved into the backup directory instead.
 
