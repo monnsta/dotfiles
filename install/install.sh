@@ -57,7 +57,7 @@ install_usage() {
 remove_usage() {
 	ui_banner 'Remove command'
 	ui_section 'Usage'
-	ui_command 'dotfiles remove|rm|r [OPTIONS] [TASK]'
+	ui_command 'dotfiles remove|r [OPTIONS] [TASK]'
 	ui_detail 'Remove managed artifacts from selected tasks without checking or installing dependencies.'
 
 	ui_section 'Task selection'
