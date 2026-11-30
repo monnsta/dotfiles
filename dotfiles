@@ -276,7 +276,7 @@ list_tests() {
 	ui_banner 'Registered test suites and cases'
 	previous_suite=
 	found=0
-	while IFS="$(printf '\\t')" read -r suite case_id script description; do
+	while IFS="$(printf '\t')" read -r suite case_id script description; do
 		case "$suite" in ''|'#'*) continue ;; esac
 		[ -n "$case_id" ] && [ -n "$script" ] && [ -n "$description" ] || continue
 		test_id=$suite.$case_id
@@ -288,20 +288,20 @@ list_tests() {
 		esac
 		found=1
 		if [ "$suite" != "$previous_suite" ]; then
-			[ -z "$previous_suite" ] || printf '\\n'
-			printf '  %s%s%s\\n' "$UI_BOLD$UI_CYAN" "$suite" "$UI_RESET"
-			ui_wrap_message '    ' 4 '    ' "$UI_DIM" "$description"
+			[ -z "$previous_suite" ] || printf '\n'
+			ui_section "$suite"
+			ui_detail "$description"
 			previous_suite=$suite
 		fi
 		if [ "$show_cases" -eq 1 ]; then
-			ui_wrap_message '    ' 4 '    ' "$UI_RESET" "$case_id"
+			ui_detail "$test_id"
 		fi
 	done < "$repo_root/install/tests/suites.tsv"
 	if [ "$found" -eq 0 ]; then
-		ui_error "unknown test suite or case: ${selected_test:-<none>}"
+		ui_error "unknown test suite or case: $selected_test"
 		return 2
 	fi
-	printf '\\n'
+	printf '\n'
 }
 
 run_tests() {
