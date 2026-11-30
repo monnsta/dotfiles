@@ -35,6 +35,7 @@ import sys
 
 cli = sys.argv[1]
 environment = os.environ.copy()
+environment.pop("NO_COLOR", None)
 environment.update({
 	"COLUMNS": "40",
 	"TERM": "xterm-256color",
