@@ -25,7 +25,7 @@ EOF
 cat > "$tmp/suites.tsv" <<EOF
 pass	first	$tmp/tests/pass.sh	First passing case
 pass	second	$tmp/tests/second.sh	Second passing case
-fail	main	$tmp/tests/fail.sh	Failing case
+fail	failure-reporting	$tmp/tests/fail.sh	Failing case
 EOF
 
 if TEST_LOG_DIR="$tmp/logs" DOTFILES_TEST_WIDTH=40 DOTFILES_TEST_REGISTRY="$tmp/suites.tsv" sh "$runner" all > "$tmp/output" 2>&1; then
