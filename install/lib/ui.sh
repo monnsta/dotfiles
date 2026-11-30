@@ -92,7 +92,7 @@ ui_wrap_message() {
 		printf '%s%s%s%s\n' "$UI_WRAP_CONTINUATION" "$UI_WRAP_COLOR" "$UI_WRAP_LINE" "$UI_RESET"
 	fi
 	[ "$UI_WRAP_RESTORE_GLOB" -eq 0 ] || set +f
-}
+)
 
 
 ui_banner() {

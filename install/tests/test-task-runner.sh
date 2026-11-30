@@ -23,6 +23,41 @@ mkdir -p "$HOME"
 sh "$runner" --list > "$tmp/task-list"
 repo_root=$(CDPATH= cd -- "$install_root/.." && pwd -P)
 . "$install_root/tasks/registry.sh"
+. "$install_root/lib/backup.sh"
+
+phase=registry-helper-scope
+registry_lookup_id=outer-lookup
+registry_field_number=outer-field
+registry_id=outer-id
+registry_parent=outer-parent
+registry_parent_id=outer-parent-id
+task_field config.tmux.config 1 >/dev/null
+[ "$registry_lookup_id" = outer-lookup ]
+[ "$registry_field_number" = outer-field ]
+[ "$registry_id" = outer-id ]
+[ "$registry_parent" = outer-parent ]
+task_children config.tmux >/dev/null
+[ "$registry_parent_id" = outer-parent-id ]
+[ "$registry_id" = outer-id ]
+selected_task=outer-selection
+max_depth=outer-depth
+UI_WIDTH=80
+UI_BOLD=
+UI_CYAN=
+UI_RESET=
+print_task_tree config.tmux 0 >/dev/null
+[ "$selected_task" = outer-selection ]
+[ "$max_depth" = outer-depth ]
+
+phase=backup-directory-collision
+backup_collision_root=$tmp/backup-collision
+mkdir -p "$backup_collision_root/20261130-120000"
+ln -s "$tmp/missing-backup-target" "$backup_collision_root/20261130-120000-1"
+backup_collision=$(
+	date() { printf '20261130-120000\n'; }
+	backup_next_directory "$backup_collision_root"
+)
+[ "$backup_collision" = "$backup_collision_root/20261130-120000-2" ]
 
 registry_roots=$(task_roots | tr '\n' ' ')
 [ "$registry_roots" = "environment config tools " ] || {
@@ -136,11 +171,35 @@ termux_browsh=$(lookup_package termux pkg browsh)
 macos_browsh=$(lookup_package macos brew browsh)
 [ "$termux_firefox" = firefox ]
 [ "$linux_firefox" = firefox ]
-[ "$macos_firefox" = "--cask firefox" ]
+[ "$macos_firefox" = "--cask,firefox" ]
 [ "$freebsd_firefox" = firefox ]
 [ "$openbsd_firefox" = firefox ]
 [ "$termux_browsh" = browsh ]
 [ "$macos_browsh" = browsh ]
+
+phase=package-argument-parsing
+package_argument_output=$(
+	detect_package_manager() { printf 'mock-manager\n'; }
+	package_catalog_lookup() { printf '%s\n' 'package with spaces,glob*'; }
+	install_packages_with_manager() {
+		printf 'manager=%s\n' "$1"
+		shift
+		for package do printf 'package=%s\n' "$package"; done
+	}
+	mkdir -p "$tmp/package-glob"
+	: > "$tmp/package-glob/glob-expanded"
+	cd "$tmp/package-glob"
+	install_tool fixture
+)
+printf '%s\n' "$package_argument_output" > "$tmp/package-arguments"
+grep -Fq 'manager=mock-manager' "$tmp/package-arguments"
+grep -Fq 'package=package with spaces' "$tmp/package-arguments"
+grep -Fq 'package=glob*' "$tmp/package-arguments"
+if grep -Fq 'package=glob-expanded' "$tmp/package-arguments"; then
+	printf 'A package catalog glob was expanded against the working directory.\n' >&2
+	exit 1
+fi
+
 platform=linux
 if package_catalog_lookup browsh apt-get; then
 	printf "Browsh should not claim native apt support without a package mapping.\n" >&2
@@ -224,8 +283,35 @@ if package_catalog_lookup unknown-tool apt-get; then
 	printf 'Unknown package mapping should fail.\n' >&2
 	exit 1
 fi
+phase=deploy-config-argument-preservation
+sed -n '/^deploy_config() {/,/^}/p' "$install_root/install.sh" > "$tmp/deploy-config-function.sh"
+mkdir -p "$tmp/deploy-config-cwd/fish/conf.d"
+: > "$tmp/deploy-config-cwd/fish/conf.d/with-glob.fish"
+(
+	repo_root=$repo_root
+	dry_run=1
+	platform=linux
+	backup_replace=1
+	non_interactive=1
+	. "$tmp/deploy-config-function.sh"
+	sh() {
+		[ "$1" = "$repo_root/install/actions/deploy-config.sh" ] || return 1
+		shift
+		printf '%s\n' "$@" > "$tmp/deploy-config-arguments"
+	}
+	cd "$tmp/deploy-config-cwd"
+	deploy_config fish --include 'fish/conf.d/space name.fish' --exclude 'fish/conf.d/with*glob.fish'
+)
+printf '%s\n' \
+	--component fish \
+	--include 'fish/conf.d/space name.fish' \
+	--exclude 'fish/conf.d/with*glob.fish' \
+	--dry-run --platform linux --backup-and-replace --non-interactive \
+	> "$tmp/deploy-config-expected"
+cmp "$tmp/deploy-config-expected" "$tmp/deploy-config-arguments"
+
 phase=task-list-and-help
-UI_WIDTH=80 sh "$runner" --help > "$tmp/help"
+UI_WIDTH=80 sh "$runner" --print-help > "$tmp/help"
 grep -q 'Install command' "$tmp/help"
 grep -q 'dotfiles install|i \[OPTIONS\]' "$tmp/help"
 grep -q -- '--skip|-s' "$tmp/help"
@@ -234,7 +320,7 @@ grep -q -- '--platform|-p' "$tmp/help"
 grep -q -- '--backup|-b' "$tmp/help"
 grep -q -- '--dry-run|-d' "$tmp/help"
 grep -q -- '--non-interactive|-n' "$tmp/help"
-grep -q -- '--rm \[ID\]' "$tmp/help"
+grep -q -- '--rm|-r \[ID\]' "$tmp/help"
 if ! grep -q '^$' "$tmp/task-list"; then
 	printf 'Task tree root groups are missing a blank separator.\n' >&2
 	exit 1
@@ -423,6 +509,11 @@ cleanup_skipped_tasks 'config.sdcv.dictionary' 0 > "$tmp/dictionary-cleanup-cust
 	exit 1
 }
 rm -rf "$XDG_CONFIG_HOME/sdcv"
+
+phase=wordnet-mirror-override
+dictionary_mirror=https://mirror.example.invalid/wordnet.tar.xz
+DOTFILES_SDCV_DICTIONARY_URL=$dictionary_mirror sh "$repo_root/install/actions/install-sdcv-dictionary.sh" --dry-run > "$tmp/wordnet-mirror"
+grep -Fq "Archive: $dictionary_mirror" "$tmp/wordnet-mirror"
 
 phase=task-selection-and-formatting
 phase=task-selection-tmux

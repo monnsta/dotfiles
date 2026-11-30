@@ -27,7 +27,7 @@ task_field() {
 		return 0
 	done < "$task_registry_file"
 	return 1
-}
+)
 
 task_roots() {
 	while IFS="$task_registry_tab" read -r registry_id registry_parent registry_description registry_dependencies registry_handler registry_argument registry_mode registry_cleanup; do
@@ -35,7 +35,7 @@ task_roots() {
 		[ "$registry_parent" = "-" ] && printf '%s\n' "$registry_id"
 	done < "$task_registry_file"
 	return 0
-}
+)
 
 task_ids() {
 	while IFS="$task_registry_tab" read -r registry_id registry_parent registry_description registry_dependencies registry_handler registry_argument registry_mode registry_cleanup; do
@@ -43,7 +43,7 @@ task_ids() {
 		printf '%s ' "$registry_id"
 	done < "$task_registry_file"
 	return 0
-}
+)
 
 task_exists() {
 	if [ -z "${TASK_IDS+x}" ]; then
@@ -60,17 +60,17 @@ task_children() {
 		[ "$registry_parent" = "$registry_parent_id" ] && printf '%s\n' "$registry_id"
 	done < "$task_registry_file"
 	return 0
-}
+)
 
 task_parent() {
 	parent_id=$(task_field "$1" 2) || return 1
 	[ "$parent_id" != "-" ] || return 1
 	printf '%s\n' "$parent_id"
-}
+)
 
 task_description() {
 	task_field "$1" 3
-}
+)
 
 task_category() {
 	registry_category_id=$1
@@ -83,23 +83,23 @@ task_category() {
 		tools) printf 'TOOLS\n' ;;
 		*) printf '%s\n' "$registry_category_id" | tr '[:lower:]' '[:upper:]' ;;
 	esac
-}
+)
 
 task_dependencies() {
 	dependencies=$(task_field "$1" 4) || return 1
 	[ "$dependencies" = "-" ] && return 0
 	printf '%s\n' "$dependencies"
-}
+)
 
 task_action() {
 	task_field "$1" 5
-}
+)
 
 task_argument() {
 	argument=$(task_field "$1" 6) || return 1
 	[ "$argument" = "-" ] && return 0
 	printf '%s\n' "$argument"
-}
+)
 
 task_cleanup_action() {
 	cleanup_action=$(task_field "$1" 8) || return 1
@@ -107,7 +107,7 @@ task_cleanup_action() {
 		return 0
 	fi
 	printf '%s\n' "$cleanup_action"
-}
+)
 
 task_run() {
 	task_run_id=$1
@@ -222,4 +222,4 @@ print_task_tree() {
 			}
 		}
 	' "$task_registry_file"
-}
+)

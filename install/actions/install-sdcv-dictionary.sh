@@ -34,7 +34,7 @@ dictionary_name=stardict-dictd_www.dict.org_wn-2.4.2
 dictionary_root=$config_root/sdcv/dic
 destination=$dictionary_root/$dictionary_name
 archive_name=$dictionary_name.tar.xz
-archive_url=https://raw.githubusercontent.com/shanyouli/stardict/3d14395f2ad47d20874ace4835c63f6cb5b2f7f4/$archive_name
+archive_url=${DOTFILES_SDCV_DICTIONARY_URL:-https://raw.githubusercontent.com/shanyouli/stardict/3d14395f2ad47d20874ace4835c63f6cb5b2f7f4/$archive_name}
 files='dictd_www.dict.org_wn.dict.dz dictd_www.dict.org_wn.idx dictd_www.dict.org_wn.idx.oft dictd_www.dict.org_wn.ifo'
 
 if [ "$remove_managed" -eq 1 ]; then

@@ -108,15 +108,11 @@ backup_option() {
 deploy_config() {
 	component=$1
 	shift
-	extra_args="$@"
-	set -- --component "$component"
+	set -- --component "$component" "$@"
 	[ "$dry_run" -eq 0 ] || set -- "$@" --dry-run
 	[ -z "$platform" ] || set -- "$@" --platform "$platform"
 	[ "$backup_replace" -eq 0 ] || set -- "$@" --backup-and-replace
 	[ "$non_interactive" -eq 0 ] || set -- "$@" --non-interactive
-	for extra_arg in $extra_args; do
-		set -- "$@" "$extra_arg"
-	done
 	sh "$repo_root/install/actions/deploy-config.sh" "$@"
 }
 

@@ -149,6 +149,10 @@ install_tool() {
 		ui_error "No package mapping for $tool on $platform using $manager."
 		return 1
 	}
-	set -- $packages
-	install_packages_with_manager "$manager" "$@"
+	(
+		IFS=,
+		set -f
+		set -- $packages
+		install_packages_with_manager "$manager" "$@"
+	)
 }

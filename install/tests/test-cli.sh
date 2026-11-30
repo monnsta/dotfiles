@@ -25,8 +25,8 @@ grep -q 'packages' "$tmp/help"
 grep -q '^  list tasks|t ' "$tmp/help"
 grep -q '^  list tests|ts ' "$tmp/help"
 grep -q 'help configuration|config' "$tmp/help"
-grep -q '^  help tasks ' "$tmp/help"
-grep -q '^  help packages ' "$tmp/help"
+grep -q '^  tasks ' "$tmp/help"
+grep -q '^  packages ' "$tmp/help"
 grep -q 'remove|r' "$tmp/help"
 if grep -q 'remove|rm|r' "$tmp/help"; then
 	printf 'Remove command should expose one short alias.\\n' >&2

@@ -178,7 +178,7 @@ dotfiles remove config.fish.chroot
 
 Neither command uninstalls proot if it is already installed. Removing the startup link does not eject a shell already running inside chroot; open a fresh Termux session to verify startup outside chroot.
 
-Logical tool IDs, executable names, platform support, and package names are mapped in `data/package-catalog.tsv`. Package-manager detection and command adapters live in `lib/packages.sh`. Supported managers are:
+Logical tool IDs, executable names, platform support, and package arguments are mapped in `data/package-catalog.tsv`. The fifth column is a comma-separated argument list, so spaces inside an individual argument are preserved. Package-manager detection and command adapters live in `lib/packages.sh`. Supported managers are:
 
 - Termux: `pkg`
 - Linux: apt, DNF, Pacman, Zypper, APK, XBPS, Gentoo Portage, and Linuxbrew as a fallback
@@ -190,7 +190,7 @@ Package managers requiring elevated access use root, sudo, or doas. Homebrew mus
 
 Browsh setup installs Firefox first. On Termux, it enables the X11 repository for Firefox and the Termux User Repository for Browsh. On macOS, it adds the official Browsh Homebrew tap. Other platforms need Browsh installed using the upstream package or binary instructions before deploying its config.
 
-The SDCV setup task installs the WordNet StarDict dictionary into `$XDG_CONFIG_HOME/sdcv/dic`, defaulting to `~/.config/sdcv/dic`. The dictionary is downloaded at install time and is never stored in this repository.
+The SDCV setup task installs the WordNet StarDict dictionary into `$XDG_CONFIG_HOME/sdcv/dic`, defaulting to `~/.config/sdcv/dic`. The archive defaults to a pinned upstream commit and is downloaded at install time. Set `DOTFILES_SDCV_DICTIONARY_URL` to a compatible mirror URL when needed. The dictionary is never stored in this repository.
 
 ## Configuration management and backups
 
