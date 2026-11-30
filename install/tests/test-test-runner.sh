@@ -32,9 +32,15 @@ if TEST_LOG_DIR="$tmp/logs" DOTFILES_TEST_WIDTH=40 DOTFILES_TEST_REGISTRY="$tmp/
 	printf 'A failing fixture should make the runner fail.\n' >&2
 	exit 1
 fi
-grep -Eq 'pass.first[[:space:]]+PASS \([0-9]+s\)' "$tmp/output"
-grep -Eq 'pass.second[[:space:]]+PASS \([0-9]+s\)' "$tmp/output"
-grep -Eq 'fail.failure-reporting[[:space:]]+FAIL \([0-9]+s\)' "$tmp/output"
+awk '
+	/pass[.]first$/ { case_id="pass.first"; next }
+	case_id == "pass.first" && /PASS [(][0-9]+s[)]/ { first=1; case_id="" }
+	/pass[.]second$/ { case_id="pass.second"; next }
+	case_id == "pass.second" && /PASS [(][0-9]+s[)]/ { second=1; case_id="" }
+	/fail[.]failure-reporting$/ { case_id="fail.failure-reporting"; next }
+	case_id == "fail.failure-reporting" && /FAIL [(][0-9]+s[)]/ { failure=1; case_id="" }
+	END { exit !(first && second && failure) }
+' "$tmp/output"
 grep -q 'Tests: 2 passed, 1 failed, 0 skipped (3 total)' "$tmp/output"
 grep -q 'FIXTURE_FAILURE_MARKER' "$tmp/output"
 awk '
