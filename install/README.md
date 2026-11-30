@@ -1,12 +1,12 @@
 # Installer
 
-The public `dotfiles` command manages task installation, removal, task listings, and documentation. Task IDs and their hierarchy are declared in `tasks/registry.tsv`; test suites and cases are declared in `tests/suites.tsv`.
+The public `dotfiles` command manages task installation, removal, task listings, documentation, and registered tests. Task IDs and their hierarchy are declared in `tasks/registry.tsv`; test suites and cases are declared in `tests/suites.tsv`.
 
 The installer is POSIX shell and supports Termux, Linux, macOS, FreeBSD, and OpenBSD. Windows is not supported natively; WSL is detected as Linux.
 
 ## Commands
 
-The main help stays focused on the four primary commands:
+The main help lists every command and documentation topic:
 
 ```sh
 dotfiles help
@@ -30,7 +30,7 @@ dotfiles help backup
 dotfiles help chroot
 ```
 
-Available help topics are `tasks`, `tests`, `cleanup`, `backup`, `chroot`, `configuration`, and `packages`.
+The main `dotfiles help` output lists all commands, list sections, and documentation topics. Available topics are `tasks`, `tests`, `cleanup`, `backup`, `chroot`, `configuration`, and `packages`.
 
 The global command symlink is created by the `environment.cli-link` task during installation. There is no separate link command; run `dotfiles install environment.cli-link` to refresh it after moving or recloning the repository.
 
