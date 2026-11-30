@@ -226,16 +226,15 @@ if package_catalog_lookup unknown-tool apt-get; then
 fi
 phase=task-list-and-help
 UI_WIDTH=80 sh "$runner" --help > "$tmp/help"
-grep -q 'How task selection works' "$tmp/help"
-grep -q 'Common workflows' "$tmp/help"
-grep -q 'NO_COLOR=1' "$tmp/help"
-grep -q '\[OPTIONS\]' "$tmp/help"
-grep -q -- '--task \[ID\]' "$tmp/help"
-grep -q -- '--platform \[NAME\]' "$tmp/help"
-grep -q 'Alias for --task' "$tmp/help"
-grep -q 'Alias for --help' "$tmp/help"
-grep -q '^  --only \[ID\]' "$tmp/help"
-grep -q '^  --task \[ID\]' "$tmp/help"
+grep -q 'Install command' "$tmp/help"
+grep -q 'dotfiles install|i \[OPTIONS\]' "$tmp/help"
+grep -q -- '--skip|-s' "$tmp/help"
+grep -q -- '--task|-t' "$tmp/help"
+grep -q -- '--platform|-p' "$tmp/help"
+grep -q -- '--backup|-b' "$tmp/help"
+grep -q -- '--dry-run|-d' "$tmp/help"
+grep -q -- '--non-interactive|-n' "$tmp/help"
+grep -q -- '--rm \[ID\]' "$tmp/help"
 if ! grep -q '^$' "$tmp/task-list"; then
 	printf 'Task tree root groups are missing a blank separator.\n' >&2
 	exit 1
