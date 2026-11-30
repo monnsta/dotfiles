@@ -32,6 +32,7 @@ tests/test-cli.sh
 tests/test-installer.sh
 tests/test-layout.sh
 tests/test-task-hierarchy.sh
+tests/test-termux-font.sh
 tests/test-task-runner.sh
 tests/test-test-runner.sh
 tests/test-ui.sh
