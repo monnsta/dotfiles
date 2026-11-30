@@ -22,4 +22,4 @@ test_assert_equal '--cask,firefox' "$(package_catalog_lookup firefox brew)" 'mac
 if package_catalog_lookup unsupported-tool pkg; then
 	test_fail 'unsupported package mapping unexpectedly resolved'
 fi
-printf 'Package catalog tests passed.\\n'
+printf 'Package catalog tests passed.\n'
