@@ -139,7 +139,11 @@ print_task_tree() (
 	selected_task=${1:-}
 	max_depth=${2:--1}
 	awk -F '\t' -v width="$UI_WIDTH" -v bold="$UI_BOLD" -v cyan="$UI_CYAN" -v reset="$UI_RESET" -v selected_task="$selected_task" -v max_depth="$max_depth" '
-		function wrap_description(description, prefix, available, first_line, words, count, i, word, line) {
+		function print_description_line(line, first_line, indent_width) {
+			if (!first_line) printf "%*s", indent_width, ""
+			printf "%s\\n", line
+		}
+		function wrap_description(description, indent_width, available, first_line, words, count, i, word, line) {
 			if (available < 1) available = 1
 			count = split(description, words, /[[:space:]]+/)
 			line = ""
@@ -147,15 +151,12 @@ print_task_tree() (
 				word = words[i]
 				while (length(word) > available) {
 					if (line != "") {
-						if (first_line) printf "%s", line
-						else printf "%s%s", prefix, line
-						printf "\n"
+						print_description_line(line, first_line, indent_width)
 						first_line = 0
 						line = ""
 					}
-					if (first_line) printf "%s", substr(word, 1, available)
-					else printf "%s%s", prefix, substr(word, 1, available)
-					printf "\n"
+					if (first_line) printf "%s\\n", substr(word, 1, available)
+					else printf "%*s%s\\n", indent_width, "", substr(word, 1, available)
 					first_line = 0
 					word = substr(word, available + 1)
 				}
@@ -163,34 +164,26 @@ print_task_tree() (
 				if (line == "") line = word
 				else if (length(line) + 1 + length(word) <= available) line = line " " word
 				else {
-					if (first_line) printf "%s", line
-					else printf "%s%s", prefix, line
-					printf "\n"
+					print_description_line(line, first_line, indent_width)
 					first_line = 0
 					line = word
 				}
 			}
-			if (line != "") {
-				if (first_line) printf "%s", line
-				else printf "%s%s", prefix, line
-			}
-			printf "\n"
+			if (line != "") print_description_line(line, first_line, indent_width)
 		}
-		function render(id, depth, child, indent, padding, prefix, prefix_width) {
+		function render(id, depth, child, indent, padding, indent_width) {
 			if (max_depth >= 0 && depth > max_depth) return
 			indent = sprintf("%*s", depth * 2, "")
 			if (width < 52) {
-				printf "%s%s%s%s%s\n", indent, bold, cyan, id, reset
-				prefix = indent "  "
-				prefix_width = length(prefix)
-				wrap_description(description[id], prefix, width - prefix_width, 0)
+				printf "%s%s%s%s%s\\n", indent, bold, cyan, id, reset
+				indent_width = length(indent) + 2
+				wrap_description(description[id], indent_width, width - indent_width, 0)
 			} else {
 				padding = 28 - length(id)
 				if (padding < 2) padding = 2
 				printf "%s%s%s%s%*s", indent, bold cyan, id, reset, padding, ""
-				prefix = indent id sprintf("%*s", padding, "")
-				prefix_width = length(prefix)
-				wrap_description(description[id], sprintf("%*s", prefix_width, ""), width - prefix_width, 1)
+				indent_width = length(indent) + length(id) + padding
+				wrap_description(description[id], indent_width, width - indent_width, 1)
 			}
 			for (child = first_child[id]; child != ""; child = next_sibling[child]) {
 				render(child, depth + 1)
@@ -216,10 +209,11 @@ print_task_tree() (
 				render(selected_task, 0)
 			} else {
 				for (i = 1; i <= root_count; i++) {
-					if (i > 1) printf "\n"
+					if (i > 1) printf "\\n"
 					render(roots[i], 0)
 				}
 			}
 		}
+	'
 	' "$task_registry_file"
 )
