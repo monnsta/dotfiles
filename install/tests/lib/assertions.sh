@@ -48,5 +48,6 @@ test_fixture_create() {
 }
 
 test_fixture_cleanup() {
-	[ -z "${test_fixture_root:-}" ] || rm -rf "$test_fixture_root"
+	[ "$#" -gt 0 ] || return 0
+	rm -rf "$1"
 }
