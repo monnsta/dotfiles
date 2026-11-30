@@ -30,6 +30,7 @@ failed=0
 skipped=0
 total=0
 keep_logs=0
+failed_cases=
 
 case "$selected_test" in
 	-h|--help|help)
@@ -66,7 +67,7 @@ print_case() {
 	status_text=$2
 	status_color=$3
 	if [ "$quiet" -eq 1 ]; then
-		printf '%s·%s' "$status_color" "$color_reset"
+		printf '%s.%s' "$status_color" "$color_reset"
 	else
 		printf '%-28s %s%s%s\n' "$case_id" "$status_color" "$status_text" "$color_reset"
 	fi
