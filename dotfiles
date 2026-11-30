@@ -56,6 +56,7 @@ general_usage() {
 	ui_help_option 'help backup' 'Backup behavior and storage location'
 	ui_help_option 'help chroot' 'Optional Termux chroot integration'
 	ui_help_option 'help configuration' 'Configuration deployment and symlinks'
+	ui_help_option 'help config' 'Alias for the configuration topic'
 	ui_help_option 'help packages' 'Package catalog and platform setup'
 
 	ui_detail 'Run dotfiles help COMMAND [SECTION] or dotfiles help TOPIC for details.'
