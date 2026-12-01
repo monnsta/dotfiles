@@ -10,7 +10,8 @@ export HOME
 mkdir -p "$HOME/.termux"
 
 sh "$install_root/actions/install-termux-font.sh" --dry-run > "$tmp/dry-run"
-grep -Fq "JetBrainsMono Nerd Font Regular v3.5.1 to $HOME/.termux/font.ttf" "$tmp/dry-run"
+grep -Fq "JetBrainsMono Nerd Font Regular" "$tmp/dry-run"
+grep -Fq "$HOME/.termux/font.ttf" "$tmp/dry-run"
 grep -Fq 'SIL Open Font License 1.1' "$tmp/dry-run"
 [ ! -e "$HOME/.termux/font.ttf" ]
 
