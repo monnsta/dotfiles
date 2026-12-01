@@ -8,16 +8,38 @@ repo_root=$(CDPATH= cd -- "$install_root/.." && pwd -P)
 . "$install_root/lib/packages.sh"
 
 platform=termux
+test_assert_equal fzf "$(package_catalog_lookup fzf pkg)" 'Termux fzf mapping'
+test_assert_equal fd "$(package_catalog_lookup fd pkg)" 'Termux fd mapping'
+test_assert_equal jq "$(package_catalog_lookup jq pkg)" 'Termux jq mapping'
+test_assert_equal ripgrep "$(package_catalog_lookup ripgrep pkg)" 'Termux ripgrep mapping'
+test_assert_equal rsync "$(package_catalog_lookup rsync pkg)" 'Termux rsync mapping'
+test_assert_equal lazygit "$(package_catalog_lookup lazygit pkg)" 'Termux lazygit mapping'
+test_assert_equal lsd "$(package_catalog_lookup lsd pkg)" 'Termux lsd mapping'
 test_assert_equal neovim "$(package_catalog_lookup neovim pkg)" 'Termux Neovim mapping'
 test_assert_equal firefox "$(package_catalog_lookup firefox pkg)" 'Termux Firefox mapping'
 test_assert_equal browsh "$(package_catalog_lookup browsh pkg)" 'Termux Browsh mapping'
 
 platform=linux
+test_assert_equal fd-find "$(package_catalog_lookup fd apt-get)" 'Debian fd package mapping'
+test_assert_equal fdfind "$(package_catalog_command fd apt-get)" 'Debian fd executable mapping'
+test_assert_equal rg "$(package_catalog_command ripgrep apt-get)" 'Debian ripgrep executable mapping'
+test_assert_equal lazygit "$(package_catalog_lookup lazygit dnf)" 'Fedora lazygit mapping'
+test_assert_equal fd "$(package_catalog_lookup fd pacman)" 'Arch fd mapping'
 test_assert_equal qalc "$(package_catalog_lookup qalculate apt-get)" 'Debian Qalculate mapping'
 test_assert_equal libqalculate "$(package_catalog_lookup qalculate pacman)" 'Arch Qalculate mapping'
 
 platform=macos
+test_assert_equal lsd "$(package_catalog_lookup lsd brew)" 'Homebrew lsd mapping'
 test_assert_equal '--cask,firefox' "$(package_catalog_lookup firefox brew)" 'macOS Firefox package arguments'
+
+platform=freebsd
+test_assert_equal rsync "$(package_catalog_lookup rsync pkg)" 'FreeBSD rsync mapping'
+
+platform=openbsd
+test_assert_equal rsync "$(package_catalog_lookup rsync pkg_add)" 'OpenBSD rsync mapping'
+if package_catalog_lookup lazygit pkg_add; then
+	test_fail 'unsupported OpenBSD lazygit mapping unexpectedly resolved'
+fi
 
 if package_catalog_lookup unsupported-tool pkg; then
 	test_fail 'unsupported package mapping unexpectedly resolved'

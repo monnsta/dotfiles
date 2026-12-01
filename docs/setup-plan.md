@@ -1,6 +1,6 @@
 # Setup plan
 
-Status: Fish, Neovim, tmux, Browsh, Kew, Qalculate, GitHub CLI, Termux properties/colors, and the pinned Termux font installer are implemented. The task registry, package catalog, configuration deployment engine, and registry-driven test runner are merged. Concord setup integration, package coverage, and deployment validation remain pending.
+Status: Fish, Neovim, tmux, Browsh, Kew, Qalculate, GitHub CLI, Termux properties/colors, and the pinned Termux font installer are merged. Concord configuration and the Termux build task are proposed in PR #41 and await device validation. This change adds the first core CLI utility batch; remaining utility coverage, live deployment validation, and generic Linux validation are still pending.
 
 This document records decisions made during the Termux and dotfiles audit. It is a working plan; implementation and test status must remain distinct from inspection status.
 
@@ -51,7 +51,7 @@ The core rules are:
 - Keep `.termux/termux.properties` and `.termux/colors.properties` under `platform/termux/home/.termux/`; deploy them through the scoped home-config task.
 - Keep the shared `.hushlogin` marker at `home/.hushlogin`; it is deployed alongside home files and is not Termux-specific.
 - Install JetBrainsMono Nerd Font Regular from the pinned Nerd Fonts v3.5.1 source at `~/.termux/font.ttf`; verify the font and SIL Open Font License 1.1 files against their pinned Git object hashes. Keep the font binary out of the repository.
-- Keep `allow-external-apps=false` by default. Enabling external command execution requires an explicit user decision because it has security implications.
+- The tracked `allow-external-apps=true` setting reflects the user's explicit choice. This permits external apps to run Termux commands, so preserve it intentionally and treat changes to it as security-sensitive.
 
 ### Generic Linux
 
@@ -110,7 +110,7 @@ The core rules are:
 
 ### Concord
 
-- Track the user config at `config/concord/config.toml` only after a final secret check.
+- The reviewed user config is included in PR #41 at `config/concord/config.toml`; keep it pending device validation before merging.
 - Never track logs or authentication state.
 - Generate `patches/concord/termux.patch` from the actual modified source checkout. Do not reconstruct it manually or maintain a fork.
 - The patch changes `Cargo.toml` and `src/tui/clipboard.rs` for Termux clipboard support.
@@ -132,7 +132,7 @@ The core rules are:
 
 Planned utilities include GitHub CLI, lazygit, fzf, fd, jq, ripgrep, rsync, lsd, Starship, htop, lsof, uv, Ruff, scc, ffmpeg, exiftool, mpv, Qalculate, sdcv, translate-shell, rclone, Browsh, Kew, and Ranger.
 
-GitHub CLI package mappings are included for Termux, apt, DNF, Pacman, Zypper, APK, Portage, Linuxbrew, Homebrew, FreeBSD, and OpenBSD. Final package names and platform availability must be checked during implementation. Fish, Neovim, tmux, Git, and required build tools are setup dependencies. Other packages should be individually skippable, with useful category skips.
+The core CLI batch in this change adds individual tasks and catalog mappings for fzf, fd, jq, ripgrep, rsync, lazygit, and lsd. Debian uses `fd-find` with the `fdfind` executable; OpenBSD intentionally omits lazygit and lsd where package availability has not been established. Remaining platform/package-manager combinations should be added only when their package names and availability are verified. Fish, Neovim, tmux, Git, and required build tools are setup dependencies. Other packages should be individually skippable, with useful category skips.
 
 ## Android SDK
 
@@ -148,7 +148,7 @@ The configuration deployment engine is maintained at `install/actions/deploy-con
 
 The shell syntax checks and installer fixture tests passed in the Termux environment. The registry-driven test runner is merged and is used by CI. A real configuration deployment has not been performed. Generic Linux validation is also pending.
 
-The package catalog currently includes mappings for Fish, tmux, Neovim, Kew, Ranger, Qalculate, GitHub CLI, SDCV, Firefox, and Browsh across the explicitly supported platform/package-manager combinations. Coverage is not complete for every planned utility or platform. The remaining planned utility mappings are still outstanding. Android SDK migration and Concord checkout/patch/build automation are not implemented yet.
+The package catalog on `main` includes mappings for Fish, tmux, Neovim, Kew, Ranger, Qalculate, GitHub CLI, SDCV, Firefox, and Browsh. This change adds the first seven core CLI utilities with platform-specific mappings. Remaining planned utility mappings and some platform coverage are still outstanding. Android SDK migration remains pending; Concord checkout/patch/build automation is proposed in PR #41 and awaits device validation.
 
 ## Installer requirements
 
@@ -179,21 +179,18 @@ The package catalog currently includes mappings for Fish, tmux, Neovim, Kew, Ran
 | tmux config and plugin inventory | Imported; shared config and Termux platform config are tracked; live deployment and TPM installation test pending |
 | Installer and task CLI | Recursive task runner, declarative task registry, package catalog, directory-discovered config deployment, terminal UI, and registry-driven test runner merged; CI runs the test suites |
 | Browsh config | Imported in PR #17; Firefox dependency and supported install methods included; review the all-interface HTTP bind address before live deployment |
-| Concord config | Not yet imported; perform a final secret check before tracking |
-| Concord Termux source diff | Captured, validated against a clean checkout, stored in `patches/concord/termux.patch`; prior Termux build/run confirmed |
+| Concord config and Termux build task | Proposed in PR #41; config and patch are tracked there, pending device validation |
 | Neovim Lua files and metadata | Imported in PR #16; no explicit Android-specific references found |
 | Utility configs | Kew, Qalculate, and GitHub CLI imported |
 | Android SDK inventory | Audited; safe migration and verification pending |
-| Termux properties and colors | Imported under the Termux home overlay; scoped deployment task added |
-| Termux font | Pinned Nerd Fonts v3.5.1 Regular font and OFL license installer added; live install validation pending |
+| Termux properties and colors | Merged under the Termux home overlay; scoped deployment task added |
+| Termux font | Pinned Nerd Fonts v3.5.1 Regular font and OFL license installer merged and validated on device |
 
 ## Next steps
 
-1. Review the installer dry-run against the imported configurations, including the tmux destinations, and resolve each destination conflict deliberately.
-2. Review Browsh's HTTP server bind address and decide whether it should be restricted to loopback before deployment.
-3. Deploy the reviewed configurations on Termux and verify Fish, Neovim, tmux, and Browsh before expanding the set.
-4. Audit the remaining utility configurations and decide which are worth importing.
-5. Complete package mappings and setup tasks for the remaining planned tools, keeping each package and stage independently skippable.
-6. Validate the generic Linux path in a Linux environment.
-7. Plan Android SDK migration as a separate operation. Reuse the existing SDK, verify the new location, and retain the original until testing succeeds.
-8. Add Concord config review, checkout, patch application, and build steps separately. Do not modify an existing checkout with unrelated working-tree changes.
+1. Validate and merge PR #41 only after the Concord build/install path is tested on the device.
+2. Continue adding package mappings and individual tasks for the remaining planned utilities, verifying platform availability as each batch is added.
+3. Review Browsh's HTTP server bind address and decide whether it should be restricted to loopback before live deployment.
+4. Deploy the reviewed configurations on Termux and verify Fish, Neovim, tmux, and Browsh.
+5. Validate the generic Linux path in a Linux environment.
+6. Plan Android SDK migration as a separate operation. Reuse the existing SDK, verify the new location, and retain the original until testing succeeds.

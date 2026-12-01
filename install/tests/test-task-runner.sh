@@ -429,7 +429,7 @@ if grep -q 'Termux chroot' "$tmp/task-fish-no-chroot"; then
 	exit 1
 fi
 grep -Fq 'Summary: 4 completed, 0 failed, 0 blocked' "$tmp/task-fish-no-chroot"
-sh "$runner" --task tools --skip tools.browsh --dry-run > "$tmp/tools-no-chroot"
+sh "$runner" --task tools --skip tools.browsh --skip tools.lazygit --dry-run > "$tmp/tools-no-chroot"
 if grep -q 'Install Termux chroot support' "$tmp/tools-no-chroot"; then
 	printf 'Dependency-only chroot tool ran as part of the tools group.\n' >&2
 	exit 1
