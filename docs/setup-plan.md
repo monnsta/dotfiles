@@ -51,7 +51,7 @@ The core rules are:
 - Keep `.termux/termux.properties` and `.termux/colors.properties` under `platform/termux/home/.termux/`; deploy them through the scoped home-config task.
 - Keep the shared `.hushlogin` marker at `home/.hushlogin`; it is deployed alongside home files and is not Termux-specific.
 - Install JetBrainsMono Nerd Font Regular from the pinned Nerd Fonts v3.5.1 source at `~/.termux/font.ttf`; verify the font and SIL Open Font License 1.1 files against their pinned Git object hashes. Keep the font binary out of the repository.
-- Keep `allow-external-apps=false` by default. Enabling external command execution requires an explicit user decision because it has security implications.
+- The tracked `allow-external-apps=true` setting reflects the user's explicit choice. This permits external apps to run Termux commands, so preserve it intentionally and treat changes to it as security-sensitive.
 
 ### Generic Linux
 
