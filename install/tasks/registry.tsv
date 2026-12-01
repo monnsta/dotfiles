@@ -12,6 +12,13 @@ tools.qalc	tools	Install Qalculate	environment.preflight	task_install_tool	qalcu
 tools.gh	tools	Install GitHub CLI	environment.preflight	task_install_tool	gh
 tools.sdcv	tools	Install SDCV	environment.preflight	task_install_tool	sdcv
 tools.fish	tools	Install Fish shell	environment.preflight	task_install_tool	fish
+tools.fzf	tools	Install fzf	environment.preflight	task_install_tool	fzf
+tools.fd	tools	Install fd	environment.preflight	task_install_tool	fd
+tools.jq	tools	Install jq	environment.preflight	task_install_tool	jq
+tools.ripgrep	tools	Install ripgrep	environment.preflight	task_install_tool	ripgrep
+tools.rsync	tools	Install rsync	environment.preflight	task_install_tool	rsync
+tools.lazygit	tools	Install lazygit	environment.preflight	task_install_tool	lazygit
+tools.lsd	tools	Install lsd	environment.preflight	task_install_tool	lsd
 tools.tmux	tools	Install tmux	environment.preflight	task_install_tool	tmux
 tools.firefox	tools	Install Firefox	-	task_install_firefox	-
 tools.browsh	tools	Install Browsh	tools.firefox	task_install_browsh	-
