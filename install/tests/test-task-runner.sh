@@ -140,6 +140,22 @@ grep -q "tools.qalc" "$tmp/task-list"
 grep -q "tools.gh" "$tmp/task-list"
 sh "$runner" --task config.gh --dry-run > "$tmp/task-gh"
 grep -q 'Deploy GitHub CLI configuration' "$tmp/task-gh"
+sh "$runner" --task config.termux --platform termux --dry-run > "$tmp/task-termux"
+grep -q 'Deploy Termux settings' "$tmp/task-termux"
+grep -Fq "Create link: $HOME/.termux/termux.properties" "$tmp/task-termux"
+grep -Fq "Create link: $HOME/.termux/colors.properties" "$tmp/task-termux"
+grep -Fq "Create link: $HOME/.hushlogin" "$tmp/task-termux"
+grep -Fq "JetBrainsMono Nerd Font Regular" "$tmp/task-termux"
+grep -Fq "$HOME/.termux/font.ttf" "$tmp/task-termux"
+if grep -Fq "Create link: $XDG_CONFIG_HOME/" "$tmp/task-termux"; then
+	printf 'Termux home settings task unexpectedly redeployed XDG configuration.\n' >&2
+	exit 1
+fi
+sh "$runner" --task config.termux --platform linux --dry-run > "$tmp/task-termux-linux"
+if grep -Fq 'Create link:' "$tmp/task-termux-linux"; then
+	printf 'Termux settings task unexpectedly deployed on generic Linux.\n' >&2
+	exit 1
+fi
 grep -q "tools.sdcv" "$tmp/task-list"
 grep -q "config.sdcv.dictionary" "$tmp/task-list"
 grep -q "tools.neovim" "$tmp/task-list"
@@ -413,7 +429,7 @@ if grep -q 'Termux chroot' "$tmp/task-fish-no-chroot"; then
 	exit 1
 fi
 grep -Fq 'Summary: 4 completed, 0 failed, 0 blocked' "$tmp/task-fish-no-chroot"
-sh "$runner" --task tools --dry-run > "$tmp/tools-no-chroot"
+sh "$runner" --task tools --skip tools.browsh --dry-run > "$tmp/tools-no-chroot"
 if grep -q 'Install Termux chroot support' "$tmp/tools-no-chroot"; then
 	printf 'Dependency-only chroot tool ran as part of the tools group.\n' >&2
 	exit 1

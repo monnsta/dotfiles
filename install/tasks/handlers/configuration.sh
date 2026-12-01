@@ -9,6 +9,16 @@ task_deploy_config() {
 	deploy_config "$component"
 }
 
+task_deploy_termux_home_config() {
+	[ "$platform" = termux ] || return 0
+	deploy_home_config
+}
+
+task_cleanup_termux_home_config() {
+	[ "$platform" = termux ] || return 0
+	deploy_home_config --remove-managed
+}
+
 task_deploy_fish_config() {
 	deploy_config fish --exclude fish/conf.d/00-termux-chroot.fish
 }
@@ -57,4 +67,21 @@ task_cleanup_tpm() {
 	[ "$dry_run" -eq 0 ] || set -- "$@" --dry-run
 	[ "$backup_replace" -eq 0 ] || set -- "$@" --backup
 	sh "$repo_root/install/actions/install-tpm.sh" "$@"
+}
+
+
+task_install_termux_font() {
+	[ "$platform" = termux ] || return 0
+	set --
+	[ "$dry_run" -eq 0 ] || set -- "$@" --dry-run
+	[ "$backup_replace" -eq 0 ] || set -- "$@" --backup
+	sh "$repo_root/install/actions/install-termux-font.sh" "$@"
+}
+
+task_cleanup_termux_font() {
+	[ "$platform" = termux ] || return 0
+	set -- --remove-managed
+	[ "$dry_run" -eq 0 ] || set -- "$@" --dry-run
+	[ "$backup_replace" -eq 0 ] || set -- "$@" --backup
+	sh "$repo_root/install/actions/install-termux-font.sh" "$@"
 }

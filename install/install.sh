@@ -116,6 +116,15 @@ deploy_config() {
 	sh "$repo_root/install/actions/deploy-config.sh" "$@"
 }
 
+deploy_home_config() {
+	set -- --component all --home-only "$@"
+	[ "$dry_run" -eq 0 ] || set -- "$@" --dry-run
+	[ -z "$platform" ] || set -- "$@" --platform "$platform"
+	[ "$backup_replace" -eq 0 ] || set -- "$@" --backup-and-replace
+	[ "$non_interactive" -eq 0 ] || set -- "$@" --non-interactive
+	sh "$repo_root/install/actions/deploy-config.sh" "$@"
+}
+
 while [ "$#" -gt 0 ]; do
 	case "$1" in
 		--list|list)

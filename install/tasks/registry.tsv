@@ -31,3 +31,5 @@ config.kew.config	config.kew	Deploy Kew configuration	tools.kew	task_deploy_conf
 config.qalculate	config	Set up Qalculate configuration	tools.qalc	task_noop	-
 config.qalculate.config	config.qalculate	Deploy Qalculate configuration	tools.qalc	task_deploy_config	qalculate	-	task_cleanup_config
 config.gh	config	Deploy GitHub CLI configuration	tools.gh	task_deploy_config	gh	-	task_cleanup_config
+config.termux	config	Deploy Termux settings	environment.preflight	task_deploy_termux_home_config	-	-	task_cleanup_termux_home_config
+config.termux.font	config.termux	Install JetBrainsMono Nerd Font Regular	environment.preflight	task_install_termux_font	-	-	task_cleanup_termux_font

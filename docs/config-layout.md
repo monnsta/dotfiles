@@ -32,12 +32,16 @@ dotfiles/
 │   ├── qalculate/
 │   │   └── qalc.cfg
 ├── home/                           # Shared files mapped relative to $HOME
+│   └── .hushlogin                 # Suppress login messages where supported
 ├── platform/
 │   ├── termux/
 │   │   ├── config/                 # Termux files mapped into $XDG_CONFIG_HOME
 │   │   │   └── kew/
 │   │   │       └── kewrc
 │   │   └── home/                   # Termux files mapped relative to $HOME
+│   │       └── .termux/
+│   │           ├── termux.properties
+│   │           └── colors.properties
 │   ├── linux/
 │   ├── macos/
 │   ├── freebsd/
@@ -131,9 +135,9 @@ The installer should record enough ownership information to distinguish its own 
 
 ### Termux settings
 
-- Put `.termux/termux.properties` and `.termux/colors.properties` under `platform/termux/home/.termux/`.
-- Fetch a licensed Nerd Font distribution during setup rather than committing the locally installed font binary.
-- Explain the security implications of `allow-external-apps=true` in setup documentation.
+- Put `.termux/termux.properties` and `.termux/colors.properties` under `platform/termux/home/.termux/`. Deploy them with the dedicated home-only task so selecting it does not redeploy every XDG configuration.
+- Install JetBrainsMono Nerd Font Regular v3.5.1 at `~/.termux/font.ttf` from the pinned Nerd Fonts source; retain its SIL Open Font License 1.1 text beside it. Verify both downloads before replacing any existing files.
+- Keep `allow-external-apps=false` by default and document the security implications before enabling it.
 
 ## Installer boundaries
 

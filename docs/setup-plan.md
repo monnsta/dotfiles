@@ -1,6 +1,6 @@
 # Setup plan
 
-Status: Fish, Neovim, tmux, Browsh, Kew, Qalculate, and GitHub CLI configurations are imported. The task registry, package catalog, configuration deployment engine, and registry-driven test runner are merged. Remaining utility imports, Concord setup integration, package coverage, and deployment validation are pending.
+Status: Fish, Neovim, tmux, Browsh, Kew, Qalculate, GitHub CLI, Termux properties/colors, and the pinned Termux font installer are implemented. The task registry, package catalog, configuration deployment engine, and registry-driven test runner are merged. Concord setup integration, package coverage, and deployment validation remain pending.
 
 This document records decisions made during the Termux and dotfiles audit. It is a working plan; implementation and test status must remain distinct from inspection status.
 
@@ -48,9 +48,10 @@ The core rules are:
 
 - Keep normal Termux operation available without proot or chroot. The chroot startup integration remains enabled by default, with separate install and Fish deployment tasks that can both be skipped.
 - Keep Termux:API integrations, Android clipboard commands, notification behavior, Android SDK environment settings, and Termux properties in the Termux overlay.
-- Keep `.termux/termux.properties` and `.termux/colors.properties` under the Termux home overlay.
-- Do not bundle the local font binary. Its metadata identifies it as JetBrainsMono Nerd Font, but the exact Nerd Fonts source/release is unverified. Fetch a distributable release with its license during setup.
-- Preserve `allow-external-apps=true` only with documentation of its security implications.
+- Keep `.termux/termux.properties` and `.termux/colors.properties` under `platform/termux/home/.termux/`; deploy them through the scoped home-config task.
+- Keep the shared `.hushlogin` marker at `home/.hushlogin`; it is deployed alongside home files and is not Termux-specific.
+- Install JetBrainsMono Nerd Font Regular from the pinned Nerd Fonts v3.5.1 source at `~/.termux/font.ttf`; verify the font and SIL Open Font License 1.1 files against their pinned Git object hashes. Keep the font binary out of the repository.
+- Keep `allow-external-apps=false` by default. Enabling external command execution requires an explicit user decision because it has security implications.
 
 ### Generic Linux
 
@@ -183,8 +184,8 @@ The package catalog currently includes mappings for Fish, tmux, Neovim, Kew, Ran
 | Neovim Lua files and metadata | Imported in PR #16; no explicit Android-specific references found |
 | Utility configs | Kew, Qalculate, and GitHub CLI imported |
 | Android SDK inventory | Audited; safe migration and verification pending |
-| Termux properties and colors | Audited; overlay placement documented; import pending |
-| Termux font | Family identified; exact upstream Nerd Fonts release unverified |
+| Termux properties and colors | Imported under the Termux home overlay; scoped deployment task added |
+| Termux font | Pinned Nerd Fonts v3.5.1 Regular font and OFL license installer added; live install validation pending |
 
 ## Next steps
 

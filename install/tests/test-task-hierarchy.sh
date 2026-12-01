@@ -45,10 +45,14 @@ assert_cleanup_handler config.browsh task_cleanup_config
 assert_cleanup_handler config.kew.config task_cleanup_config
 assert_cleanup_handler config.qalculate.config task_cleanup_config
 assert_cleanup_handler config.gh task_cleanup_config
+assert_cleanup_handler config.termux task_cleanup_termux_home_config
+assert_cleanup_handler config.termux.font task_cleanup_termux_font
 
 grep -q 'config.kew' "$task_list"
 grep -q 'config.qalculate' "$task_list"
 grep -q 'config.gh' "$task_list"
+grep -q 'config.termux' "$task_list"
+grep -q 'config.termux.font' "$task_list"
 if ! awk -F '\t' '$1 == "config.qalculate.config" && $4 == "tools.qalc" { found=1 } END { exit !found }' "$install_root/tasks/registry.tsv"; then
 	printf 'Qalculate configuration must depend on the Qalculate installation task.\n' >&2
 	exit 1
