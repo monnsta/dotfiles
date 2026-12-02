@@ -105,6 +105,7 @@ fi
 grep -q 'dotfiles install|i \[OPTIONS\]' "$tmp/install-help"
 grep -q -- '--rm|-r' "$tmp/install-help"
 grep -q -- '--skip|-s' "$tmp/install-help"
+grep -q -- '--include|-i' "$tmp/install-help"
 grep -q -- '--task|-t' "$tmp/install-help"
 grep -q -- '--platform|-p' "$tmp/install-help"
 grep -q -- '--backup|-b' "$tmp/install-help"

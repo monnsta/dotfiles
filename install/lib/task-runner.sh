@@ -78,9 +78,17 @@ remove_selected_tasks() {
 	[ "$failed" -eq 0 ]
 }
 
+task_selection_roots() {
+	selection_roots=$selected_tasks
+	[ "$selection_roots" != ' ' ] || selection_roots=" $(task_roots) "
+	for included_task in $included_tasks; do
+		selection_roots="$selection_roots $included_task"
+	done
+	printf '%s\\n' "$selection_roots"
+}
+
 run_selected_tasks() {
-	roots=$selected_tasks
-	[ "$roots" != ' ' ] || roots=" $(task_roots) "
+	roots=$(task_selection_roots)
 	resolved_tasks=' '
 	for root in $roots; do
 		for task in $(expand_task "$root"); do
@@ -202,7 +210,7 @@ expand_task() {
 	printf '%s
 ' "$resolved"
 	for child in $(task_children "$task"); do
-		[ "$(task_field "$child" 7)" = dependency ] && continue
+		case "$(task_field "$child" 7)" in dependency|opt-in) continue ;; esac
 		expand_task "$child"
 	done
 }
