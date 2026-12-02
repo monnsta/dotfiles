@@ -81,6 +81,7 @@ remove_selected_tasks() {
 run_selected_tasks() {
 	roots=$selected_tasks
 	[ "$roots" != ' ' ] || roots=" $(task_roots) "
+	roots="$roots $included_tasks"
 	resolved_tasks=' '
 	for root in $roots; do
 		for task in $(expand_task "$root"); do
@@ -202,7 +203,8 @@ expand_task() {
 	printf '%s
 ' "$resolved"
 	for child in $(task_children "$task"); do
-		[ "$(task_field "$child" 7)" = dependency ] && continue
+		child_mode=$(task_field "$child" 7)
+		case "$child_mode" in dependency|opt-in) continue ;; esac
 		expand_task "$child"
 	done
 }

@@ -45,6 +45,7 @@ With no task selection, all root tasks are installed. A positional task ID is eq
 | Option | Meaning |
 | --- | --- |
 | `--task` / `-t ID` | Install a task and its descendants. Repeatable. |
+| `--include` / `-i ID` | Add an opt-in task to the installation. Repeatable. |
 | `--skip` / `-s ID` | Skip a task and its descendants. Repeatable. |
 | `--all` / `-a` | Install every root task (the default). |
 | `--platform` / `-p NAME` | Force `termux`, `linux`, `macos`, `freebsd`, or `openbsd`. |
@@ -60,6 +61,7 @@ dotfiles install
 dotfiles install --dry-run
 dotfiles install config.tmux
 dotfiles install --task config.tmux --skip config.tmux.tpm
+dotfiles install --include tools.android-sdk
 dotfiles install -t tools.neovim -p termux
 dotfiles install --skip config.fish.chroot
 dotfiles install --rm config.fish.chroot
@@ -67,9 +69,44 @@ dotfiles install environment.cli-link
 dotfiles install --backup y
 ```
 
-Selecting a parent includes its descendants. Dependencies are added automatically before the task that needs them. Selecting `config.fish` also prepares the Fish dependency; skipping a required dependency causes the install selection to fail.
+Selecting a parent includes its regular descendants. Opt-in tasks are skipped during parent expansion unless explicitly selected or added with `--include`. Includes are added alongside the default root tasks or any `--task` selections, and `--skip` takes precedence. `--include` accepts only tasks marked `opt-in` in the registry. Dependencies are added automatically before the task that needs them. Selecting `config.fish` also prepares the Fish dependency; skipping a required dependency causes the install selection to fail.
 
 `--rm` is a removal-only shortcut. For example, `dotfiles install --rm config.fish.chroot` invokes the cleanup handler for that task and returns without running the installer.
+
+## Android SDK
+
+The Android SDK is an opt-in task because it downloads several large packages:
+
+```sh
+dotfiles install --include tools.android-sdk
+dotfiles install -i tools.android-sdk --dry-run
+```
+
+The task installs a fresh SDK at `$HOME/.local/share/android-sdk` on every supported host. It does not inspect, copy, migrate, or modify an existing SDK, and it does not change `ANDROID_HOME`, `ANDROID_SDK_ROOT`, `PATH`, or shell configuration. The SDK is deliberately separate from the Termux prefix and from visible top-level home directories.
+
+On Linux x86_64 and macOS Intel/Apple Silicon, the task downloads the official Android CLI and installs command-line tools, platform-tools, Android platforms 33/35/36, Build Tools 34/35/36, and NDK 27.0.12077973.
+
+On Termux ARM64, Google does not publish native builds of its Android CLI, platform-tools, Build Tools, or NDK for this host. The task instead installs Google's Java-based command-line tools and uses `sdkmanager` for the Android platform packages. It installs host-native Termux packages for adb, aapt, aapt2, zipalign, apksigner, and d8, together with Clang and `ndk-sysroot`. This is an ARM64 Termux toolchain, not the complete Google NDK; 32-bit multilib packages are not installed. The Java-based command-line tools are verified against their published SHA-256 checksum before extraction.
+
+License acceptance is interactive. The task rejects `--non-interactive` rather than automatically accepting Android SDK licenses. FreeBSD, OpenBSD, Linux ARM64, and other unsupported host architectures are rejected before the SDK directory is created.
+
+Use the installed CLI with an explicit SDK path while testing the separate installation.
+
+On Linux and macOS:
+
+```sh
+"$HOME/.local/share/android-sdk/bin/android" "--sdk=$HOME/.local/share/android-sdk" sdk list
+```
+
+On Termux:
+
+```sh
+"$HOME/.local/share/android-sdk/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$HOME/.local/share/android-sdk" --list
+```
+
+The installed CLI and supporting tools are not added to `PATH`; the existing Android environment remains unchanged until you decide to switch.
+
+Remove the SDK with `dotfiles remove tools.android-sdk`. Use `--backup y` to move the whole managed SDK into the dotfiles backup directory instead of deleting it. Cleanup only acts when the SDK directory contains its dotfiles ownership marker. Removing the task without a backup also removes SDK packages manually added to that managed directory after installation.
 
 ## Remove
 
@@ -192,6 +229,7 @@ sh install/tests/test-installer.sh
 sh install/tests/test-task-runner.sh
 sh install/tests/test-task-hierarchy.sh
 sh install/tests/test-termux-font.sh
+sh install/tests/test-android-sdk-installer.sh
 sh install/tests/test-layout.sh
 sh install/tests/test-cli.sh
 sh install/tests/test-test-runner.sh
@@ -278,6 +316,7 @@ Add task metadata to `tasks/registry.tsv` and use an existing handler when possi
 - `task_deploy_config` deploys a component directory from `config/` or the selected platform overlay.
 - `task_install_tpm` handles the tmux plugin-manager bootstrap.
 - `task_install_termux_font` installs the pinned Termux Nerd Font and its license.
+- `task_install_android_sdk` installs the opt-in Android SDK into a separate, ownership-marked directory.
 - `task_link_cli` creates or refreshes the global dotfiles symlink.
 
 For tasks that create reversible user-level artifacts, declare a cleanup handler in the eighth registry column. The remove command and install's `--rm` mode invoke only those handlers. Keep shared system packages installed; do not automatically uninstall tools that may be used elsewhere.

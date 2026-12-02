@@ -12,6 +12,7 @@ actions/deploy-config.sh
 actions/install-tpm.sh
 actions/install-sdcv-dictionary.sh
 actions/install-termux-font.sh
+actions/install-android-sdk.sh
 actions/link-cli.sh
 data/package-catalog.tsv
 lib/backup.sh
@@ -33,6 +34,7 @@ tests/test-installer.sh
 tests/test-layout.sh
 tests/test-task-hierarchy.sh
 tests/test-termux-font.sh
+tests/test-android-sdk-installer.sh
 tests/test-task-runner.sh
 tests/test-test-runner.sh
 tests/test-ui.sh
@@ -45,7 +47,7 @@ sh -n "$repo_root/dotfiles"
 	exit 1
 }
 
-for test_name in test-installer.sh test-task-runner.sh test-task-hierarchy.sh test-termux-font.sh test-layout.sh test-cli.sh test-test-runner.sh; do
+for test_name in test-installer.sh test-task-runner.sh test-task-hierarchy.sh test-termux-font.sh test-android-sdk-installer.sh test-layout.sh test-cli.sh test-test-runner.sh; do
 	if ! grep -Fq "sh install/tests/$test_name" "$install_root/README.md"; then
 		printf 'Installer README is missing the %s test command.\n' "$test_name" >&2
 		exit 1

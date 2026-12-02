@@ -47,7 +47,7 @@ The core rules are:
 ### Termux
 
 - Keep normal Termux operation available without proot or chroot. The chroot startup integration remains enabled by default, with separate install and Fish deployment tasks that can both be skipped.
-- Keep Termux:API integrations, Android clipboard commands, notification behavior, Android SDK environment settings, and Termux properties in the Termux overlay.
+- Keep Termux:API integrations, Android clipboard commands, notification behavior, and Termux properties in the Termux overlay. Android SDK installation is a separate opt-in task and does not modify shell environment settings.
 - Keep `.termux/termux.properties` and `.termux/colors.properties` under `platform/termux/home/.termux/`; deploy them through the scoped home-config task.
 - Keep the shared `.hushlogin` marker at `home/.hushlogin`; it is deployed alongside home files and is not Termux-specific.
 - Install JetBrainsMono Nerd Font Regular from the pinned Nerd Fonts v3.5.1 source at `~/.termux/font.ttf`; verify the font and SIL Open Font License 1.1 files against their pinned Git object hashes. Keep the font binary out of the repository.
@@ -78,7 +78,7 @@ The core rules are:
 ### Fish
 
 - Shared portable startup, aliases, functions, plugin declarations, prompt, and common snippets live under `config/fish/`.
-- Termux:API notifications, Android SDK environment, and clipboard integration live under `platform/termux/config/fish/`.
+- Termux:API notifications and clipboard integration live under `platform/termux/config/fish/`. Android SDK setup is handled separately and does not change shell environment settings.
 - Use distinct filenames for additive `conf.d` snippets. Use same-path overrides only when a complete replacement is necessary.
 - Track `fish_plugins`, not Fisher-generated runtime files or `fish_variables`.
 - Keep existing working key bindings and prompt behavior unless portability testing reveals an issue.
@@ -138,19 +138,24 @@ The core CLI batch in this change adds individual tasks and catalog mappings for
 
 ## Android SDK
 
-- Target Termux location: `$PREFIX/opt/android-sdk`.
-- Ask before installing or migrating.
-- Existing SDK at `~/android-sdk` is approximately 3 GB and includes Build Tools 34.0.0, 35.0.0, 36.0.0; platforms 33, 35, 36; platform-tools; command-line tools; and NDK 27.0.12077973.
-- Reuse the existing installation. Copy/migrate only after checking space and permissions, verify the new location, update environment references, and retain the original until the new SDK has been tested.
-- Do not redownload working components unnecessarily.
+- Install a fresh, parallel SDK at `$HOME/.local/share/android-sdk` on every supported host. The path is hidden, consistent across platforms, and separate from both the Termux prefix and application configuration directories.
+- The SDK task is opt-in: `dotfiles install --include tools.android-sdk`. Normal installation does not download it.
+- Do not inspect, reuse, copy, migrate, or modify the existing SDK at `$HOME/android-sdk`. Keep it untouched as the comparison installation.
+- Do not update `ANDROID_HOME`, `ANDROID_SDK_ROOT`, `PATH`, Fish configuration, or other environment settings in this task. Switching to the new SDK is a later, separate decision after device testing.
+- Linux x86_64 and macOS x86_64/ARM64 use the official Android CLI with command-line tools, platform-tools, Android platforms 33/35/36, Build Tools 34/35/36, and NDK 27.0.12077973.
+- Termux ARM64 has no compatible official Android CLI, platform-tools, Build Tools, or Google NDK binaries. Use Google's Java-based command-line tools and `sdkmanager` as a compatibility fallback, installing only the Java-based Android platform packages into the SDK directory.
+- Install Termux-native `android-tools`, `aapt`, `aapt2`, `apksigner`, `d8`, Clang, and `ndk-sysroot` through `pkg`. The Termux aapt package also provides zipalign. Clang plus ndk-sysroot is an ARM64-only native toolchain, not the full Google NDK; do not install 32-bit multilib for this ARM64 environment.
+- Verify the Termux command-line-tools archive against its published SHA-256 checksum. Do not auto-accept Android SDK licenses; installation requires an interactive license review.
+- FreeBSD, OpenBSD, Linux ARM64, and other unsupported hosts remain unsupported rather than attempting to run incompatible Google binaries.
+- Cleanup may remove only the SDK directory carrying the dotfiles ownership marker. Offer backup cleanup so the complete directory can be retained before removal.
 
 ## Installer status and requirements
 
-The configuration deployment engine is maintained at `install/actions/deploy-config.sh` and is invoked by the task-oriented CLI in `install/install.sh`. The installer uses a recursive task tree declared in `install/tasks/registry.tsv`. Each row stores its parent, description, dependencies, action handler, and handler argument. The package catalog in `install/data/package-catalog.tsv` maps logical tools to platform/package-manager package names and the executable used to detect an existing install. Package-manager adapters are isolated in `install/lib/packages.sh`. Configuration components are discovered from shared and platform config directories, rather than an allowlist. Parent tasks run their own action and then their descendants. Every node can be selected or skipped with `--task` and `--skip`, and dependencies are resolved automatically. Deployment retains XDG path resolution, platform overlays, dry-run, managed-link tracking, explicit conflict backups, and noninteractive conflict preflight.
+The configuration deployment engine is maintained at `install/actions/deploy-config.sh` and is invoked by the task-oriented CLI in `install/install.sh`. The installer uses a recursive task tree declared in `install/tasks/registry.tsv`. Each row stores its parent, description, dependencies, action handler, and handler argument. The package catalog in `install/data/package-catalog.tsv` maps logical tools to platform/package-manager package names and the executable used to detect an existing install. Package-manager adapters are isolated in `install/lib/packages.sh`. Configuration components are discovered from shared and platform config directories, rather than an allowlist. Parent tasks run their own action and then their descendants. Every node can be selected or skipped with `--task` and `--skip`; opt-in tasks can be added with repeatable `--include`, and dependencies are resolved automatically. Deployment retains XDG path resolution, platform overlays, dry-run, managed-link tracking, explicit conflict backups, and noninteractive conflict preflight.
 
 The shell syntax checks and installer fixture tests passed in the Termux environment. The registry-driven test runner is merged and is used by CI. A real configuration deployment has not been performed. Generic Linux validation is also pending.
 
-The package catalog on `main` includes mappings for Fish, tmux, Neovim, Kew, Ranger, Qalculate, GitHub CLI, SDCV, Firefox, and Browsh. This change adds the first seven core CLI utilities with platform-specific mappings. Remaining planned utility mappings and some platform coverage are still outstanding. Android SDK migration remains pending; Concord checkout, patch, build, and installation automation is implemented and awaits device validation.
+The package catalog on `main` includes mappings for Fish, tmux, Neovim, Kew, Ranger, Qalculate, GitHub CLI, SDCV, Firefox, and Browsh. This change adds the first seven core CLI utilities with platform-specific mappings. Remaining planned utility mappings and some platform coverage are still outstanding. The isolated, opt-in Android SDK installer is proposed in this change; its fresh Termux installation still needs device validation. Concord checkout/patch/build automation remains in PR #41 and awaits device validation.
 
 ## Installer requirements
 
@@ -160,7 +165,7 @@ The package catalog on `main` includes mappings for Fish, tmux, Neovim, Kew, Ran
 - Provide explicit noninteractive flags for skipping packages and stages.
 - Support preview/dry-run.
 - Back up existing files before replacement; stop on unmanaged conflicts in unattended mode unless backup-and-replace was explicitly requested.
-- Keep package installation, config deployment, SDK migration, and Concord setup/build independently skippable.
+- Keep package installation, config deployment, opt-in Android SDK setup, and Concord setup/build independently skippable.
 - Be safe to rerun and report actions, skips, and failures.
 - Never overwrite or delete user data without explicit authorization.
 - Never include `$HOME/Downloads` in cleanup or migration cleanup.
@@ -185,7 +190,7 @@ The package catalog on `main` includes mappings for Fish, tmux, Neovim, Kew, Ran
 | Concord source patch | Captured from the actual source diff, validated against a clean checkout, and stored in `patches/concord/termux.patch` |
 | Neovim Lua files and metadata | Imported in PR #16; no explicit Android-specific references found |
 | Utility configs | Kew, Qalculate, and GitHub CLI imported |
-| Android SDK inventory | Audited; safe migration and verification pending |
+| Android SDK | Separate opt-in installation path and host-specific toolchains implemented in this PR; fresh Termux installation validation pending |
 | Termux properties and colors | Merged under the Termux home overlay; scoped deployment task added |
 | Termux font | Pinned Nerd Fonts v3.5.1 Regular font and OFL license installer merged and validated on device |
 
@@ -196,4 +201,4 @@ The package catalog on `main` includes mappings for Fish, tmux, Neovim, Kew, Ran
 3. Review Browsh's HTTP server bind address and decide whether it should be restricted to loopback before live deployment.
 4. Deploy the reviewed configurations on Termux and verify Fish, Neovim, tmux, and Browsh.
 5. Validate the generic Linux path in a Linux environment.
-6. Plan Android SDK migration as a separate operation. Reuse the existing SDK, verify the new location, and retain the original until testing succeeds.
+6. Test the opt-in Android SDK installation alongside the untouched existing SDK. Decide separately whether to switch environment variables after the new installation is validated.
