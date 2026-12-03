@@ -118,13 +118,13 @@ sdk_root=$HOME/.local/share/android-sdk
 case " $* " in
 	*' --install '*)
 		mkdir -p "$sdk_root/build-tools/37.0.0/lib" "$sdk_root/platform-tools"
-		for platform in 33 35 36 37; do
+		for platform in 33 35 36; do
 			mkdir -p "$sdk_root/platforms/android-$platform"
 		done
 		printf 'Pkg.Revision=37.0.0\n' > "$sdk_root/build-tools/37.0.0/source.properties"
 		: > "$sdk_root/build-tools/37.0.0/lib/d8.jar"
 		: > "$sdk_root/build-tools/37.0.0/lib/apksigner.jar"
-		: > "$sdk_root/platforms/android-37/android.jar"
+		: > "$sdk_root/platforms/android-36/android.jar"
 		for tool in aapt aapt2 aidl zipalign; do
 			if [ ! -e "$sdk_root/build-tools/37.0.0/$tool" ]; then
 				printf 'Google binary\n' > "$sdk_root/build-tools/37.0.0/$tool"
