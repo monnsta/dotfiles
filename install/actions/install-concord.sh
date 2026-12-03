@@ -82,9 +82,9 @@ if [ "$dry_run" -eq 1 ]; then
 	else
 		ui_info 'Would clone chojs23/concord at tag v2.7.0.'
 	fi
-	ui_info 'Would install Termux build dependencies: rust, cmake, clang, make, pkg-config, libopus.'
+	ui_info 'Would install Termux build dependencies: rust, rust-std-aarch64-linux-android, cmake, clang, make, pkg-config, libopus.'
 	ui_info 'Would apply patches/concord/termux.patch without staging or committing it.'
-	ui_info 'Would run cargo build --release --locked.'
+	ui_info 'Would run cargo build --release --no-default-features --locked.'
 	ui_info "Would install the resulting binary into $PREFIX/bin/concord, preserving any replaced binary."
 	exit 0
 fi
@@ -93,11 +93,21 @@ for command_name in git pkg; do
 	command -v "$command_name" >/dev/null 2>&1 || die "Required command is missing: $command_name"
 done
 
-pkg install -y rust cmake clang make pkg-config libopus
+pkg install -y rust rust-std-aarch64-linux-android cmake clang make pkg-config libopus
 
 for command_name in cargo rustc cmake clang make pkg-config; do
 	command -v "$command_name" >/dev/null 2>&1 || die "Build prerequisite is unavailable after package installation: $command_name"
 done
+
+rust_target_libdir=$(rustc --print target-libdir) || die 'Unable to locate the Rust target standard library.'
+rust_std_found=0
+for rust_std in "$rust_target_libdir"/libstd-*.rlib; do
+	if [ -f "$rust_std" ]; then
+		rust_std_found=1
+		break
+	fi
+done
+[ "$rust_std_found" -eq 1 ] || die "Rust standard-library rlibs are missing from $rust_target_libdir. Install matching rust and rust-std-aarch64-linux-android packages with pkg upgrade."
 
 source_parent=$(dirname -- "$source_dir")
 source_name=$(basename -- "$source_dir")
@@ -150,7 +160,7 @@ fi
 ui_info 'Building Concord for Termux.'
 (
 	cd "$source_dir"
-	LIBCLANG_PATH=${LIBCLANG_PATH:-$PREFIX/lib} cargo build --release --locked
+	LIBCLANG_PATH=${LIBCLANG_PATH:-$PREFIX/lib} cargo build --release --no-default-features --locked
 )
 
 binary=$source_dir/target/release/concord
