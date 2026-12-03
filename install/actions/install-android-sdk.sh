@@ -288,7 +288,7 @@ if [ "$android_host" = termux ]; then
 	}
 	check_gradle_override
 	ui_info 'Installing native Android build tools and Java for Termux.'
-	pkg install -y android-tools aapt aapt2 openjdk-21 curl unzip
+	pkg install -y android-tools aapt aapt2 aidl openjdk-21 curl unzip
 	for required in adb fastboot aapt aapt2 aidl zipalign java curl unzip; do
 		command -v "$required" >/dev/null 2>&1 || {
 			ui_error "Required Termux command is unavailable after package installation: $required"
