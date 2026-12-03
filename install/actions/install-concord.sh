@@ -82,7 +82,7 @@ if [ "$dry_run" -eq 1 ]; then
 	else
 		ui_info 'Would clone chojs23/concord at tag v2.7.0.'
 	fi
-	ui_info 'Would install Termux build dependencies: rust, cmake, clang, make, pkg-config, libclang, opus.'
+	ui_info 'Would install Termux build dependencies: rust, cmake, clang, make, pkg-config, libopus.'
 	ui_info 'Would apply patches/concord/termux.patch without staging or committing it.'
 	ui_info 'Would run cargo build --release --locked.'
 	ui_info "Would install the resulting binary into $PREFIX/bin/concord, preserving any replaced binary."
@@ -93,7 +93,7 @@ for command_name in git pkg; do
 	command -v "$command_name" >/dev/null 2>&1 || die "Required command is missing: $command_name"
 done
 
-pkg install -y rust cmake clang make pkg-config libclang opus
+pkg install -y rust cmake clang make pkg-config libopus
 
 for command_name in cargo rustc cmake clang make pkg-config; do
 	command -v "$command_name" >/dev/null 2>&1 || die "Build prerequisite is unavailable after package installation: $command_name"
