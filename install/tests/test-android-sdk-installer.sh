@@ -29,7 +29,7 @@ esac
 
 sdk_root=$HOME/.local/share/android-sdk
 
-grep -Fq 'pkg install -y android-tools aapt aapt2 openjdk-21 curl unzip' "$installer"
+grep -Fq 'pkg install -y android-tools aapt aapt2 aidl openjdk-21 curl unzip' "$installer"
 grep -Fq 'pkg install -y apksigner d8' "$installer"
 grep -Fq "ui_info 'No PATH entries, Android environment variables, or shell configuration will be changed.'" "$installer"
 
@@ -175,6 +175,7 @@ done
 gradle_properties=$termux_home/.gradle/gradle.properties
 grep -Fq "android.aapt2FromMavenOverride=$build_tools_dir/aapt2" "$gradle_properties"
 [ "$(grep -Fc '# BEGIN dotfiles-managed Android SDK' "$gradle_properties")" -eq 1 ]
+grep -q 'install -y android-tools aapt aapt2 aidl openjdk-21 curl unzip' "$TERMUX_PKG_LOG"
 grep -q 'install -y apksigner d8' "$TERMUX_PKG_LOG"
 grep -q 'old SDK stays untouched' "$termux_home/android-sdk/keep.txt"
 
@@ -194,7 +195,7 @@ sdk_root=$HOME/.local/share/android-sdk
 case " $* " in
 	*' --install '*)
 		mkdir -p "$sdk_root/build-tools/37.0.0/lib" "$sdk_root/platform-tools"
-		for platform in 33 35 36 37; do
+		for platform in 33 35 36; do
 			mkdir -p "$sdk_root/platforms/android-$platform"
 		done
 		printf 'Pkg.Revision=37.0.0\n' > "$sdk_root/build-tools/37.0.0/source.properties"
