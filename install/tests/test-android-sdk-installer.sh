@@ -126,9 +126,13 @@ case " $* " in
 		: > "$sdk_root/build-tools/37.0.0/lib/apksigner.jar"
 		: > "$sdk_root/platforms/android-37/android.jar"
 		for tool in aapt aapt2 aidl zipalign; do
-			printf 'Google binary\n' > "$sdk_root/build-tools/37.0.0/$tool"
+			if [ ! -e "$sdk_root/build-tools/37.0.0/$tool" ]; then
+				printf 'Google binary\n' > "$sdk_root/build-tools/37.0.0/$tool"
+			fi
 		done
-		: > "$sdk_root/platform-tools/adb"
+		if [ ! -e "$sdk_root/platform-tools/adb" ]; then
+			: > "$sdk_root/platform-tools/adb"
+		fi
 		;;
 esac
 EOF
