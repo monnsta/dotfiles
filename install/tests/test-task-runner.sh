@@ -149,7 +149,7 @@ grep -q 'Termux-only' "$tmp/task-concord-linux"
 PREFIX=$tmp/prefix CONCORD_SOURCE_DIR=$tmp/concord-source sh "$repo_root/install/actions/install-concord.sh" --platform termux --dry-run > "$tmp/task-concord-termux"
 grep -q 'Would clone chojs23/concord at tag v2.7.0' "$tmp/task-concord-termux"
 grep -q 'cargo build --release --no-default-features --locked' "$tmp/task-concord-termux"
-grep -Fq 'Would install Termux build dependencies: rust, rust-std-aarch64-linux-android, cmake, clang, make, pkg-config, libopus.' "$tmp/task-concord-termux"
+tr '\n' ' ' < "$tmp/task-concord-termux" | sed 's/  */ /g' | grep -Fq 'Would install Termux build dependencies: rust, rust-std-aarch64-linux-android, cmake, clang, make, pkg-config, libopus.'
 grep -Fq 'pkg install -y rust rust-std-aarch64-linux-android cmake clang make pkg-config libopus' "$repo_root/install/actions/install-concord.sh"
 grep -Fq 'rustc --print target-libdir' "$repo_root/install/actions/install-concord.sh"
 grep -Fq 'libstd-*.rlib' "$repo_root/install/actions/install-concord.sh"
