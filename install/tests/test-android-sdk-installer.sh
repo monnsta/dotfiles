@@ -9,6 +9,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 
 export HOME=$tmp/home
+export UI_WIDTH=120
 export XDG_DATA_HOME=$tmp/xdg-data
 export XDG_STATE_HOME=$HOME/.local/state
 mkdir -p "$HOME"
