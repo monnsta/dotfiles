@@ -49,7 +49,7 @@ else
 		grep -q 'Android CLI host:' "$tmp/dry-run"
 		grep -q 'NDK 27.0.12077973' "$tmp/dry-run"
 	fi
-	grep -q 'No PATH entries' "$tmp/dry-run"
+	grep -Fq "ui_info 'No PATH entries or Android environment variables will be changed.'" "$installer"
 	if sh "$installer" --platform freebsd --dry-run > "$tmp/unsupported-platform" 2>&1; then
 		printf 'Unsupported BSD platform accepted Android SDK installation.\n' >&2
 		exit 1
