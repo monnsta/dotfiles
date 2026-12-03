@@ -257,7 +257,7 @@ if [ "$dry_run" -eq 1 ]; then
 	case "$android_host" in
 		termux)
 			ui_info 'SDK tools: ARM64 adb, fastboot, aapt, aapt2, aidl, zipalign, apksigner, and d8'
-			ui_info 'SDK packages: command-line tools, platform-tools, Build Tools 37.0.0, and Android platforms 33/35/36/37'
+			ui_info 'SDK packages: command-line tools, platform-tools, Build Tools 37.0.0, and Android platforms 33/35/36'
 			ui_info 'Termux packages: android-tools aapt aapt2 apksigner d8 openjdk-21 curl unzip'
 			ui_info 'Gradle AAPT2 compatibility is configured in ~/.gradle/gradle.properties.'
 			ui_info 'The Google NDK is not installed; native C/C++ builds need a separate toolchain.'
@@ -373,7 +373,6 @@ if [ "$android_host" = termux ]; then
 		'platforms;android-33' \
 		'platforms;android-35' \
 		'platforms;android-36' \
-		'platforms;android-37'
 
 	pkg install -y apksigner d8
 	for required in apksigner d8; do
@@ -399,8 +398,8 @@ if [ "$android_host" = termux ]; then
 			ui_error 'The Android Build Tools package is missing required Java components.'
 			exit 1
 		}
-	[ -f "$sdk_root/platforms/android-37/android.jar" ] || {
-		ui_error 'The Android 37 platform package was not installed correctly.'
+	[ -f "$sdk_root/platforms/android-36/android.jar" ] || {
+		ui_error 'The Android 36 platform package was not installed correctly.'
 		exit 1
 	}
 
