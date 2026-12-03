@@ -29,7 +29,7 @@ esac
 
 sdk_root=$HOME/.local/share/android-sdk
 
-grep -Fq 'pkg install -y android-tools aapt aapt2 zipalign apksigner d8 clang ndk-sysroot openjdk-21 curl unzip' "$installer"
+grep -Fq 'pkg install -y android-tools aapt aapt2 apksigner d8 clang ndk-sysroot openjdk-21 curl unzip' "$installer"
 
 if [ "$host_platform" = unsupported ]; then
 	if sh "$installer" --platform freebsd --dry-run > "$tmp/unsupported" 2>&1; then
