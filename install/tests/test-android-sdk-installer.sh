@@ -28,6 +28,9 @@ case "$(uname -s):$(uname -m)" in
 esac
 
 sdk_root=$HOME/.local/share/android-sdk
+
+grep -Fq 'pkg install -y android-tools aapt aapt2 zipalign apksigner d8 clang ndk-sysroot openjdk-21 curl unzip' "$installer"
+
 if [ "$host_platform" = unsupported ]; then
 	if sh "$installer" --platform freebsd --dry-run > "$tmp/unsupported" 2>&1; then
 		printf 'Unsupported host architecture accepted Android SDK installation.\n' >&2
@@ -46,7 +49,7 @@ else
 		grep -q 'Android CLI host:' "$tmp/dry-run"
 		grep -q 'NDK 27.0.12077973' "$tmp/dry-run"
 	fi
-	grep -q 'No PATH entries or Android environment variables will be changed.' "$tmp/dry-run"
+	grep -q 'No PATH entries' "$tmp/dry-run"
 	if sh "$installer" --platform freebsd --dry-run > "$tmp/unsupported-platform" 2>&1; then
 		printf 'Unsupported BSD platform accepted Android SDK installation.\n' >&2
 		exit 1

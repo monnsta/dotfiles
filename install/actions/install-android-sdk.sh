@@ -118,7 +118,7 @@ if [ "$dry_run" -eq 1 ]; then
 			ui_info 'Host tools: Termux-native adb, aapt, aapt2, zipalign, apksigner, and d8'
 			ui_info 'Compiler: Termux Clang with ndk-sysroot (ARM64)'
 			ui_info 'SDK packages: command-line tools and Android platforms 33, 35, and 36'
-			ui_info 'Termux packages: android-tools aapt aapt2 apksigner d8 clang ndk-sysroot openjdk-21 curl unzip'
+			ui_info 'Termux packages: android-tools aapt aapt2 zipalign apksigner d8 clang ndk-sysroot openjdk-21 curl unzip'
 			;;
 		*)
 			ui_info "Android CLI host: $android_host"
@@ -141,7 +141,7 @@ if [ "$android_host" = termux ]; then
 		exit 1
 	}
 	ui_info 'Installing native Termux Android tools and ARM64 build dependencies.'
-	pkg install -y android-tools aapt aapt2 apksigner d8 clang ndk-sysroot openjdk-21 curl unzip
+	pkg install -y android-tools aapt aapt2 zipalign apksigner d8 clang ndk-sysroot openjdk-21 curl unzip
 	for required in adb aapt aapt2 zipalign apksigner d8 clang java curl unzip; do
 		command -v "$required" >/dev/null 2>&1 || {
 			ui_error "Required Termux command is unavailable after package installation: $required"
