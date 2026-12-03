@@ -413,9 +413,15 @@ if [ "$android_host" = termux ]; then
 		link_termux_tool "$tool" "$platform_tools_dir"
 	done
 
-	for required in adb fastboot aapt aapt2 aidl zipalign apksigner d8; do
+	for required in aapt aapt2 aidl zipalign apksigner d8; do
 		[ -x "$build_tools_dir/$required" ] || {
 			ui_error "Android SDK tool is missing after setup: $build_tools_dir/$required"
+			exit 1
+		}
+	done
+	for required in adb fastboot; do
+		[ -x "$platform_tools_dir/$required" ] || {
+			ui_error "Android platform tool is missing after setup: $platform_tools_dir/$required"
 			exit 1
 		}
 	done
