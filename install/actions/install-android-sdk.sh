@@ -187,10 +187,8 @@ link_termux_tool() {
 		return 1
 	}
 
-	temporary=$target_path.dotfiles.$$
-	rm -f "$temporary"
-	ln -s "$source_path" "$temporary"
-	mv -f "$temporary" "$target_path"
+	rm -f "$target_path"
+	ln -s "$source_path" "$target_path"
 }
 
 if [ "$remove_managed" -eq 1 ]; then
