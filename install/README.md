@@ -86,7 +86,7 @@ The task installs a fresh SDK at `$HOME/.local/share/android-sdk` on every suppo
 
 On Linux x86_64 and macOS Intel/Apple Silicon, the task downloads the official Android CLI and installs command-line tools, platform-tools, Android platforms 33/35/36, Build Tools 34/35/36, and NDK 27.0.12077973.
 
-On Termux ARM64, the task assembles the normal SDK directory layout using Android's Java-based command-line tools and Termux's native tools. It installs platform-tools, Build Tools 37.0.0, and Android platforms 33/35/36/37. ARM64 `adb` and `fastboot` are placed under `platform-tools/`; ARM64 `aapt`, `aapt2`, `aidl`, `zipalign`, and the Java-based `apksigner` and `d8` tools are placed under `build-tools/37.0.0/`. The native tools are supplied by Termux packages, while the Java tools use the matching Build Tools JAR files.
+On Termux ARM64, the task assembles the normal SDK directory layout using Android's Java-based command-line tools and Termux's native tools. It installs platform-tools, Build Tools 37.0.0, and Android platforms 33/35/36. ARM64 `adb` and `fastboot` are placed under `platform-tools/`; ARM64 `aapt`, `aapt2`, `aidl`, `zipalign`, and the Java-based `apksigner` and `d8` tools are placed under `build-tools/37.0.0/`. The native tools are supplied by Termux packages, while the Java tools use the matching Build Tools JAR files.
 
 Gradle on Termux needs an ARM64 AAPT2 executable instead of the Linux binary downloaded from Google's Maven repository. The installer adds a clearly marked `android.aapt2FromMavenOverride` entry to `~/.gradle/gradle.properties`, pointing to the Termux-native AAPT2 link inside the SDK. Existing Gradle settings are preserved. A conflicting override is never overwritten.
 
