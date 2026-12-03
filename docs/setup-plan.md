@@ -143,8 +143,10 @@ The core CLI batch in this change adds individual tasks and catalog mappings for
 - Do not inspect, reuse, copy, migrate, or modify the existing SDK at `$HOME/android-sdk`. Keep it untouched as the comparison installation.
 - Do not update `ANDROID_HOME`, `ANDROID_SDK_ROOT`, `PATH`, Fish configuration, or other environment settings in this task. Switching to the new SDK is a later, separate decision after device testing.
 - Linux x86_64 and macOS x86_64/ARM64 use the official Android CLI with command-line tools, platform-tools, Android platforms 33/35/36, Build Tools 34/35/36, and NDK 27.0.12077973.
-- Termux ARM64 has no compatible official Android CLI, platform-tools, Build Tools, or Google NDK binaries. Use Google's Java-based command-line tools and `sdkmanager` as a compatibility fallback, installing only the Java-based Android platform packages into the SDK directory.
-- Install Termux-native `android-tools`, `aapt`, `aapt2`, `apksigner`, `d8`, Clang, and `ndk-sysroot` through `pkg`. The Termux `aapt` package also provides `zipalign`. Clang plus ndk-sysroot is an ARM64-only native toolchain, not the full Google NDK; do not install 32-bit multilib for this ARM64 environment.
+- Termux ARM64 uses Google's Java-based command-line tools and `sdkmanager` to install platform-tools, Build Tools 37.0.0, and Android platforms 33/35/36/37.
+- Place Termux's native ARM64 `adb`/`fastboot` under `platform-tools/`, and native `aapt`/`aapt2`/`aidl`/`zipalign` plus Java-based `apksigner`/`d8` under `build-tools/37.0.0/`.
+- Add a reversible, managed `android.aapt2FromMavenOverride` setting to `~/.gradle/gradle.properties` so Gradle uses Termux's native AAPT2. Preserve existing Gradle settings and reject conflicting overrides.
+- Do not install Google's Linux NDK binaries or present Termux Clang/sysroot as a drop-in NDK. The Termux setup targets standard Java/Kotlin APK builds; native C/C++ projects require a separate toolchain setup.
 - Verify the Termux command-line-tools archive against its published SHA-256 checksum. Do not auto-accept Android SDK licenses; installation requires an interactive license review.
 - FreeBSD, OpenBSD, Linux ARM64, and other unsupported hosts remain unsupported rather than attempting to run incompatible Google binaries.
 - Cleanup may remove only the SDK directory carrying the dotfiles ownership marker. Offer backup cleanup so the complete directory can be retained before removal.
@@ -155,7 +157,7 @@ The configuration deployment engine is maintained at `install/actions/deploy-con
 
 The shell syntax checks and installer fixture tests passed in the Termux environment. The registry-driven test runner is merged and is used by CI. A real configuration deployment has not been performed. Generic Linux validation is also pending.
 
-The package catalog on `main` includes mappings for Fish, tmux, Neovim, Kew, Ranger, Qalculate, GitHub CLI, SDCV, Firefox, and Browsh. This change adds the first seven core CLI utilities with platform-specific mappings. Remaining planned utility mappings and some platform coverage are still outstanding. The isolated, opt-in Android SDK installer is proposed in this change; its fresh Termux installation still needs device validation. Concord checkout/patch/build automation remains in PR #41 and awaits device validation.
+The package catalog on `main` includes mappings for Fish, tmux, Neovim, Kew, Ranger, Qalculate, GitHub CLI, SDCV, Firefox, and Browsh. This change adds the first seven core CLI utilities with platform-specific mappings. Remaining planned utility mappings and some platform coverage are still outstanding. The opt-in Android SDK installer in PR #44 assembles a Termux ARM64 Gradle-compatible SDK layout. A real APK build on the device is still required before the PR is ready to merge. Concord checkout/patch/build automation remains in PR #41 and awaits device validation.
 
 ## Installer requirements
 
@@ -201,4 +203,4 @@ The package catalog on `main` includes mappings for Fish, tmux, Neovim, Kew, Ran
 3. Review Browsh's HTTP server bind address and decide whether it should be restricted to loopback before live deployment.
 4. Deploy the reviewed configurations on Termux and verify Fish, Neovim, tmux, and Browsh.
 5. Validate the generic Linux path in a Linux environment.
-6. Test the opt-in Android SDK installation alongside the untouched existing SDK. Decide separately whether to switch environment variables after the new installation is validated.
+6. Run a real Gradle APK build using the new SDK path on Termux, while keeping the old SDK and shell environment untouched. Decide separately whether to switch environment variables after the build succeeds.

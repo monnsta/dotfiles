@@ -29,10 +29,15 @@ while [ "$#" -gt 0 ]; do
 done
 
 [ -n "${HOME:-}" ] || { ui_error 'HOME is not set.'; exit 1; }
+prefix=${PREFIX:-}
 
 sdk_root=$HOME/.local/share/android-sdk
 sdk_parent=$HOME/.local/share
 marker_path=$sdk_root/.dotfiles-managed
+gradle_dir=$HOME/.gradle
+gradle_properties=$gradle_dir/gradle.properties
+gradle_created_marker=$sdk_root/.dotfiles-gradle-properties-created
+aapt2_sdk_path=$sdk_root/build-tools/37.0.0/aapt2
 path_exists() { [ -e "$1" ] || [ -L "$1" ]; }
 
 marker_is_valid() {
@@ -42,6 +47,150 @@ marker_is_valid() {
 		[ ! -L "$marker_path" ] &&
 		grep -qx 'managed_by=dotfiles-android-sdk' "$marker_path" &&
 		grep -qx 'layout=1' "$marker_path"
+}
+
+gradle_override_values_compatible() {
+	awk -v sdk="$aapt2_sdk_path" -v prefix="$prefix/bin/aapt2" '
+		/^[[:space:]]*android\.aapt2FromMavenOverride[[:space:]]*=/ {
+			value = $0
+			sub(/^[[:space:]]*android\.aapt2FromMavenOverride[[:space:]]*=[[:space:]]*/, "", value)
+			sub(/[[:space:]]+$/, "", value)
+			if (value != sdk && value != prefix) invalid = 1
+		}
+		END { exit invalid }
+	' "$gradle_properties"
+}
+
+check_gradle_override() {
+	if ! path_exists "$gradle_properties"; then
+		return 0
+	fi
+	if [ -L "$gradle_properties" ] || [ ! -f "$gradle_properties" ]; then
+		ui_error "Gradle properties is not a regular file; refusing to change it: $gradle_properties"
+		return 1
+	fi
+
+	begin_count=$(grep -Fc '# BEGIN dotfiles-managed Android SDK' "$gradle_properties" || :)
+	end_count=$(grep -Fc '# END dotfiles-managed Android SDK' "$gradle_properties" || :)
+	if [ "$begin_count" -ne "$end_count" ] || [ "$begin_count" -gt 1 ]; then
+		ui_error "The managed Gradle settings block is incomplete or duplicated: $gradle_properties"
+		return 1
+	fi
+	if ! gradle_override_values_compatible; then
+		ui_error 'A different android.aapt2FromMavenOverride is already configured in Gradle.'
+		ui_detail "Review $gradle_properties before installing this SDK."
+		return 1
+	fi
+}
+
+remove_gradle_override() {
+	[ -f "$gradle_properties" ] && [ ! -L "$gradle_properties" ] || return 0
+	begin_marker='# BEGIN dotfiles-managed Android SDK'
+	end_marker='# END dotfiles-managed Android SDK'
+	begin_count=$(grep -Fc "$begin_marker" "$gradle_properties" || :)
+	end_count=$(grep -Fc "$end_marker" "$gradle_properties" || :)
+
+	[ "$begin_count" -eq 0 ] && [ "$end_count" -eq 0 ] && return 0
+	[ "$begin_count" -eq 1 ] && [ "$end_count" -eq 1 ] || {
+		ui_error "The managed Gradle settings block is incomplete or duplicated: $gradle_properties"
+		return 1
+	}
+
+	temporary=$(mktemp "$gradle_dir/.gradle-properties.XXXXXX")
+	if ! awk -v begin="$begin_marker" -v end="$end_marker" '
+		$0 == begin {
+			if (inside || found) invalid = 1
+			inside = 1
+			found++
+			next
+		}
+		$0 == end {
+			if (!inside) invalid = 1
+			inside = 0
+			closed++
+			next
+		}
+		!inside { print }
+		END {
+			if (inside || invalid || found != 1 || closed != 1) exit 2
+		}
+	' "$gradle_properties" > "$temporary"; then
+		rm -f "$temporary"
+		ui_error "Could not safely remove the managed Gradle settings block: $gradle_properties"
+		return 1
+	fi
+	mv "$temporary" "$gradle_properties"
+
+	if [ -f "$gradle_created_marker" ] && ! grep -q '[^[:space:]]' "$gradle_properties"; then
+		rm -f "$gradle_properties" "$gradle_created_marker"
+		rmdir "$gradle_dir" 2>/dev/null || :
+	fi
+}
+
+configure_gradle_override() {
+	property_line=android.aapt2FromMavenOverride=$aapt2_sdk_path
+	begin_marker='# BEGIN dotfiles-managed Android SDK'
+	end_marker='# END dotfiles-managed Android SDK'
+
+	if path_exists "$gradle_properties"; then
+		[ -f "$gradle_properties" ] && [ ! -L "$gradle_properties" ] || {
+			ui_error "Gradle properties is not a regular file; refusing to change it: $gradle_properties"
+			return 1
+		}
+		if grep -Fqx "$property_line" "$gradle_properties"; then
+			return 0
+		fi
+		if grep -Eq '^[[:space:]]*android\.aapt2FromMavenOverride[[:space:]]*=' "$gradle_properties"; then
+			if gradle_override_values_compatible; then
+				ui_info 'Gradle already has a compatible Termux AAPT2 override.'
+				return 0
+			fi
+			ui_error 'A different android.aapt2FromMavenOverride is already configured in Gradle.'
+			ui_detail "Review $gradle_properties before building."
+			return 1
+		fi
+	fi
+
+	mkdir -p "$gradle_dir"
+	temporary=$(mktemp "$gradle_dir/.gradle-properties.XXXXXX")
+	created=0
+	if [ -f "$gradle_properties" ]; then
+		cp -p "$gradle_properties" "$temporary"
+	else
+		: > "$temporary"
+		created=1
+	fi
+	[ ! -s "$temporary" ] || printf '\n' >> "$temporary"
+	{
+		printf '%s\n' "$begin_marker"
+		printf '%s\n' "$property_line"
+		printf '%s\n' "$end_marker"
+	} >> "$temporary"
+	mv "$temporary" "$gradle_properties"
+	if [ "$created" -eq 1 ]; then
+		printf 'yes\n' > "$gradle_created_marker"
+	fi
+}
+
+link_termux_tool() {
+	tool=$1
+	destination_dir=$2
+	source_path=$prefix/bin/$tool
+	target_path=$destination_dir/$tool
+
+	[ -x "$source_path" ] || {
+		ui_error "Required Termux tool is missing or not executable: $source_path"
+		return 1
+	}
+	[ ! -d "$target_path" ] || {
+		ui_error "Cannot replace a directory with an SDK tool link: $target_path"
+		return 1
+	}
+
+	temporary=$target_path.dotfiles.$$
+	rm -f "$temporary"
+	ln -s "$source_path" "$temporary"
+	mv -f "$temporary" "$target_path"
 }
 
 if [ "$remove_managed" -eq 1 ]; then
@@ -55,8 +204,10 @@ if [ "$remove_managed" -eq 1 ]; then
 		else
 			ui_info "Would remove the managed Android SDK: $sdk_root"
 		fi
+		ui_detail 'The managed Gradle AAPT2 override will also be removed.'
 		exit 0
 	fi
+	remove_gradle_override
 	if [ "$backup_managed" -eq 1 ]; then
 		backup_move "$sdk_root" 'android-sdk'
 	else
@@ -83,18 +234,10 @@ fi
 
 machine=$(uname -m)
 case "$platform:$machine" in
-	termux:aarch64|termux:arm64)
-		android_host=termux
-		;;
-	linux:x86_64|linux:amd64)
-		android_host=linux-x86_64
-		;;
-	macos:arm64|macos:aarch64)
-		android_host=macos-arm64
-		;;
-	macos:x86_64|macos:amd64)
-		android_host=macos-x86_64
-		;;
+	termux:aarch64|termux:arm64) android_host=termux ;;
+	linux:x86_64|linux:amd64) android_host=linux-x86_64 ;;
+	macos:arm64|macos:aarch64) android_host=macos-arm64 ;;
+	macos:x86_64|macos:amd64) android_host=macos-x86_64 ;;
 	*)
 		ui_error "Android SDK setup is not available for $platform on $machine."
 		ui_detail 'Supported hosts are Termux ARM64, Linux x86_64, and macOS Intel or Apple Silicon.'
@@ -115,17 +258,18 @@ if [ "$dry_run" -eq 1 ]; then
 	ui_info "Destination: $sdk_root"
 	case "$android_host" in
 		termux)
-			ui_info 'Host tools: Termux-native adb, aapt, aapt2, zipalign, apksigner, and d8'
-			ui_info 'Compiler: Termux Clang with ndk-sysroot (ARM64)'
-			ui_info 'SDK packages: command-line tools and Android platforms 33, 35, and 36'
-			ui_info 'Termux packages: android-tools aapt aapt2 apksigner d8 clang ndk-sysroot openjdk-21 curl unzip'
+			ui_info 'SDK tools: ARM64 adb, fastboot, aapt, aapt2, aidl, zipalign, apksigner, and d8'
+			ui_info 'SDK packages: command-line tools, platform-tools, Build Tools 37.0.0, and Android platforms 33/35/36/37'
+			ui_info 'Termux packages: android-tools aapt aapt2 apksigner d8 openjdk-21 curl unzip'
+			ui_info 'Gradle AAPT2 compatibility is configured in ~/.gradle/gradle.properties.'
+			ui_info 'The Google NDK is not installed; native C/C++ builds need a separate toolchain.'
 			;;
 		*)
 			ui_info "Android CLI host: $android_host"
 			ui_info 'SDK packages: command-line tools, platform-tools, platforms 33/35/36, Build Tools 34/35/36, and NDK 27.0.12077973'
 			;;
 	esac
-	ui_info 'No PATH entries or Android environment variables will be changed.'
+	ui_info 'No PATH entries, Android environment variables, or shell configuration will be changed.'
 	exit 0
 fi
 
@@ -140,9 +284,14 @@ if [ "$android_host" = termux ]; then
 		ui_error 'Termux package manager is unavailable.'
 		exit 1
 	}
-	ui_info 'Installing native Termux Android tools and ARM64 build dependencies.'
-	pkg install -y android-tools aapt aapt2 apksigner d8 clang ndk-sysroot openjdk-21 curl unzip
-	for required in adb aapt aapt2 zipalign apksigner d8 clang java curl unzip; do
+	[ -n "$prefix" ] && [ -d "$prefix/bin" ] || {
+		ui_error 'Termux PREFIX is not set to a valid installation directory.'
+		exit 1
+	}
+	check_gradle_override
+	ui_info 'Installing native Android build tools and Java for Termux.'
+	pkg install -y android-tools aapt aapt2 openjdk-21 curl unzip
+	for required in adb fastboot aapt aapt2 aidl zipalign java curl unzip; do
 		command -v "$required" >/dev/null 2>&1 || {
 			ui_error "Required Termux command is unavailable after package installation: $required"
 			exit 1
@@ -191,8 +340,8 @@ if [ "$android_host" = termux ]; then
 			exit 1
 		fi
 		archive=$work_dir/commandlinetools.zip
-		archive_url=https://dl.google.com/android/repository/commandlinetools-linux-15859902_latest.zip
-		archive_sha=4e4c464f145a7512b57d088ac6c278c03c9eea610886b35a5e0804e74eedf583
+		archive_url=https://dl.google.com/android/repository/commandlinetools-linux-9123335_latest.zip
+		archive_sha=0bebf59339eaa534f4217f8aa0972d14dc49e7207be225511073c661ae01da0a
 		ui_info 'Downloading the official Android command-line tools.'
 		download_file "$archive_url" "$archive"
 		if command -v sha256sum >/dev/null 2>&1; then
@@ -219,14 +368,68 @@ if [ "$android_host" = termux ]; then
 
 	ui_info 'Review and accept the Android SDK package licenses.'
 	ANDROID_USER_HOME="$sdk_root/.android" "$sdkmanager" --sdk_root="$sdk_root" --licenses
-	ui_info 'Installing Android platform packages 33, 35, and 36.'
+	ui_info 'Installing Android platforms, platform-tools, and Build Tools 37.0.0.'
 	ANDROID_USER_HOME="$sdk_root/.android" "$sdkmanager" --sdk_root="$sdk_root" --install \
+		'platform-tools' \
+		'build-tools;37.0.0' \
 		'platforms;android-33' \
 		'platforms;android-35' \
-		'platforms;android-36'
-	ui_success "Android SDK platforms installed: $sdk_root"
-	ui_detail 'Termux-native Android tools are installed through pkg and remain under the Termux prefix.'
-	ui_detail 'The Termux Clang/sysroot toolchain is ARM64-only; the Google NDK is not installed on this host.'
+		'platforms;android-36' \
+		'platforms;android-37'
+
+	pkg install -y apksigner d8
+	for required in apksigner d8; do
+		command -v "$required" >/dev/null 2>&1 || {
+			ui_error "Required Termux command is unavailable after package installation: $required"
+			exit 1
+		}
+	done
+
+	build_tools_dir=$sdk_root/build-tools/37.0.0
+	platform_tools_dir=$sdk_root/platform-tools
+	[ -d "$build_tools_dir" ] && [ ! -L "$build_tools_dir" ] || {
+		ui_error "Android Build Tools 37.0.0 were not installed correctly: $build_tools_dir"
+		exit 1
+	}
+	[ -d "$platform_tools_dir" ] && [ ! -L "$platform_tools_dir" ] || {
+		ui_error "Android Platform Tools were not installed correctly: $platform_tools_dir"
+		exit 1
+	}
+	[ -f "$build_tools_dir/source.properties" ] &&
+		[ -f "$build_tools_dir/lib/d8.jar" ] &&
+		[ -f "$build_tools_dir/lib/apksigner.jar" ] || {
+			ui_error 'The Android Build Tools package is missing required Java components.'
+			exit 1
+		}
+	[ -f "$sdk_root/platforms/android-37/android.jar" ] || {
+		ui_error 'The Android 37 platform package was not installed correctly.'
+		exit 1
+	}
+
+	for tool in aapt aapt2 aidl zipalign apksigner d8; do
+		link_termux_tool "$tool" "$build_tools_dir"
+	done
+	for tool in adb fastboot; do
+		link_termux_tool "$tool" "$platform_tools_dir"
+	done
+
+	for required in adb fastboot aapt aapt2 aidl zipalign apksigner d8; do
+		[ -x "$build_tools_dir/$required" ] || {
+			ui_error "Android SDK tool is missing after setup: $build_tools_dir/$required"
+			exit 1
+		}
+	done
+	"$build_tools_dir/aapt" version >/dev/null
+	"$build_tools_dir/aapt2" version >/dev/null
+	"$build_tools_dir/apksigner" version >/dev/null
+	"$build_tools_dir/d8" --version >/dev/null
+	"$platform_tools_dir/adb" version >/dev/null
+	configure_gradle_override
+
+	ui_success "Android SDK build toolchain installed: $sdk_root"
+	ui_detail 'Termux native tools are linked into the normal SDK build-tools and platform-tools directories.'
+	ui_detail 'Gradle is configured to use the ARM64 AAPT2 binary; existing Android environment variables and shell configuration remain unchanged.'
+	ui_detail 'The Google NDK is not installed. Standard Java/Kotlin APK builds are supported; projects using native C/C++ code need a separate NDK setup.'
 else
 	case "$android_host" in
 		linux-x86_64) android_url=https://dl.google.com/android/cli/latest/linux_x86_64/android ;;

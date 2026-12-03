@@ -86,27 +86,37 @@ The task installs a fresh SDK at `$HOME/.local/share/android-sdk` on every suppo
 
 On Linux x86_64 and macOS Intel/Apple Silicon, the task downloads the official Android CLI and installs command-line tools, platform-tools, Android platforms 33/35/36, Build Tools 34/35/36, and NDK 27.0.12077973.
 
-On Termux ARM64, Google does not publish native builds of its Android CLI, platform-tools, Build Tools, or NDK for this host. The task instead installs Google's Java-based command-line tools and uses `sdkmanager` for the Android platform packages. It installs host-native Termux packages for adb, aapt, aapt2, zipalign, apksigner, and d8, together with Clang and `ndk-sysroot`. This is an ARM64 Termux toolchain, not the complete Google NDK; 32-bit multilib packages are not installed. The Java-based command-line tools are verified against their published SHA-256 checksum before extraction.
+On Termux ARM64, the task assembles the normal SDK directory layout using Android's Java-based command-line tools and Termux's native tools. It installs platform-tools, Build Tools 37.0.0, and Android platforms 33/35/36/37. ARM64 `adb` and `fastboot` are placed under `platform-tools/`; ARM64 `aapt`, `aapt2`, `aidl`, `zipalign`, and the Java-based `apksigner` and `d8` tools are placed under `build-tools/37.0.0/`. The native tools are supplied by Termux packages, while the Java tools use the matching Build Tools JAR files.
+
+Gradle on Termux needs an ARM64 AAPT2 executable instead of the Linux binary downloaded from Google's Maven repository. The installer adds a clearly marked `android.aapt2FromMavenOverride` entry to `~/.gradle/gradle.properties`, pointing to the Termux-native AAPT2 link inside the SDK. Existing Gradle settings are preserved. A conflicting override is never overwritten.
+
+The Termux setup does not install the Google NDK. It supports standard Java/Kotlin Android application builds; projects that compile native C/C++ code through the NDK or `externalNativeBuild` need a separate native toolchain setup. It does not change `ANDROID_HOME`, `ANDROID_SDK_ROOT`, `PATH`, or shell configuration. The existing SDK remains untouched. The command-line tools archive is verified against its published SHA-256 checksum before extraction.
 
 License acceptance is interactive. The task rejects `--non-interactive` rather than automatically accepting Android SDK licenses. FreeBSD, OpenBSD, Linux ARM64, and other unsupported host architectures are rejected before the SDK directory is created.
 
-Use the installed CLI with an explicit SDK path while testing the separate installation.
+To build a Gradle project using the new Termux SDK without changing shell configuration, run this from the project directory:
 
-On Linux and macOS:
+```sh
+ANDROID_HOME="$HOME/.local/share/android-sdk" ANDROID_SDK_ROOT="$HOME/.local/share/android-sdk" ./gradlew assembleDebug
+```
+
+If the project has a `local.properties` file that sets `sdk.dir`, update it to the same new SDK path for that project. The Gradle AAPT2 compatibility setting is installed automatically.
+
+On Linux and macOS, use the installed CLI with an explicit SDK path:
 
 ```sh
 "$HOME/.local/share/android-sdk/bin/android" "--sdk=$HOME/.local/share/android-sdk" sdk list
 ```
 
-On Termux:
+On Termux, list the installed packages with:
 
 ```sh
 "$HOME/.local/share/android-sdk/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$HOME/.local/share/android-sdk" --list
 ```
 
-The installed CLI and supporting tools are not added to `PATH`; the existing Android environment remains unchanged until you decide to switch.
+The SDK tools are not added to `PATH`; existing Android environment variables remain unchanged until you decide to switch.
 
-Remove the SDK with `dotfiles remove tools.android-sdk`. Use `--backup y` to move the whole managed SDK into the dotfiles backup directory instead of deleting it. Cleanup only acts when the SDK directory contains its dotfiles ownership marker. Removing the task without a backup also removes SDK packages manually added to that managed directory after installation.
+Remove the SDK with `dotfiles remove tools.android-sdk`. Use `--backup y` to move the whole managed SDK into the dotfiles backup directory instead of deleting it. Cleanup removes only the installer-managed Gradle AAPT2 block and preserves other Gradle settings. It only acts when the SDK directory contains its dotfiles ownership marker. Removing the task without a backup also removes SDK packages manually added to that managed directory after installation.
 
 ## Remove
 
