@@ -200,7 +200,7 @@ case " $* " in
 		printf 'Pkg.Revision=37.0.0\n' > "$sdk_root/build-tools/37.0.0/source.properties"
 		: > "$sdk_root/build-tools/37.0.0/lib/d8.jar"
 		: > "$sdk_root/build-tools/37.0.0/lib/apksigner.jar"
-		: > "$sdk_root/platforms/android-37/android.jar"
+		: > "$sdk_root/platforms/android-36/android.jar"
 		;;
 esac
 EOF
