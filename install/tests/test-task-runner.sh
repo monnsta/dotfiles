@@ -145,7 +145,7 @@ sh "$runner" --task config.concord --dry-run > "$tmp/task-concord"
 grep -q 'Build and install patched Concord' "$tmp/task-concord"
 grep -q 'Deploy Concord configuration' "$tmp/task-concord"
 sh "$runner" --task tools.concord --platform linux --dry-run > "$tmp/task-concord-linux"
-grep -q 'No compatible Concord v2.7.0 prebuilt' "$tmp/task-concord-linux"
+grep -q 'Would install the verified Concord v2.7.0 prebuilt' "$tmp/task-concord-linux"
 if grep -q 'cargo build' "$tmp/task-concord-linux"; then
 	printf 'Generic Linux must not fall back to a source build.\\n' >&2
 	exit 1
