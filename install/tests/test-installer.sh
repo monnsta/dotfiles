@@ -270,7 +270,7 @@ os.close(slave)
 
 output = bytearray()
 answers = 0
-prompt = b"Back up and replace? [y/N] "
+prompt = b"? Back up and replace? [y/N] "
 
 try:
 	while process.poll() is None:
