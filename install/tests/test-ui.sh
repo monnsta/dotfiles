@@ -98,4 +98,17 @@ awk 'length($0) > 40 { exit 1 }' "$tmp/task-heading"
 grep -q '^  A deliberately long' "$tmp/task-heading"
 grep -q '^  that must wrap' "$tmp/task-heading"
 grep -q '^  continuation aligned' "$tmp/task-heading"
+printf 'typed value\n' | sh -c '
+	. "$1"
+	ui_input "Value: " "fallback"
+	[ "$UI_INPUT_VALUE" = "typed value" ]
+' sh "$install_root/lib/ui.sh" 2> "$tmp/input-prompt"
+grep -Fq 'Value: ' "$tmp/input-prompt"
+
+printf '\n' | sh -c '
+	. "$1"
+	ui_input "Path: " "/home/example" path
+	[ "$UI_INPUT_VALUE" = "/home/example" ]
+' sh "$install_root/lib/ui.sh" 2> "$tmp/input-default-prompt"
+
 printf 'Installer UI tests passed.\n'
