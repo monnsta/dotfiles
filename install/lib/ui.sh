@@ -235,11 +235,7 @@ ui_input() {
 			if [ "$completion" != path ]; then
 				bind -r "\\C-i"
 			fi
-			prompt=
-\\001'"$bold$cyan"
-\\002? '"$prompt"
-\\001'"$reset"
-\\002
+			printf -v prompt '\\001%s%s\\002? %s\\001%s\\002' "$bold" "$cyan" "$prompt" "$reset"
 			IFS= read -e -r -p "$prompt" -i "$default" value || exit $?
 			printf "%s" "${value:-$default}"
 		' dotfiles-input "$UI_INPUT_PROMPT" "$UI_INPUT_DEFAULT" "$UI_INPUT_COMPLETION" "$UI_BOLD" "$UI_CYAN" "$UI_RESET") || return 1
