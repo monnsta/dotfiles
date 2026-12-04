@@ -49,9 +49,80 @@ if [ -z "$platform" ]; then
 	fi
 fi
 
+install_prebuilt() {
+	case "$platform:$(uname -m)" in
+		linux:x86_64) target=x86_64-unknown-linux-gnu; expected=3eb41391784863f139cd28f5e1bcdd0465d3b201a05233e6600ade4a5c81c4a7 ;;
+		linux:aarch64|linux:arm64) target=aarch64-unknown-linux-gnu; expected=c405aadd6e49e0ffbf0a366530ea40efc4fdf80ed6f3dcdcd388c6b141b0ec79 ;;
+		macos:x86_64) target=x86_64-apple-darwin; expected=7676e744688d4f86d8db1fa2b6dff906d2c9e87eafa2aa3b2d55403e81136a4e ;;
+		macos:arm64) target=aarch64-apple-darwin; expected=27f3ed384769540e11767236de2d7c40c5851880fc9017b46ec001f7e74e7dd5 ;;
+		*) return 1 ;;
+	esac
+
+	archive=concord-$target.tar.xz
+	url=https://github.com/chojs23/concord/releases/download/v2.7.0/$archive
+	for command_name in curl tar; do
+		command -v "$command_name" >/dev/null 2>&1 || die "Required command is missing: $command_name"
+	done
+	if command -v sha256sum >/dev/null 2>&1; then
+		checksum_command=sha256sum
+	elif command -v shasum >/dev/null 2>&1; then
+		checksum_command='shasum -a 256'
+	else
+		die 'A SHA-256 utility (sha256sum or shasum) is required to verify the Concord release.'
+	fi
+
+	tmp_dir=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-concord-release.XXXXXX")
+	trap 'rm -rf "$tmp_dir"' EXIT HUP INT TERM
+	curl --fail --location --silent --show-error "$url" -o "$tmp_dir/$archive"
+	actual=$( { $checksum_command "$tmp_dir/$archive"; } | awk '{print $1}')
+	[ "$actual" = "$expected" ] || die "SHA-256 verification failed for $archive."
+	tar -xJf "$tmp_dir/$archive" -C "$tmp_dir"
+	binary_path=$(find "$tmp_dir" -type f -path '*/bin/concord' -print | sed -n '1p')
+	[ -n "$binary_path" ] && [ -x "$binary_path" ] || die 'The Concord release archive did not contain an executable bin/concord.'
+
+	install_dir=$HOME/.local/bin
+	mkdir -p "$install_dir"
+	destination=$install_dir/concord
+	if [ -e "$destination" ] || [ -L "$destination" ]; then
+		if [ -f "$destination" ] && cmp -s "$binary_path" "$destination"; then
+			ui_success 'The installed Concord binary is already up to date.'
+			return 0
+		fi
+		if [ "$non_interactive" -eq 1 ] || [ ! -t 0 ]; then
+			[ "${DOTFILES_CONCORD_REPLACE:-0}" = 1 ] || die "An existing $destination would be replaced. Set DOTFILES_CONCORD_REPLACE=1 after backing it up."
+		else
+			printf 'Replace the existing %s? [y/N] ' "$destination" >&2
+			IFS= read -r answer || answer=
+			case "$answer" in y|Y|yes|YES) ;; *) die 'Concord binary replacement cancelled.' ;; esac
+		fi
+		backup_root=${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/backups/concord
+		mkdir -p "$backup_root"
+		backup_path=$backup_root/concord-$(date +%Y%m%d-%H%M%S)
+		while [ -e "$backup_path" ]; do backup_path=$backup_path-1; done
+		cp -p "$destination" "$backup_path"
+		ui_info "Backed up the previous binary to $backup_path"
+	fi
+	binary_tmp=$install_dir/.concord.$
+	cp "$binary_path" "$binary_tmp"
+	chmod 755 "$binary_tmp"
+	mv -f "$binary_tmp" "$destination"
+	binary_tmp=
+	rm -rf "$tmp_dir"
+	trap - EXIT HUP INT TERM
+	ui_success "Concord installed at $destination."
+}
+
 if [ "$platform" != termux ]; then
-	ui_info 'Concord source build is Termux-only; leaving upstream sources untouched.'
-	exit 0
+	case "$platform" in
+		linux|macos)
+			[ -n "${HOME:-}" ] || die 'HOME is not set.'
+			if install_prebuilt; then exit 0; fi
+			;;
+		*)
+			ui_info "No compatible Concord v2.7.0 prebuilt is published for $platform; source compilation is intentionally disabled."
+			exit 0
+			;;
+	esac
 fi
 
 [ -n "${PREFIX:-}" ] || die 'PREFIX is not set; run this task from Termux.'

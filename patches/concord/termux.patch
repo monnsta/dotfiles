@@ -20,7 +20,32 @@ index 2b093c5..ba8b772 100644
  [features]
  default = ["voice-playback", "stream-broadcast"]
  voice-playback = [
-diff --git a/src/tui/clipboard.rs b/src/tui/clipboard.rs
+@@ -155,7 +158,10 @@ stream-broadcast = [
+ # compile its runtime NEON path without target-specific C flags.
+ opus = { version = "1.6.1", package = "opusic-c", features = ["no-simd"] }
+ 
+-[target.'cfg(not(all(target_arch = "arm", target_os = "linux")))'.dependencies]
++[target.'cfg(target_os = "android")'.dependencies]
++opus = { version = "1.6.1", package = "opusic-c", default-features = false }
++
++[target.'cfg(not(any(all(target_arch = "arm", target_os = "linux"), target_os = "android")))'.dependencies]
+ opus = { version = "1.6.1", package = "opusic-c" }
+ 
+ [target.'cfg(target_os = "linux")'.dependencies]
+
+diff --git a/src/discord/voice/capture/encoder.rs b/src/discord/voice/capture/encoder.rs
+index 467ab63..15a51bb 100644
+--- a/src/discord/voice/capture/encoder.rs
++++ b/src/discord/voice/capture/encoder.rs
+@@ -970,7 +970,6 @@ fn annex_b_contains_idr(frame: &[u8]) -> bool {
+     annex_b_contains_nal_type(frame, 5)
+ }
+ 
+-#[cfg(any(test, target_os = "linux", target_os = "macos", target_os = "windows"))]
+ fn annex_b_contains_nal_type(frame: &[u8], expected_type: u8) -> bool {
+     super::super::media::annex_b_nals(frame).any(|nal| {
+         nal.first()
+ b/src/tui/clipboard.rs
 index 12ae054..e47387a 100644
 --- a/src/tui/clipboard.rs
 +++ b/src/tui/clipboard.rs

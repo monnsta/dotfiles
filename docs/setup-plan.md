@@ -113,14 +113,14 @@ The core rules are:
 - The reviewed user config is tracked at `config/concord/config.toml`; it contains no secrets and remains pending device validation before merging.
 - Never track logs or authentication state.
 - Generate `patches/concord/termux.patch` from the actual modified source checkout. Do not reconstruct it manually or maintain a fork.
-- The patch changes `Cargo.toml` and `src/tui/clipboard.rs` for Termux clipboard support.
+- The patch changes `Cargo.toml`, `src/tui/clipboard.rs`, `src/discord/voice/capture/encoder.rs`, and `src/discord/voice/system_audio.rs` for Android dependency selection, Termux clipboard support, and platform-specific compilation.
 - The patch was captured from the actual working-tree diff and confirmed byte-for-byte against it.
 - It passed reverse-apply and whitespace checks, then applied cleanly to an untouched `v2.7.0` worktree, changing only the intended two files.
-- The user has previously built and run the patched version successfully on Termux.
+- The user has now confirmed `cargo check --target aarch64-linux-android` and `cargo build --release --target aarch64-linux-android` succeed with the Termux source changes. End-to-end installer and binary installation validation remain pending.
 - Ask for the checkout destination; `tools.concord` defaults to `~/Projects/concord` and supports a fresh clone or an existing clean `v2.7.0` checkout.
 - Apply/build on Termux only. Generic Linux skips the source build and leaves upstream sources untouched.
 - Refuse unexpected remotes, other revisions, staged/untracked/unrelated changes, or a patch that differs from the tracked Termux patch. Never stage or commit the patch.
-- Install Termux build dependencies, including the matching `rust-std-aarch64-linux-android` package. Verify Rust host rlibs are present, apply the patch idempotently, run `cargo build --release --no-default-features --locked`, and back up an existing binary before replacement.
+- Prefer the pinned v2.7.0 prebuilt release on supported Linux and macOS architectures, verifying the published SHA-256 before installation. Do not compile from source on generic platforms. Termux has no matching Android release, so install its build dependencies, including `rust-std-aarch64-linux-android`, set the Android NDK and versioned bindgen target environment, verify Rust target rlibs, apply the patch idempotently, run `cargo build --release --no-default-features --locked`, and back up an existing binary before replacement.
 - The task is implemented, but end-to-end build and installation still require validation on the user's device.
 
 ### Utility configs
