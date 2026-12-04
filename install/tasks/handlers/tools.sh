@@ -7,3 +7,10 @@ task_install_chroot() {
 	fi
 	task_install_tool proot
 }
+
+task_install_concord() {
+	set -- --platform "$platform"
+	[ "$dry_run" -eq 0 ] || set -- "$@" --dry-run
+	[ "$non_interactive" -eq 0 ] || set -- "$@" --non-interactive
+	sh "$repo_root/install/actions/install-concord.sh" "$@"
+}

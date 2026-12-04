@@ -138,22 +138,36 @@ if ! awk -F '\t' '$1 == "tools.ranger" && $6 == "ranger" { found=1 } END { exit 
 fi
 grep -q "tools.qalc" "$tmp/task-list"
 grep -q "tools.gh" "$tmp/task-list"
+grep -q "tools.concord" "$tmp/task-list"
 sh "$runner" --task config.gh --dry-run > "$tmp/task-gh"
 grep -q 'Deploy GitHub CLI configuration' "$tmp/task-gh"
-sh "$runner" --task config.termux --platform termux --dry-run > "$tmp/task-termux"
-grep -q 'Deploy Termux settings' "$tmp/task-termux"
-grep -Fq "Create link: $HOME/.termux/termux.properties" "$tmp/task-termux"
-grep -Fq "Create link: $HOME/.termux/colors.properties" "$tmp/task-termux"
-grep -Fq "Create link: $HOME/.hushlogin" "$tmp/task-termux"
-grep -Fq "JetBrainsMono Nerd Font Regular" "$tmp/task-termux"
-grep -Fq "$HOME/.termux/font.ttf" "$tmp/task-termux"
-if grep -Fq "Create link: $XDG_CONFIG_HOME/" "$tmp/task-termux"; then
-	printf 'Termux home settings task unexpectedly redeployed XDG configuration.\n' >&2
+sh "$runner" --task config.concord --dry-run > "$tmp/task-concord"
+grep -q 'Build and install patched Concord' "$tmp/task-concord"
+grep -q 'Deploy Concord configuration' "$tmp/task-concord"
+sh "$runner" --task tools.concord --platform linux --dry-run > "$tmp/task-concord-linux"
+grep -q 'Would install the verified Concord v2.7.0 prebuilt' "$tmp/task-concord-linux"
+if grep -q 'cargo build' "$tmp/task-concord-linux"; then
+	printf 'Generic Linux must not fall back to a source build.\\n' >&2
 	exit 1
 fi
-sh "$runner" --task config.termux --platform linux --dry-run > "$tmp/task-termux-linux"
-if grep -Fq 'Create link:' "$tmp/task-termux-linux"; then
-	printf 'Termux settings task unexpectedly deployed on generic Linux.\n' >&2
+grep -Fq 'ANDROID_NDK_HOME=${ANDROID_NDK_HOME:-$PREFIX}' "$repo_root/install/actions/install-concord.sh"
+grep -Fq 'BINDGEN_EXTRA_CLANG_ARGS_aarch64_linux_android' "$repo_root/install/actions/install-concord.sh"
+grep -Fq 'sha256sum' "$repo_root/install/actions/install-concord.sh"
+grep -Fq 'x86_64-unknown-linux-gnu' "$repo_root/install/actions/install-concord.sh"
+grep -Fq 'diff --git a/src/discord/voice/capture/encoder.rs' "$repo_root/patches/concord/termux.patch"
+grep -Fq 'diff --git a/src/discord/voice/system_audio.rs' "$repo_root/patches/concord/termux.patch"
+grep -Fq 'diff --git a/src/tui/clipboard.rs' "$repo_root/patches/concord/termux.patch"
+grep -Fq 'default-features = false' "$repo_root/patches/concord/termux.patch"
+PREFIX=$tmp/prefix CONCORD_SOURCE_DIR=$tmp/concord-source sh "$repo_root/install/actions/install-concord.sh" --platform termux --dry-run > "$tmp/task-concord-termux"
+grep -q 'Would clone chojs23/concord at tag v2.7.0' "$tmp/task-concord-termux"
+grep -q 'Would run cargo rustc' "$tmp/task-concord-termux"
+grep -Fq 'cargo rustc --release --no-default-features --locked --bin concord -- -C link-arg=-lc++_shared' "$repo_root/install/actions/install-concord.sh"
+tr '\n' ' ' < "$tmp/task-concord-termux" | sed 's/  */ /g' | grep -Fq 'Would install Termux build dependencies: rust, rust-std-aarch64-linux-android, cmake, clang, make, pkg-config, libopus.'
+grep -Fq 'pkg install -y rust rust-std-aarch64-linux-android cmake clang make pkg-config libopus' "$repo_root/install/actions/install-concord.sh"
+grep -Fq 'rustc --print target-libdir' "$repo_root/install/actions/install-concord.sh"
+grep -Fq 'libstd-*.rlib' "$repo_root/install/actions/install-concord.sh"
+if grep -Eq 'pkg install.*(libclang| opus)' "$repo_root/install/actions/install-concord.sh"; then
+	printf 'Concord installer must use current Termux package names.\n' >&2
 	exit 1
 fi
 grep -q "tools.sdcv" "$tmp/task-list"
