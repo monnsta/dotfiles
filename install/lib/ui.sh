@@ -232,9 +232,6 @@ ui_input() {
 			bold=$4
 			cyan=$5
 			reset=$6
-			if [ "$completion" != path ]; then
-				bind -r "\\C-i"
-			fi
 			printf -v prompt "\\001%s%s\\002? %s\\001%s\\002" "$bold" "$cyan" "$prompt" "$reset"
 			IFS= read -e -r -p "$prompt" -i "$default" value || exit $?
 			printf "%s" "${value:-$default}"
