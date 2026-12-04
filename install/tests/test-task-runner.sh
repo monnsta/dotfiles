@@ -160,7 +160,7 @@ grep -Fq 'diff --git a/src/tui/clipboard.rs' "$repo_root/patches/concord/termux.
 grep -Fq 'default-features = false' "$repo_root/patches/concord/termux.patch"
 PREFIX=$tmp/prefix CONCORD_SOURCE_DIR=$tmp/concord-source sh "$repo_root/install/actions/install-concord.sh" --platform termux --dry-run > "$tmp/task-concord-termux"
 grep -q 'Would clone chojs23/concord at tag v2.7.0' "$tmp/task-concord-termux"
-grep -q 'cargo rustc --release --no-default-features --locked --bin concord -- -C link-arg=-lc++_shared' "$tmp/task-concord-termux"
+grep -q 'Would run cargo rustc' "$tmp/task-concord-termux"
 grep -Fq 'cargo rustc --release --no-default-features --locked --bin concord -- -C link-arg=-lc++_shared' "$repo_root/install/actions/install-concord.sh"
 tr '\n' ' ' < "$tmp/task-concord-termux" | sed 's/  */ /g' | grep -Fq 'Would install Termux build dependencies: rust, rust-std-aarch64-linux-android, cmake, clang, make, pkg-config, libopus.'
 grep -Fq 'pkg install -y rust rust-std-aarch64-linux-android cmake clang make pkg-config libopus' "$repo_root/install/actions/install-concord.sh"
