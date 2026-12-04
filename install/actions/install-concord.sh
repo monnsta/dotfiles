@@ -224,7 +224,7 @@ git -C "$source_dir" status --porcelain --untracked-files=all > "$status_file"
 if git -C "$source_dir" apply --reverse --check "$patch_file" >/dev/null 2>&1; then
 	while IFS= read -r status_line; do
 		case "$status_line" in
-			' M Cargo.toml'|' M src/tui/clipboard.rs') ;;
+			' M Cargo.toml'|' M src/discord/voice/capture/encoder.rs'|' M src/discord/voice/system_audio.rs'|' M src/tui/clipboard.rs') ;;
 			'') ;;
 			*) die 'Existing checkout has staged, untracked, or unrelated changes; refusing to build.' ;;
 		esac
