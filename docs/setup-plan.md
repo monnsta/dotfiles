@@ -1,6 +1,6 @@
 # Setup plan
 
-Status: Fish, Neovim, tmux, Browsh, Kew, Qalculate, GitHub CLI, Termux properties/colors, and the pinned Termux font installer are merged. Concord configuration and the Termux build task are proposed in PR #41 and await device validation. This change adds the first core CLI utility batch; remaining utility coverage, live deployment validation, and generic Linux validation are still pending.
+Status: Fish, Neovim, tmux, Browsh, Kew, Qalculate, GitHub CLI, Termux properties/colors, and the pinned Termux font installer are merged. Concord configuration and its Termux source build/install task are implemented; end-to-end device validation is still pending. Remaining utility coverage, live deployment validation, and generic Linux validation are also pending.
 
 This document records decisions made during the Termux and dotfiles audit. It is a working plan; implementation and test status must remain distinct from inspection status.
 
@@ -110,16 +110,18 @@ The core rules are:
 
 ### Concord
 
-- The reviewed user config is included in PR #41 at `config/concord/config.toml`; keep it pending device validation before merging.
+- The reviewed user config is tracked at `config/concord/config.toml`; it contains no secrets and remains pending device validation before merging.
 - Never track logs or authentication state.
 - Generate `patches/concord/termux.patch` from the actual modified source checkout. Do not reconstruct it manually or maintain a fork.
 - The patch changes `Cargo.toml` and `src/tui/clipboard.rs` for Termux clipboard support.
 - The patch was captured from the actual working-tree diff and confirmed byte-for-byte against it.
 - It passed reverse-apply and whitespace checks, then applied cleanly to an untouched `v2.7.0` worktree, changing only the intended two files.
 - The user has previously built and run the patched version successfully on Termux.
-- Ask for the checkout destination; support a new clone or existing checkout.
-- Apply/build on Termux only. Leave upstream source unchanged on generic Linux.
-- Do not stage or alter the user's Concord working tree during patch capture.
+- Ask for the checkout destination; `tools.concord` defaults to `~/Projects/concord` and supports a fresh clone or an existing clean `v2.7.0` checkout.
+- Apply/build on Termux only. Generic Linux skips the source build and leaves upstream sources untouched.
+- Refuse unexpected remotes, other revisions, staged/untracked/unrelated changes, or a patch that differs from the tracked Termux patch. Never stage or commit the patch.
+- Install Termux build dependencies, including the matching `rust-std-aarch64-linux-android` package. Verify Rust host rlibs are present, apply the patch idempotently, run `cargo build --release --no-default-features --locked`, and back up an existing binary before replacement.
+- The task is implemented, but end-to-end build and installation still require validation on the user's device.
 
 ### Utility configs
 
@@ -148,7 +150,7 @@ The configuration deployment engine is maintained at `install/actions/deploy-con
 
 The shell syntax checks and installer fixture tests passed in the Termux environment. The registry-driven test runner is merged and is used by CI. A real configuration deployment has not been performed. Generic Linux validation is also pending.
 
-The package catalog on `main` includes mappings for Fish, tmux, Neovim, Kew, Ranger, Qalculate, GitHub CLI, SDCV, Firefox, and Browsh. This change adds the first seven core CLI utilities with platform-specific mappings. Remaining planned utility mappings and some platform coverage are still outstanding. Android SDK migration remains pending; Concord checkout/patch/build automation is proposed in PR #41 and awaits device validation.
+The package catalog on `main` includes mappings for Fish, tmux, Neovim, Kew, Ranger, Qalculate, GitHub CLI, SDCV, Firefox, and Browsh. This change adds the first seven core CLI utilities with platform-specific mappings. Remaining planned utility mappings and some platform coverage are still outstanding. Android SDK migration remains pending; Concord checkout, patch, build, and installation automation is implemented and awaits device validation.
 
 ## Installer requirements
 
@@ -179,7 +181,8 @@ The package catalog on `main` includes mappings for Fish, tmux, Neovim, Kew, Ran
 | tmux config and plugin inventory | Imported; shared config and Termux platform config are tracked; live deployment and TPM installation test pending |
 | Installer and task CLI | Recursive task runner, declarative task registry, package catalog, directory-discovered config deployment, terminal UI, and registry-driven test runner merged; CI runs the test suites |
 | Browsh config | Imported in PR #17; Firefox dependency and supported install methods included; review the all-interface HTTP bind address before live deployment |
-| Concord config and Termux build task | Proposed in PR #41; config and patch are tracked there, pending device validation |
+| Concord config and Termux source build | Config and patch tracked in the repository; source build/install task implemented; prior patched build/run confirmed, current automated path pending device validation |
+| Concord source patch | Captured from the actual source diff, validated against a clean checkout, and stored in `patches/concord/termux.patch` |
 | Neovim Lua files and metadata | Imported in PR #16; no explicit Android-specific references found |
 | Utility configs | Kew, Qalculate, and GitHub CLI imported |
 | Android SDK inventory | Audited; safe migration and verification pending |
@@ -188,7 +191,7 @@ The package catalog on `main` includes mappings for Fish, tmux, Neovim, Kew, Ran
 
 ## Next steps
 
-1. Validate and merge PR #41 only after the Concord build/install path is tested on the device.
+1. Validate the Concord build/install path on the device before treating the automation as complete.
 2. Continue adding package mappings and individual tasks for the remaining planned utilities, verifying platform availability as each batch is added.
 3. Review Browsh's HTTP server bind address and decide whether it should be restricted to loopback before live deployment.
 4. Deploy the reviewed configurations on Termux and verify Fish, Neovim, tmux, and Browsh.
