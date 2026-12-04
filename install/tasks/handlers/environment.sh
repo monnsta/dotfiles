@@ -139,7 +139,7 @@ task_environment_set_shell() {
 	fi
 	fish_path=$(command -v fish || true)
 	if [ -z "$fish_path" ] && [ "$dry_run" -eq 0 ]; then
-		ui_error 'Fish is not installed; run environment.install-fish first.'
+		ui_error 'Fish is not installed; run tools.fish first.'
 		return 1
 	fi
 	if [ "$dry_run" -eq 1 ]; then
