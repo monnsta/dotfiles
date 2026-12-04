@@ -399,24 +399,7 @@ remove_managed_entries() {
 	if [ -f "$manifest" ]; then
 		while IFS="$(printf '\t')" read -r old_kind old_rel old_source; do
 			[ -n "$old_kind" ] || continue
-			selected=0
-			case "$old_kind" in
-				config)
-					if [ "$home_only" -eq 1 ]; then
-						selected=0
-					elif [ "$component" = all ]; then
-						selected_config_path "$old_rel" && selected=1
-					else
-						case "$old_rel" in
-							"$component"/*) selected_config_path "$old_rel" && selected=1 ;;
-						esac
-					fi
-					;;
-				home)
-					[ "$component" = all ] && selected=1
-					;;
-			esac
-			if [ "$selected" -eq 0 ]; then
+			if ! manifest_entry_in_scope "$old_kind" "$old_rel"; then
 				printf '%s\t%s\t%s\n' "$old_kind" "$old_rel" "$old_source" >> "$manifest_tmp"
 				continue
 			fi
