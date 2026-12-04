@@ -218,3 +218,26 @@ ui_summary() {
 	printf '\n'
 	ui_wrap_message "$UI_BOLD$summary_color"'Summary: ' 9 '         ' "$summary_color" "$message"
 }
+
+ui_input() {
+	UI_INPUT_PROMPT=$1
+	UI_INPUT_DEFAULT=${2:-}
+	UI_INPUT_COMPLETION=${3:-none}
+
+	if [ -t 0 ] && command -v bash >/dev/null 2>&1; then
+		UI_INPUT_VALUE=$(bash -c '
+			prompt=$1
+			default=$2
+			completion=$3
+			if [ "$completion" != path ]; then
+				bind -r "\\C-i"
+			fi
+			IFS= read -e -r -p "$prompt" -i "$default" value || exit $?
+			printf "%s" "${value:-$default}"
+		' dotfiles-input "$UI_INPUT_PROMPT" "$UI_INPUT_DEFAULT" "$UI_INPUT_COMPLETION") || return 1
+	else
+		printf '%s' "$UI_INPUT_PROMPT" >&2
+		IFS= read -r UI_INPUT_VALUE || return 1
+		[ -n "$UI_INPUT_VALUE" ] || UI_INPUT_VALUE=$UI_INPUT_DEFAULT
+	fi
+}
