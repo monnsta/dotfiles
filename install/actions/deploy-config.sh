@@ -486,8 +486,8 @@ apply_entry() {
 			return 1
 		else
 			printf '%sConflict:%s %s\n' "$UI_YELLOW" "$UI_RESET" "$destination" >&2
-			printf '  Back up and replace? [y/N] ' >&2
-			IFS= read -r answer || answer=
+			ui_input 'Back up and replace? [y/N] ' '' || return 1
+			answer=$UI_INPUT_VALUE
 			case "$answer" in
 				y|Y|yes|YES) replace=1 ;;
 				*) ui_warning "Kept existing file: $destination"; return 0 ;;
