@@ -122,7 +122,7 @@ The installer should record enough ownership information to distinguish its own 
 
 ### Concord
 
-- Store the reviewed user preferences at `config/concord/config.toml`; runtime logs and authentication state stay outside the repository.
+- Store the reviewed user preferences at `config/concord/config.toml` after a final secret check.
 - Keep the Termux source compatibility changes in `patches/concord/termux.patch`; patches are applied to an upstream checkout and are not configuration overlays.
 - The setup flow asks for the checkout destination, supports an existing checkout, and does not alter unrelated user changes.
 

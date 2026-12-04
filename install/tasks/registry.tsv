@@ -23,7 +23,6 @@ tools.tmux	tools	Install tmux	environment.preflight	task_install_tool	tmux
 tools.firefox	tools	Install Firefox	-	task_install_firefox	-
 tools.browsh	tools	Install Browsh	tools.firefox	task_install_browsh	-
 tools.chroot	tools	Install Termux chroot support	environment.preflight	task_install_chroot	-	dependency
-tools.concord	tools	Build and install patched Concord on Termux	environment.preflight	task_install_concord	-
 config.fish	config	Set up Fish configuration	tools.fish	task_noop	-
 config.fish.config	config.fish	Deploy Fish configuration	tools.fish	task_deploy_fish_config	-	-	task_cleanup_fish_config
 config.fish.chroot	config.fish	Deploy Termux chroot startup integration	tools.chroot	task_deploy_termux_chroot_config	-	-	task_cleanup_termux_chroot_config
@@ -41,4 +40,3 @@ config.qalculate.config	config.qalculate	Deploy Qalculate configuration	tools.qa
 config.gh	config	Deploy GitHub CLI configuration	tools.gh	task_deploy_config	gh	-	task_cleanup_config
 config.termux	config	Deploy Termux settings	environment.preflight	task_deploy_termux_home_config	-	-	task_cleanup_termux_home_config
 config.termux.font	config.termux	Install JetBrainsMono Nerd Font Regular	environment.preflight	task_install_termux_font	-	-	task_cleanup_termux_font
-config.concord	config	Deploy Concord configuration	tools.concord	task_deploy_config	concord	-	task_cleanup_config
