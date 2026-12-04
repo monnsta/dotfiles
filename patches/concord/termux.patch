@@ -45,7 +45,62 @@ index 467ab63..15a51bb 100644
  fn annex_b_contains_nal_type(frame: &[u8], expected_type: u8) -> bool {
      super::super::media::annex_b_nals(frame).any(|nal| {
          nal.first()
- b/src/tui/clipboard.rs
+diff --git a/src/discord/voice/system_audio.rs b/src/discord/voice/system_audio.rs
+index a0395a9..83f4e0b 100644
+--- a/src/discord/voice/system_audio.rs
++++ b/src/discord/voice/system_audio.rs
+@@ -13,14 +13,24 @@ use std::{thread, time::Duration};
+
+ use tokio::sync::mpsc;
+
+-#[cfg(feature = "stream-broadcast")]
++#[cfg(all(
++    feature = "stream-broadcast",
++    any(target_os = "linux", target_os = "macos", target_os = "windows")
++))]
+ use crate::logging;
+ #[cfg(feature = "stream-broadcast")]
+ use crate::support::audio_output;
+
+-use super::StreamCaptureTarget;
+ #[cfg(feature = "stream-broadcast")]
+-use super::{DISCORD_OPUS_20MS_STEREO_SAMPLES, StreamCaptureTargetKind};
++use super::DISCORD_OPUS_20MS_STEREO_SAMPLES;
++
++use super::StreamCaptureTarget;
++
++#[cfg(all(
++    feature = "stream-broadcast",
++    any(target_os = "linux", target_os = "macos", target_os = "windows")
++))]
++use super::StreamCaptureTargetKind;
+
+ #[cfg(all(feature = "stream-broadcast", target_os = "linux"))]
+@@ -240,14 +250,20 @@ pub(super) fn start_system_audio_capture(
+     ))
+ }
+
+-#[cfg(feature = "stream-broadcast")]
++#[cfg(all(
++    feature = "stream-broadcast",
++    any(target_os = "linux", target_os = "macos", target_os = "windows")
++))]
+ struct SystemAudioScope {
+     target_pid: u32,
+     mode: AudioProcessMode,
+     description: String,
+ }
+
+-#[cfg(feature = "stream-broadcast")]
++#[cfg(all(
++    feature = "stream-broadcast",
++    any(target_os = "linux", target_os = "macos", target_os = "windows")
++))]
+ fn resolve_audio_scope(
+     target: &StreamCaptureTarget,
+ ) -> Result<SystemAudioScope, SystemAudioCaptureError> {
+
+diff --git a/src/tui/clipboard.rs b/src/tui/clipboard.rs
 index 12ae054..e47387a 100644
 --- a/src/tui/clipboard.rs
 +++ b/src/tui/clipboard.rs
