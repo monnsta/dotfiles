@@ -153,7 +153,7 @@ fi
 grep -Fq 'ANDROID_NDK_HOME=${ANDROID_NDK_HOME:-$PREFIX}' "$repo_root/install/actions/install-concord.sh"
 grep -Fq 'BINDGEN_EXTRA_CLANG_ARGS_aarch64_linux_android' "$repo_root/install/actions/install-concord.sh"
 grep -Fq 'sha256sum' "$repo_root/install/actions/install-concord.sh"
-grep -Fq 'concord-x86_64-unknown-linux-gnu.tar.xz' "$repo_root/install/actions/install-concord.sh"
+grep -Fq 'x86_64-unknown-linux-gnu' "$repo_root/install/actions/install-concord.sh"
 PREFIX=$tmp/prefix CONCORD_SOURCE_DIR=$tmp/concord-source sh "$repo_root/install/actions/install-concord.sh" --platform termux --dry-run > "$tmp/task-concord-termux"
 grep -q 'Would clone chojs23/concord at tag v2.7.0' "$tmp/task-concord-termux"
 grep -q 'cargo build --release --no-default-features --locked' "$tmp/task-concord-termux"

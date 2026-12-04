@@ -50,6 +50,9 @@ if [ -z "$platform" ]; then
 fi
 
 install_prebuilt() {
+	if [ "$platform" = linux ] && ldd --version 2>&1 | grep -qi musl; then
+		return 1
+	fi
 	case "$platform:$(uname -m)" in
 		linux:x86_64) target=x86_64-unknown-linux-gnu; expected=3eb41391784863f139cd28f5e1bcdd0465d3b201a05233e6600ade4a5c81c4a7 ;;
 		linux:aarch64|linux:arm64) target=aarch64-unknown-linux-gnu; expected=c405aadd6e49e0ffbf0a366530ea40efc4fdf80ed6f3dcdcd388c6b141b0ec79 ;;
@@ -116,6 +119,10 @@ if [ "$platform" != termux ]; then
 	case "$platform" in
 		linux|macos)
 			[ -n "${HOME:-}" ] || die 'HOME is not set.'
+			if [ "$dry_run" -eq 1 ]; then
+				ui_info "Would install the verified Concord v2.7.0 prebuilt for $(uname -s) $(uname -m) into $HOME/.local/bin/concord."
+				exit 0
+			fi
 			if install_prebuilt; then exit 0; fi
 			ui_info "No compatible Concord v2.7.0 prebuilt is published for $(uname -s) $(uname -m); source compilation is intentionally disabled."
 			exit 0
