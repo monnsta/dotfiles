@@ -163,7 +163,7 @@ if [ "$dry_run" -eq 1 ]; then
 	fi
 	ui_info 'Would install Termux build dependencies: rust, rust-std-aarch64-linux-android, cmake, clang, make, pkg-config, libopus.'
 	ui_info 'Would apply patches/concord/termux.patch without staging or committing it.'
-	ui_info 'Would run cargo build --release --no-default-features --locked.'
+	ui_info 'Would run cargo rustc --release --no-default-features --locked --bin concord -- -C link-arg=-lc++_shared.'
 	ui_info "Would install the resulting binary into $PREFIX/bin/concord, preserving any replaced binary."
 	exit 0
 fi
@@ -242,7 +242,7 @@ ui_info 'Building Concord for Termux.'
 	ANDROID_NDK_HOME=${ANDROID_NDK_HOME:-$PREFIX} \
 	BINDGEN_EXTRA_CLANG_ARGS_aarch64_linux_android=${BINDGEN_EXTRA_CLANG_ARGS_aarch64_linux_android:---target=aarch64-linux-android24} \
 	LIBCLANG_PATH=${LIBCLANG_PATH:-$PREFIX/lib} \
-	cargo build --release --no-default-features --locked
+	cargo rustc --release --no-default-features --locked --bin concord -- -C link-arg=-lc++_shared
 )
 
 binary=$source_dir/target/release/concord
