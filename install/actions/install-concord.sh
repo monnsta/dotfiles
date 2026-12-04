@@ -94,8 +94,8 @@ install_prebuilt() {
 		if [ "$non_interactive" -eq 1 ] || [ ! -t 0 ]; then
 			[ "${DOTFILES_CONCORD_REPLACE:-0}" = 1 ] || die "An existing $destination would be replaced. Set DOTFILES_CONCORD_REPLACE=1 after backing it up."
 		else
-			printf 'Replace the existing %s? [y/N] ' "$destination" >&2
-			IFS= read -r answer || answer=
+			ui_input "Replace the existing $destination? [y/N] " ""
+			answer=$UI_INPUT_VALUE
 			case "$answer" in y|Y|yes|YES) ;; *) die 'Concord binary replacement cancelled.' ;; esac
 		fi
 		backup_root=${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/backups/concord
@@ -144,9 +144,8 @@ if [ -z "$source_dir" ]; then
 	elif [ "$non_interactive" -eq 1 ] || [ ! -t 0 ]; then
 		die 'Set CONCORD_SOURCE_DIR to the Concord checkout destination in non-interactive mode.'
 	else
-		printf 'Concord source directory [%s]: ' "$default_source_dir" >&2
-		IFS= read -r source_dir || source_dir=
-		[ -n "$source_dir" ] || source_dir=$default_source_dir
+		ui_input "Concord source directory [$default_source_dir]: " "$default_source_dir" path || source_dir=
+		source_dir=${UI_INPUT_VALUE:-$default_source_dir}
 	fi
 fi
 
@@ -261,8 +260,8 @@ if [ -e "$destination" ] || [ -L "$destination" ]; then
 	if [ "$non_interactive" -eq 1 ] || [ ! -t 0 ]; then
 		[ "${DOTFILES_CONCORD_REPLACE:-0}" = 1 ] || die "An existing $destination would be replaced. Set DOTFILES_CONCORD_REPLACE=1 after backing it up."
 	else
-		printf 'Replace the existing %s? [y/N] ' "$destination" >&2
-		IFS= read -r answer || answer=
+		ui_input "Replace the existing $destination? [y/N] " ""
+		answer=$UI_INPUT_VALUE
 		case "$answer" in y|Y|yes|YES) ;; *) die 'Concord binary replacement cancelled.' ;; esac
 	fi
 	backup_root=${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/backups/concord
