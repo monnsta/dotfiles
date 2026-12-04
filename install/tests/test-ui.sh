@@ -100,10 +100,13 @@ grep -q '^  that must wrap' "$tmp/task-heading"
 grep -q '^  continuation aligned' "$tmp/task-heading"
 printf 'typed value\n' | sh -c '
 	. "$1"
+	UI_BOLD=BOLD
+	UI_CYAN=CYAN
+	UI_RESET=RESET
 	ui_input "Value: " "fallback"
 	[ "$UI_INPUT_VALUE" = "typed value" ]
 ' sh "$install_root/lib/ui.sh" 2> "$tmp/input-prompt"
-grep -Fq 'Value: ' "$tmp/input-prompt"
+grep -Fq 'BOLDCYAN? Value: RESET' "$tmp/input-prompt"
 
 printf '\n' | sh -c '
 	. "$1"
