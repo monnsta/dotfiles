@@ -117,6 +117,8 @@ if [ "$platform" != termux ]; then
 		linux|macos)
 			[ -n "${HOME:-}" ] || die 'HOME is not set.'
 			if install_prebuilt; then exit 0; fi
+			ui_info "No compatible Concord v2.7.0 prebuilt is published for $(uname -s) $(uname -m); source compilation is intentionally disabled."
+			exit 0
 			;;
 		*)
 			ui_info "No compatible Concord v2.7.0 prebuilt is published for $platform; source compilation is intentionally disabled."
@@ -231,7 +233,10 @@ fi
 ui_info 'Building Concord for Termux.'
 (
 	cd "$source_dir"
-	LIBCLANG_PATH=${LIBCLANG_PATH:-$PREFIX/lib} cargo build --release --no-default-features --locked
+	ANDROID_NDK_HOME=${ANDROID_NDK_HOME:-$PREFIX} \
+	BINDGEN_EXTRA_CLANG_ARGS_aarch64_linux_android=${BINDGEN_EXTRA_CLANG_ARGS_aarch64_linux_android:---target=aarch64-linux-android24} \
+	LIBCLANG_PATH=${LIBCLANG_PATH:-$PREFIX/lib} \
+	cargo build --release --no-default-features --locked
 )
 
 binary=$source_dir/target/release/concord
