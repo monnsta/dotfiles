@@ -97,6 +97,10 @@ run_selected_tasks() {
 	selected_count=$#
 	[ "$selected_count" -gt 0 ] || die "no tasks selected"
 	ui_banner
+	if [ -n "$profile" ]; then
+		ui_info "Profile: $profile"
+		ui_detail "$(profile_description "$profile")"
+	fi
 	ui_info "Platform: ${platform:-auto-detect}"
 	ui_info "Selected $selected_count task actions"
 	completed=0
