@@ -333,6 +333,7 @@ Add task metadata to `tasks/registry.tsv` and use an existing handler when possi
 - `task_install_termux_font` installs the pinned Termux Nerd Font and its license.
 - `task_install_android_sdk` installs the Android SDK into a separate, ownership-marked directory.
 - `task_link_cli` creates or refreshes the global dotfiles symlink.
+- `task_clone_project` clones one configured Git project without modifying existing checkouts.
 
 For tasks that create reversible user-level artifacts, declare a cleanup handler in the eighth registry column. The remove command and install's `--rm` mode invoke only those handlers. Keep shared system packages installed; do not automatically uninstall tools that may be used elsewhere.
 
@@ -349,9 +350,9 @@ Set `DOTFILES_PROJECTS_FILE` to use another path.
 Each non-comment row contains four tab-separated fields:
 
 ```tsv
-# name    repository URL    destination relative to HOME    branch, tag, or -
-my-tool   https://github.com/example/my-tool.git   Projects/my-tool   main
-another   git@github.com:example/another.git        Projects/other     -
+# name\trepository URL\tdestination relative to HOME\tbranch, tag, or -
+my-tool\thttps://github.com/example/my-tool.git\tProjects/my-tool\tmain
+another\tgit@github.com:example/another.git\tProjects/other\t-
 ```
 
 Project names become task IDs beneath the `projects` root, such as
