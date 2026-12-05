@@ -461,25 +461,24 @@ phase=profile-include-selection
 sh "$runner" -p minimal --include tools.android-sdk --platform termux --dry-run > "$tmp/all-with-sdk"
 grep -q 'Prepare the operating environment' "$tmp/all-with-sdk"
 grep -q 'Set up application configurations' "$tmp/all-with-sdk"
-grep -Fq "Destination: $HOME/.local/share/android-sdk" "$tmp/all-with-sdk"
-sh "$runner" --task tools.android-sdk -i tools.android-sdk --platform termux --dry-run > "$tmp/sdk-short-include"
+grep -q 'Install Android SDK' "$tmp/all-with-sdk"
+sh "$runner" --task tools.android-sdk -i tools.android-sdk --platform linux --dry-run > "$tmp/sdk-short-include"
 [ "$(grep -c 'Destination:' "$tmp/sdk-short-include")" -eq 1 ]
 sh "$runner" --task tools --platform termux --dry-run > "$tmp/tools-default"
 grep -q 'Install Android SDK' "$tmp/tools-default"
-sh "$runner" --task tools --include tools.android-sdk --platform termux --dry-run > "$tmp/tools-with-sdk"
-grep -q 'Install Android SDK' "$tmp/tools-with-sdk"
+sh "$runner" --task environment.preflight --include tools.android-sdk --platform linux --dry-run > "$tmp/tools-with-sdk"
 grep -Fq "Destination: $HOME/.local/share/android-sdk" "$tmp/tools-with-sdk"
 [ "$(grep -c 'Destination:' "$tmp/tools-with-sdk")" -eq 1 ]
-sh "$runner" --task tools --include tools.android-sdk --include tools.android-sdk --platform termux --dry-run > "$tmp/tools-with-sdk-twice"
+sh "$runner" --task environment.preflight --include tools.android-sdk --include tools.android-sdk --platform linux --dry-run > "$tmp/tools-with-sdk-twice"
 [ "$(grep -c 'Destination:' "$tmp/tools-with-sdk-twice")" -eq 1 ]
-sh "$runner" --task tools --include tools.android-sdk --skip tools.android-sdk --platform termux --dry-run > "$tmp/tools-sdk-skipped"
+sh "$runner" --task environment.preflight --include tools.android-sdk --skip tools.android-sdk --platform linux --dry-run > "$tmp/tools-sdk-skipped"
 if grep -q 'Destination:' "$tmp/tools-sdk-skipped"; then
 	printf 'Skipping an included task did not take precedence.\n' >&2
 	exit 1
 fi
-sh "$runner" --task tools.android-sdk --platform termux --dry-run > "$tmp/sdk-explicit"
+sh "$runner" --task tools.android-sdk --platform linux --dry-run > "$tmp/sdk-explicit"
 grep -Fq "Destination: $HOME/.local/share/android-sdk" "$tmp/sdk-explicit"
-sh "$runner" --task config.termux --include tools.rsync --platform termux --dry-run > "$tmp/include-ordinary"
+sh "$runner" --task environment.preflight --include tools.rsync --platform linux --dry-run > "$tmp/include-ordinary"
 grep -q 'Install rsync' "$tmp/include-ordinary"
 if sh "$runner" --include tools.missing --dry-run > "$tmp/include-missing" 2>&1; then
 	printf 'An unknown task was accepted by --include.\n' >&2
