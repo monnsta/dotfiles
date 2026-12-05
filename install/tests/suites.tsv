@@ -1,4 +1,5 @@
 # suite	case	script	description
+profiles	selection	install/tests/test-runner-profiles.sh	Named profile expansion and expensive Concord build confirmation
 android-sdk	installer	install/tests/test-android-sdk-installer.sh	Android SDK host selection, isolated layout, and ownership safety
 installer	deployment	install/tests/test-installer.sh	Configuration deployment, conflicts, backups, and platform overlays
 termux-font	installer	install/tests/test-termux-font.sh	Pinned Nerd Font download, validation, and safe cleanup
