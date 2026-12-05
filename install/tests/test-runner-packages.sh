@@ -6,6 +6,16 @@ script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
 install_root=$(CDPATH= cd -- "$script_dir/.." && pwd -P)
 repo_root=$(CDPATH= cd -- "$install_root/.." && pwd -P)
 . "$install_root/lib/packages.sh"
+. "$install_root/tasks/handlers/tools.sh"
+
+ui_info() { :; }
+task_install_tool() { task_install_tool_called=$1; }
+platform=linux
+task_install_termux_api
+test_assert_equal '' "${task_install_tool_called:-}" 'Termux API task skips other platforms'
+platform=termux
+task_install_termux_api
+test_assert_equal termux-api "$task_install_tool_called" 'Termux API task installs its package'
 
 platform=termux
 test_assert_equal fzf "$(package_catalog_lookup fzf pkg)" 'Termux fzf mapping'
@@ -26,6 +36,8 @@ test_assert_equal rclone "$(package_catalog_command rclone pkg)" 'Termux rclone 
 test_assert_equal neovim "$(package_catalog_lookup neovim pkg)" 'Termux Neovim mapping'
 test_assert_equal firefox "$(package_catalog_lookup firefox pkg)" 'Termux Firefox mapping'
 test_assert_equal browsh "$(package_catalog_lookup browsh pkg)" 'Termux Browsh mapping'
+test_assert_equal termux-battery-status "$(package_catalog_command termux-api pkg)" 'Termux API command mapping'
+test_assert_equal termux-api "$(package_catalog_lookup termux-api pkg)" 'Termux API package mapping'
 
 platform=linux
 test_assert_equal fd-find "$(package_catalog_lookup fd apt-get)" 'Debian fd package mapping'

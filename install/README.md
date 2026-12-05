@@ -76,6 +76,12 @@ Selecting a parent includes its regular descendants. Dependency-only tasks are s
 
 `--rm` is a removal-only shortcut. For example, `dotfiles install --rm config.fish.chroot` invokes the cleanup handler for that task and returns without running the installer.
 
+## Termux:API
+
+The `tools.termux-api` task installs the `termux-api` package on Termux. Fish setup depends on this task so the command-line utilities are present before the Fish configuration is deployed. The task is a no-op on other platforms.
+
+The Android companion app is separate from the command-line package. Install **Termux:API** from the same distribution source as Termux so their signatures match. The task checks for the companion app and warns when it is missing; it does not install Android APKs.
+
 ## Android SDK
 
 The Android SDK is included in the default profile. The minimal and slim profiles exclude it because it downloads several large packages. Add it to either profile with:
