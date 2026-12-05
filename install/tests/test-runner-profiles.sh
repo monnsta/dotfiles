@@ -18,11 +18,25 @@ export HOME=$tmp/home
 export XDG_CONFIG_HOME=$tmp/config
 export XDG_STATE_HOME=$tmp/state
 
-sh "$runner" --profile minimal --platform termux --dry-run > "$tmp/minimal"
+sh "$runner" --profile default --platform termux --dry-run > "$tmp/default"
+test_assert_contains "$tmp/default" 'Install Android SDK'
+test_assert_contains "$tmp/default" 'Install Concord (prebuilt where available; source build on Termux)'
+
+sh "$runner" -p minimal --platform termux --dry-run > "$tmp/minimal"
 test_assert_contains "$tmp/minimal" 'Install Python with pip and virtual-environment support'
 test_assert_contains "$tmp/minimal" 'Install C/C++ compilers and build tools'
-test_assert_contains "$tmp/minimal" 'Deploy Concord configuration'
-test_assert_not_contains "$tmp/minimal" 'Install Android SDK (opt-in)'
+test_assert_not_contains "$tmp/minimal" 'Deploy Concord configuration'
+test_assert_not_contains "$tmp/minimal" 'Install Android SDK'
+test_assert_not_contains "$tmp/minimal" 'Install Concord (prebuilt where available; source build on Termux)'
+
+sh "$runner" -p slim --platform termux --dry-run > "$tmp/slim"
+for excluded in 'Install Android SDK' 'Install Concord (prebuilt where available; source build on Termux)' 'Install FFmpeg' 'Install mpv' 'Install rclone' 'Install a Java development kit' 'Install Go' 'Install Rust and Cargo' 'Install C/C++ compilers and build tools'; do
+	test_assert_not_contains "$tmp/slim" "$excluded"
+done
+
+sh "$runner" -p slim -i tools.android-sdk --platform termux --dry-run > "$tmp/slim-android"
+test_assert_contains "$tmp/slim-android" 'Install Android SDK'
+test_assert_not_contains "$tmp/slim-android" 'Install FFmpeg'
 
 if sh "$runner" --profile missing --dry-run > "$tmp/invalid" 2>&1; then
 	test_fail 'unknown profile unexpectedly succeeded'
