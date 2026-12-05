@@ -81,7 +81,7 @@ Selecting a parent includes its regular descendants. Dependency-only tasks are s
 The Android SDK is included in the default profile. The minimal and slim profiles exclude it because it downloads several large packages. Add it to either profile with:
 
 ```sh
-dotfiles install --include tools.android-sdk
+dotfiles install -p slim -i tools.android-sdk
 dotfiles install -p minimal -i tools.android-sdk --dry-run
 ```
 
