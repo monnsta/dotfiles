@@ -137,6 +137,24 @@ fi
 [ -n "${PREFIX:-}" ] || die 'PREFIX is not set; run this task from Termux.'
 [ -n "${HOME:-}" ] || die 'HOME is not set.'
 
+if [ "$dry_run" -eq 1 ]; then
+	ui_info 'Termux has no compatible Concord prebuilt; installation would ask before compiling from source.'
+else
+	if [ "$non_interactive" -eq 1 ] || [ ! -t 0 ]; then
+		if [ "${DOTFILES_CONCORD_BUILD_FROM_SOURCE:-0}" != 1 ]; then
+			ui_info 'Skipping the Termux Concord source build. Set DOTFILES_CONCORD_BUILD_FROM_SOURCE=1 to explicitly allow it in non-interactive mode.'
+			exit 0
+		fi
+	else
+		ui_input 'No compatible Concord prebuilt is available for Termux. Build it from source? [y/N] ' ''
+		answer=$UI_INPUT_VALUE
+		case "$answer" in
+			y|Y|yes|YES) ;;
+			*) ui_info 'Skipping the Concord source build.'; exit 0 ;;
+		esac
+	fi
+fi
+
 default_source_dir=$HOME/Projects/concord
 if [ -z "$source_dir" ]; then
 	if [ "$dry_run" -eq 1 ]; then
@@ -159,6 +177,7 @@ if [ "$dry_run" -eq 1 ]; then
 	if [ -d "$source_dir" ]; then
 		ui_info 'Would validate the existing v2.7.0 checkout and its working tree.'
 	else
+		ui_info 'Would ask for confirmation before installing build dependencies and compiling Concord from source.'
 		ui_info 'Would clone chojs23/concord at tag v2.7.0.'
 	fi
 	ui_info 'Would install Termux build dependencies: rust, rust-std-aarch64-linux-android, cmake, clang, make, pkg-config, libopus.'

@@ -1,0 +1,2 @@
+# id	description	task_roots
+minimal	Standard environment, configuration, and tool setup; opt-in tasks remain excluded	environment config tools

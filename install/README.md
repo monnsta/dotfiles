@@ -40,12 +40,13 @@ The global command symlink is created by the `environment.cli-link` task during 
 dotfiles install [OPTIONS] [TASK]
 ```
 
-With no task selection, all root tasks are installed. A positional task ID is equivalent to `--task`.
+With no task selection, all root tasks are installed. A positional task ID is equivalent to `--task`. `--profile minimal` selects the standard environment, configuration, and tool groups. Profiles can be combined with `--task`, `--include`, and `--skip`; explicit skips take precedence. Android SDK remains opt-in and is not included in the minimal profile.
 
 | Option | Meaning |
 | --- | --- |
 | `--task` / `-t ID` | Install a task and its descendants. Repeatable. |
 | `--include` / `-i ID` | Add an opt-in task to the installation. Repeatable. |
+| `--profile` / `-P NAME` | Select a named task profile; task, include, and skip options can refine it. |
 | `--skip` / `-s ID` | Skip a task and its descendants. Repeatable. |
 | `--all` / `-a` | Install every root task (the default). |
 | `--platform` / `-p NAME` | Force `termux`, `linux`, `macos`, `freebsd`, or `openbsd`. |
@@ -59,6 +60,8 @@ Examples:
 ```sh
 dotfiles install
 dotfiles install --dry-run
+dotfiles install --profile minimal
+dotfiles install --profile minimal --skip config.fish.chroot
 dotfiles install config.tmux
 dotfiles install --task config.tmux --skip config.tmux.tpm
 dotfiles install --include tools.android-sdk
@@ -269,6 +272,8 @@ Logical tool IDs, executable names, platform support, and package arguments are 
 - OpenBSD: `pkg_add`
 
 Package managers requiring elevated access use root, sudo, or doas. Homebrew must run as the installing user.
+
+Concord uses a checksum-verified v2.7.0 prebuilt on supported Linux and macOS architectures. Termux has no compatible prebuilt, so an interactive installation asks before installing build dependencies and compiling from source. In non-interactive mode, the source build is skipped unless `DOTFILES_CONCORD_BUILD_FROM_SOURCE=1` is explicitly set.
 
 Browsh setup installs Firefox first. On Termux, it enables the X11 repository for Firefox and the Termux User Repository for Browsh. On macOS, it adds the official Browsh Homebrew tap. Other platforms need Browsh installed using the upstream package or binary instructions before deploying its config.
 
