@@ -32,6 +32,8 @@ test_assert task-exists task_exists config.tmux.config
 if task_exists config.not-real; then
 	test_fail 'unknown task unexpectedly exists'
 fi
+test_assert_equal task_noop "$(task_field projects 5)" 'projects root handler'
+test_assert_equal - "$(task_field projects 2)" 'projects root parent'
 test_assert_equal task_install_tool "$(task_field tools.python 5)" 'Python handler registration'
 test_assert_equal python "$(task_field tools.python 6)" 'Python package argument'
 test_assert_equal task_install_tool "$(task_field tools.node 5)" 'Node.js handler registration'
