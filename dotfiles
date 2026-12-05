@@ -41,7 +41,7 @@ general_usage() {
 	ui_section 'Commands'
 	ui_help_option 'install|i' 'Install or update tasks and configurations'
 	ui_help_option 'remove|r' 'Remove managed artifacts without reinstalling'
-	ui_help_option 'list|l' 'List tasks or registered test suites'
+	ui_help_option 'list|l' 'List tasks, installation profiles, or registered test suites'
 	ui_help_option 'help|h' 'Show command or topic documentation'
 	ui_help_option 'test|t' 'Run registered tests (developer command)'
 
@@ -80,7 +80,7 @@ list_help() {
 	ui_command 'dotfiles list tests --show-cases'
 
 	ui_section 'Notes'
-	ui_detail 'Use dotfiles help list tasks or dotfiles help list tests for subcommand options.'
+	ui_detail 'Use dotfiles help list tasks, dotfiles help list profiles, or dotfiles help list tests for subcommand options.'
 }
 
 list_tasks_help() {
