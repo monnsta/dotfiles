@@ -157,7 +157,7 @@ The core CLI batch adds individual tasks and catalog mappings for fzf, fd, jq, r
 ## Android SDK
 
 - Install a fresh, parallel SDK at `$HOME/.local/share/android-sdk` on every supported host. The path is hidden, consistent across platforms, and separate from both the Termux prefix and application configuration directories.
-- The SDK task is opt-in: `dotfiles install --include tools.android-sdk`. Normal installation does not download it.
+- The SDK task is included in the default profile and excluded from minimal and slim. Use `dotfiles install -p slim -i tools.android-sdk` to add it to a slim installation.
 - Do not inspect, reuse, copy, migrate, or modify the existing SDK at `$HOME/android-sdk`. Keep it untouched as the comparison installation.
 - Do not update `ANDROID_HOME`, `ANDROID_SDK_ROOT`, `PATH`, Fish configuration, or other environment settings in this task. Switching to the new SDK is a later, separate decision after device testing.
 - Linux x86_64 and macOS x86_64/ARM64 use the official Android CLI with command-line tools, platform-tools, Android platforms 33/35/36, Build Tools 34/35/36, and NDK 27.0.12077973.
@@ -210,7 +210,7 @@ The package catalog includes mappings for Fish, tmux, Neovim, Kew, Ranger, Qalcu
 | Concord source patch | Captured from the actual source diff, validated against a clean checkout, and stored in `patches/concord/termux.patch` |
 | Neovim Lua files and metadata | Imported in PR #16; no explicit Android-specific references found |
 | Utility configs | Kew, Qalculate, and GitHub CLI imported |
-| Android SDK | Separate opt-in installation path and host-specific toolchains implemented in this PR; fresh Termux installation validation pending |
+| Android SDK | Default-profile task with host-specific toolchains; fresh Termux installation validation pending |
 | Termux properties and colors | Merged under the Termux home overlay; scoped deployment task added |
 | Termux font | Pinned Nerd Fonts v3.5.1 Regular font and OFL license installer merged and validated on device |
 
