@@ -132,9 +132,9 @@ The core rules are:
 
 ## Packages
 
-Planned utilities include GitHub CLI, lazygit, fzf, fd, jq, ripgrep, rsync, lsd, Starship, htop, lsof, uv, Ruff, scc, ffmpeg, exiftool, mpv, Qalculate, sdcv, translate-shell, rclone, Browsh, Kew, and Ranger.
+Planned utilities include GitHub CLI, lazygit, fzf, fd, jq, ripgrep, rsync, lsd, htop, lsof, Ruff, FFmpeg, ExifTool, mpv, Qalculate, sdcv, translate-shell, rclone, Browsh, Kew, and Ranger. Starship, uv, and scc are intentionally excluded.
 
-The core CLI batch in this change adds individual tasks and catalog mappings for fzf, fd, jq, ripgrep, rsync, lazygit, and lsd. Debian uses `fd-find` with the `fdfind` executable; OpenBSD intentionally omits lazygit and lsd where package availability has not been established. Remaining platform/package-manager combinations should be added only when their package names and availability are verified. Fish, Neovim, tmux, Git, and required build tools are setup dependencies. Other packages should be individually skippable, with useful category skips.
+The core CLI batch adds individual tasks and catalog mappings for fzf, fd, jq, ripgrep, rsync, lazygit, and lsd. This development-tools batch adds htop, lsof, Ruff, FFmpeg, ExifTool, mpv, translate-shell, and rclone. Termux mappings are checked against the official Termux package definitions; Linux and macOS mappings are limited to package-manager combinations with known package names. Debian uses `fd-find` with the `fdfind` executable. Unsupported platform/package-manager combinations remain unavailable rather than guessing package names. Starship, uv, and scc are intentionally excluded. Fish, Neovim, tmux, Git, and required build tools are setup dependencies. Other packages should be individually skippable, with useful category skips.
 
 ## Android SDK
 
@@ -157,7 +157,7 @@ The configuration deployment engine is maintained at `install/actions/deploy-con
 
 The shell syntax checks and installer fixture tests passed in the Termux environment. The registry-driven test runner is merged and is used by CI. A real configuration deployment has not been performed. Generic Linux validation is also pending.
 
-The package catalog on `main` includes mappings for Fish, tmux, Neovim, Kew, Ranger, Qalculate, GitHub CLI, SDCV, Firefox, and Browsh. This change adds the first seven core CLI utilities with platform-specific mappings. Remaining planned utility mappings and some platform coverage are still outstanding. The opt-in Android SDK installer in PR #44 assembles a Termux ARM64 Gradle-compatible SDK layout. A real APK build on the device is still required before the PR is ready to merge. Concord checkout/patch/build automation was merged in PR #48 after successful Termux build and installation validation.
+The package catalog includes mappings for Fish, tmux, Neovim, Kew, Ranger, Qalculate, GitHub CLI, SDCV, Firefox, Browsh, the core CLI utilities, and the development utilities added in this PR. Some BSD and MacPorts mappings remain intentionally unavailable until verified. The opt-in Android SDK installer in PR #44 assembles a Termux ARM64 Gradle-compatible SDK layout. A real APK build on the device is still required before the PR is ready to merge. Concord checkout/patch/build automation was merged in PR #48 after successful Termux build and installation validation.
 
 ## Installer requirements
 
