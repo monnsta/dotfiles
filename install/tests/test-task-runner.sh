@@ -464,7 +464,7 @@ grep -q 'Set up application configurations' "$tmp/all-with-sdk"
 grep -q 'Install Android SDK' "$tmp/all-with-sdk"
 sh "$runner" --task tools.android-sdk -i tools.android-sdk --platform linux --dry-run > "$tmp/sdk-short-include"
 [ "$(grep -c 'Destination:' "$tmp/sdk-short-include")" -eq 1 ]
-sh "$runner" --task tools --platform termux --dry-run > "$tmp/tools-default"
+sh "$runner" --task tools --skip tools.browsh --skip tools.lazygit --platform linux --dry-run > "$tmp/tools-default"
 grep -q 'Install Android SDK' "$tmp/tools-default"
 sh "$runner" --task environment.preflight --include tools.android-sdk --platform linux --dry-run > "$tmp/tools-with-sdk"
 grep -Fq "Destination: $HOME/.local/share/android-sdk" "$tmp/tools-with-sdk"
