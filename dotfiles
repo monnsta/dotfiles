@@ -47,6 +47,7 @@ general_usage() {
 
 	ui_section 'List subcommands'
 	ui_help_option 'list tasks|t' 'Show the task hierarchy'
+	ui_help_option 'list profiles|p' 'Show available installation profiles'
 	ui_help_option 'list tests|ts' 'Show registered test suites and cases'
 
 	ui_section 'Documentation topics'
@@ -64,16 +65,18 @@ general_usage() {
 list_help() {
 	ui_banner 'List command'
 	ui_section 'Usage'
-	ui_command 'dotfiles list|l [tasks|t|tests|ts] [OPTIONS]'
-	ui_detail 'List tasks by default, or use tests to browse registered test suites.'
+	ui_command 'dotfiles list|l [tasks|t|profiles|p|tests|ts] [OPTIONS]'
+	ui_detail 'List tasks by default, profiles to compare installation presets, or tests to browse test suites.'
 
 	ui_section 'Subcommands'
 	ui_help_option 'tasks|t' 'Show the task hierarchy (default)'
+	ui_help_option 'profiles|p' 'Show available installation profiles'
 	ui_help_option 'tests|ts' 'Show registered test suites and cases'
 
 	ui_section 'Examples'
 	ui_command 'dotfiles list'
 	ui_command 'dotfiles list tasks --task config.tmux'
+	ui_command 'dotfiles list profiles'
 	ui_command 'dotfiles list tests --show-cases'
 
 	ui_section 'Notes'
@@ -98,6 +101,13 @@ list_tasks_help() {
 	ui_command 'dotfiles list tasks'
 	ui_command 'dotfiles list tasks --task config.tmux'
 	ui_command 'dotfiles list tasks --task config.tmux --depth 1'
+}
+
+list_profiles_help() {
+	ui_banner 'List installation profiles'
+	ui_section 'Usage'
+	ui_command 'dotfiles list|l profiles|p'
+	ui_detail 'Show each profile, its purpose, and the task groups it excludes.'
 }
 
 list_tests_help() {
@@ -200,6 +210,7 @@ command_help() {
 		list|l)
 			case "${2:-}" in
 				tasks|t) [ "$#" -eq 2 ] || return 1; list_tasks_help ;;
+				profiles|p) [ "$#" -eq 2 ] || return 1; list_profiles_help ;;
 				tests|ts) [ "$#" -eq 2 ] || return 1; list_tests_help ;;
 				'') [ "$#" -eq 1 ] || return 1; list_help ;;
 				*) return 1 ;;
@@ -244,6 +255,26 @@ list_tasks() {
 	[ -z "$selected_task" ] || set -- "$@" --task "$selected_task"
 	[ -z "$depth" ] || set -- "$@" --depth "$depth"
 	exec sh "$repo_root/install/install.sh" "$@"
+}
+
+list_profiles() {
+	ui_init
+	ui_banner 'Available installation profiles'
+	while IFS="$(printf '\t')" read -r profile_id description roots excludes; do
+		case "$profile_id" in ''|'#'*) continue ;; esac
+		if [ "$profile_id" = default ]; then
+			printf '  %s%s%s  %s\n' "$UI_BOLD$UI_CYAN" "$profile_id" "$UI_RESET" '(selected automatically)'
+		else
+			printf '  %s%s%s\n' "$UI_BOLD$UI_CYAN" "$profile_id" "$UI_RESET"
+		fi
+		ui_wrap_message '    ' 4 '    ' "$UI_DIM" "$description"
+		if [ "$excludes" != "-" ] && [ -n "$excludes" ]; then
+			ui_wrap_message '    Excludes: ' 13 '    ' "$UI_DIM" "$excludes"
+		else
+			ui_wrap_message '    Excludes: ' 13 '    ' "$UI_DIM" 'none'
+		fi
+	done < "$repo_root/install/data/profiles.tsv"
+	printf '\n'
 }
 
 list_tests() {
@@ -346,6 +377,7 @@ case "$command_name" in
 		if [ "$#" -gt 0 ]; then shift; fi
 		case "$list_section" in
 			tasks|t) list_tasks "$@" ;;
+			profiles|p) [ "$#" -eq 0 ] || { ui_error 'list profiles accepts no options'; exit 2; }; list_profiles ;;
 			tests|ts) list_tests "$@" ;;
 			*) ui_error "unknown list section: $list_section"; general_usage >&2; exit 2 ;;
 		esac
