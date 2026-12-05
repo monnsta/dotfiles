@@ -32,4 +32,16 @@ test_assert task-exists task_exists config.tmux.config
 if task_exists config.not-real; then
 	test_fail 'unknown task unexpectedly exists'
 fi
+test_assert_equal task_install_tool "$(task_field tools.python 5)" 'Python handler registration'
+test_assert_equal python "$(task_field tools.python 6)" 'Python package argument'
+test_assert_equal task_install_tool "$(task_field tools.node 5)" 'Node.js handler registration'
+test_assert_equal node "$(task_field tools.node 6)" 'Node.js package argument'
+test_assert_equal task_install_tool "$(task_field tools.go 5)" 'Go handler registration'
+test_assert_equal go "$(task_field tools.go 6)" 'Go package argument'
+test_assert_equal task_install_tool "$(task_field tools.rust 5)" 'Rust handler registration'
+test_assert_equal rust "$(task_field tools.rust 6)" 'Rust package argument'
+test_assert_equal task_install_tool "$(task_field tools.java 5)" 'Java handler registration'
+test_assert_equal java "$(task_field tools.java 6)" 'Java package argument'
+test_assert_equal task_install_tool "$(task_field tools.c-cpp 5)" 'C/C++ handler registration'
+test_assert_equal c-cpp "$(task_field tools.c-cpp 6)" 'C/C++ package argument'
 printf 'Task registry tests passed.\n'
