@@ -25,6 +25,8 @@ test_assert_equal ripgrep "$(package_catalog_lookup ripgrep pkg)" 'Termux ripgre
 test_assert_equal rsync "$(package_catalog_lookup rsync pkg)" 'Termux rsync mapping'
 test_assert_equal lazygit "$(package_catalog_lookup lazygit pkg)" 'Termux lazygit mapping'
 test_assert_equal lsd "$(package_catalog_lookup lsd pkg)" 'Termux lsd mapping'
+test_assert_equal less "$(package_catalog_lookup less pkg)" 'Termux less mapping'
+test_assert_equal lynx "$(package_catalog_lookup lynx pkg)" 'Termux Lynx mapping'
 test_assert_equal htop "$(package_catalog_command htop pkg)" 'Termux htop executable mapping'
 test_assert_equal lsof "$(package_catalog_command lsof pkg)" 'Termux lsof executable mapping'
 test_assert_equal ruff "$(package_catalog_command ruff pkg)" 'Termux Ruff executable mapping'
@@ -51,6 +53,8 @@ test_assert_equal ruff "$(package_catalog_lookup ruff apt-get)" 'Debian Ruff map
 test_assert_equal libimage-exiftool-perl "$(package_catalog_lookup exiftool apt-get)" 'Debian ExifTool mapping'
 test_assert_equal trans "$(package_catalog_command translate-shell apt-get)" 'Debian translate-shell executable mapping'
 test_assert_equal rclone "$(package_catalog_lookup rclone pacman)" 'Arch rclone mapping'
+test_assert_equal less "$(package_catalog_lookup less apt-get)" 'Debian less mapping'
+test_assert_equal lynx "$(package_catalog_lookup lynx pacman)" 'Arch Lynx mapping'
 
 platform=macos
 test_assert_equal lsd "$(package_catalog_lookup lsd brew)" 'Homebrew lsd mapping'
