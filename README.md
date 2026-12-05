@@ -39,3 +39,18 @@ The `remove` command runs registered cleanup handlers without repeating installa
 Use `dotfiles install environment.cli-link` to refresh the global command symlink after moving or recloning the repository. There is no separate link command.
 
 The installer provides a terminal-aware interface with task progress, width-aware wrapping, aligned continuation lines, and a final summary, without adding a runtime dependency. Set `NO_COLOR=1` to disable ANSI colors. Run `dotfiles test` to execute individually registered test cases, or `dotfiles test --quiet` for compact colored progress dots.
+
+
+## Personal Git projects
+
+Keep your project list outside this repository in
+`~/.config/dotfiles/projects.tsv`. Each tab-separated row defines a project
+name, Git URL, destination relative to `HOME`, and branch or tag (use `-`
+for the repository default). The installer exposes each entry as
+`projects.NAME` beneath the `projects` task root.
+
+Run `dotfiles list tasks --task projects` to browse the tree and
+`dotfiles install --task projects` to clone missing checkouts. Existing
+Git checkouts are left alone, and removing the task never deletes projects.
+See [the installer guide](install/README.md#personal-git-projects) for the
+manifest format and safety behavior.
