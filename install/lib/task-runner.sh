@@ -84,7 +84,7 @@ run_selected_tasks() {
 		profile_root_tasks=$(profile_tasks "$profile") || die "unknown installation profile: $profile"
 		profile_excluded_tasks=$(profile_excludes "$profile") || die "unknown installation profile: $profile"
 		profile_user_skips=$skip_list
-		skip_list="$skip_list $profile_excluded_tasks"
+		skip_list="$skip_list $profile_excluded_tasks "
 		for root in $profile_root_tasks; do
 			for task in $(expand_task "$root"); do
 				case "$resolved_tasks" in *" $task "*) ;; *) resolved_tasks="$resolved_tasks$task " ;; esac
