@@ -19,6 +19,14 @@ tools.ripgrep	tools	Install ripgrep	environment.preflight	task_install_tool	ripg
 tools.rsync	tools	Install rsync	environment.preflight	task_install_tool	rsync
 tools.lazygit	tools	Install lazygit	environment.preflight	task_install_tool	lazygit
 tools.lsd	tools	Install lsd	environment.preflight	task_install_tool	lsd
+tools.htop	tools	Install htop	environment.preflight	task_install_tool	htop
+tools.lsof	tools	Install lsof	environment.preflight	task_install_tool	lsof
+tools.ruff	tools	Install Ruff	environment.preflight	task_install_tool	ruff
+tools.ffmpeg	tools	Install FFmpeg	environment.preflight	task_install_tool	ffmpeg
+tools.exiftool	tools	Install ExifTool	environment.preflight	task_install_tool	exiftool
+tools.mpv	tools	Install mpv	environment.preflight	task_install_tool	mpv
+tools.translate-shell	tools	Install translate-shell	environment.preflight	task_install_tool	translate-shell
+tools.rclone	tools	Install rclone	environment.preflight	task_install_tool	rclone
 tools.android-sdk	tools	Install Android SDK (opt-in)	environment.preflight	task_install_android_sdk	-	opt-in	task_cleanup_android_sdk
 tools.tmux	tools	Install tmux	environment.preflight	task_install_tool	tmux
 tools.firefox	tools	Install Firefox	-	task_install_firefox	-
