@@ -3,6 +3,7 @@ set -eu
 repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
 . "$repo_root/install/lib/ui.sh"
 . "$repo_root/install/tasks/registry.sh"
+. "$repo_root/install/tasks/profiles.sh"
 . "$repo_root/install/lib/task-runner.sh"
 UI_TASK_INDENT=
 ui_init
@@ -11,6 +12,7 @@ dry_run=0
 list_only=0
 list_task=
 list_depth=-1
+profile=
 remove_only=0
 platform=
 selected_tasks=' '
@@ -33,6 +35,7 @@ install_usage() {
 	usage_option '--skip|-s [ID]' 'Skip a task and its descendants during installation'
 	usage_option '--task|-t [ID]' 'Install a task and its descendants (repeatable)'
 	usage_option '--include|-i [ID]' 'Include an opt-in task in the installation (repeatable)'
+	usage_option '--profile|-P [NAME]' 'Select a named installation profile'
 	usage_option '--all|-a' 'Install every root task (the default)'
 	usage_option '--rm|-r [ID]' 'Remove a task and its managed artifacts without installing'
 	usage_option '[TASK]' 'A positional task ID, equivalent to --task'
@@ -47,11 +50,14 @@ install_usage() {
 	ui_command 'dotfiles install'
 	ui_command 'dotfiles install config.tmux'
 	ui_command 'dotfiles install -t config.tmux -s config.tmux.tpm'
+	ui_command 'dotfiles install --profile minimal'
+	ui_command 'dotfiles install --profile minimal --skip config.fish.chroot'
 	ui_command 'dotfiles install --include tools.android-sdk'
 	ui_command 'dotfiles install --rm config.fish.chroot'
 	ui_command 'dotfiles install -p termux -b n -d'
 
 	ui_section 'Notes'
+	ui_detail 'Profiles select named task groups; --task, --include, and --skip can refine a profile.'
 	ui_detail 'Selecting a parent includes regular descendants; opt-in tasks need --include or direct --task selection.'
 	ui_detail 'An explicit --skip takes precedence over all task selections and includes.'
 	ui_detail 'A task cannot run when a required dependency is skipped.'
@@ -155,6 +161,13 @@ while [ "$#" -gt 0 ]; do
 			[ "$#" -ge 2 ] || die "$1 requires a task ID"
 			task_exists "$2" || die "unknown task: $2"
 			selected_tasks="$selected_tasks$2 "
+			shift
+			;;
+		--profile|-P)
+			[ "$#" -ge 2 ] || die "$1 requires a profile name"
+			[ -z "$profile" ] || die 'only one --profile may be selected'
+			profile_exists "$2" || die "unknown installation profile: $2"
+			profile=$2
 			shift
 			;;
 		--include|-i)
