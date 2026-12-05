@@ -13,6 +13,7 @@ grep -qE '^tools[[:space:]]+Install command-line tools' "$task_list"
 grep -qE '^projects[[:space:]]+Clone personal Git projects' "$task_list"
 grep -qE '^  tools\.fish[[:space:]]+Install Fish shell' "$task_list"
 grep -qE '^  tools\.tmux[[:space:]]+Install tmux' "$task_list"
+grep -qE '^  tools\.termux-api[[:space:]]+Install Termux:API command-line tools' "$task_list"
 grep -qE '^  tools\.gh[[:space:]]+Install GitHub CLI' "$task_list"
 grep -qE '^  tools\.fzf[[:space:]]+Install fzf' "$task_list"
 grep -qE '^  tools\.fd[[:space:]]+Install fd' "$task_list"
@@ -32,6 +33,10 @@ if ! awk -F '\t' '$1 == "tools.chroot" && $7 == "dependency" { found=1 } END { e
 fi
 if ! awk -F '\t' '$1 == "config.fish.chroot" && $4 == "tools.chroot" { found=1 } END { exit !found }' "$install_root/tasks/registry.tsv"; then
 	printf 'Fish chroot config must depend on tools.chroot.\n' >&2
+	exit 1
+fi
+if ! awk -F '\t' '$1 == "config.fish" && $4 == "tools.fish tools.termux-api" { found=1 } END { exit !found }' "$install_root/tasks/registry.tsv"; then
+	printf 'Fish setup must depend on Fish and Termux:API installation.\n' >&2
 	exit 1
 fi
 
