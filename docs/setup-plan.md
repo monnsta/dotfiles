@@ -136,6 +136,15 @@ Planned utilities include GitHub CLI, lazygit, fzf, fd, jq, ripgrep, rsync, lsd,
 
 The core CLI batch adds individual tasks and catalog mappings for fzf, fd, jq, ripgrep, rsync, lazygit, and lsd. This development-tools batch adds htop, lsof, Ruff, FFmpeg, ExifTool, mpv, translate-shell, and rclone. Termux mappings are checked against the official Termux package definitions; Linux and macOS mappings are limited to package-manager combinations with known package names. Debian uses `fd-find` with the `fdfind` executable. Unsupported platform/package-manager combinations remain unavailable rather than guessing package names. Starship, uv, and scc are intentionally excluded. Fish, Neovim, tmux, Git, and required build tools are setup dependencies. Other packages should be individually skippable, with useful category skips.
 
+### Language toolchains
+
+- Add individually selectable tasks for Python, Node.js, Go, Rust, Java, and C/C++.
+- Python installs the interpreter, pip, and virtual-environment support where the platform packages these separately. Prefer isolated virtual environments for project dependencies; do not install project libraries globally.
+- Node.js installs the runtime and npm. Use the LTS package on Termux.
+- Rust installs both `rustc` and Cargo; Go installs the compiler and standard toolchain; Java installs a JDK rather than a runtime-only JRE.
+- C/C++ installs a compiler and common build tools. Termux uses its `build-essential` metapackage plus CMake. macOS command-line developer tools remain a separate manual prerequisite rather than being installed or modified automatically.
+- Keep package names and executable checks platform-specific. Leave unsupported package-manager combinations unmapped instead of guessing. Do not add language version managers or extra language-specific linters in this batch.
+
 ## Android SDK
 
 - Install a fresh, parallel SDK at `$HOME/.local/share/android-sdk` on every supported host. The path is hidden, consistent across platforms, and separate from both the Termux prefix and application configuration directories.
@@ -157,7 +166,7 @@ The configuration deployment engine is maintained at `install/actions/deploy-con
 
 The shell syntax checks and installer fixture tests passed in the Termux environment. The registry-driven test runner is merged and is used by CI. A real configuration deployment has not been performed. Generic Linux validation is also pending.
 
-The package catalog includes mappings for Fish, tmux, Neovim, Kew, Ranger, Qalculate, GitHub CLI, SDCV, Firefox, Browsh, the core CLI utilities, and the development utilities added in this PR. Some BSD and MacPorts mappings remain intentionally unavailable until verified. The opt-in Android SDK installer in PR #44 assembles a Termux ARM64 Gradle-compatible SDK layout. A real APK build on the device is still required before the PR is ready to merge. Concord checkout/patch/build automation was merged in PR #48 after successful Termux build and installation validation.
+The package catalog includes mappings for Fish, tmux, Neovim, Kew, Ranger, Qalculate, GitHub CLI, SDCV, Firefox, Browsh, the core CLI utilities, the development utilities in PR #53, and the language toolchains in the follow-up PR. Some BSD and MacPorts mappings remain intentionally unavailable until verified. The opt-in Android SDK installer in PR #44 assembles a Termux ARM64 Gradle-compatible SDK layout. A real APK build on the device is still required before the PR is ready to merge. Concord checkout/patch/build automation was merged in PR #48 after successful Termux build and installation validation.
 
 ## Installer requirements
 
@@ -199,7 +208,7 @@ The package catalog includes mappings for Fish, tmux, Neovim, Kew, Ranger, Qalcu
 ## Next steps
 
 1. Concord build/install validation is complete; retain the working Termux setup while addressing future regressions.
-2. Continue adding package mappings and individual tasks for the remaining planned utilities, verifying platform availability as each batch is added.
+2. Complete the development-utility batch in PR #53 and the language toolchain batch in its follow-up PR, verifying package mappings and installer tests before merging.
 3. Review Browsh's HTTP server bind address and decide whether it should be restricted to loopback before live deployment.
 4. Deploy the reviewed configurations on Termux and verify Fish, Neovim, tmux, and Browsh.
 5. Validate the generic Linux path in a Linux environment.
