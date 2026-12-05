@@ -33,7 +33,7 @@ tools.go	tools	Install Go	environment.preflight	task_install_tool	go
 tools.rust	tools	Install Rust and Cargo	environment.preflight	task_install_tool	rust
 tools.java	tools	Install a Java development kit	environment.preflight	task_install_tool	java
 tools.c-cpp	tools	Install C/C++ compilers and build tools	environment.preflight	task_install_tool	c-cpp
-tools.android-sdk	tools	Install Android SDK (opt-in)	environment.preflight	task_install_android_sdk	-	opt-in	task_cleanup_android_sdk
+tools.android-sdk	tools	Install Android SDK	environment.preflight	task_install_android_sdk	-	-	task_cleanup_android_sdk
 tools.tmux	tools	Install tmux	environment.preflight	task_install_tool	tmux
 tools.firefox	tools	Install Firefox	-	task_install_firefox	-
 tools.browsh	tools	Install Browsh	tools.firefox	task_install_browsh	-
