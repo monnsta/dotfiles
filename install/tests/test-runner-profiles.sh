@@ -9,15 +9,19 @@ runner=$install_root/install.sh
 concord_installer=$install_root/actions/install-concord.sh
 tmp=$(test_fixture_create)
 trap 'test_fixture_cleanup "$tmp"' EXIT HUP INT TERM
-mkdir -p "$tmp/home" "$tmp/config" "$tmp/state" "$tmp/prefix"
+mkdir -p "$tmp/home" "$tmp/config" "$tmp/state" "$tmp/prefix" "$tmp/bin"
+printf '#!/bin/sh\\nexit 0\\n' > "$tmp/bin/pkg"
+chmod 755 "$tmp/bin/pkg"
+export PATH="$tmp/bin:$PATH"
+export PREFIX=$tmp/prefix
 export HOME=$tmp/home
 export XDG_CONFIG_HOME=$tmp/config
 export XDG_STATE_HOME=$tmp/state
 
-sh "$runner" --profile minimal --platform linux --dry-run > "$tmp/minimal"
+sh "$runner" --profile minimal --platform termux --dry-run > "$tmp/minimal"
 test_assert_contains "$tmp/minimal" 'Install Python with pip and virtual-environment support'
 test_assert_contains "$tmp/minimal" 'Install C/C++ compilers and build tools'
-test_assert_contains "$tmp/minimal" 'Install Concord configuration'
+test_assert_contains "$tmp/minimal" 'Deploy Concord configuration'
 test_assert_not_contains "$tmp/minimal" 'Install Android SDK (opt-in)'
 
 if sh "$runner" --profile missing --dry-run > "$tmp/invalid" 2>&1; then
