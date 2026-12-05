@@ -28,8 +28,10 @@ tasks/registry.sh
 tasks/registry.tsv
 tasks/handlers/configuration.sh
 tasks/handlers/environment.sh
+tasks/handlers/projects.sh
 tasks/handlers/tools.sh
 tests/test-cli.sh
+tests/test-projects.sh
 tests/test-installer.sh
 tests/test-layout.sh
 tests/test-task-hierarchy.sh
@@ -47,7 +49,7 @@ sh -n "$repo_root/dotfiles"
 	exit 1
 }
 
-for test_name in test-installer.sh test-task-runner.sh test-task-hierarchy.sh test-termux-font.sh test-android-sdk-installer.sh test-layout.sh test-cli.sh test-test-runner.sh; do
+for test_name in test-installer.sh test-task-runner.sh test-task-hierarchy.sh test-termux-font.sh test-android-sdk-installer.sh test-layout.sh test-cli.sh test-test-runner.sh test-projects.sh; do
 	if ! grep -Fq "sh install/tests/$test_name" "$install_root/README.md"; then
 		printf 'Installer README is missing the %s test command.\n' "$test_name" >&2
 		exit 1
