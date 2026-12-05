@@ -350,9 +350,9 @@ Set `DOTFILES_PROJECTS_FILE` to use another path.
 Each non-comment row contains four tab-separated fields:
 
 ```tsv
-# name\trepository URL\tdestination relative to HOME\tbranch, tag, or -
-my-tool\thttps://github.com/example/my-tool.git\tProjects/my-tool\tmain
-another\tgit@github.com:example/another.git\tProjects/other\t-
+# name	repository URL	destination relative to HOME	branch, tag, or -
+my-tool	https://github.com/example/my-tool.git	Projects/my-tool	main
+another	git@github.com:example/another.git	Projects/other	-
 ```
 
 Project names become task IDs beneath the `projects` root, such as
