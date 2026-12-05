@@ -27,6 +27,12 @@ tools.exiftool	tools	Install ExifTool	environment.preflight	task_install_tool	ex
 tools.mpv	tools	Install mpv	environment.preflight	task_install_tool	mpv
 tools.translate-shell	tools	Install translate-shell	environment.preflight	task_install_tool	translate-shell
 tools.rclone	tools	Install rclone	environment.preflight	task_install_tool	rclone
+tools.python	tools	Install Python with pip and virtual-environment support	environment.preflight	task_install_tool	python
+tools.node	tools	Install Node.js and npm	environment.preflight	task_install_tool	node
+tools.go	tools	Install Go	environment.preflight	task_install_tool	go
+tools.rust	tools	Install Rust and Cargo	environment.preflight	task_install_tool	rust
+tools.java	tools	Install a Java development kit	environment.preflight	task_install_tool	java
+tools.c-cpp	tools	Install C/C++ compilers and build tools	environment.preflight	task_install_tool	c-cpp
 tools.android-sdk	tools	Install Android SDK (opt-in)	environment.preflight	task_install_android_sdk	-	opt-in	task_cleanup_android_sdk
 tools.tmux	tools	Install tmux	environment.preflight	task_install_tool	tmux
 tools.firefox	tools	Install Firefox	-	task_install_firefox	-
@@ -51,9 +57,3 @@ config.gh	config	Deploy GitHub CLI configuration	tools.gh	task_deploy_config	gh	
 config.termux	config	Deploy Termux settings	environment.preflight	task_deploy_termux_home_config	-	-	task_cleanup_termux_home_config
 config.termux.font	config.termux	Install JetBrainsMono Nerd Font Regular	environment.preflight	task_install_termux_font	-	-	task_cleanup_termux_font
 config.concord	config	Deploy Concord configuration	tools.concord	task_deploy_config	concord	-	task_cleanup_config
-tools.python	tools	Install Python with pip and virtual-environment support	environment.preflight	task_install_tool	python
-tools.node	tools	Install Node.js and npm	environment.preflight	task_install_tool	node
-tools.go	tools	Install Go	environment.preflight	task_install_tool	go
-tools.rust	tools	Install Rust and Cargo	environment.preflight	task_install_tool	rust
-tools.java	tools	Install a Java development kit	environment.preflight	task_install_tool	java
-tools.c-cpp	tools	Install C/C++ compilers and build tools	environment.preflight	task_install_tool	c-cpp
