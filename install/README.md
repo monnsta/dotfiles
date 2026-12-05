@@ -61,7 +61,7 @@ Examples:
 dotfiles install
 dotfiles install --dry-run
 dotfiles install -p minimal
-dotfiles install --profile minimal --skip config.fish.chroot
+dotfiles install -p minimal --skip config.fish.chroot
 dotfiles install config.tmux
 dotfiles install --task config.tmux --skip config.tmux.tpm
 dotfiles install -p slim -i tools.android-sdk
