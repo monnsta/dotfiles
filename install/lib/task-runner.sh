@@ -80,6 +80,10 @@ remove_selected_tasks() {
 
 run_selected_tasks() {
 	roots=$selected_tasks
+	if [ -n "$profile" ]; then
+		profile_root_tasks=$(profile_tasks "$profile") || die "unknown installation profile: $profile"
+		roots="$roots $profile_root_tasks"
+	fi
 	[ "$roots" != ' ' ] || roots=" $(task_roots) "
 	roots="$roots $included_tasks"
 	resolved_tasks=' '
