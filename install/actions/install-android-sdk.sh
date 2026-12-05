@@ -237,9 +237,9 @@ case "$platform:$machine" in
 	macos:arm64|macos:aarch64) android_host=macos-arm64 ;;
 	macos:x86_64|macos:amd64) android_host=macos-x86_64 ;;
 	*)
-		ui_error "Android SDK setup is not available for $platform on $machine."
+		ui_info "Skipping Android SDK setup; it is not available for $platform on $machine."
 		ui_detail 'Supported hosts are Termux ARM64, Linux x86_64, and macOS Intel or Apple Silicon.'
-		exit 1
+		exit 0
 		;;
 esac
 
