@@ -20,6 +20,8 @@ tools.ripgrep	tools	Install ripgrep	environment.preflight	task_install_tool	ripg
 tools.rsync	tools	Install rsync	environment.preflight	task_install_tool	rsync
 tools.lazygit	tools	Install lazygit	environment.preflight	task_install_tool	lazygit
 tools.lsd	tools	Install lsd	environment.preflight	task_install_tool	lsd
+tools.less	tools	Install less pager	environment.preflight	task_install_tool	less
+tools.lynx	tools	Install Lynx text browser	environment.preflight	task_install_tool	lynx
 tools.htop	tools	Install htop	environment.preflight	task_install_tool	htop
 tools.lsof	tools	Install lsof	environment.preflight	task_install_tool	lsof
 tools.ruff	tools	Install Ruff	environment.preflight	task_install_tool	ruff
