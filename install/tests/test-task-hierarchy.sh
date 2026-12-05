@@ -10,6 +10,7 @@ trap 'rm -f "$task_list"' EXIT HUP INT TERM
 sh "$install_root/install.sh" --list > "$task_list"
 
 grep -qE '^tools[[:space:]]+Install command-line tools' "$task_list"
+grep -qE '^projects[[:space:]]+Clone personal Git projects' "$task_list"
 grep -qE '^  tools\.fish[[:space:]]+Install Fish shell' "$task_list"
 grep -qE '^  tools\.tmux[[:space:]]+Install tmux' "$task_list"
 grep -qE '^  tools\.gh[[:space:]]+Install GitHub CLI' "$task_list"
