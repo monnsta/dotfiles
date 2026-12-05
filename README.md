@@ -23,6 +23,7 @@ The main commands are `install|i`, `remove|r`, `list|l`, `help|h`, and the devel
 
 ```sh
 dotfiles install --dry-run
+dotfiles install --include tools.android-sdk
 dotfiles install config.tmux
 dotfiles install --rm config.fish.chroot
 dotfiles remove config.fish.chroot

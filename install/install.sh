@@ -14,6 +14,7 @@ list_depth=-1
 remove_only=0
 platform=
 selected_tasks=' '
+included_tasks=' '
 skip_list=' '
 backup_replace=0
 non_interactive=0
@@ -31,6 +32,7 @@ install_usage() {
 	ui_section 'Task selection'
 	usage_option '--skip|-s [ID]' 'Skip a task and its descendants during installation'
 	usage_option '--task|-t [ID]' 'Install a task and its descendants (repeatable)'
+	usage_option '--include|-i [ID]' 'Include an opt-in task in the installation (repeatable)'
 	usage_option '--all|-a' 'Install every root task (the default)'
 	usage_option '--rm|-r [ID]' 'Remove a task and its managed artifacts without installing'
 	usage_option '[TASK]' 'A positional task ID, equivalent to --task'
@@ -45,11 +47,14 @@ install_usage() {
 	ui_command 'dotfiles install'
 	ui_command 'dotfiles install config.tmux'
 	ui_command 'dotfiles install -t config.tmux -s config.tmux.tpm'
+	ui_command 'dotfiles install --include tools.android-sdk'
 	ui_command 'dotfiles install --rm config.fish.chroot'
 	ui_command 'dotfiles install -p termux -b n -d'
 
 	ui_section 'Notes'
-	ui_detail 'Selecting a parent includes its descendants and required dependencies. A task cannot run when a required dependency is skipped.'
+	ui_detail 'Selecting a parent includes regular descendants; opt-in tasks need --include or direct --task selection.'
+	ui_detail 'An explicit --skip takes precedence over all task selections and includes.'
+	ui_detail 'A task cannot run when a required dependency is skipped.'
 	ui_detail 'Skipping a task during installation removes its managed artifacts when safe. Use --rm to remove them later without rerunning installation.'
 	ui_detail 'Packages shared by other tools are not uninstalled. Changed symlinks, modified TPM checkouts, and custom dictionary files are preserved.'
 }
@@ -152,6 +157,13 @@ while [ "$#" -gt 0 ]; do
 			selected_tasks="$selected_tasks$2 "
 			shift
 			;;
+		--include|-i)
+			[ "$#" -ge 2 ] || die "$1 requires a task ID"
+			task_exists "$2" || die "unknown task: $2"
+			[ "$(task_field "$2" 7)" = opt-in ] || die "task is not opt-in: $2"
+			included_tasks="$included_tasks$2 "
+			shift
+			;;
 		--skip|-s)
 			[ "$#" -ge 2 ] || die "$1 requires a task ID"
 			task_exists "$2" || die "unknown task: $2"
@@ -200,6 +212,7 @@ done
 
 if [ "$list_only" -eq 1 ]; then
 	[ "$remove_only" -eq 0 ] || die 'cannot combine --list and --remove'
+	[ "$included_tasks" = ' ' ] || die '--include cannot be used with --list'
 	if [ "$selected_tasks" != ' ' ]; then
 		set -- $selected_tasks
 		[ "$#" -eq 1 ] || die 'list tasks accepts only one --task ID'
@@ -214,6 +227,7 @@ fi
 
 if [ "$remove_only" -eq 1 ]; then
 	[ "$skip_list" = ' ' ] || die '--skip cannot be used with remove'
+	[ "$included_tasks" = ' ' ] || die '--include cannot be used with remove'
 	remove_selected_tasks
 	exit $?
 fi
