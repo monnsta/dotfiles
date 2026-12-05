@@ -56,9 +56,11 @@ fi
 if package_catalog_lookup unsupported-tool pkg; then
 	test_fail 'unsupported package mapping unexpectedly resolved'
 fi
+platform=termux
 test_assert_equal python "$(package_catalog_lookup python pkg)" 'Termux Python package mapping'
 test_assert_equal python3 "$(package_catalog_command python pkg)" 'Termux Python executable mapping'
 test_assert_equal python,python-pip "$(package_catalog_lookup python pkg)" 'Termux Python and pip packages'
+platform=linux
 test_assert_equal python3,python3-venv,python3-pip "$(package_catalog_lookup python apt-get)" 'Debian Python development packages'
 test_assert_equal python,python-pip "$(package_catalog_lookup python pacman)" 'Arch Python development packages'
 test_assert_equal nodejs-lts,npm "$(package_catalog_lookup node pkg)" 'Termux Node.js LTS packages'
