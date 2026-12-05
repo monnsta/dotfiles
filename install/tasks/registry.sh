@@ -7,7 +7,7 @@
 task_registry_file=$repo_root/install/tasks/registry.tsv
 task_registry_base_file=$task_registry_file
 task_registry_tab=$(printf '\t')
-projects_manifest_file=\${DOTFILES_PROJECTS_FILE:-\${XDG_CONFIG_HOME:-\${HOME:-.}/.config}/dotfiles/projects.tsv}
+projects_manifest_file=${DOTFILES_PROJECTS_FILE:-${XDG_CONFIG_HOME:-${HOME:-.}/.config}/dotfiles/projects.tsv}
 
 task_registry_prepare() {
 	[ -f "$projects_manifest_file" ] || return 0
@@ -24,7 +24,7 @@ task_registry_prepare() {
 		return 1
 	}
 
-	registry_cache_root=\${XDG_CACHE_HOME:-\${HOME:-.}/.cache}/dotfiles
+	registry_cache_root=${XDG_CACHE_HOME:-${HOME:-.}/.cache}/dotfiles
 	mkdir -p "$registry_cache_root" || {
 		ui_error "Unable to create task registry cache: $registry_cache_root"
 		return 1
@@ -34,7 +34,7 @@ task_registry_prepare() {
 		rm -f "$registry_temp"
 		return 1
 	fi
-	while IFS="$task_registry_tab" read -r project_name project_url project_destination project_ref || [ -n "\${project_name:-}" ]; do
+	while IFS="$task_registry_tab" read -r project_name project_url project_destination project_ref || [ -n "${project_name:-}" ]; do
 		case "$project_name" in ''|'#'*) continue ;; esac
 		printf 'projects.%s\tprojects\tClone %s\t-\ttask_clone_project\t%s\t-\t-\n' \
 			"$project_name" "$project_name" "$project_name" >> "$registry_temp"
