@@ -24,14 +24,14 @@ test_assert_contains "$tmp/automatic" 'Install Android SDK'
 
 sh "$runner" --profile default --platform termux --dry-run > "$tmp/default"
 test_assert_contains "$tmp/default" 'Install Android SDK'
-test_assert_contains "$tmp/default" 'Install Concord (prebuilt where available; source build on Termux)'
+test_assert_contains "$tmp/default" 'Install Concord'
 
 sh "$runner" -p minimal --platform termux --dry-run > "$tmp/minimal"
 test_assert_contains "$tmp/minimal" 'Install Python with pip and virtual-environment support'
 test_assert_contains "$tmp/minimal" 'Install C/C++ compilers and build tools'
 test_assert_not_contains "$tmp/minimal" 'Deploy Concord configuration'
 test_assert_not_contains "$tmp/minimal" 'Install Android SDK'
-test_assert_not_contains "$tmp/minimal" 'Install Concord (prebuilt where available; source build on Termux)'
+test_assert_not_contains "$tmp/minimal" 'Install Concord'
 
 sh "$runner" --task tools.python --platform termux --dry-run > "$tmp/task-only"
 test_assert_contains "$tmp/task-only" 'Install Python with pip and virtual-environment support'
