@@ -415,17 +415,17 @@ sh "$runner" --task config.sdcv --dry-run > "$tmp/task-sdcv"
 grep -q 'WordNet dictionary' "$tmp/task-sdcv"
 grep -q 'stardict-dictd_www.dict.org_wn-2.4.2' "$tmp/task-sdcv"
 sh "$runner" --task config.fish --dry-run > "$tmp/task-fish"
-grep -q 'Selected 6 task actions' "$tmp/task-fish"
+grep -q 'Selected 7 task actions' "$tmp/task-fish"
 grep -q 'Deploy Fish configuration' "$tmp/task-fish"
 if grep -Eq '^[0-9]+\[[0-9]+/\]' "$tmp/task-fish"; then
 	printf 'Task heading fields are not formatted correctly.\n' >&2
 	exit 1
 fi
-grep -q '^\[1/6\] \[ENVIRONMENT\] Check prerequisites' "$tmp/task-fish"
+grep -q '^\[1/7\] \[ENVIRONMENT\] Check prerequisites' "$tmp/task-fish"
 grep -q '^  \[done\] config.fish' "$tmp/task-fish"
 grep -q 'Install Termux chroot support' "$tmp/task-fish"
 grep -q 'Deploy Termux chroot startup integration' "$tmp/task-fish"
-grep -Fq 'Summary: 6 completed, 0 failed, 0 blocked' "$tmp/task-fish"
+grep -Fq 'Summary: 7 completed, 0 failed, 0 blocked' "$tmp/task-fish"
 summary_line=$(grep -n '^Summary:' "$tmp/task-fish" | cut -d: -f1)
 previous_line=$((summary_line - 1))
 [ "$(sed -n "${previous_line}p" "$tmp/task-fish")" = "" ] || {
@@ -448,7 +448,7 @@ if grep -q 'Termux chroot' "$tmp/task-fish-no-chroot"; then
 	printf 'Skipped chroot tasks still appeared in Fish setup.\n' >&2
 	exit 1
 fi
-grep -Fq 'Summary: 4 completed, 0 failed, 0 blocked' "$tmp/task-fish-no-chroot"
+grep -Fq 'Summary: 5 completed, 0 failed, 0 blocked' "$tmp/task-fish-no-chroot"
 sh "$runner" --task tools --skip tools.browsh --skip tools.lazygit --dry-run > "$tmp/tools-no-chroot"
 if grep -q 'Install Termux chroot support' "$tmp/tools-no-chroot"; then
 	printf 'Dependency-only chroot tool ran as part of the tools group.\n' >&2
