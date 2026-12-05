@@ -47,7 +47,7 @@ The core rules are:
 ### Termux
 
 - Keep normal Termux operation available without proot or chroot. The chroot startup integration remains enabled by default, with separate install and Fish deployment tasks that can both be skipped.
-- Keep Termux:API integrations, Android clipboard commands, notification behavior, and Termux properties in the Termux overlay. Android SDK installation is a separate opt-in task and does not modify shell environment settings.
+- Keep Termux:API integrations, Android clipboard commands, notification behavior, and Termux properties in the Termux overlay. Android SDK installation is part of the default profile and excluded from minimal and slim profiles; it does not modify shell environment settings.
 - Keep `.termux/termux.properties` and `.termux/colors.properties` under `platform/termux/home/.termux/`; deploy them through the scoped home-config task.
 - Keep the shared `.hushlogin` marker at `home/.hushlogin`; it is deployed alongside home files and is not Termux-specific.
 - Install JetBrainsMono Nerd Font Regular from the pinned Nerd Fonts v3.5.1 source at `~/.termux/font.ttf`; verify the font and SIL Open Font License 1.1 files against their pinned Git object hashes. Keep the font binary out of the repository.
@@ -78,7 +78,7 @@ The core rules are:
 ### Fish
 
 - Shared portable startup, aliases, functions, plugin declarations, prompt, and common snippets live under `config/fish/`.
-- Termux:API notifications and clipboard integration live under `platform/termux/config/fish/`. Android SDK setup is handled separately and does not change shell environment settings.
+- Termux:API notifications and clipboard integration live under `platform/termux/config/fish/`. Android SDK setup is included in the default profile and excluded from minimal and slim profiles; it does not change shell environment settings.
 - Use distinct filenames for additive `conf.d` snippets. Use same-path overrides only when a complete replacement is necessary.
 - Track `fish_plugins`, not Fisher-generated runtime files or `fish_variables`.
 - Keep existing working key bindings and prompt behavior unless portability testing reveals an issue.
@@ -147,9 +147,12 @@ The core CLI batch adds individual tasks and catalog mappings for fzf, fd, jq, r
 
 ### Installation profiles
 
-- `dotfiles install --profile minimal` selects the standard environment, configuration, and tool groups while leaving opt-in tasks such as the Android SDK excluded.
-- Profiles are data-driven and can be combined with individual `--task`, `--include`, and `--skip` selections.
-- Concord installs a verified prebuilt release where supported. Termux has no compatible prebuilt, so the source build requires interactive confirmation; non-interactive runs skip it unless `DOTFILES_CONCORD_BUILD_FROM_SOURCE=1` is explicitly set.
+- `default` is selected automatically and installs every registered task, including Android SDK and Concord.
+- `minimal` skips Android SDK and Concord, avoiding large downloads and the Termux source build.
+- `slim` also skips FFmpeg, mpv, rclone, Java, Go, Rust, and C/C++ build tools.
+- Profiles are data-driven in `install/data/profiles.tsv`; `dotfiles list profiles` displays them.
+- Use `--include` to add any task excluded by the selected profile, and `--skip` to override profile, task, or include selections.
+- Concord installs a verified prebuilt release where supported. Termux has no compatible prebuilt, so the default profile asks before compiling from source; non-interactive runs skip it unless `DOTFILES_CONCORD_BUILD_FROM_SOURCE=1` is explicitly set.
 
 ## Android SDK
 
@@ -168,11 +171,11 @@ The core CLI batch adds individual tasks and catalog mappings for fzf, fd, jq, r
 
 ## Installer status and requirements
 
-The configuration deployment engine is maintained at `install/actions/deploy-config.sh` and is invoked by the task-oriented CLI in `install/install.sh`. The installer uses a recursive task tree declared in `install/tasks/registry.tsv`. Each row stores its parent, description, dependencies, action handler, and handler argument. The package catalog in `install/data/package-catalog.tsv` maps logical tools to platform/package-manager package names and the executable used to detect an existing install. Package-manager adapters are isolated in `install/lib/packages.sh`. Configuration components are discovered from shared and platform config directories, rather than an allowlist. Parent tasks run their own action and then their descendants. Every node can be selected or skipped with `--task` and `--skip`; opt-in tasks can be added with repeatable `--include`, and dependencies are resolved automatically. Deployment retains XDG path resolution, platform overlays, dry-run, managed-link tracking, explicit conflict backups, and noninteractive conflict preflight.
+The configuration deployment engine is maintained at `install/actions/deploy-config.sh` and is invoked by the task-oriented CLI in `install/install.sh`. The installer uses a recursive task tree declared in `install/tasks/registry.tsv`. Each row stores its parent, description, dependencies, action handler, and handler argument. The package catalog in `install/data/package-catalog.tsv` maps logical tools to platform/package-manager package names and the executable used to detect an existing install. Package-manager adapters are isolated in `install/lib/packages.sh`. Configuration components are discovered from shared and platform config directories, rather than an allowlist. Parent tasks run their own action and then their descendants. Every node can be selected or skipped with `--task` and `--skip`; any task can be added with repeatable `--include`, and dependencies are resolved automatically. Deployment retains XDG path resolution, platform overlays, dry-run, managed-link tracking, explicit conflict backups, and noninteractive conflict preflight.
 
 The shell syntax checks and installer fixture tests passed in the Termux environment. The registry-driven test runner is merged and is used by CI. A real configuration deployment has not been performed. Generic Linux validation is also pending.
 
-The package catalog includes mappings for Fish, tmux, Neovim, Kew, Ranger, Qalculate, GitHub CLI, SDCV, Firefox, Browsh, the core CLI utilities, the development utilities, and the Python, Node.js, Go, Rust, Java, and C/C++ toolchains. Some BSD and MacPorts mappings remain intentionally unavailable until verified. The opt-in Android SDK installer in PR #44 assembles a Termux ARM64 Gradle-compatible SDK layout. A real APK build on the device is still required before switching to it. Concord checkout/patch/build automation was merged in PR #48 after successful Termux build and installation validation.
+The package catalog includes mappings for Fish, tmux, Neovim, Kew, Ranger, Qalculate, GitHub CLI, SDCV, Firefox, Browsh, the core CLI utilities, the development utilities, and the Python, Node.js, Go, Rust, Java, and C/C++ toolchains. Some BSD and MacPorts mappings remain intentionally unavailable until verified. The Android SDK installer from PR #44 assembles a Termux ARM64 Gradle-compatible SDK layout. A real APK build on the device is still required before switching to it. Concord checkout/patch/build automation was merged in PR #48 after successful Termux build and installation validation.
 
 ## Installer requirements
 
@@ -182,7 +185,7 @@ The package catalog includes mappings for Fish, tmux, Neovim, Kew, Ranger, Qalcu
 - Provide explicit noninteractive flags for skipping packages and stages.
 - Support preview/dry-run.
 - Back up existing files before replacement; stop on unmanaged conflicts in unattended mode unless backup-and-replace was explicitly requested.
-- Keep package installation, config deployment, opt-in Android SDK setup, and Concord setup/build independently skippable. Profiles provide convenient task bundles without removing granular selection.
+- Keep package installation, config deployment, Android SDK setup, and Concord setup/build independently skippable through profiles and task selection.
 - Be safe to rerun and report actions, skips, and failures.
 - Never overwrite or delete user data without explicit authorization.
 - Never include `$HOME/Downloads` in cleanup or migration cleanup.
@@ -214,7 +217,7 @@ The package catalog includes mappings for Fish, tmux, Neovim, Kew, Ranger, Qalcu
 ## Next steps
 
 1. Concord build/install validation is complete; retain the working Termux setup while addressing future regressions.
-2. Add selectable installation profiles while keeping individual task selection available.
+2. Keep the default, minimal, and slim profiles aligned with package sizes and installation costs.
 3. Review Browsh's HTTP server bind address and decide whether it should be restricted to loopback before live deployment.
 4. Deploy the reviewed configurations on Termux and verify Fish, Neovim, tmux, and Browsh.
 5. Validate the generic Linux path in a Linux environment.
