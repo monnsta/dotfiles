@@ -226,6 +226,7 @@ done
 if [ "$list_only" -eq 1 ]; then
 	[ "$remove_only" -eq 0 ] || die 'cannot combine --list and --remove'
 	[ "$included_tasks" = ' ' ] || die '--include cannot be used with --list'
+	[ -z "$profile" ] || die '--profile cannot be used with --list'
 	if [ "$selected_tasks" != ' ' ]; then
 		set -- $selected_tasks
 		[ "$#" -eq 1 ] || die 'list tasks accepts only one --task ID'
@@ -241,6 +242,7 @@ fi
 if [ "$remove_only" -eq 1 ]; then
 	[ "$skip_list" = ' ' ] || die '--skip cannot be used with remove'
 	[ "$included_tasks" = ' ' ] || die '--include cannot be used with remove'
+	[ -z "$profile" ] || die '--profile cannot be used with remove'
 	remove_selected_tasks
 	exit $?
 fi
