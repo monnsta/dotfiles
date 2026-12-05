@@ -38,7 +38,7 @@ test_assert_contains "$tmp/task-only" 'Install Python with pip and virtual-envir
 test_assert_not_contains "$tmp/task-only" 'Install Android SDK'
 
 sh "$runner" -p slim --platform termux --dry-run > "$tmp/slim"
-for excluded in 'Install Android SDK' 'Install Concord (prebuilt where available; source build on Termux)' 'Install FFmpeg' 'Install mpv' 'Install rclone' 'Install a Java development kit' 'Install Go' 'Install Rust and Cargo' 'Install C/C++ compilers and build tools'; do
+for excluded in 'Install Android SDK' 'Install Concord' 'Install FFmpeg' 'Install mpv' 'Install rclone' 'Install a Java development kit' 'Install Go' 'Install Rust and Cargo' 'Install C/C++ compilers and build tools'; do
 	test_assert_not_contains "$tmp/slim" "$excluded"
 done
 
