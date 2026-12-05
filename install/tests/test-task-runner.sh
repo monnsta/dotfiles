@@ -19,7 +19,11 @@ export HOME=$tmp/home
 export UI_WIDTH=
 export XDG_CONFIG_HOME=$tmp/config
 export XDG_STATE_HOME=$tmp/state
-mkdir -p "$HOME"
+mkdir -p "$HOME" "$tmp/prefix" "$tmp/bin"
+printf '#!/bin/sh\\nexit 0\\n' > "$tmp/bin/pkg"
+chmod 755 "$tmp/bin/pkg"
+export PREFIX=$tmp/prefix
+export PATH="$tmp/bin:$PATH"
 sh "$runner" --list > "$tmp/task-list"
 repo_root=$(CDPATH= cd -- "$install_root/.." && pwd -P)
 . "$install_root/tasks/registry.sh"
@@ -374,7 +378,8 @@ grep -q 'dotfiles install|i \[OPTIONS\]' "$tmp/help"
 grep -q -- '--skip|-s' "$tmp/help"
 grep -q -- '--task|-t' "$tmp/help"
 grep -q -- '--include|-i' "$tmp/help"
-grep -q -- '--platform|-p' "$tmp/help"
+grep -q -- '--platform ' "$tmp/help"
+grep -q -- '--profile|-p' "$tmp/help"
 grep -q -- '--backup|-b' "$tmp/help"
 grep -q -- '--dry-run|-d' "$tmp/help"
 grep -q -- '--non-interactive|-n' "$tmp/help"
@@ -452,36 +457,29 @@ fi
 sh "$runner" --task tools.chroot --dry-run > "$tmp/chroot-tool"
 grep -q 'Install Termux chroot support' "$tmp/chroot-tool"
 
-phase=opt-in-task-selection
-sh "$runner" --skip tools.browsh --skip tools.lazygit --include tools.android-sdk --dry-run > "$tmp/all-with-sdk"
+phase=profile-include-selection
+sh "$runner" -p minimal --include tools.android-sdk --platform termux --dry-run > "$tmp/all-with-sdk"
 grep -q 'Prepare the operating environment' "$tmp/all-with-sdk"
 grep -q 'Set up application configurations' "$tmp/all-with-sdk"
-grep -Fq "Destination: $HOME/.local/share/android-sdk" "$tmp/all-with-sdk"
-sh "$runner" --task tools.android-sdk -i tools.android-sdk --dry-run > "$tmp/sdk-short-include"
+grep -q 'Install Android SDK' "$tmp/all-with-sdk"
+sh "$runner" --task tools.android-sdk -i tools.android-sdk --platform linux --dry-run > "$tmp/sdk-short-include"
 [ "$(grep -c 'Destination:' "$tmp/sdk-short-include")" -eq 1 ]
-sh "$runner" --task tools --skip tools.browsh --skip tools.lazygit --dry-run > "$tmp/tools-default"
-if grep -q 'Install Android SDK' "$tmp/tools-default"; then
-	printf 'Opt-in Android SDK task ran as part of the default tools group.\n' >&2
-	exit 1
-fi
-sh "$runner" --task tools --skip tools.browsh --skip tools.lazygit --include tools.android-sdk --dry-run > "$tmp/tools-with-sdk"
-grep -q 'Install Android SDK (opt-in)' "$tmp/tools-with-sdk"
+sh "$runner" --task tools --skip tools.browsh --skip tools.lazygit --platform linux --dry-run > "$tmp/tools-default"
+grep -q 'Install Android SDK' "$tmp/tools-default"
+sh "$runner" --task environment.preflight --include tools.android-sdk --platform linux --dry-run > "$tmp/tools-with-sdk"
 grep -Fq "Destination: $HOME/.local/share/android-sdk" "$tmp/tools-with-sdk"
 [ "$(grep -c 'Destination:' "$tmp/tools-with-sdk")" -eq 1 ]
-sh "$runner" --task tools --skip tools.browsh --skip tools.lazygit --include tools.android-sdk --include tools.android-sdk --dry-run > "$tmp/tools-with-sdk-twice"
+sh "$runner" --task environment.preflight --include tools.android-sdk --include tools.android-sdk --platform linux --dry-run > "$tmp/tools-with-sdk-twice"
 [ "$(grep -c 'Destination:' "$tmp/tools-with-sdk-twice")" -eq 1 ]
-sh "$runner" --task tools --skip tools.browsh --skip tools.lazygit --include tools.android-sdk --skip tools.android-sdk --dry-run > "$tmp/tools-sdk-skipped"
+sh "$runner" --task environment.preflight --include tools.android-sdk --skip tools.android-sdk --platform linux --dry-run > "$tmp/tools-sdk-skipped"
 if grep -q 'Destination:' "$tmp/tools-sdk-skipped"; then
 	printf 'Skipping an included task did not take precedence.\n' >&2
 	exit 1
 fi
-sh "$runner" --task tools.android-sdk --dry-run > "$tmp/sdk-explicit"
+sh "$runner" --task tools.android-sdk --platform linux --dry-run > "$tmp/sdk-explicit"
 grep -Fq "Destination: $HOME/.local/share/android-sdk" "$tmp/sdk-explicit"
-if sh "$runner" --include tools.rsync --dry-run > "$tmp/include-required" 2>&1; then
-	printf 'An ordinary task was accepted by --include.\n' >&2
-	exit 1
-fi
-grep -q 'task is not opt-in: tools.rsync' "$tmp/include-required"
+sh "$runner" --task environment.preflight --include tools.rsync --platform linux --dry-run > "$tmp/include-ordinary"
+grep -q 'Install rsync' "$tmp/include-ordinary"
 if sh "$runner" --include tools.missing --dry-run > "$tmp/include-missing" 2>&1; then
 	printf 'An unknown task was accepted by --include.\n' >&2
 	exit 1

@@ -23,6 +23,7 @@ grep -q 'tests' "$tmp/help"
 grep -q 'configuration' "$tmp/help"
 grep -q 'packages' "$tmp/help"
 grep -q '^  list tasks|t ' "$tmp/help"
+grep -q '^  list profiles|p ' "$tmp/help"
 grep -q '^  list tests|ts ' "$tmp/help"
 grep -q '^  configuration|config ' "$tmp/help"
 grep -q '^  tasks ' "$tmp/help"
@@ -53,9 +54,11 @@ sh "$cli" help list ts > "$tmp/list-tests-short-help"
 sh "$cli" help list > "$tmp/list-help"
 sh "$cli" help list tasks > "$tmp/list-tasks-help"
 sh "$cli" help list tests > "$tmp/list-tests-help"
-grep -q 'dotfiles list|l \[tasks|t|tests|ts\] \[OPTIONS\]' "$tmp/list-help"
+sh "$cli" help list profiles > "$tmp/list-profiles-help"
 grep -q 'list tasks' "$tmp/list-help"
 grep -q 'list tests' "$tmp/list-help"
+	grep -q 'profiles|p' "$tmp/list-help"
+grep -q 'list profiles' "$tmp/list-help"
 grep -q -- '--task|-t' "$tmp/list-tasks-help"
 grep -q -- '--depth|-d' "$tmp/list-tasks-help"
 grep -q -- '--all|-a' "$tmp/list-tasks-help"
@@ -76,7 +79,7 @@ if sh "$cli" list tasks help > "$tmp/removed-task-help" 2>&1; then
 	printf 'Task listing should not expose a help subcommand.\n' >&2
 	exit 1
 fi
-for term in 'install|i' 'remove|r' 'list|l' 'help|h' 'test|t' 'tasks' 'tests' 'cleanup' 'backup' 'chroot' 'configuration' 'packages'; do
+for term in 'install|i' 'remove|r' 'list|l' 'help|h' 'test|t' 'tasks' 'profiles' 'tests' 'cleanup' 'backup' 'chroot' 'configuration' 'packages'; do
 	grep -q "$term" "$tmp/help" || {
 		printf 'Missing command or topic in main help: %s\n' "$term" >&2
 		exit 1
@@ -106,7 +109,8 @@ grep -q 'dotfiles install|i \[OPTIONS\]' "$tmp/install-help"
 grep -q -- '--rm|-r' "$tmp/install-help"
 grep -q -- '--skip|-s' "$tmp/install-help"
 grep -q -- '--task|-t' "$tmp/install-help"
-grep -q -- '--platform|-p' "$tmp/install-help"
+grep -q -- '--profile|-p' "$tmp/install-help"
+grep -q -- '--platform ' "$tmp/install-help"
 grep -q -- '--backup|-b' "$tmp/install-help"
 grep -q -- '--dry-run|-d' "$tmp/install-help"
 UI_WIDTH=80 sh "$cli" help remove > "$tmp/remove-help"
@@ -119,6 +123,10 @@ grep -q 'does not install packages' "$tmp/cleanup-help"
 sh "$cli" help chroot > "$tmp/chroot-help"
 grep -q 'dotfiles install --rm config.fish.chroot' "$tmp/chroot-help"
 
+sh "$cli" list profiles > "$tmp/profiles"
+grep -q 'default' "$tmp/profiles"
+grep -q 'minimal' "$tmp/profiles"
+grep -q 'slim' "$tmp/profiles"
 sh "$cli" list tasks > "$tmp/tasks"
 sh "$cli" l t config > "$tmp/tasks-short-alias"
 grep -q 'config.fish' "$tmp/tasks-short-alias"

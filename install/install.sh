@@ -13,6 +13,7 @@ list_only=0
 list_task=
 list_depth=-1
 profile=
+profile_explicit=0
 remove_only=0
 platform=
 selected_tasks=' '
@@ -34,14 +35,14 @@ install_usage() {
 	ui_section 'Task selection'
 	usage_option '--skip|-s [ID]' 'Skip a task and its descendants during installation'
 	usage_option '--task|-t [ID]' 'Install a task and its descendants (repeatable)'
-	usage_option '--include|-i [ID]' 'Include an opt-in task in the installation (repeatable)'
-	usage_option '--profile|-P [NAME]' 'Select a named installation profile'
+	usage_option '--include|-i [ID]' 'Add any task to the selected profile (repeatable)'
+	usage_option '--profile|-p [NAME]' 'Select a named installation profile (default: default)'
 	usage_option '--all|-a' 'Install every root task (the default)'
 	usage_option '--rm|-r [ID]' 'Remove a task and its managed artifacts without installing'
 	usage_option '[TASK]' 'A positional task ID, equivalent to --task'
 
 	ui_section 'Execution'
-	usage_option '--platform|-p [NAME]' 'Force termux, linux, macos, freebsd, or openbsd'
+	usage_option '--platform [NAME]' 'Force termux, linux, macos, freebsd, or openbsd'
 	usage_option '--backup|-b [y|n]' 'Back up managed links and replace conflicts (default: y)'
 	usage_option '--dry-run|-d' 'Preview actions without changing files'
 	usage_option '--non-interactive|-n' 'Do not prompt during installation'
@@ -50,15 +51,18 @@ install_usage() {
 	ui_command 'dotfiles install'
 	ui_command 'dotfiles install config.tmux'
 	ui_command 'dotfiles install -t config.tmux -s config.tmux.tpm'
-	ui_command 'dotfiles install --profile minimal'
+	ui_command 'dotfiles install'
+	ui_command 'dotfiles install -p minimal'
+	ui_command 'dotfiles install -p slim -i tools.android-sdk'
 	ui_command 'dotfiles install --profile minimal --skip config.fish.chroot'
-	ui_command 'dotfiles install --include tools.android-sdk'
+	ui_command 'dotfiles install -p slim -i tools.android-sdk'
 	ui_command 'dotfiles install --rm config.fish.chroot'
-	ui_command 'dotfiles install -p termux -b n -d'
+	ui_command 'dotfiles install --platform termux -b n -d'
 
 	ui_section 'Notes'
-	ui_detail 'Profiles select named task groups; --task, --include, and --skip can refine a profile.'
-	ui_detail 'Selecting a parent includes regular descendants; opt-in tasks need --include or direct --task selection.'
+	ui_detail 'The default profile installs every task. Use -p or --profile to select another profile.'
+	ui_detail 'Use --include to add any task excluded by the selected profile; --task selects individual task trees.'
+	ui_detail 'Selecting a parent includes its regular descendants. Dependency-only tasks run when required.'
 	ui_detail 'An explicit --skip takes precedence over all task selections and includes.'
 	ui_detail 'A task cannot run when a required dependency is skipped.'
 	ui_detail 'Skipping a task during installation removes its managed artifacts when safe. Use --rm to remove them later without rerunning installation.'
@@ -80,7 +84,7 @@ remove_usage() {
 	usage_option '--backup|-b [y|n]' 'Move removed artifacts into the state backup directory (default: n)'
 	usage_option '--dry-run|-d' 'Preview removals without changing files'
 	usage_option '--non-interactive|-n' 'Do not ask for confirmation'
-	usage_option '--platform|-p [NAME]' 'Force the platform used for platform-specific cleanup'
+	usage_option '--platform [NAME]' 'Force the platform used for platform-specific cleanup'
 
 	ui_section 'Examples'
 	ui_command 'dotfiles remove config.fish.chroot'
@@ -163,17 +167,17 @@ while [ "$#" -gt 0 ]; do
 			selected_tasks="$selected_tasks$2 "
 			shift
 			;;
-		--profile|-P)
+		--profile|-p|-P)
 			[ "$#" -ge 2 ] || die "$1 requires a profile name"
 			[ -z "$profile" ] || die 'only one --profile may be selected'
 			profile_exists "$2" || die "unknown installation profile: $2"
 			profile=$2
+			profile_explicit=1
 			shift
 			;;
 		--include|-i)
 			[ "$#" -ge 2 ] || die "$1 requires a task ID"
 			task_exists "$2" || die "unknown task: $2"
-			[ "$(task_field "$2" 7)" = opt-in ] || die "task is not opt-in: $2"
 			included_tasks="$included_tasks$2 "
 			shift
 			;;
@@ -183,7 +187,7 @@ while [ "$#" -gt 0 ]; do
 			skip_list="$skip_list$2 "
 			shift
 			;;
-		--platform|-p)
+		--platform)
 			[ "$#" -ge 2 ] || die "$1 requires a platform name"
 			platform=$2
 			shift
@@ -226,7 +230,7 @@ done
 if [ "$list_only" -eq 1 ]; then
 	[ "$remove_only" -eq 0 ] || die 'cannot combine --list and --remove'
 	[ "$included_tasks" = ' ' ] || die '--include cannot be used with --list'
-	[ -z "$profile" ] || die '--profile cannot be used with --list'
+	[ "$profile_explicit" -eq 0 ] || die '--profile cannot be used with --list'
 	if [ "$selected_tasks" != ' ' ]; then
 		set -- $selected_tasks
 		[ "$#" -eq 1 ] || die 'list tasks accepts only one --task ID'
@@ -242,9 +246,13 @@ fi
 if [ "$remove_only" -eq 1 ]; then
 	[ "$skip_list" = ' ' ] || die '--skip cannot be used with remove'
 	[ "$included_tasks" = ' ' ] || die '--include cannot be used with remove'
-	[ -z "$profile" ] || die '--profile cannot be used with remove'
+	[ "$profile_explicit" -eq 0 ] || die '--profile cannot be used with remove'
 	remove_selected_tasks
 	exit $?
+fi
+
+if [ "$profile_explicit" -eq 0 ] && [ "$selected_tasks" = ' ' ]; then
+	profile=default
 fi
 
 run_selected_tasks

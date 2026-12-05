@@ -18,11 +18,33 @@ export HOME=$tmp/home
 export XDG_CONFIG_HOME=$tmp/config
 export XDG_STATE_HOME=$tmp/state
 
-sh "$runner" --profile minimal --platform termux --dry-run > "$tmp/minimal"
+sh "$runner" --platform termux --dry-run > "$tmp/automatic"
+test_assert_contains "$tmp/automatic" 'Profile: default'
+test_assert_contains "$tmp/automatic" 'Install Android SDK'
+
+sh "$runner" --profile default --platform termux --dry-run > "$tmp/default"
+test_assert_contains "$tmp/default" 'Install Android SDK'
+test_assert_contains "$tmp/default" 'Install Concord'
+
+sh "$runner" -p minimal --platform termux --dry-run > "$tmp/minimal"
 test_assert_contains "$tmp/minimal" 'Install Python with pip and virtual-environment support'
 test_assert_contains "$tmp/minimal" 'Install C/C++ compilers and build tools'
-test_assert_contains "$tmp/minimal" 'Deploy Concord configuration'
-test_assert_not_contains "$tmp/minimal" 'Install Android SDK (opt-in)'
+test_assert_not_contains "$tmp/minimal" 'Deploy Concord configuration'
+test_assert_not_contains "$tmp/minimal" 'Install Android SDK'
+test_assert_not_contains "$tmp/minimal" 'Install Concord'
+
+sh "$runner" --task tools.python --platform termux --dry-run > "$tmp/task-only"
+test_assert_contains "$tmp/task-only" 'Install Python with pip and virtual-environment support'
+test_assert_not_contains "$tmp/task-only" 'Install Android SDK'
+
+sh "$runner" -p slim --platform termux --dry-run > "$tmp/slim"
+for excluded in 'Install Android SDK' 'Install Concord' 'Install FFmpeg' 'Install mpv' 'Install rclone' 'Install a Java development kit' 'Install Go' 'Install Rust and Cargo' 'Install C/C++ compilers and build tools'; do
+	test_assert_not_contains "$tmp/slim" "$excluded"
+done
+
+sh "$runner" -p slim -i tools.android-sdk --platform termux --dry-run > "$tmp/slim-android"
+test_assert_contains "$tmp/slim-android" 'Install Android SDK'
+test_assert_not_contains "$tmp/slim-android" 'Install FFmpeg'
 
 if sh "$runner" --profile missing --dry-run > "$tmp/invalid" 2>&1; then
 	test_fail 'unknown profile unexpectedly succeeded'

@@ -40,16 +40,16 @@ The global command symlink is created by the `environment.cli-link` task during 
 dotfiles install [OPTIONS] [TASK]
 ```
 
-With no task selection, all root tasks are installed. A positional task ID is equivalent to `--task`. `--profile minimal` selects the standard environment, configuration, and tool groups. Profiles can be combined with `--task`, `--include`, and `--skip`; explicit skips take precedence. Android SDK remains opt-in and is not included in the minimal profile.
+Installation uses the `default` profile when no profile or individual task is specified. The default profile installs every registered task, including the Android SDK. Use `-p` / `--profile` to choose a lighter preset. A positional task ID is equivalent to `--task`; explicit task selection runs that task tree instead of the default profile. Profiles can be combined with `--task`, `--include`, and `--skip`; explicit skips take precedence.
 
 | Option | Meaning |
 | --- | --- |
 | `--task` / `-t ID` | Install a task and its descendants. Repeatable. |
-| `--include` / `-i ID` | Add an opt-in task to the installation. Repeatable. |
-| `--profile` / `-P NAME` | Select a named task profile; task, include, and skip options can refine it. |
+| `--include` / `-i ID` | Add any task to the selected profile. Repeatable. |
+| `--profile` / `-p NAME` | Select an installation profile. Defaults to `default`. |
 | `--skip` / `-s ID` | Skip a task and its descendants. Repeatable. |
 | `--all` / `-a` | Install every root task (the default). |
-| `--platform` / `-p NAME` | Force `termux`, `linux`, `macos`, `freebsd`, or `openbsd`. |
+| `--platform NAME` | Force `termux`, `linux`, `macos`, `freebsd`, or `openbsd`. |
 | `--backup` / `-b [y\|n]` | Back up unmanaged conflicts before replacing them. Supplying the option without a value means yes. |
 | `--dry-run` / `-d` | Preview without changing files. |
 | `--non-interactive` / `-n` | Never prompt; fail on conflicts unless backup replacement is enabled. |
@@ -60,29 +60,29 @@ Examples:
 ```sh
 dotfiles install
 dotfiles install --dry-run
-dotfiles install --profile minimal
-dotfiles install --profile minimal --skip config.fish.chroot
+dotfiles install -p minimal
+dotfiles install -p minimal --skip config.fish.chroot
 dotfiles install config.tmux
 dotfiles install --task config.tmux --skip config.tmux.tpm
-dotfiles install --include tools.android-sdk
-dotfiles install -t tools.neovim -p termux
+dotfiles install -p slim -i tools.android-sdk
+dotfiles install -t tools.neovim --platform termux
 dotfiles install --skip config.fish.chroot
 dotfiles install --rm config.fish.chroot
 dotfiles install environment.cli-link
 dotfiles install --backup y
 ```
 
-Selecting a parent includes its regular descendants. Opt-in tasks are skipped during parent expansion unless explicitly selected or added with `--include`. Includes are added alongside the default root tasks or any `--task` selections, and `--skip` takes precedence. `--include` accepts only tasks marked `opt-in` in the registry. Dependencies are added automatically before the task that needs them. Selecting `config.fish` also prepares the Fish dependency; skipping a required dependency causes the install selection to fail.
+Selecting a parent includes its regular descendants. Dependency-only tasks are skipped during parent expansion and are added automatically when required. `--include` adds any task to the chosen profile, including tasks that profile excludes. `--skip` takes precedence over profile selections, explicit tasks, and includes. Profiles and their excluded task IDs are declared in `install/data/profiles.tsv`; use `dotfiles list profiles` to browse them.
 
 `--rm` is a removal-only shortcut. For example, `dotfiles install --rm config.fish.chroot` invokes the cleanup handler for that task and returns without running the installer.
 
 ## Android SDK
 
-The Android SDK is an opt-in task because it downloads several large packages:
+The Android SDK is included in the default profile. The minimal and slim profiles exclude it because it downloads several large packages. Add it to either profile with:
 
 ```sh
-dotfiles install --include tools.android-sdk
-dotfiles install -i tools.android-sdk --dry-run
+dotfiles install -p slim -i tools.android-sdk
+dotfiles install -p minimal -i tools.android-sdk --dry-run
 ```
 
 The task installs a fresh SDK at `$HOME/.local/share/android-sdk` on every supported host. It does not inspect, copy, migrate, or modify an existing SDK, and it does not change `ANDROID_HOME`, `ANDROID_SDK_ROOT`, `PATH`, or shell configuration. The SDK is deliberately separate from the Termux prefix and from visible top-level home directories.
@@ -331,7 +331,7 @@ Add task metadata to `tasks/registry.tsv` and use an existing handler when possi
 - `task_deploy_config` deploys a component directory from `config/` or the selected platform overlay.
 - `task_install_tpm` handles the tmux plugin-manager bootstrap.
 - `task_install_termux_font` installs the pinned Termux Nerd Font and its license.
-- `task_install_android_sdk` installs the opt-in Android SDK into a separate, ownership-marked directory.
+- `task_install_android_sdk` installs the Android SDK into a separate, ownership-marked directory.
 - `task_link_cli` creates or refreshes the global dotfiles symlink.
 
 For tasks that create reversible user-level artifacts, declare a cleanup handler in the eighth registry column. The remove command and install's `--rm` mode invoke only those handlers. Keep shared system packages installed; do not automatically uninstall tools that may be used elsewhere.

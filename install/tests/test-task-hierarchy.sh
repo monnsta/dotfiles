@@ -25,10 +25,6 @@ grep -qE '^  tools\.firefox[[:space:]]+Install Firefox' "$task_list"
 grep -qE '^  tools\.browsh[[:space:]]+Install Browsh' "$task_list"
 grep -qE '^  tools\.chroot[[:space:]]+Install Termux chroot' "$task_list"
 grep -qE '^    config\.fish\.chroot([[:space:]]|$)' "$task_list"
-if ! awk -F '\t' '$1 == "tools.android-sdk" && $7 == "opt-in" { found=1 } END { exit !found }' "$install_root/tasks/registry.tsv"; then
-	printf 'Android SDK installation must be opt-in.\n' >&2
-	exit 1
-fi
 if ! awk -F '\t' '$1 == "tools.chroot" && $7 == "dependency" { found=1 } END { exit !found }' "$install_root/tasks/registry.tsv"; then
 	printf 'Chroot tool installation must be dependency-only under tools.\n' >&2
 	exit 1

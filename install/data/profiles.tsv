@@ -1,2 +1,4 @@
-# id	description	task_roots
-minimal	Standard environment, configuration, and tool setup; opt-in tasks remain excluded	environment config tools
+# id	description	task_roots	excluded_tasks
+default	Install all registered tools, configurations, and optional components	environment config tools	-
+minimal	Skip large SDK downloads and tasks that may require long source builds	environment config tools	tools.android-sdk tools.concord config.concord
+slim	Minimal setup without large media packages or full language toolchains	environment config tools	tools.android-sdk tools.concord config.concord tools.ffmpeg tools.mpv tools.rclone tools.java tools.go tools.rust tools.c-cpp

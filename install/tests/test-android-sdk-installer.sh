@@ -34,11 +34,8 @@ grep -Fq 'pkg install -y apksigner d8' "$installer"
 grep -Fq "ui_info 'No PATH entries, Android environment variables, or shell configuration will be changed.'" "$installer"
 
 if [ "$host_platform" = unsupported ]; then
-	if sh "$installer" --platform freebsd --dry-run > "$tmp/unsupported" 2>&1; then
-		printf 'Unsupported host architecture accepted Android SDK installation.\n' >&2
-		exit 1
-	fi
-	grep -q 'not available for' "$tmp/unsupported"
+	sh "$installer" --platform freebsd --dry-run > "$tmp/unsupported" 2>&1
+	grep -q 'Skipping Android SDK setup; it is not available for freebsd' "$tmp/unsupported"
 else
 	sh "$installer" --platform "$host_platform" --dry-run > "$tmp/dry-run"
 	grep -Fq "Destination: $sdk_root" "$tmp/dry-run"
@@ -51,11 +48,8 @@ else
 		grep -q 'Android CLI host:' "$tmp/dry-run"
 		grep -q 'NDK 27.0.12077973' "$tmp/dry-run"
 	fi
-	if sh "$installer" --platform freebsd --dry-run > "$tmp/unsupported-platform" 2>&1; then
-		printf 'Unsupported BSD platform accepted Android SDK installation.\n' >&2
-		exit 1
-	fi
-	grep -q 'not available for freebsd' "$tmp/unsupported-platform"
+	sh "$installer" --platform freebsd --dry-run > "$tmp/unsupported-platform" 2>&1
+	grep -q 'Skipping Android SDK setup; it is not available for freebsd' "$tmp/unsupported-platform"
 	[ ! -e "$sdk_root" ]
 	[ ! -e "$XDG_DATA_HOME/android-sdk" ]
 
