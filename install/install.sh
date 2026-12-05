@@ -35,7 +35,7 @@ install_usage() {
 	ui_section 'Task selection'
 	usage_option '--skip|-s [ID]' 'Skip a task and its descendants during installation'
 	usage_option '--task|-t [ID]' 'Install a task and its descendants (repeatable)'
-	usage_option '--include|-i [ID]' 'Include an opt-in task in the installation (repeatable)'
+	usage_option '--include|-i [ID]' 'Add any task to the selected profile (repeatable)'
 	usage_option '--profile|-p [NAME]' 'Select a named installation profile (default: default)'
 	usage_option '--all|-a' 'Install every root task (the default)'
 	usage_option '--rm|-r [ID]' 'Remove a task and its managed artifacts without installing'
@@ -55,7 +55,7 @@ install_usage() {
 	ui_command 'dotfiles install -p minimal'
 	ui_command 'dotfiles install -p slim -i tools.android-sdk'
 	ui_command 'dotfiles install --profile minimal --skip config.fish.chroot'
-	ui_command 'dotfiles install --include tools.android-sdk'
+	ui_command 'dotfiles install -p slim -i tools.android-sdk'
 	ui_command 'dotfiles install --rm config.fish.chroot'
 	ui_command 'dotfiles install --platform termux -b n -d'
 
