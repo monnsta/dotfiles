@@ -79,15 +79,20 @@ remove_selected_tasks() {
 }
 
 run_selected_tasks() {
-	roots=$selected_tasks
+	resolved_tasks=' '
 	if [ -n "$profile" ]; then
 		profile_root_tasks=$(profile_tasks "$profile") || die "unknown installation profile: $profile"
-		roots="$roots $profile_root_tasks"
+		profile_excluded_tasks=$(profile_excludes "$profile") || die "unknown installation profile: $profile"
+		profile_user_skips=$skip_list
+		skip_list="$skip_list $profile_excluded_tasks"
+		for root in $profile_root_tasks; do
+			for task in $(expand_task "$root"); do
+				case "$resolved_tasks" in *" $task "*) ;; *) resolved_tasks="$resolved_tasks$task " ;; esac
+			done
+		done
+		skip_list=$profile_user_skips
 	fi
-	[ "$roots" != ' ' ] || roots=" $(task_roots) "
-	roots="$roots $included_tasks"
-	resolved_tasks=' '
-	for root in $roots; do
+	for root in $selected_tasks $included_tasks; do
 		for task in $(expand_task "$root"); do
 			case "$resolved_tasks" in *" $task "*) ;; *) resolved_tasks="$resolved_tasks$task " ;; esac
 		done
@@ -212,7 +217,7 @@ expand_task() {
 ' "$resolved"
 	for child in $(task_children "$task"); do
 		child_mode=$(task_field "$child" 7)
-		case "$child_mode" in dependency|opt-in) continue ;; esac
+		case "$child_mode" in dependency) continue ;; esac
 		expand_task "$child"
 	done
 }
