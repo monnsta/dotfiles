@@ -331,7 +331,7 @@ Add task metadata to `tasks/registry.tsv` and use an existing handler when possi
 - `task_deploy_config` deploys a component directory from `config/` or the selected platform overlay.
 - `task_install_tpm` handles the tmux plugin-manager bootstrap.
 - `task_install_termux_font` installs the pinned Termux Nerd Font and its license.
-- `task_install_android_sdk` installs the opt-in Android SDK into a separate, ownership-marked directory.
+- `task_install_android_sdk` installs the Android SDK into a separate, ownership-marked directory.
 - `task_link_cli` creates or refreshes the global dotfiles symlink.
 
 For tasks that create reversible user-level artifacts, declare a cleanup handler in the eighth registry column. The remove command and install's `--rm` mode invoke only those handlers. Keep shared system packages installed; do not automatically uninstall tools that may be used elsewhere.
