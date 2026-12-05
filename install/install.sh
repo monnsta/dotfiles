@@ -178,7 +178,6 @@ while [ "$#" -gt 0 ]; do
 		--include|-i)
 			[ "$#" -ge 2 ] || die "$1 requires a task ID"
 			task_exists "$2" || die "unknown task: $2"
-			[ "$(task_field "$2" 7)" = opt-in ] || die "task is not opt-in: $2"
 			included_tasks="$included_tasks$2 "
 			shift
 			;;
