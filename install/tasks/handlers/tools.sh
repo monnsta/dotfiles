@@ -8,6 +8,17 @@ task_install_chroot() {
 	task_install_tool proot
 }
 
+task_install_termux_api() {
+	if [ "$platform" != termux ]; then
+		ui_info 'Termux:API is only available on Termux.'
+		return 0
+	fi
+	task_install_tool termux-api || return 1
+	if command -v pm >/dev/null 2>&1 && ! pm path com.termux.api >/dev/null 2>&1; then
+		ui_warning 'The Termux:API companion app is not installed. Install it from the same source as Termux.'
+	fi
+}
+
 task_install_concord() {
 	set -- --platform "$platform"
 	[ "$dry_run" -eq 0 ] || set -- "$@" --dry-run
