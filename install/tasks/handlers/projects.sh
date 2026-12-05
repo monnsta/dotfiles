@@ -34,6 +34,19 @@ task_clone_project() {
 
 	project_home=$(CDPATH= cd -- "$HOME" && pwd -P) || return 1
 	project_target=$HOME/$project_destination
+	project_parent=$(dirname -- "$project_target")
+	project_check_path=$project_parent
+	while [ ! -d "$project_check_path" ]; do
+		project_check_path=$(dirname -- "$project_check_path")
+	done
+	project_check_real=$(CDPATH= cd -- "$project_check_path" && pwd -P) || return 1
+	case "$project_check_real" in
+		"$project_home"|"$project_home"/*) ;;
+		*)
+			ui_error "Project destination resolves outside HOME: $project_target"
+			return 1
+			;;
+	esac
 	if [ -L "$project_target" ]; then
 		ui_error "Refusing to use a symlink as a project destination: $project_target"
 		return 1
@@ -52,7 +65,6 @@ task_clone_project() {
 		return 0
 	fi
 
-	project_parent=$(dirname -- "$project_target")
 	mkdir -p "$project_parent" || {
 		ui_error "Unable to create project parent directory: $project_parent"
 		return 1
