@@ -145,6 +145,12 @@ The core CLI batch adds individual tasks and catalog mappings for fzf, fd, jq, r
 - C/C++ installs a compiler and common build tools. Termux uses its `build-essential` metapackage plus CMake. macOS command-line developer tools remain a separate manual prerequisite rather than being installed or modified automatically.
 - Keep package names and executable checks platform-specific. Leave unsupported package-manager combinations unmapped instead of guessing. Do not add language version managers or extra language-specific linters in this batch.
 
+### Installation profiles
+
+- `dotfiles install --profile minimal` selects the standard environment, configuration, and tool groups while leaving opt-in tasks such as the Android SDK excluded.
+- Profiles are data-driven and can be combined with individual `--task`, `--include`, and `--skip` selections.
+- Concord installs a verified prebuilt release where supported. Termux has no compatible prebuilt, so the source build requires interactive confirmation; non-interactive runs skip it unless `DOTFILES_CONCORD_BUILD_FROM_SOURCE=1` is explicitly set.
+
 ## Android SDK
 
 - Install a fresh, parallel SDK at `$HOME/.local/share/android-sdk` on every supported host. The path is hidden, consistent across platforms, and separate from both the Termux prefix and application configuration directories.
@@ -176,7 +182,7 @@ The package catalog includes mappings for Fish, tmux, Neovim, Kew, Ranger, Qalcu
 - Provide explicit noninteractive flags for skipping packages and stages.
 - Support preview/dry-run.
 - Back up existing files before replacement; stop on unmanaged conflicts in unattended mode unless backup-and-replace was explicitly requested.
-- Keep package installation, config deployment, opt-in Android SDK setup, and Concord setup/build independently skippable.
+- Keep package installation, config deployment, opt-in Android SDK setup, and Concord setup/build independently skippable. Profiles provide convenient task bundles without removing granular selection.
 - Be safe to rerun and report actions, skips, and failures.
 - Never overwrite or delete user data without explicit authorization.
 - Never include `$HOME/Downloads` in cleanup or migration cleanup.
