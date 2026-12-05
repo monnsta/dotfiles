@@ -2,9 +2,52 @@
 . "$repo_root/install/tasks/handlers/environment.sh"
 . "$repo_root/install/tasks/handlers/tools.sh"
 . "$repo_root/install/tasks/handlers/configuration.sh"
+. "$repo_root/install/tasks/handlers/projects.sh"
 
 task_registry_file=$repo_root/install/tasks/registry.tsv
+task_registry_base_file=$task_registry_file
 task_registry_tab=$(printf '\t')
+projects_manifest_file=\${DOTFILES_PROJECTS_FILE:-\${XDG_CONFIG_HOME:-\${HOME:-.}/.config}/dotfiles/projects.tsv}
+
+task_registry_prepare() {
+	[ -f "$projects_manifest_file" ] || return 0
+	awk -F '\t' '
+		$0 ~ /^[[:space:]]*#/ || NF == 0 { next }
+		NF != 4 || $1 !~ /^[A-Za-z0-9][A-Za-z0-9_-]*$/ ||
+		$2 == "" || $2 ~ /[[:space:]]/ ||
+		$3 == "" || $3 ~ /^\// || $3 ~ /(^|\/)\.\.?($|\/)/ || $3 ~ /\\/ ||
+		$4 == "" || $4 ~ /[[:space:]]/ || seen[$1]++ { invalid = 1 }
+		END { exit invalid }
+	' "$projects_manifest_file" || {
+		ui_error "Invalid project manifest: $projects_manifest_file"
+		ui_detail 'Each row must contain: name, Git URL, HOME-relative destination, and branch/tag (or -).'
+		return 1
+	}
+
+	registry_cache_root=\${XDG_CACHE_HOME:-\${HOME:-.}/.cache}/dotfiles
+	mkdir -p "$registry_cache_root" || {
+		ui_error "Unable to create task registry cache: $registry_cache_root"
+		return 1
+	}
+	registry_temp=$(mktemp "$registry_cache_root/registry.XXXXXX") || return 1
+	if ! cat "$task_registry_base_file" > "$registry_temp"; then
+		rm -f "$registry_temp"
+		return 1
+	fi
+	while IFS="$task_registry_tab" read -r project_name project_url project_destination project_ref || [ -n "\${project_name:-}" ]; do
+		case "$project_name" in ''|'#'*) continue ;; esac
+		printf 'projects.%s\tprojects\tClone %s\t-\ttask_clone_project\t%s\t-\t-\n' \
+			"$project_name" "$project_name" "$project_name" >> "$registry_temp"
+	done < "$projects_manifest_file"
+	registry_cache_file=$registry_cache_root/registry.tsv
+	if ! mv -f "$registry_temp" "$registry_cache_file"; then
+		rm -f "$registry_temp"
+		return 1
+	fi
+	task_registry_file=$registry_cache_file
+}
+
+task_registry_prepare || exit 2
 
 task_field() (
 	registry_lookup_id=$1
