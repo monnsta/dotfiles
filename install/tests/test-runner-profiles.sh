@@ -50,6 +50,14 @@ sh "$runner" -p slim -i tools.android-sdk --platform termux --dry-run > "$tmp/sl
 test_assert_contains "$tmp/slim-android" 'Install Android SDK'
 test_assert_not_contains "$tmp/slim-android" 'Install FFmpeg'
 
+sh "$runner" -p super-slim --platform termux --dry-run > "$tmp/super-slim"
+for included in 'Install Fish shell' 'Install tmux' 'Install Termux:API command-line tools' 'Install Termux chroot support' 'Deploy Fish configuration' 'Deploy tmux configuration' 'Deploy Termux settings' 'Install JetBrainsMono Nerd Font Regular'; do
+	test_assert_contains "$tmp/super-slim" "$included"
+done
+for excluded in 'Clone personal Git projects' 'Install Neovim' 'Install Python with pip and virtual-environment support' 'Install fzf' 'Install GitHub CLI' 'Install Android SDK' 'Install Concord' 'Install Firefox' 'Install Browsh' 'Install FFmpeg' 'Install mpv' 'Install rclone' 'Install a Java development kit' 'Install Go' 'Install Rust and Cargo' 'Install C/C++ compilers and build tools'; do
+	test_assert_not_contains "$tmp/super-slim" "$excluded"
+done
+
 if sh "$runner" --profile missing --dry-run > "$tmp/invalid" 2>&1; then
 	test_fail 'unknown profile unexpectedly succeeded'
 fi

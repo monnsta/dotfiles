@@ -40,7 +40,7 @@ The global command symlink is created by the `environment.cli-link` task during 
 dotfiles install [OPTIONS] [TASK]
 ```
 
-Installation uses the `default` profile when no profile or individual task is specified. The default profile installs every registered task, including the Android SDK. Use `-p` / `--profile` to choose a lighter preset. A positional task ID is equivalent to `--task`; explicit task selection runs that task tree instead of the default profile. Profiles can be combined with `--task`, `--include`, and `--skip`; explicit skips take precedence.
+Installation uses the `default` profile when no profile or individual task is specified. The default profile installs every registered task, including the Android SDK. Use `-p` / `--profile` to choose a lighter preset, including `super-slim` for a fast Termux bootstrap with only the familiar shell and terminal setup. A positional task ID is equivalent to `--task`; explicit task selection runs that task tree instead of the default profile. Profiles can be combined with `--task`, `--include`, and `--skip`; explicit skips take precedence.
 
 | Option | Meaning |
 | --- | --- |
@@ -61,6 +61,7 @@ Examples:
 dotfiles install
 dotfiles install --dry-run
 dotfiles install -p minimal
+dotfiles install -p super-slim
 dotfiles install -p minimal --skip config.fish.chroot
 dotfiles install config.tmux
 dotfiles install --task config.tmux --skip config.tmux.tpm
@@ -72,7 +73,7 @@ dotfiles install environment.cli-link
 dotfiles install --backup y
 ```
 
-Selecting a parent includes its regular descendants. Dependency-only tasks are skipped during parent expansion and are added automatically when required. `--include` adds any task to the chosen profile, including tasks that profile excludes. `--skip` takes precedence over profile selections, explicit tasks, and includes. Profiles and their excluded task IDs are declared in `install/data/profiles.tsv`; use `dotfiles list profiles` to browse them.
+Selecting a parent includes its regular descendants. Dependency-only tasks are skipped during parent expansion and are added automatically when required. `--include` adds any task to the chosen profile, including tasks that profile excludes. `--skip` takes precedence over profile selections, explicit tasks, and includes. Profiles and their excluded task IDs are declared in `install/data/profiles.tsv`; use `dotfiles list profiles` to browse them. The `super-slim` profile selects only the `environment`, Fish, tmux configuration, and Termux settings task trees. It installs Fish, tmux, Termux:API CLI support, chroot startup integration, the familiar configurations, and the pinned Termux font; it leaves out project checkouts and optional tools. Use `--include` to add anything else.
 
 `--rm` is a removal-only shortcut. For example, `dotfiles install --rm config.fish.chroot` invokes the cleanup handler for that task and returns without running the installer.
 
