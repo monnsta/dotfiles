@@ -5,6 +5,7 @@ environment.cli-link	environment	Make the dotfiles command available globally	en
 environment.set-shell	environment	Set Fish as the login shell	tools.fish	task_environment_set_shell	-
 config	-	Set up application configurations	-	task_noop	-
 tools	-	Install command-line tools	-	task_noop	-
+projects	-	Clone personal Git projects	-	task_noop	-
 tools.neovim	tools	Install Neovim	environment.preflight	task_install_tool	neovim
 tools.kew	tools	Install Kew	environment.preflight	task_install_tool	kew
 tools.ranger	tools	Install Ranger	environment.preflight	task_install_tool	ranger

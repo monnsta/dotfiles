@@ -333,7 +333,46 @@ Add task metadata to `tasks/registry.tsv` and use an existing handler when possi
 - `task_install_termux_font` installs the pinned Termux Nerd Font and its license.
 - `task_install_android_sdk` installs the Android SDK into a separate, ownership-marked directory.
 - `task_link_cli` creates or refreshes the global dotfiles symlink.
+- `task_clone_project` clones one configured Git project without modifying existing checkouts.
 
 For tasks that create reversible user-level artifacts, declare a cleanup handler in the eighth registry column. The remove command and install's `--rm` mode invoke only those handlers. Keep shared system packages installed; do not automatically uninstall tools that may be used elsewhere.
 
 Add a package catalog row for each supported platform and package-manager mapping. The catalog keeps the command used to detect an existing installation separate from the package name, which can differ. New package-manager adapters belong in `lib/packages.sh`.
+
+
+## Personal Git projects
+
+The `projects` task tree reads a private manifest from
+`$XDG_CONFIG_HOME/dotfiles/projects.tsv`, or
+`~/.config/dotfiles/projects.tsv` when `XDG_CONFIG_HOME` is unset.
+Set `DOTFILES_PROJECTS_FILE` to use another path.
+
+Each non-comment row contains four tab-separated fields:
+
+```tsv
+# name	repository URL	destination relative to HOME	branch, tag, or -
+my-tool	https://github.com/example/my-tool.git	Projects/my-tool	main
+another	git@github.com:example/another.git	Projects/other	-
+```
+
+Project names become task IDs beneath the `projects` root, such as
+`projects.my-tool`. Names may contain letters, numbers, underscores, and
+hyphens. Destinations must be relative to `HOME` and cannot traverse outside
+it. Use `-` to clone the repository's default branch.
+
+Run `dotfiles list tasks --task projects` to see configured projects and
+`dotfiles install --task projects` to clone them all. Selecting an individual
+child installs only that project. The default, minimal, and slim profiles
+include the projects root, so configured projects are cloned during ordinary
+installation unless skipped.
+
+Existing Git checkouts are left untouched. The task does not pull, reset, or
+overwrite them, including when they contain local changes. Existing
+non-checkout destinations and symlink destinations are rejected. Removing the
+`projects` task never deletes project directories.
+
+The project task tests can be run with:
+
+```sh
+sh install/tests/test-projects.sh
+```

@@ -64,7 +64,7 @@ backup_collision=$(
 [ "$backup_collision" = "$backup_collision_root/20261130-120000-2" ]
 
 registry_roots=$(task_roots | tr '\n' ' ')
-[ "$registry_roots" = "environment config tools " ] || {
+[ "$registry_roots" = "environment config tools projects " ] || {
 	printf 'Task registry roots were parsed incorrectly: %s\n' "$registry_roots" >&2
 	exit 1
 }

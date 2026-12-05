@@ -7,7 +7,7 @@ install_root=$(CDPATH= cd -- "$script_dir/.." && pwd -P)
 repo_root=$(CDPATH= cd -- "$install_root/.." && pwd -P)
 . "$install_root/tasks/registry.sh"
 
-test_assert_equal 'environment config tools' "$(task_roots | tr '\n' ' ' | sed 's/ $//')" 'root task order'
+test_assert_equal 'environment config tools projects' "$(task_roots | tr '\n' ' ' | sed 's/ $//')" 'root task order'
 test_assert_equal 'config.tmux.tpm config.tmux.config' "$(task_children config.tmux | tr '\n' ' ' | sed 's/ $//')" 'tmux child order'
 test_assert_equal 'task_cleanup_config' "$(task_field config.tmux.config 8)" 'tmux config cleanup registration'
 test_assert_equal - "$(task_field tools.android-sdk 7)" 'Android SDK is selected through profiles'
@@ -32,6 +32,8 @@ test_assert task-exists task_exists config.tmux.config
 if task_exists config.not-real; then
 	test_fail 'unknown task unexpectedly exists'
 fi
+test_assert_equal task_noop "$(task_field projects 5)" 'projects root handler'
+test_assert_equal - "$(task_field projects 2)" 'projects root parent'
 test_assert_equal task_install_tool "$(task_field tools.python 5)" 'Python handler registration'
 test_assert_equal python "$(task_field tools.python 6)" 'Python package argument'
 test_assert_equal task_install_tool "$(task_field tools.node 5)" 'Node.js handler registration'
