@@ -25,6 +25,7 @@ test_assert_equal ripgrep "$(package_catalog_lookup ripgrep pkg)" 'Termux ripgre
 test_assert_equal rsync "$(package_catalog_lookup rsync pkg)" 'Termux rsync mapping'
 test_assert_equal lazygit "$(package_catalog_lookup lazygit pkg)" 'Termux lazygit mapping'
 test_assert_equal lsd "$(package_catalog_lookup lsd pkg)" 'Termux lsd mapping'
+test_assert_equal qalc "$(package_catalog_lookup qalculate pkg)" 'Termux Qalculate package mapping'
 test_assert_equal less "$(package_catalog_lookup less pkg)" 'Termux less mapping'
 test_assert_equal lynx "$(package_catalog_lookup lynx pkg)" 'Termux Lynx mapping'
 test_assert_equal htop "$(package_catalog_command htop pkg)" 'Termux htop executable mapping'
