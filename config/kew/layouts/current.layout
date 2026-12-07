@@ -11,36 +11,36 @@ component=error_row
 dirty=footer
 width=auto
 
+row
+height=fixed:1
+col=0
+
+pane
+component=footer
+dirty=footer
+width=auto
+
 [playlist_pane]
 
 row
-height=fixed:5
-col=0
+height=fixed:3
+col=1
 
 pane
-component=logo
+component=now_playing_and_artist
 dirty=visualizer
 width=auto
-offsetX=1
-
-row
-height=fixed:3
-col=0
-
-pane
-component=playlist_header
-width=auto
 offsetX=2
+offsetY=1
 
 row
 height=auto
-col=0
+col=3
 
 pane
 component=playlist_rows
-dirty=playlist
+dirty=library
 width=auto
-offsetX=3
 
 [playlist]
 
@@ -58,8 +58,27 @@ layout=playlist_pane
 width=auto
 
 row
+height=fixed:2
+col=indent_wide
+
+pane
+component=timestamped_lyrics
+dirty=visualizer
+width=auto
+offsetY=1
+
+row
+height=fixed:7
+col=indent_wide
+
+pane
+component=vis_and_progress_bar
+dirty=visualizer
+width=auto
+
+row
 height=fixed:1
-col=indent_normal
+col=indent
 
 pane
 layout=footer_pane
@@ -68,23 +87,15 @@ width=auto
 [library_pane]
 
 row
-height=fixed:5
-col=0
+height=fixed:3
+col=1
 
 pane
-component=logo
+component=now_playing_and_artist
 dirty=visualizer
 width=auto
-offsetX=1
-
-row
-height=fixed:3
-col=0
-
-pane
-component=library_header
-width=auto
 offsetX=2
+offsetY=1
 
 row
 height=auto
@@ -111,77 +122,54 @@ layout=library_pane
 width=auto
 
 row
-height=fixed:1
-col=indent_normal
-
-pane
-layout=footer_pane
-width=auto
-
-[track_pane]
-
-row
-height=fixed:4
-col=0
-
-pane
-component=metadata
-dirty=song
-width=auto
-
-row
-height=fixed:1
-col=0
-
-pane
-component=time
-dirty=visualizer
-width=auto
-
-row
-height=fixed:1
-col=0
+height=fixed:2
+col=indent_wide
 
 pane
 component=timestamped_lyrics
 dirty=visualizer
 width=auto
+offsetY=1
 
 row
 height=fixed:7
-col=0
+col=indent_wide
 
 pane
 component=vis_and_progress_bar
 dirty=visualizer
 width=auto
 
-[track]
-
 row
 height=fixed:1
 col=indent
 
 pane
-component=track_header
-width=fixed:1
+layout=footer_pane
+width=auto
+
+[track]
 
 row
-height=auto
+height=fixed:1
 col=0
 
 pane
-component=side_cover
-dirty=song
-width=indent_wide
+component=empty
+width=auto
+
+row
+height=auto
+col=indent
 
 pane
-layout=track_pane
+component=track
+dirty=visualizer
 width=auto
 
 row
 height=fixed:1
-col=indent_normal
+col=indent
 
 pane
 layout=footer_pane
@@ -209,17 +197,26 @@ layout=track_landscape_pane
 width=auto
 offsetX=1
 
-[search_pane]
-
 row
-height=fixed:5
+height=fixed:1
 col=0
 
 pane
-component=logo
+layout=footer_pane
+width=auto
+
+[search_pane]
+
+row
+height=fixed:3
+col=1
+
+pane
+component=now_playing_and_artist
 dirty=visualizer
 width=auto
-offsetX=1
+offsetX=2
+offsetY=1
 
 row
 height=fixed:2
@@ -248,7 +245,6 @@ pane
 component=search_results
 dirty=search
 width=auto
-offsetX=2
 
 [search]
 
@@ -263,12 +259,30 @@ width=indent_wide
 
 pane
 layout=search_pane
-dirty=search
+width=auto
+
+row
+height=fixed:2
+col=indent_wide
+
+pane
+component=timestamped_lyrics
+dirty=visualizer
+width=auto
+offsetY=1
+
+row
+height=fixed:7
+col=indent_wide
+
+pane
+component=vis_and_progress_bar
+dirty=visualizer
 width=auto
 
 row
 height=fixed:1
-col=indent_normal
+col=indent
 
 pane
 layout=footer_pane
@@ -277,14 +291,15 @@ width=auto
 [help_pane]
 
 row
-height=fixed:5
-col=0
+height=fixed:3
+col=1
 
 pane
-component=logo
+component=now_playing_and_artist
 dirty=visualizer
 width=auto
-offsetX=1
+offsetX=2
+offsetY=1
 
 row
 height=fixed:2
@@ -301,7 +316,6 @@ col=0
 
 pane
 component=help
-dirty=help
 width=auto
 offsetX=2
 
@@ -318,12 +332,30 @@ width=indent_wide
 
 pane
 layout=help_pane
-dirty=help
+width=auto
+
+row
+height=fixed:2
+col=indent_wide
+
+pane
+component=timestamped_lyrics
+dirty=visualizer
+width=auto
+offsetY=1
+
+row
+height=fixed:7
+col=indent_wide
+
+pane
+component=vis_and_progress_bar
+dirty=visualizer
 width=auto
 
 row
 height=fixed:1
-col=indent_normal
+col=indent
 
 pane
 layout=footer_pane
