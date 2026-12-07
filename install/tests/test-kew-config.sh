@@ -15,7 +15,9 @@ test_assert_contains "$layout" 'component=side_cover'
 test_assert_contains "$layout" 'component=metadata'
 test_assert_contains "$layout" 'component=time'
 test_assert_contains "$layout" 'component=timestamped_lyrics'
-test_assert_contains "$layout" 'component=visualizer'
+test_assert_contains "$layout" 'component=vis_and_progress_bar'
+test_assert_contains "$layout" 'height=fixed:7'
+test_assert_not_contains "$layout" 'component=visualizer'
 test_assert_not_contains "$layout" 'component=footer'
 
 test_assert_file "$termux_config"
