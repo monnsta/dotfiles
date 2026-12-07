@@ -148,11 +148,11 @@ dirty=visualizer
 width=auto
 
 row
-height=auto
+height=fixed:7
 col=0
 
 pane
-component=visualizer
+component=vis_and_progress_bar
 dirty=visualizer
 width=auto
 
