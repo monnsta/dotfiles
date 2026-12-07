@@ -118,6 +118,44 @@ pane
 layout=footer_pane
 width=auto
 
+[track_pane]
+
+row
+height=fixed:4
+col=0
+
+pane
+component=metadata
+dirty=song
+width=auto
+
+row
+height=fixed:1
+col=0
+
+pane
+component=time
+dirty=visualizer
+width=auto
+
+row
+height=fixed:1
+col=0
+
+pane
+component=timestamped_lyrics
+dirty=visualizer
+width=auto
+
+row
+height=auto
+col=0
+
+pane
+component=visualizer
+dirty=visualizer
+width=auto
+
 [track]
 
 row
@@ -138,8 +176,7 @@ dirty=song
 width=indent_wide
 
 pane
-component=track
-dirty=visualizer
+layout=track_pane
 width=auto
 
 row
