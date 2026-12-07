@@ -155,7 +155,7 @@ else
 	fi
 fi
 
-default_source_dir=$HOME/Projects/concord
+default_source_dir=/home/concord
 if [ -z "$source_dir" ]; then
 	if [ "$dry_run" -eq 1 ]; then
 		source_dir=$default_source_dir
