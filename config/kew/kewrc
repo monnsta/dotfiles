@@ -73,14 +73,23 @@ discordRPCEnabled=1
 [visualizer]
 
 visualizerEnabled=1
-visualizerHeight=6
+visualizerHeight=8
 visualizerBrailleMode=0
 
 # How colors are laid out in the spectrum visualizer. 0=lighten, 1=brightness depending on bar height, 2=reversed, 3=reversed darken.
 visualizerColorType=2
 
 # 0=Thin bars, 1=Bars twice the width, 2=Auto (depends on window size).
-visualizerBarWidth=2
+visualizerBarWidth=1
+
+
+[chroma]
+
+# Optional path to a custom Chroma preset. Leave empty to use built-in presets.
+chromaPath=
+
+# Optional audio device name. Leave empty to use Chroma's default device.
+chromaDevice=
 
 
 [progress bar]
@@ -158,7 +167,7 @@ bind = u, updateLibrary
 bind = f, moveSongUp
 bind = g, moveSongDown
 bind = Enter, enqueue
-bind = Shift+g, enqueue
+bind = Shift+e, enqueue
 bind = Backspace, clearPlaylist
 bind = Alt+Enter, enqueueAndPlay
 bind = Left, prevSong
@@ -177,6 +186,10 @@ bind = mouseMiddle, enqueueAndPlay
 bind = mouseRight, playPause
 bind = mouseWheelDown, scrollDown
 bind = mouseWheelUp, scrollUp
+bind = z, toggleCrossfade
+bind = Shift+d, crossfadequick
+bind = Shift+f, crossfademedium
+bind = Shift+g, crossfadeslow
 bind = q, quit
 bind = Esc, quit
 bind = Unknown, EVENT_NONE
