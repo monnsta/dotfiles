@@ -11,14 +11,14 @@ termux_config=$repo_root/platform/termux/config/kew/kewrc
 test_assert_file "$layout"
 test_assert_contains "$layout" 'version=15'
 test_assert_contains "$layout" 'component=error_row'
+test_assert_contains "$layout" 'component=footer'
 test_assert_contains "$layout" 'component=side_cover'
-test_assert_contains "$layout" 'component=metadata'
-test_assert_contains "$layout" 'component=time'
+test_assert_contains "$layout" 'component=now_playing_and_artist'
 test_assert_contains "$layout" 'component=timestamped_lyrics'
 test_assert_contains "$layout" 'component=vis_and_progress_bar'
 test_assert_contains "$layout" 'height=fixed:7'
 test_assert_not_contains "$layout" 'component=visualizer'
-test_assert_not_contains "$layout" 'component=footer'
+test_assert_not_contains "$layout" 'component=playback_status'
 
 test_assert_file "$termux_config"
 test_assert_contains "$termux_config" 'mouseEnabled=1'
