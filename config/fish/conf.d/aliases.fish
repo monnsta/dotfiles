@@ -15,7 +15,7 @@ alias e 'exit'
 
 alias music kew
 alias brows browsh
-alias file ranger
+alias files ranger
 alias calc qalc
 function def --description 'Look up a word in the local SDCV dictionary'
 	set -l config_dir "$HOME/.config"

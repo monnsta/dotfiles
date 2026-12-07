@@ -73,14 +73,14 @@ discordRPCEnabled=1
 [visualizer]
 
 visualizerEnabled=1
-visualizerHeight=6
+visualizerHeight=8
 visualizerBrailleMode=0
 
 # How colors are laid out in the spectrum visualizer. 0=lighten, 1=brightness depending on bar height, 2=reversed, 3=reversed darken.
 visualizerColorType=2
 
 # 0=Thin bars, 1=Bars twice the width, 2=Auto (depends on window size).
-visualizerBarWidth=2
+visualizerBarWidth=1
 
 
 [progress bar]
