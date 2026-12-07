@@ -83,6 +83,15 @@ visualizerColorType=2
 visualizerBarWidth=2
 
 
+[chroma]
+
+# Optional path to a custom Chroma preset. Leave empty to use built-in presets.
+chromaPath=
+
+# Optional audio device name. Leave empty to use Chroma's default device.
+chromaDevice=
+
+
 [progress bar]
 
 # Progress bar in track view
@@ -158,7 +167,7 @@ bind = u, updateLibrary
 bind = f, moveSongUp
 bind = g, moveSongDown
 bind = Enter, enqueue
-bind = Shift+g, enqueue
+bind = Shift+e, enqueue
 bind = Backspace, clearPlaylist
 bind = Alt+Enter, enqueueAndPlay
 bind = Left, prevSong
@@ -177,6 +186,10 @@ bind = mouseMiddle, enqueueAndPlay
 bind = mouseRight, playPause
 bind = mouseWheelDown, scrollDown
 bind = mouseWheelUp, scrollUp
+bind = z, toggleCrossfade
+bind = Shift+d, crossfadequick
+bind = Shift+f, crossfademedium
+bind = Shift+g, crossfadeslow
 bind = q, quit
 bind = Esc, quit
 bind = Unknown, EVENT_NONE
