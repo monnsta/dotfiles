@@ -73,7 +73,7 @@ discordRPCEnabled=1
 [visualizer]
 
 visualizerEnabled=1
-visualizerHeight=8
+visualizerHeight=9
 visualizerBrailleMode=0
 
 # How colors are laid out in the spectrum visualizer. 0=lighten, 1=brightness depending on bar height, 2=reversed, 3=reversed darken.
@@ -138,8 +138,9 @@ progressBarCurrentOddChar=━
 [key bindings]
 
 bind = Space, playPause
-bind = Shift+Tab, prevView
-bind = Tab, nextView
+bind = shift+h, prevView
+bind = Esc, prevView
+bind = shift+l, nextView
 bind = +, volUp, +5%
 bind = =, volUp, +5%
 bind = -, volDown, -5%
@@ -147,7 +148,6 @@ bind = h, prevSong
 bind = l, nextSong
 bind = k, scrollUp
 bind = j, scrollDown
-bind = p, playPause
 bind = n, toggleNotifications
 bind = v, toggleVisualizer
 bind = b, toggleAscii
@@ -156,16 +156,16 @@ bind = i, cycleColorMode
 bind = t, cycleThemes
 bind = c, cycleVisualization
 bind = s, shuffle
-bind = a, seekBack
-bind = d, seekForward
+bind = [, seekBack
+bind = ], seekForward
 bind = o, sortLibrary
 bind = m, showLyricsPage
 bind = Shift+s, stop
 bind = x, exportPlaylist
 bind = ., addToFavorites_playlist
 bind = u, updateLibrary
-bind = f, moveSongUp
-bind = g, moveSongDown
+bind = Alt+k, moveSongUp
+bind = Alt+j, moveSongDown
 bind = Enter, enqueue
 bind = Shift+e, enqueue
 bind = Backspace, clearPlaylist
@@ -174,11 +174,11 @@ bind = Left, prevSong
 bind = Right, nextSong
 bind = Up, scrollUp
 bind = Down, scrollDown
-bind = Shift+z, showPlaylist
-bind = Shift+x, showLibrary
-bind = Shift+c, showTrack
-bind = Shift+v, showSearch
-bind = Shift+b, showHelp
+bind = Alt+7, showPlaylist
+bind = Alt+8, showLibrary
+bind = Alt+9, showTrack
+bind = Alt+0, showSearch
+bind = Alt+/, showHelp
 bind = PgDn, nextPage
 bind = PgUp, prevPage
 bind = Del, remove
@@ -191,5 +191,4 @@ bind = Shift+d, crossfadequick
 bind = Shift+f, crossfademedium
 bind = Shift+g, crossfadeslow
 bind = q, quit
-bind = Esc, quit
 bind = Unknown, EVENT_NONE
