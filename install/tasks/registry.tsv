@@ -62,3 +62,4 @@ config.gh	config	Deploy GitHub CLI configuration	tools.gh	task_deploy_config	gh	
 config.termux	config	Deploy Termux settings	environment.preflight	task_deploy_termux_home_config	-	-	task_cleanup_termux_home_config
 config.termux.font	config.termux	Install JetBrainsMono Nerd Font Regular	environment.preflight	task_install_termux_font	-	-	task_cleanup_termux_font
 config.concord	config	Deploy Concord configuration	tools.concord	task_deploy_config	concord	-	task_cleanup_config
+config.go	config	Deploy golang environment variables	tools.go	task_deploy_config	go	-	task_cleanup_config
