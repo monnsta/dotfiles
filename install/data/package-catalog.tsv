@@ -208,6 +208,14 @@ ruff	linux	brew	ruff	ruff
 ffmpeg	linux	brew	ffmpeg	ffmpeg
 mpv	linux	brew	mpv	mpv
 rclone	linux	brew	rclone	rclone
+chafa	termux	pkg	chafa	chafa
+chafa	linux	*	chafa	chafa
+chafa	linux	emerge	chafa	media-gfx/chafa
+chafa	linux	brew	chafa	chafa
+chafa	macos	brew	chafa	chafa
+chafa	macos	port	chafa	chafa
+chafa	freebsd	pkg	chafa	chafa
+chafa	openbsd	pkg_add	chafa	chafa
 exiftool	linux	apt-get	exiftool	libimage-exiftool-perl
 exiftool	linux	dnf	exiftool	perl-Image-ExifTool
 exiftool	linux	pacman	exiftool	perl-image-exiftool

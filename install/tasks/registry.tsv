@@ -12,6 +12,7 @@ tools.ranger	tools	Install Ranger	environment.preflight	task_install_tool	ranger
 tools.qalc	tools	Install Qalculate	environment.preflight	task_install_tool	qalculate
 tools.gh	tools	Install GitHub CLI	environment.preflight	task_install_tool	gh
 tools.sdcv	tools	Install SDCV	environment.preflight	task_install_tool	sdcv
+tools.chafa	tools	Install chafa	environment.preflight	task_install_tool	chafa
 tools.fish	tools	Install Fish shell	environment.preflight	task_install_tool	fish
 tools.fzf	tools	Install fzf	environment.preflight	task_install_tool	fzf
 tools.fd	tools	Install fd	environment.preflight	task_install_tool	fd
