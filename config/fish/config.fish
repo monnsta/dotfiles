@@ -1,21 +1,25 @@
-if not type -q fisher
-	curl --fail --silent --show-error --location https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source
-	and fisher update
-end
+if not set -q __dotfiles_fisher_bootstrap
+	if not type -q fisher
+		set -gx __dotfiles_fisher_bootstrap 1
+		curl --fail --silent --show-error --location https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source
+		and fisher update
+		set -e __dotfiles_fisher_bootstrap
+	else if test -f "$__fish_config_dir/fish_plugins"
+		set -l installed_plugins (fisher list)
+		set -l plugins_missing 0
 
-if type -q fisher; and test -f "$__fish_config_dir/fish_plugins"
-	set -l installed_plugins (fisher list)
-	set -l plugins_missing 0
+		while read -l plugin
+			if test -n "$plugin"; and not contains -- "$plugin" $installed_plugins
+				set plugins_missing 1
+				break
+			end
+		end < "$__fish_config_dir/fish_plugins"
 
-	while read -l plugin
-		if test -n "$plugin"; and not contains -- "$plugin" $installed_plugins
-			set plugins_missing 1
-			break
+		if test "$plugins_missing" -eq 1
+			set -gx __dotfiles_fisher_bootstrap 1
+			fisher update
+			set -e __dotfiles_fisher_bootstrap
 		end
-	end < "$__fish_config_dir/fish_plugins"
-
-	if test "$plugins_missing" -eq 1
-		fisher update
 	end
 end
 
