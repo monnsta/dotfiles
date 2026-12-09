@@ -1,9 +1,9 @@
-if not functions -q fisher
+if not type -q fisher
 	curl --fail --silent --show-error --location https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source
-	and fisher install jorgebucaran/fisher
+	and fisher update
 end
 
-if functions -q fisher; and test -f "$__fish_config_dir/fish_plugins"
+if type -q fisher; and test -f "$__fish_config_dir/fish_plugins"
 	set -l installed_plugins (fisher list)
 	set -l plugins_missing 0
 
