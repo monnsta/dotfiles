@@ -8,8 +8,9 @@ alias la 'ls -A'
 alias tra 'la --tree --ignore-glob ".git" --ignore-glob "__pycache__" --ignore-glob ".venv"'
 alias tre 'ls --tree --ignore-glob ".git" --ignore-glob "__pycache__" --ignore-glob ".venv"'
 
-# Editors and utilities
+# Utilities
 alias grep 'grep --color=auto'
+alias img 'chafa --scale 4'
 alias c 'clear; and tmux clear-history'
 alias e 'exit'
 

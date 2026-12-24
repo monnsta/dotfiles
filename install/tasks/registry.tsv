@@ -12,6 +12,7 @@ tools.ranger	tools	Install Ranger	environment.preflight	task_install_tool	ranger
 tools.qalc	tools	Install Qalculate	environment.preflight	task_install_tool	qalculate
 tools.gh	tools	Install GitHub CLI	environment.preflight	task_install_tool	gh
 tools.sdcv	tools	Install SDCV	environment.preflight	task_install_tool	sdcv
+tools.chafa	tools	Install chafa	environment.preflight	task_install_tool	chafa
 tools.fish	tools	Install Fish shell	environment.preflight	task_install_tool	fish
 tools.fzf	tools	Install fzf	environment.preflight	task_install_tool	fzf
 tools.fd	tools	Install fd	environment.preflight	task_install_tool	fd
@@ -61,3 +62,4 @@ config.gh	config	Deploy GitHub CLI configuration	tools.gh	task_deploy_config	gh	
 config.termux	config	Deploy Termux settings	environment.preflight	task_deploy_termux_home_config	-	-	task_cleanup_termux_home_config
 config.termux.font	config.termux	Install JetBrainsMono Nerd Font Regular	environment.preflight	task_install_termux_font	-	-	task_cleanup_termux_font
 config.concord	config	Deploy Concord configuration	tools.concord	task_deploy_config	concord	-	task_cleanup_config
+config.go	config	Deploy golang environment variables	tools.go	task_deploy_config	go	-	task_cleanup_config
