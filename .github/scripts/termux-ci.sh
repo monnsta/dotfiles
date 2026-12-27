@@ -10,17 +10,32 @@ trap 'rm -rf "$tmp_dir"' EXIT HUP INT TERM
 termux_apk=$tmp_dir/termux.apk
 curl -fL --retry 3 --output "$termux_apk" "https://github.com/termux/termux-app/releases/download/v${termux_version}/termux-app_v${termux_version}%2Bgithub-debug_x86_64.apk"
 adb install "$termux_apk"
-adb shell am start -n com.termux/.app.TermuxActivity
+adb shell am start -W -n com.termux/.app.TermuxActivity
 
-attempt=0
-while [ "$attempt" -lt 60 ]; do
-    if adb shell run-as com.termux "$termux_prefix/bin/sh" -c exit >/dev/null 2>&1; then
-        break
-    fi
-    attempt=$((attempt + 1))
+wait_for_termux_shell() {
+    attempt=0
+    while [ "$attempt" -lt 90 ]; do
+        if adb shell run-as com.termux "$termux_prefix/bin/sh" -c exit >/dev/null 2>&1; then
+            return 0
+        fi
+        attempt=$((attempt + 1))
+        sleep 2
+    done
+    return 1
+}
+
+if ! wait_for_termux_shell; then
+    adb shell am force-stop com.termux
     sleep 2
-done
-adb shell run-as com.termux "$termux_prefix/bin/sh" -c exit
+    adb shell am start -W -n com.termux/.app.TermuxActivity
+    if ! wait_for_termux_shell; then
+        printf 'Termux bootstrap did not create %s/bin/sh. Filesystem and app logs follow:\n' "$termux_prefix" >&2
+        adb shell run-as com.termux /system/bin/ls -la "$termux_home" >&2 || true
+        adb shell run-as com.termux /system/bin/ls -la "$termux_prefix" >&2 || true
+        adb logcat -d -t 1000 | grep -Ei 'termux|bootstrap|AndroidRuntime|fatal exception|denied' >&2 || true
+        exit 1
+    fi
+fi
 
 termux_env() {
     adb shell run-as com.termux "$termux_prefix/bin/env" \
