@@ -336,6 +336,7 @@ termux_platform=$(
 	platform=
 	PREFIX=/data/data/com.termux/files/usr
 	PATH=$termux_bin
+	printf() { echo "$2"; }
 	uname() { printf 'Linux\n'; }
 	detect_platform
 )
@@ -405,7 +406,7 @@ grep -q '^    config.tmux.tpm' "$tmp/task-list"
 UI_WIDTH=60 COLUMNS=60 sh "$runner" --list > "$tmp/task-list-narrow"
 awk '
 	/^  environment\.preflight/ { description_column = index($0, "Check prerequisites") }
-	/the platform/ { continuation_column = index($0, "the platform") }
+	/the platform/ { continuation_column = match($0, /[^[:space:]]/) }
 	END {
 		if (description_column == 0 || continuation_column != description_column) {
 			printf "Task list continuation alignment is incorrect (description=%d, continuation=%d).\n", description_column, continuation_column > "/dev/stderr"
