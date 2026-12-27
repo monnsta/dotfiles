@@ -22,8 +22,9 @@ trap 'exit 1' HUP INT TERM
 repo=$tmp/repo
 home=$tmp/home
 mkdir -p "$repo/install/actions" "$repo/install/lib" "$repo/config/demo" "$repo/config/tmux" "$repo/config/fish" "$repo/config/fish/conf.d" "$repo/platform/linux/config/demo" "$repo/platform/termux/config/fish/conf.d" "$repo/home/.local/bin" "$home/Downloads"
-# Match the installer, which canonicalizes its repository root with pwd -P.
+# Match the installer, which canonicalizes repository and home paths with pwd -P.
 repo=$(CDPATH= cd -- "$repo" && pwd -P)
+home=$(CDPATH= cd -- "$home" && pwd -P)
 cp "$source_installer" "$repo/install/actions/deploy-config.sh"
 cp "$source_ui" "$repo/install/lib/ui.sh"
 cp "$source_backup" "$repo/install/lib/backup.sh"
