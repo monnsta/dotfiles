@@ -192,6 +192,10 @@ phase=package-manager-detection
 detect_test_manager() (
 	platform=$1
 	PATH=$2
+	printf() {
+		[ "$1" = '%s\\n' ] || return 1
+		echo "$2"
+	}
 	detect_package_manager
 )
 
