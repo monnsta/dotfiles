@@ -116,11 +116,31 @@ home_root=$HOME
 if [ -d "$HOME" ]; then
 	home_root=$(CDPATH= cd -- "$HOME" && pwd -P)
 fi
+
+physical_path() {
+	path=$1
+	suffix=
+	while [ ! -d "$path" ]; do
+		case "$path" in
+			*/*) parent=${path%/*}; name=${path##*/} ;;
+			*) return 1 ;;
+		esac
+		[ -n "$parent" ] || parent=/
+		suffix=/$name$suffix
+		[ "$parent" != "$path" ] || return 1
+		path=$parent
+	done
+	physical=$(CDPATH= cd -- "$path" && pwd -P) || return 1
+	case "$physical" in /) ;; *) physical=${physical%/} ;; esac
+	printf '%s%s\\n' "$physical" "$suffix"
+}
+
 config_root=${XDG_CONFIG_HOME:-"$HOME/.config"}
 case "$config_root" in
 	/*) ;;
 	*) die "XDG_CONFIG_HOME must be an absolute path" ;;
 esac
+config_root=$(physical_path "$config_root") || die "could not resolve XDG_CONFIG_HOME: $config_root"
 
 state_root=${XDG_STATE_HOME:-"$HOME/.local/state"}
 case "$state_root" in
@@ -265,7 +285,7 @@ expected_link_source() {
 	expected_source=$3
 	case "$expected_kind" in
 		config) expected_destination=$config_root/$expected_rel ;;
-		home) expected_destination=$HOME/$expected_rel ;;
+		home) expected_destination=$home_root/$expected_rel ;;
 		*) return 1 ;;
 	esac
 	expected_link=$(relative_link_target "$repo_root/$expected_source" "$(dirname "$expected_destination")")
