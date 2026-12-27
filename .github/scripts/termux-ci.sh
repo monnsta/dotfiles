@@ -108,7 +108,7 @@ run_termux "Install only the test runtime (without GUI/build recommendations)" 4
 
 run_limited "Create repository archive" 60 sh -c 'git archive --format=tar HEAD | gzip -c > "$1"' sh "$tmp_dir/dotfiles.tar.gz"
 repo_dir=$termux_home/dotfiles
-run_adb "Create the Termux checkout directory" 60 exec-in run-as com.termux "$termux_prefix/bin/mkdir" -p "$repo_dir"
+run_termux "Create the Termux checkout directory" 60 "$termux_prefix/bin/mkdir" -p "$repo_dir"
 run_adb "Transfer and extract the repository" 180 exec-in run-as com.termux "$termux_prefix/bin/tar" -xz -C "$repo_dir" < "$tmp_dir/dotfiles.tar.gz"
 
 run_termux "Run the registered installer test suites" 600 "$termux_prefix/bin/sh" "$repo_dir/install/tests/run.sh"
