@@ -233,7 +233,11 @@ ui_input() {
 			cyan=$5
 			reset=$6
 			printf -v prompt "\\001%s%s\\002? %s\\001%s\\002" "$bold" "$cyan" "$prompt" "$reset"
-			IFS= read -e -r -p "$prompt" -i "$default" value || exit $?
+			if help read 2>/dev/null | grep -q -- '-i'; then
+				IFS= read -e -r -p "$prompt" -i "$default" value || exit $?
+			else
+				IFS= read -e -r -p "$prompt" value || exit $?
+			fi
 			printf "%s" "${value:-$default}"
 		' dotfiles-input "$UI_INPUT_PROMPT" "$UI_INPUT_DEFAULT" "$UI_INPUT_COMPLETION" "$UI_BOLD" "$UI_CYAN" "$UI_RESET") || return 1
 	else
