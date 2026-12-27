@@ -51,6 +51,10 @@ termux_env() {
 
 printf 'deb https://packages.termux.dev/apt/termux-main stable main\n' > "$tmp_dir/sources.list"
 adb exec-in run-as com.termux "$termux_prefix/bin/tee" "$termux_prefix/etc/apt/sources.list" < "$tmp_dir/sources.list" >/dev/null
+termux_env "$termux_prefix/bin/mkdir" -p "$termux_prefix/etc/dpkg/dpkg.cfg.d"
+printf '%s\n' 'force-confdef' 'force-confold' > "$tmp_dir/dpkg-options"
+adb exec-in run-as com.termux "$termux_prefix/bin/tee" "$termux_prefix/etc/dpkg/dpkg.cfg.d/99-ci-noninteractive" < "$tmp_dir/dpkg-options" >/dev/null
+
 termux_env "$termux_prefix/bin/apt-get" update
 termux_env "$termux_prefix/bin/apt-get" \
     -o Dpkg::Options::=--force-confdef \
