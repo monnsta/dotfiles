@@ -7,38 +7,49 @@ termux_version=0.118.3
 tmp_dir=$(mktemp -d)
 trap 'rm -rf "$tmp_dir"' EXIT HUP INT TERM
 
-termux_apk=$tmp_dir/termux.apk
-curl -fL --retry 3 --output "$termux_apk" "https://github.com/termux/termux-app/releases/download/v${termux_version}/termux-app_v${termux_version}%2Bgithub-debug_x86_64.apk"
-adb install "$termux_apk"
-adb shell am start -W -n com.termux/.app.TermuxActivity
+run_limited() {
+    label=$1
+    limit=$2
+    shift 2
 
-wait_for_termux_shell() {
-    attempt=0
-    while [ "$attempt" -lt 90 ]; do
-        if adb shell run-as com.termux "$termux_prefix/bin/sh" -c exit >/dev/null 2>&1; then
-            return 0
-        fi
-        attempt=$((attempt + 1))
-        sleep 2
-    done
-    return 1
+    printf '\n==> %s (limit: %ss)\n' "$label" "$limit" >&2
+    if timeout --signal=TERM --kill-after=10s "${limit}s" "$@"; then
+        return 0
+    else
+        status=$?
+    fi
+
+    if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
+        printf 'Timed out while: %s\n' "$label" >&2
+    fi
+    return "$status"
 }
 
-if ! wait_for_termux_shell; then
-    adb shell am force-stop com.termux
-    sleep 2
-    adb shell am start -W -n com.termux/.app.TermuxActivity
-    if ! wait_for_termux_shell; then
-        printf 'Termux bootstrap did not create %s/bin/sh. Filesystem and app logs follow:\n' "$termux_prefix" >&2
-        adb shell run-as com.termux /system/bin/ls -la "$termux_home" >&2 || true
-        adb shell run-as com.termux /system/bin/ls -la "$termux_prefix" >&2 || true
-        adb logcat -d -t 1000 | grep -Ei 'termux|bootstrap|AndroidRuntime|fatal exception|denied' >&2 || true
-        exit 1
-    fi
-fi
+run_adb() {
+    label=$1
+    limit=$2
+    shift 2
 
-termux_env() {
-    adb shell run-as com.termux "$termux_prefix/bin/env" \
+    if run_limited "$label" "$limit" adb "$@"; then
+        return 0
+    else
+        status=$?
+    fi
+
+    if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
+        printf 'Recent Android logcat follows:\n' >&2
+        timeout --signal=TERM --kill-after=5s 30s adb logcat -d -t 500 2>/dev/null |
+            grep -Ei 'termux|bootstrap|AndroidRuntime|fatal exception|denied|apt|dpkg' >&2 || true
+    fi
+    return "$status"
+}
+
+run_termux() {
+    label=$1
+    limit=$2
+    shift 2
+
+    run_adb "$label" "$limit" shell run-as com.termux "$termux_prefix/bin/env" \
         "HOME=$termux_home" \
         "PREFIX=$termux_prefix" \
         "TMPDIR=$termux_prefix/tmp" \
@@ -49,26 +60,60 @@ termux_env() {
         "$@"
 }
 
-printf 'deb https://packages.termux.dev/apt/termux-main stable main\n' > "$tmp_dir/sources.list"
-adb exec-in run-as com.termux "$termux_prefix/bin/tee" "$termux_prefix/etc/apt/sources.list" < "$tmp_dir/sources.list" >/dev/null
-termux_env "$termux_prefix/bin/mkdir" -p "$termux_prefix/etc/dpkg/dpkg.cfg.d"
-printf '%s\n' 'force-confdef' 'force-confold' > "$tmp_dir/dpkg-options"
-adb exec-in run-as com.termux "$termux_prefix/bin/tee" "$termux_prefix/etc/dpkg/dpkg.cfg.d/99-ci-noninteractive" < "$tmp_dir/dpkg-options" >/dev/null
+termux_apk=$tmp_dir/termux.apk
+run_limited "Download Termux APK" 180 curl -fL --retry 3 --output "$termux_apk" "https://github.com/termux/termux-app/releases/download/v${termux_version}/termux-app_v${termux_version}%2Bgithub-debug_x86_64.apk"
+run_adb "Install Termux APK" 180 install "$termux_apk"
+run_adb "Launch Termux for first-run bootstrap" 60 shell am start -W -n com.termux/.app.TermuxActivity
 
-termux_env "$termux_prefix/bin/apt-get" update
-termux_env "$termux_prefix/bin/apt-get" \
+wait_for_termux_shell() {
+    attempt=0
+    while [ "$attempt" -lt 90 ]; do
+        if timeout --signal=TERM --kill-after=3s 3s adb shell run-as com.termux "$termux_prefix/bin/sh" -c exit >/dev/null 2>&1; then
+            return 0
+        fi
+        attempt=$((attempt + 1))
+        if [ $((attempt % 15)) -eq 0 ]; then
+            printf 'Termux bootstrap still running (attempt %s/90)\n' "$attempt" >&2
+        fi
+        sleep 2
+    done
+    return 1
+}
+
+if ! wait_for_termux_shell; then
+    run_adb "Restart Termux bootstrap" 30 shell am force-stop com.termux
+    sleep 2
+    run_adb "Relaunch Termux bootstrap" 60 shell am start -W -n com.termux/.app.TermuxActivity
+    if ! wait_for_termux_shell; then
+        printf 'Termux bootstrap did not create %s/bin/sh. Filesystem and app logs follow:\n' "$termux_prefix" >&2
+        run_adb "Inspect Termux home" 30 shell run-as com.termux /system/bin/ls -la "$termux_home" >&2 || true
+        run_adb "Inspect Termux prefix" 30 shell run-as com.termux /system/bin/ls -la "$termux_prefix" >&2 || true
+        timeout --signal=TERM --kill-after=5s 30s adb logcat -d -t 1000 |
+            grep -Ei 'termux|bootstrap|AndroidRuntime|fatal exception|denied' >&2 || true
+        exit 1
+    fi
+fi
+
+printf 'deb https://packages.termux.dev/apt/termux-main stable main\n' > "$tmp_dir/sources.list"
+run_adb "Configure the Termux package repository" 60 exec-in run-as com.termux "$termux_prefix/bin/tee" "$termux_prefix/etc/apt/sources.list" < "$tmp_dir/sources.list" >/dev/null
+run_termux "Prepare non-interactive dpkg configuration" 60 "$termux_prefix/bin/mkdir" -p "$termux_prefix/etc/dpkg/dpkg.cfg.d"
+printf '%s\n' 'force-confdef' 'force-confold' > "$tmp_dir/dpkg-options"
+run_adb "Write non-interactive dpkg options" 60 exec-in run-as com.termux "$termux_prefix/bin/tee" "$termux_prefix/etc/dpkg/dpkg.cfg.d/99-ci-noninteractive" < "$tmp_dir/dpkg-options" >/dev/null
+
+run_termux "Update Termux package indexes" 180 "$termux_prefix/bin/apt-get" update
+run_termux "Install only the test runtime (without GUI/build recommendations)" 480 "$termux_prefix/bin/apt-get" \
     -o Dpkg::Options::=--force-confdef \
     -o Dpkg::Options::=--force-confold \
-    install -y git python
+    install -y --no-install-recommends git python
 
-git archive --format=tar HEAD | gzip -c > "$tmp_dir/dotfiles.tar.gz"
+run_limited "Create repository archive" 60 sh -c 'git archive --format=tar HEAD | gzip -c > "$1"' sh "$tmp_dir/dotfiles.tar.gz"
 repo_dir=$termux_home/dotfiles
-adb exec-in run-as com.termux "$termux_prefix/bin/mkdir" -p "$repo_dir"
-adb exec-in run-as com.termux "$termux_prefix/bin/tar" -xz -C "$repo_dir" < "$tmp_dir/dotfiles.tar.gz"
+run_adb "Create the Termux checkout directory" 60 exec-in run-as com.termux "$termux_prefix/bin/mkdir" -p "$repo_dir"
+run_adb "Transfer and extract the repository" 180 exec-in run-as com.termux "$termux_prefix/bin/tar" -xz -C "$repo_dir" < "$tmp_dir/dotfiles.tar.gz"
 
-termux_env "$termux_prefix/bin/sh" "$repo_dir/install/tests/run.sh"
+run_termux "Run the registered installer test suites" 600 "$termux_prefix/bin/sh" "$repo_dir/install/tests/run.sh"
 
-output=$(termux_env "$termux_prefix/bin/sh" "$repo_dir/dotfiles" install --task environment.preflight --dry-run --non-interactive)
+output=$(run_termux "Verify Termux platform and package-manager detection" 120 "$termux_prefix/bin/sh" "$repo_dir/dotfiles" install --task environment.preflight --dry-run --non-interactive)
 printf '%s\n' "$output"
 printf '%s\n' "$output" | grep -F 'Platform: termux'
 printf '%s\n' "$output" | grep -F 'Package manager: pkg'
