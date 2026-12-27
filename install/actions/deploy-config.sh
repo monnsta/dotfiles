@@ -132,7 +132,7 @@ physical_path() {
 	done
 	physical=$(CDPATH= cd -- "$path" && pwd -P) || return 1
 	case "$physical" in /) ;; *) physical=${physical%/} ;; esac
-	printf '%s%s\\n' "$physical" "$suffix"
+	printf '%s%s\n' "$physical" "$suffix"
 }
 
 config_root=${XDG_CONFIG_HOME:-"$HOME/.config"}
