@@ -1,6 +1,11 @@
 # dotfiles
 
-[![Installer CI](https://github.com/monnsta/dotfiles/actions/workflows/installer.yml/badge.svg?branch=main)](https://github.com/monnsta/dotfiles/actions/workflows/installer.yml)
+[![Cross-platform CI](https://github.com/monnsta/dotfiles/actions/workflows/installer.yml/badge.svg?branch=main)](https://github.com/monnsta/dotfiles/actions/workflows/installer.yml)
+![Linux](https://img.shields.io/badge/Linux-supported-success)
+![macOS](https://img.shields.io/badge/macOS-supported-success)
+![FreeBSD](https://img.shields.io/badge/FreeBSD-supported-success)
+![OpenBSD](https://img.shields.io/badge/OpenBSD-supported-success)
+![Termux](https://img.shields.io/badge/Termux%20(Android)-supported-success)
 
 Portable configuration and setup tooling for Termux (Android), Linux, macOS, FreeBSD, and OpenBSD.
 
