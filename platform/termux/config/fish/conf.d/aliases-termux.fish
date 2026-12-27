@@ -1,5 +1,6 @@
 # Android storage shortcut
 alias sd 'cd /storage/emulated/0'
+set -gx SD '/storage/emulated/0'
 
 # Termux:API
 alias paste termux-clipboard-get
