@@ -47,7 +47,7 @@ jobs:
           EXPECTED_PLATFORM: ${{ matrix.expected_platform }}
           NO_COLOR: "1"
         run: |
-          output=$(sh dotfiles install --task environment.preflight --dry-run --non-interactive)
+          output=$(./dotfiles install --task environment.preflight --dry-run --non-interactive)
           printf '%s\n' "$output"
           printf '%s\n' "$output" | grep -F "Platform: $EXPECTED_PLATFORM"
 
@@ -67,7 +67,7 @@ jobs:
             find install -type f -name '*.sh' -exec sh -n {} +
             sh -n dotfiles
             NO_COLOR=1 sh install/tests/run.sh
-            output=$(NO_COLOR=1 sh dotfiles install --task environment.preflight --dry-run --non-interactive)
+            output=$(NO_COLOR=1 ./dotfiles install --task environment.preflight --dry-run --non-interactive)
             printf '%s\n' "$output"
             printf '%s\n' "$output" | grep -F 'Platform: freebsd'
             printf '%s\n' "$output" | grep -F 'Package manager: pkg'
@@ -88,7 +88,7 @@ jobs:
             find install -type f -name '*.sh' -exec sh -n {} +
             sh -n dotfiles
             NO_COLOR=1 sh install/tests/run.sh
-            output=$(NO_COLOR=1 sh dotfiles install --task environment.preflight --dry-run --non-interactive)
+            output=$(NO_COLOR=1 ./dotfiles install --task environment.preflight --dry-run --non-interactive)
             printf '%s\n' "$output"
             printf '%s\n' "$output" | grep -F 'Platform: openbsd'
             printf '%s\n' "$output" | grep -F 'Package manager: pkg_add'
