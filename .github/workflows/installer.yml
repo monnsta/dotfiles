@@ -123,9 +123,7 @@ jobs:
             termux_apk="$RUNNER_TEMP/termux.apk"
             termux_version=0.118.3
 
-            curl -fL \
-              "https://github.com/termux/termux-app/releases/download/v$termux_version/termux-app_v$termux_version+apt-android-7-github-debug_x86_64.apk" \
-              -o "$termux_apk"
+            curl -fL --output "$termux_apk" "https://github.com/termux/termux-app/releases/download/v${termux_version}/termux-app_v${termux_version}%2Bapt-android-7-github-debug_x86_64.apk"
             adb install "$termux_apk"
             adb shell am start -n com.termux/.app.TermuxActivity
 
