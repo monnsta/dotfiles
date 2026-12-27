@@ -111,7 +111,18 @@ repo_dir=$termux_home/dotfiles
 archive_path=$termux_prefix/tmp/dotfiles-ci.tar.gz
 run_termux "Prepare the Termux archive directory" 30 "$termux_prefix/bin/mkdir" -p "$termux_prefix/tmp"
 run_termux "Create the Termux checkout directory" 60 "$termux_prefix/bin/mkdir" -p "$repo_dir"
-run_adb "Transfer repository archive into Termux" 180 exec-in run-as com.termux "$termux_prefix/bin/tee" "$archive_path" < "$tmp_dir/dotfiles.tar.gz" >/dev/null
+staging_path=/data/local/tmp/dotfiles-ci.tar.gz
+run_adb "Transfer repository archive to Android temporary storage" 180 push "$tmp_dir/dotfiles.tar.gz" "$staging_path"
+run_termux "Copy repository archive into Termux" 60 "$termux_prefix/bin/cp" "$staging_path" "$archive_path"
+run_adb "Remove Android staging archive" 30 shell rm -f "$staging_path"
+expected_size=$(wc -c < "$tmp_dir/dotfiles.tar.gz")
+actual_size=$(run_termux "Check transferred repository archive size" 30 "$termux_prefix/bin/wc" -c "$archive_path")
+set -- $actual_size
+actual_size=${1:-}
+if [ "$actual_size" != "$expected_size" ]; then
+    printf "Transferred archive size mismatch: expected %s bytes, got %s bytes.\\n" "$expected_size" "${actual_size:-unknown}" >&2
+    exit 1
+fi
 run_termux "Verify transferred repository archive" 30 "$termux_prefix/bin/test" -s "$archive_path"
 run_termux "Verify test runner is present in archive" 30 "$termux_prefix/bin/tar" -tzf "$archive_path" install/tests/run.sh >/dev/null
 run_termux "Extract repository archive" 180 "$termux_prefix/bin/tar" -xzf "$archive_path" -C "$repo_dir"
