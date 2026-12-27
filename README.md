@@ -1,4 +1,8 @@
+<div align="center">
+
 # dotfiles
+
+A portable, task-based setup for **Termux, Linux, macOS, FreeBSD, and OpenBSD**.
 
 [![Installer CI](https://github.com/monnsta/dotfiles/actions/workflows/installer.yml/badge.svg?branch=main&style=flat-square)](https://github.com/monnsta/dotfiles/actions/workflows/installer.yml)
 ![Termux](https://img.shields.io/badge/Termux-supported-success?style=flat-square)
@@ -7,7 +11,9 @@
 ![FreeBSD](https://img.shields.io/badge/FreeBSD-supported-success?style=flat-square)
 ![OpenBSD](https://img.shields.io/badge/OpenBSD-supported-success?style=flat-square)
 
-A portable, task-based dotfiles setup for **Termux, Linux, macOS, FreeBSD, and OpenBSD**. It combines configuration deployment, package setup, and system-specific tasks behind a single POSIX shell command.
+</div>
+
+It combines configuration deployment, package setup, and system-specific tasks behind a single POSIX shell command.
 
 ## Features
 
