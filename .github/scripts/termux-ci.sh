@@ -31,6 +31,7 @@ termux_env() {
         "TMPDIR=$termux_prefix/tmp" \
         "PATH=$termux_prefix/bin:/system/bin" \
         "TERMUX_VERSION=$termux_version" \
+        "DEBIAN_FRONTEND=noninteractive" \
         "NO_COLOR=1" \
         "$@"
 }
@@ -38,7 +39,10 @@ termux_env() {
 printf 'deb https://packages.termux.dev/apt/termux-main stable main\n' > "$tmp_dir/sources.list"
 adb exec-in run-as com.termux "$termux_prefix/bin/tee" "$termux_prefix/etc/apt/sources.list" < "$tmp_dir/sources.list" >/dev/null
 termux_env "$termux_prefix/bin/apt-get" update
-termux_env "$termux_prefix/bin/apt-get" install -y git python
+termux_env "$termux_prefix/bin/apt-get" \
+    -o Dpkg::Options::=--force-confdef \
+    -o Dpkg::Options::=--force-confold \
+    install -y git python
 
 tar -czf "$tmp_dir/dotfiles.tar.gz" --exclude="$repo_name/.git" -C "$repo_parent" "$repo_name"
 adb exec-in run-as com.termux "$termux_prefix/bin/tar" -xz -C "$termux_home" < "$tmp_dir/dotfiles.tar.gz"
