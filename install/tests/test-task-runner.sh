@@ -472,11 +472,16 @@ sh "$runner" --task tools.android-sdk -i tools.android-sdk --platform macos --dr
 sh "$runner" --task tools --skip tools.browsh --skip tools.lazygit --platform linux --dry-run > "$tmp/tools-default"
 grep -q 'Install Android SDK' "$tmp/tools-default"
 sh "$runner" --task environment.preflight --include tools.android-sdk --platform macos --dry-run > "$tmp/tools-with-sdk"
-if ! grep -Fq "Destination: $HOME/.local/share/android-sdk" "$tmp/tools-with-sdk"; then
-	printf "Android SDK include did not report the expected destination. Output follows:\\n" >&2
-	cat "$tmp/tools-with-sdk" >&2
-	exit 1
-fi
+expected_destination=$(printf '%s' "Destination:$HOME/.local/share/android-sdk" | tr -d '[:space:]')
+actual_output=$(tr -d '[:space:]' < "$tmp/tools-with-sdk")
+case "$actual_output" in
+	*"$expected_destination"*) ;;
+	*)
+		printf "Android SDK include did not report the expected destination. Output follows:\\n" >&2
+		cat "$tmp/tools-with-sdk" >&2
+		exit 1
+		;;
+esac
 [ "$(grep -c 'Destination:' "$tmp/tools-with-sdk")" -eq 1 ]
 sh "$runner" --task environment.preflight --include tools.android-sdk --include tools.android-sdk --platform linux --dry-run > "$tmp/tools-with-sdk-twice"
 [ "$(grep -c 'Destination:' "$tmp/tools-with-sdk-twice")" -eq 1 ]
@@ -486,7 +491,15 @@ if grep -q 'Destination:' "$tmp/tools-sdk-skipped"; then
 	exit 1
 fi
 sh "$runner" --task tools.android-sdk --platform macos --dry-run > "$tmp/sdk-explicit"
-grep -Fq "Destination: $HOME/.local/share/android-sdk" "$tmp/sdk-explicit"
+actual_output=$(tr -d '[:space:]' < "$tmp/sdk-explicit")
+case "$actual_output" in
+	*"$expected_destination"*) ;;
+	*)
+		printf "Explicit Android SDK task did not report the expected destination. Output follows:\\n" >&2
+		cat "$tmp/sdk-explicit" >&2
+		exit 1
+		;;
+esac
 sh "$runner" --task environment.preflight --include tools.rsync --platform linux --dry-run > "$tmp/include-ordinary"
 grep -q 'Install rsync' "$tmp/include-ordinary"
 if sh "$runner" --include tools.missing --dry-run > "$tmp/include-missing" 2>&1; then

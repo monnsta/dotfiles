@@ -331,7 +331,7 @@ if process.wait(timeout=5) != 0 or b"\x1b[" in no_color_output:
 	sys.stderr.buffer.write(no_color_output)
 	sys.exit(1)
 
-if subprocess.call(["sh", "-c", "command -v tput >/dev/null 2>&1"]) == 0:
+if subprocess.call(["sh", "-c", "command -v stty >/dev/null 2>&1"]) == 0:
 	width_environment = environment.copy()
 	width_environment.pop("COLUMNS", None)
 	width_environment.pop("UI_WIDTH", None)
@@ -360,7 +360,7 @@ if subprocess.call(["sh", "-c", "command -v tput >/dev/null 2>&1"]) == 0:
 	finally:
 		os.close(master)
 	if process.wait(timeout=5) != 0 or not width_output.strip().endswith(b"40"):
-		sys.stderr.write("UI width detection did not use the PTY terminal width reported by tput.\n")
+		sys.stderr.write("UI width detection did not use the PTY terminal width.\n")
 		sys.stderr.buffer.write(width_output)
 		sys.exit(1)
 
