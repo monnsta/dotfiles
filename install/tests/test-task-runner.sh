@@ -311,7 +311,7 @@ termux_chroot_platform=$(
 	platform=
 	PREFIX=
 	TERMUX_CHROOT=1
-	uname() { printf 'Linux\n'; }
+	uname() { echo Linux; }
 	detect_platform
 )
 [ "$termux_chroot_platform" = termux ]
@@ -337,7 +337,7 @@ termux_platform=$(
 	PREFIX=/data/data/com.termux/files/usr
 	PATH=$termux_bin
 	printf() { echo "$2"; }
-	uname() { printf 'Linux\n'; }
+	uname() { echo Linux; }
 	detect_platform
 )
 [ "$termux_platform" = termux ]
