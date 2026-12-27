@@ -4,8 +4,6 @@ set -eu
 termux_home=/data/data/com.termux/files/home
 termux_prefix=/data/data/com.termux/files/usr
 termux_version=0.118.3
-repo_name=$(basename "$PWD")
-repo_parent=$(dirname "$PWD")
 tmp_dir=$(mktemp -d)
 trap 'rm -rf "$tmp_dir"' EXIT HUP INT TERM
 
@@ -44,10 +42,11 @@ termux_env "$termux_prefix/bin/apt-get" \
     -o Dpkg::Options::=--force-confold \
     install -y git python
 
-tar -czf "$tmp_dir/dotfiles.tar.gz" --exclude="$repo_name/.git" -C "$repo_parent" "$repo_name"
-adb exec-in run-as com.termux "$termux_prefix/bin/tar" -xz -C "$termux_home" < "$tmp_dir/dotfiles.tar.gz"
+git archive --format=tar HEAD | gzip -c > "$tmp_dir/dotfiles.tar.gz"
+repo_dir=$termux_home/dotfiles
+adb exec-in run-as com.termux "$termux_prefix/bin/mkdir" -p "$repo_dir"
+adb exec-in run-as com.termux "$termux_prefix/bin/tar" -xz -C "$repo_dir" < "$tmp_dir/dotfiles.tar.gz"
 
-repo_dir=$termux_home/$repo_name
 termux_env "$termux_prefix/bin/sh" "$repo_dir/install/tests/run.sh"
 
 output=$(termux_env "$termux_prefix/bin/sh" "$repo_dir/dotfiles" install --task environment.preflight --dry-run --non-interactive)
