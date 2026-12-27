@@ -1,0 +1,403 @@
+#!/bin/sh
+set -eu
+
+case "$0" in
+	*/*) script_path=$0 ;;
+	*) script_path=$(command -v "$0") || {
+		printf 'Unable to locate the dotfiles command.\n' >&2
+		exit 1
+	} ;;
+esac
+case "$script_path" in
+	/*) ;;
+	*) script_path=$PWD/$script_path ;;
+esac
+link_depth=0
+while [ -L "$script_path" ]; do
+	link_depth=$((link_depth + 1))
+	[ "$link_depth" -le 40 ] || {
+		printf 'Too many symlink levels while resolving dotfiles.\n' >&2
+		exit 1
+	}
+	link_dir=$(CDPATH= cd -- "$(dirname -- "$script_path")" && pwd -P)
+	link_target=$(readlink "$script_path")
+	case "$link_target" in
+		/*) script_path=$link_target ;;
+		*) script_path=$link_dir/$link_target ;;
+	esac
+done
+repo_root=$(CDPATH= cd -- "$(dirname -- "$script_path")" && pwd -P)
+. "$repo_root/install/lib/ui.sh"
+. "$repo_root/install/tasks/registry.sh"
+UI_TASK_INDENT=
+ui_init
+
+general_usage() {
+	ui_banner
+	ui_section 'Usage'
+	ui_command 'dotfiles COMMAND [OPTIONS]'
+	ui_command 'dotfiles help [COMMAND [SECTION]|TOPIC]'
+
+	ui_section 'Commands'
+	ui_help_option 'install|i' 'Install or update tasks and configurations'
+	ui_help_option 'remove|r' 'Remove managed artifacts without reinstalling'
+	ui_help_option 'list|l' 'List tasks, installation profiles, or registered test suites'
+	ui_help_option 'help|h' 'Show command or topic documentation'
+	ui_help_option 'test|t' 'Run registered tests (developer command)'
+
+	ui_section 'List subcommands'
+	ui_help_option 'list tasks|t' 'Show the task hierarchy'
+	ui_help_option 'list profiles|p' 'Show available installation profiles'
+	ui_help_option 'list tests|ts' 'Show registered test suites and cases'
+
+	ui_section 'Documentation topics'
+	ui_help_option 'tasks' 'Task hierarchy, dependencies, and selection'
+	ui_help_option 'tests' 'Test suites, cases, and execution'
+	ui_help_option 'cleanup' 'Managed artifact removal and preservation'
+	ui_help_option 'backup' 'Backup behavior and storage location'
+	ui_help_option 'chroot' 'Optional Termux chroot integration'
+	ui_help_option 'configuration|config' 'Configuration deployment and symlinks'
+	ui_help_option 'packages' 'Package catalog and platform setup'
+
+	ui_detail 'Run dotfiles help COMMAND [SECTION] or dotfiles help TOPIC for details.'
+}
+
+list_help() {
+	ui_banner 'List command'
+	ui_section 'Usage'
+	ui_command 'dotfiles list|l [tasks|t|profiles|p|tests|ts] [OPTIONS]'
+	ui_detail 'List tasks by default, profiles to compare installation presets, or tests to browse test suites.'
+
+	ui_section 'Subcommands'
+	ui_help_option 'tasks|t' 'Show the task hierarchy (default)'
+	ui_help_option 'profiles|p' 'Show available installation profiles'
+	ui_help_option 'tests|ts' 'Show registered test suites and cases'
+
+	ui_section 'Examples'
+	ui_command 'dotfiles list'
+	ui_command 'dotfiles list tasks --task config.tmux'
+	ui_command 'dotfiles list profiles'
+	ui_command 'dotfiles list tests --show-cases'
+
+	ui_section 'Notes'
+	ui_detail 'Use dotfiles help list tasks, dotfiles help list profiles, or dotfiles help list tests for subcommand options.'
+}
+
+list_tasks_help() {
+	ui_banner 'List tasks'
+	ui_section 'Usage'
+	ui_command 'dotfiles list|l tasks|t [OPTIONS] [TASK]'
+	ui_detail 'Show the task hierarchy, optionally filtered to one task and its descendants.'
+
+	ui_section 'Task selection'
+	ui_help_option '--task|-t [ID]' 'Show the selected task and its descendants'
+	ui_help_option '[TASK]' 'A positional task ID, equivalent to --task'
+	ui_help_option '--all|-a' 'Show the complete task hierarchy (the default)'
+
+	ui_section 'Display'
+	ui_help_option '--depth|-d [N]' 'Limit the number of descendant levels shown'
+
+	ui_section 'Examples'
+	ui_command 'dotfiles list tasks'
+	ui_command 'dotfiles list tasks --task config.tmux'
+	ui_command 'dotfiles list tasks --task config.tmux --depth 1'
+}
+
+list_profiles_help() {
+	ui_banner 'List installation profiles'
+	ui_section 'Usage'
+	ui_command 'dotfiles list|l profiles|p'
+	ui_detail 'Show each profile, its purpose, and the task groups it excludes.'
+}
+
+list_tests_help() {
+	ui_banner 'List tests'
+	ui_section 'Usage'
+	ui_command 'dotfiles list|l tests|ts [OPTIONS] [SUITE[.CASE]]'
+	ui_detail 'Show registered test suites, optionally filtered to one suite or case.'
+
+	ui_section 'Test selection'
+	ui_help_option '--test|-t [ID]' 'Show one suite or test case'
+	ui_help_option '[SUITE[.CASE]]' 'A positional suite or case ID'
+	ui_help_option '--all|-a' 'Show every registered suite (the default)'
+
+	ui_section 'Display'
+	ui_help_option '--show-cases|-s [y|n]' 'Show or hide test case IDs (default: hidden)'
+
+	ui_section 'Examples'
+	ui_command 'dotfiles list tests'
+	ui_command 'dotfiles list tests --show-cases y'
+	ui_command 'dotfiles list tests --test installer.deployment --show-cases'
+}
+
+install_help() {
+	sh "$repo_root/install/install.sh" --print-help
+}
+
+remove_help() {
+	sh "$repo_root/install/install.sh" --remove --print-help
+}
+
+
+test_help() {
+	ui_banner 'Test command'
+	ui_section 'Usage'
+	ui_command 'dotfiles test [--quiet|-q] [--verbose|-v] [SUITE[.CASE]]'
+	ui_detail 'Run all registered test cases, one suite, or one case.'
+	ui_detail 'Quiet mode prints one colored dot per case and expands failures afterward.'
+	ui_detail 'Verbose mode includes successful case output.'
+	ui_detail 'Use dotfiles list tests --show-cases y to browse suites and cases.'
+	ui_section 'Examples'
+	ui_command 'dotfiles test'
+	ui_command 'dotfiles test installer'
+	ui_command 'dotfiles test installer.deployment'
+	ui_command 'dotfiles test --quiet'
+}
+
+topic_help() {
+	case "$1" in
+		tasks)
+			ui_banner 'Topic: tasks'
+			ui_detail 'Tasks are declared in install/tasks/registry.tsv. Each task has an ID, parent, description, dependencies, handler, and optional cleanup handler.'
+			ui_detail 'Selecting a parent includes its descendants. Dependencies are added before the task that requires them. Dependency-only tasks run only when required.'
+			ui_detail 'Use dotfiles list tasks to browse task IDs, and dotfiles help list tasks for listing options.'
+			;;
+		tests)
+			ui_banner 'Topic: tests'
+			ui_detail 'Test suites and cases are registered in install/tests/suites.tsv.'
+			ui_detail 'Use dotfiles list tests --show-cases y to see every suite and case.'
+			ui_detail 'Run tests with dotfiles test, dotfiles test SUITE, or dotfiles test SUITE.CASE.'
+			;;
+		cleanup)
+			ui_banner 'Topic: cleanup'
+			ui_detail 'dotfiles remove runs only the cleanup handlers declared by the selected tasks. It does not install packages, check dependencies, or run task setup actions.'
+			ui_detail 'Only managed symlinks and recognized task-owned artifacts are removed. Changed symlinks, replaced files, modified TPM checkouts, and dictionaries containing custom files are preserved.'
+			ui_detail 'System packages such as Fish, tmux, and proot are not uninstalled because other tools may use them.'
+			;;
+		backup)
+			ui_banner 'Topic: backup'
+			ui_detail 'Install uses --backup|-b y to back up unmanaged conflicts before replacing them. The default is enabled when --backup is supplied without a value.'
+			ui_detail 'Remove uses --backup|-b y to move recognized managed artifacts into the dotfiles state backup directory instead of permanently deleting them. Removal defaults to no backup.'
+			ui_detail 'Backups are stored under $XDG_STATE_HOME/dotfiles/backups, or ~/.local/state/dotfiles/backups when XDG_STATE_HOME is unset.'
+			;;
+		chroot)
+			ui_banner 'Topic: chroot'
+			ui_detail 'The Termux chroot startup integration is the config.fish.chroot task. It can be skipped during install or removed later.'
+			ui_detail 'Remove the integration after installation with either command:'
+			ui_command 'dotfiles remove config.fish.chroot'
+			ui_command 'dotfiles install --rm config.fish.chroot'
+			ui_detail 'Open a fresh Termux session to leave an already-running chroot. The proot package is shared system software and remains installed.'
+			;;
+		configuration|config)
+			ui_banner 'Topic: configuration'
+			ui_detail 'Configuration tasks deploy relative symlinks from config/ and platform overlays. Edits in the repository are reflected through the symlinks.'
+			ui_detail 'Deploying a component creates links for new files and cleans up stale managed links after source files are deleted or renamed.'
+			ui_detail 'Use dotfiles install --task config.NAME to deploy a component, or dotfiles remove config.NAME to remove its managed artifacts.'
+			;;
+		packages)
+			ui_banner 'Topic: packages'
+			ui_detail 'Tool tasks install package-manager packages using install/data/package-catalog.tsv.'
+			ui_detail 'Removing a task does not uninstall the package. Shared packages are intentionally left installed.'
+			;;
+		*) return 1 ;;
+	esac
+}
+
+command_help() {
+	case "$1" in
+		install|i) [ "$#" -eq 1 ] || return 1; install_help ;;
+		remove|r) [ "$#" -eq 1 ] || return 1; remove_help ;;
+		list|l)
+			case "${2:-}" in
+				tasks|t) [ "$#" -eq 2 ] || return 1; list_tasks_help ;;
+				profiles|p) [ "$#" -eq 2 ] || return 1; list_profiles_help ;;
+				tests|ts) [ "$#" -eq 2 ] || return 1; list_tests_help ;;
+				'') [ "$#" -eq 1 ] || return 1; list_help ;;
+				*) return 1 ;;
+			esac
+			;;
+		help|h) [ "$#" -eq 1 ] || return 1; general_usage ;;
+		test|t) [ "$#" -eq 1 ] || return 1; test_help ;;
+		*) [ "$#" -eq 1 ] || return 1; topic_help "$1" || return 1 ;;
+	esac
+}
+
+list_tasks() {
+	selected_task=
+	depth=
+	while [ "$#" -gt 0 ]; do
+		case "$1" in
+			--task|-t)
+				[ "$#" -ge 2 ] || { ui_error "$1 requires a task ID"; return 2; }
+				task_exists "$2" || { ui_error "unknown task: $2"; return 2; }
+				selected_task=$2
+				shift
+				;;
+			--depth|-d)
+				[ "$#" -ge 2 ] || { ui_error "$1 requires a non-negative integer"; return 2; }
+				case "$2" in ''|*[!0-9]*) ui_error '--depth requires a non-negative integer'; return 2 ;; esac
+				depth=$2
+				shift
+				;;
+			--all|-a) selected_task= ;;
+
+			-*) ui_error "unknown list tasks option: $1"; return 2 ;;
+			*)
+				task_exists "$1" || { ui_error "unknown task: $1"; return 2; }
+				[ -z "$selected_task" ] || { ui_error 'list tasks accepts only one task ID'; return 2; }
+				selected_task=$1
+				;;
+		esac
+		shift
+	done
+
+	set -- --list
+	[ -z "$selected_task" ] || set -- "$@" --task "$selected_task"
+	[ -z "$depth" ] || set -- "$@" --depth "$depth"
+	exec sh "$repo_root/install/install.sh" "$@"
+}
+
+list_profiles() {
+	ui_init
+	ui_banner 'Available installation profiles'
+	while IFS="$(printf '\t')" read -r profile_id description roots excludes; do
+		case "$profile_id" in ''|'#'*) continue ;; esac
+		if [ "$profile_id" = default ]; then
+			printf '  %s%s%s  %s\n' "$UI_BOLD$UI_CYAN" "$profile_id" "$UI_RESET" '(selected automatically)'
+		else
+			printf '  %s%s%s\n' "$UI_BOLD$UI_CYAN" "$profile_id" "$UI_RESET"
+		fi
+		ui_wrap_message '    ' 4 '    ' "$UI_DIM" "$description"
+		if [ "$excludes" != "-" ] && [ -n "$excludes" ]; then
+			ui_wrap_message '    Excludes: ' 13 '    ' "$UI_DIM" "$excludes"
+		else
+			ui_wrap_message '    Excludes: ' 13 '    ' "$UI_DIM" 'none'
+		fi
+	done < "$repo_root/install/data/profiles.tsv"
+	printf '\n'
+}
+
+list_tests() {
+	selected_test=
+	show_cases=0
+	while [ "$#" -gt 0 ]; do
+		case "$1" in
+			--test|-t)
+				[ "$#" -ge 2 ] || { ui_error "$1 requires a suite or case ID"; return 2; }
+				selected_test=$2
+				shift
+				;;
+			--show-cases|-s)
+				show_cases=1
+				if [ "$#" -ge 2 ]; then
+					case "$2" in
+						y|Y|yes|YES) show_cases=1; shift ;;
+						n|N|no|NO) show_cases=0; shift ;;
+					esac
+				fi
+				;;
+			--all|-a) selected_test= ;;
+			-*) ui_error "unknown list tests option: $1"; return 2 ;;
+			*)
+				[ -z "$selected_test" ] || { ui_error 'list tests accepts only one suite or case ID'; return 2; }
+				selected_test=$1
+				;;
+		esac
+		shift
+	done
+
+	ui_init
+	ui_banner 'Registered test suites and cases'
+	previous_suite=
+	found=0
+	while IFS="$(printf '\t')" read -r suite case_id script description; do
+		case "$suite" in ''|'#'*) continue ;; esac
+		[ -n "$case_id" ] && [ -n "$script" ] && [ -n "$description" ] || continue
+		test_id=$suite.$case_id
+		case "$selected_test" in
+			'') ;;
+			"$suite") ;;
+			"$test_id") ;;
+			*) continue ;;
+		esac
+		found=1
+		if [ "$suite" != "$previous_suite" ]; then
+			[ -z "$previous_suite" ] || printf '\n'
+			printf '  %s%s%s\n' "$UI_BOLD$UI_CYAN" "$suite" "$UI_RESET"
+			if [ "$show_cases" -eq 0 ]; then
+				ui_wrap_message '    ' 4 '    ' "$UI_DIM" "$description"
+			fi
+			previous_suite=$suite
+		fi
+		if [ "$show_cases" -eq 1 ]; then
+			ui_wrap_message '    ' 4 '    ' "$UI_CYAN" "$test_id"
+			ui_wrap_message '      ' 6 '      ' "$UI_DIM" "$description"
+		fi
+	done < "$repo_root/install/tests/suites.tsv"
+	if [ "$found" -eq 0 ]; then
+		ui_error "unknown test suite or case: ${selected_test:-<none>}"
+		return 2
+	fi
+	printf '\n'
+}
+
+run_tests() {
+	exec sh "$repo_root/install/tests/run.sh" "$@"
+}
+
+reject_inline_help() (
+	help_command=$1
+	shift
+	for help_argument do
+		case "$help_argument" in
+			--help|-h)
+				ui_error "Use dotfiles help $help_command."
+				exit 2
+				;;
+		esac
+	done
+)
+
+command_name=${1:-help}
+if [ "$#" -gt 0 ]; then
+	shift
+fi
+
+case "$command_name" in
+	install|i)
+		reject_inline_help install "$@"
+		exec sh "$repo_root/install/install.sh" "$@"
+		;;
+	remove|r)
+		reject_inline_help remove "$@"
+		exec sh "$repo_root/install/install.sh" --remove "$@"
+		;;
+	list|l)
+		list_section=${1:-tasks}
+		if [ "$#" -gt 0 ]; then shift; fi
+		case "$list_section" in
+			tasks|t) list_tasks "$@" ;;
+			profiles|p) [ "$#" -eq 0 ] || { ui_error 'list profiles accepts no options'; exit 2; }; list_profiles ;;
+			tests|ts) list_tests "$@" ;;
+			*) ui_error "unknown list section: $list_section"; general_usage >&2; exit 2 ;;
+		esac
+		;;
+	help|h)
+		if [ "$#" -eq 0 ]; then
+			general_usage
+		elif ! command_help "$@"; then
+			ui_error "unknown command or help topic: $*"
+			general_usage >&2
+			exit 2
+		fi
+		;;
+	test|t)
+		reject_inline_help test "$@"
+		run_tests "$@"
+		;;
+	*)
+		ui_error "unknown command: $command_name"
+		general_usage >&2
+		exit 2
+		;;
+esac

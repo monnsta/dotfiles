@@ -1,0 +1,309 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index 2b093c5..187929d 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -14,7 +14,6 @@ exclude = ["docs/", ".github/", "dist-workspace.toml"]
+ 
+ [dependencies]
+ aes-gcm = "0.11.1"
+-arboard = { version = "3.6.1", features = ["wayland-data-control"] }
+ # Base64 encoding is off the hot path, so keep the scalar implementation instead
+ # of enabling the new unsafe SIMD default in 0.23.
+ base64 = { version = "0.23", default-features = false, features = ["std"] }
+@@ -111,6 +110,9 @@ wreq-util = { version = "=0.2.0", default-features = false, features = [
+ rustls-native-certs = "0.8.5"
+ url = "2.5.8"
+ 
++[target.'cfg(not(target_os = "android"))'.dependencies]
++arboard = { version = "3.6.1", features = ["wayland-data-control"] }
++
+ [features]
+ default = ["voice-playback", "stream-broadcast"]
+ voice-playback = [
+@@ -155,7 +157,10 @@ stream-broadcast = [
+ # compile its runtime NEON path without target-specific C flags.
+ opus = { version = "1.6.1", package = "opusic-c", features = ["no-simd"] }
+ 
+-[target.'cfg(not(all(target_arch = "arm", target_os = "linux")))'.dependencies]
++[target.'cfg(target_os = "android")'.dependencies]
++opus = { version = "1.6.1", package = "opusic-c", default-features = false }
++
++[target.'cfg(not(any(all(target_arch = "arm", target_os = "linux"), target_os = "android")))'.dependencies]
+ opus = { version = "1.6.1", package = "opusic-c" }
+ 
+ [target.'cfg(target_os = "linux")'.dependencies]
+diff --git a/src/discord/voice/capture/encoder.rs b/src/discord/voice/capture/encoder.rs
+index 467ab63..15a51bb 100644
+--- a/src/discord/voice/capture/encoder.rs
++++ b/src/discord/voice/capture/encoder.rs
+@@ -970,7 +970,6 @@ fn annex_b_contains_idr(frame: &[u8]) -> bool {
+     annex_b_contains_nal_type(frame, 5)
+ }
+ 
+-#[cfg(any(test, target_os = "linux", target_os = "macos", target_os = "windows"))]
+ fn annex_b_contains_nal_type(frame: &[u8], expected_type: u8) -> bool {
+     super::super::media::annex_b_nals(frame).any(|nal| {
+         nal.first()
+diff --git a/src/discord/voice/system_audio.rs b/src/discord/voice/system_audio.rs
+index a0395a9..83f4e0b 100644
+--- a/src/discord/voice/system_audio.rs
++++ b/src/discord/voice/system_audio.rs
+@@ -13,14 +13,24 @@ use std::{thread, time::Duration};
+ 
+ use tokio::sync::mpsc;
+ 
+-#[cfg(feature = "stream-broadcast")]
++#[cfg(all(
++    feature = "stream-broadcast",
++    any(target_os = "linux", target_os = "macos", target_os = "windows")
++))]
+ use crate::logging;
+ #[cfg(feature = "stream-broadcast")]
+ use crate::support::audio_output;
+ 
+-use super::StreamCaptureTarget;
+ #[cfg(feature = "stream-broadcast")]
+-use super::{DISCORD_OPUS_20MS_STEREO_SAMPLES, StreamCaptureTargetKind};
++use super::DISCORD_OPUS_20MS_STEREO_SAMPLES;
++
++use super::StreamCaptureTarget;
++
++#[cfg(all(
++    feature = "stream-broadcast",
++    any(target_os = "linux", target_os = "macos", target_os = "windows")
++))]
++use super::StreamCaptureTargetKind;
+ 
+ #[cfg(all(feature = "stream-broadcast", target_os = "linux"))]
+ #[path = "system_audio/linux.rs"]
+@@ -240,14 +250,20 @@ pub(super) fn start_system_audio_capture(
+     ))
+ }
+ 
+-#[cfg(feature = "stream-broadcast")]
++#[cfg(all(
++    feature = "stream-broadcast",
++    any(target_os = "linux", target_os = "macos", target_os = "windows")
++))]
+ struct SystemAudioScope {
+     target_pid: u32,
+     mode: AudioProcessMode,
+     description: String,
+ }
+ 
+-#[cfg(feature = "stream-broadcast")]
++#[cfg(all(
++    feature = "stream-broadcast",
++    any(target_os = "linux", target_os = "macos", target_os = "windows")
++))]
+ fn resolve_audio_scope(
+     target: &StreamCaptureTarget,
+ ) -> Result<SystemAudioScope, SystemAudioCaptureError> {
+diff --git a/src/tui/clipboard.rs b/src/tui/clipboard.rs
+index 12ae054..e47387a 100644
+--- a/src/tui/clipboard.rs
++++ b/src/tui/clipboard.rs
+@@ -1,14 +1,26 @@
+-use std::{env, fmt, io::stdout, path::PathBuf};
++use std::{env, fmt, io::stdout};
++
++#[cfg(not(target_os = "android"))]
++use std::path::PathBuf;
++
++#[cfg(target_os = "android")]
++use std::{
++    io::Write,
++    process::{Command, Stdio},
++};
+ 
+ use crossterm::clipboard::CopyToClipboard;
++#[cfg(any(not(target_os = "android"), test))]
+ use image::{ExtendedColorType, ImageEncoder, codecs::png::PngEncoder};
+ 
+ use crate::discord::MessageAttachmentUpload;
+ 
++#[cfg(not(target_os = "android"))]
+ const CLIPBOARD_IMAGE_FILENAME: &str = "clipboard-image.png";
+ 
+ #[derive(Default)]
+ pub(super) struct ClipboardService {
++    #[cfg(not(target_os = "android"))]
+     native: Option<arboard::Clipboard>,
+ }
+ 
+@@ -49,14 +61,54 @@ impl ClipboardService {
+     }
+ 
+     fn copy_text_native(&mut self, content: &str) -> Result<(), String> {
+-        let clipboard = self.native_clipboard()?;
+-        if let Err(error) = clipboard.set_text(content) {
+-            self.native = None;
+-            return Err(format!("native clipboard write failed: {error}"));
++        #[cfg(target_os = "android")]
++        {
++            let mut child = Command::new("termux-clipboard-set")
++                .stdin(Stdio::piped())
++                .stdout(Stdio::null())
++                .stderr(Stdio::piped())
++                .spawn()
++                .map_err(|error| format!("Termux clipboard command unavailable: {error}"))?;
++
++            let mut stdin = child
++                .stdin
++                .take()
++                .ok_or_else(|| "Termux clipboard stdin unavailable".to_owned())?;
++
++            let write_result = stdin.write_all(content.as_bytes());
++            drop(stdin);
++
++            if let Err(error) = write_result {
++                let _ = child.wait();
++                return Err(format!("Termux clipboard write failed: {error}"));
++            }
++
++            let output = child
++                .wait_with_output()
++                .map_err(|error| format!("Termux clipboard command failed: {error}"))?;
++
++            if !output.status.success() {
++                return Err(format!(
++                    "Termux clipboard write failed: {}",
++                    String::from_utf8_lossy(&output.stderr).trim()
++                ));
++            }
++
++            Ok(())
++        }
++
++        #[cfg(not(target_os = "android"))]
++        {
++            let clipboard = self.native_clipboard()?;
++            if let Err(error) = clipboard.set_text(content) {
++                self.native = None;
++                return Err(format!("native clipboard write failed: {error}"));
++            }
++            Ok(())
+         }
+-        Ok(())
+     }
+ 
++    #[cfg(not(target_os = "android"))]
+     fn read_image_attachment() -> Result<MessageAttachmentUpload, ClipboardError> {
+         let mut clipboard = arboard::Clipboard::new().map_err(|error| {
+             ClipboardError::new(format!("native clipboard unavailable: {error}"))
+@@ -73,6 +125,13 @@ impl ClipboardService {
+         ))
+     }
+ 
++    #[cfg(target_os = "android")]
++    fn read_image_attachment() -> Result<MessageAttachmentUpload, ClipboardError> {
++        Err(ClipboardError::new(
++            "Android clipboard image access is not supported",
++        ))
++    }
++
+     pub(super) fn read_paste_data_with_progress(
+         on_attachment_processing: impl FnOnce(),
+     ) -> Result<ClipboardPasteData, ClipboardError> {
+@@ -92,6 +151,7 @@ impl ClipboardService {
+         paste_data_from_parts(None, None, text)
+     }
+ 
++    #[cfg(not(target_os = "android"))]
+     fn read_file_attachments() -> Result<Vec<MessageAttachmentUpload>, ClipboardError> {
+         let paths = clipboard_file_paths()?;
+         let attachments: Vec<_> = paths
+@@ -106,15 +166,46 @@ impl ClipboardService {
+         Ok(attachments)
+     }
+ 
++    #[cfg(target_os = "android")]
++    fn read_file_attachments() -> Result<Vec<MessageAttachmentUpload>, ClipboardError> {
++        Err(ClipboardError::new(
++            "Android clipboard file attachments are not supported",
++        ))
++    }
++
+     fn read_text_once() -> Result<String, ClipboardError> {
+-        let mut clipboard = arboard::Clipboard::new().map_err(|error| {
+-            ClipboardError::new(format!("native clipboard unavailable: {error}"))
+-        })?;
+-        clipboard.get_text().map_err(|error| {
+-            ClipboardError::new(format!("native clipboard text read failed: {error}"))
+-        })
++        #[cfg(target_os = "android")]
++        {
++            let output = Command::new("termux-clipboard-get")
++                .output()
++                .map_err(|error| {
++                    ClipboardError::new(format!("Termux clipboard command unavailable: {error}"))
++                })?;
++
++            if !output.status.success() {
++                return Err(ClipboardError::new(format!(
++                    "Termux clipboard read failed: {}",
++                    String::from_utf8_lossy(&output.stderr).trim()
++                )));
++            }
++
++            String::from_utf8(output.stdout).map_err(|error| {
++                ClipboardError::new(format!("Termux clipboard text is not UTF-8: {error}"))
++            })
++        }
++
++        #[cfg(not(target_os = "android"))]
++        {
++            let mut clipboard = arboard::Clipboard::new().map_err(|error| {
++                ClipboardError::new(format!("native clipboard unavailable: {error}"))
++            })?;
++            clipboard.get_text().map_err(|error| {
++                ClipboardError::new(format!("native clipboard text read failed: {error}"))
++            })
++        }
+     }
+ 
++    #[cfg(not(target_os = "android"))]
+     fn native_clipboard(&mut self) -> Result<&mut arboard::Clipboard, String> {
+         if self.native.is_none() {
+             self.native = Some(
+@@ -183,6 +274,7 @@ fn copy_text_osc52(content: &str) -> Result<(), String> {
+         .map_err(|error| format!("OSC52 clipboard write failed: {error}"))
+ }
+ 
++#[cfg(not(target_os = "android"))]
+ fn attachment_from_path(path: PathBuf) -> Result<MessageAttachmentUpload, ClipboardError> {
+     if !path.is_file() {
+         return Err(ClipboardError::new(format!(
+@@ -199,6 +291,7 @@ fn attachment_from_path(path: PathBuf) -> Result<MessageAttachmentUpload, Clipbo
+     })
+ }
+ 
++#[cfg(not(target_os = "android"))]
+ fn arboard_file_paths() -> Result<Vec<PathBuf>, ClipboardError> {
+     let mut clipboard = arboard::Clipboard::new()
+         .map_err(|error| ClipboardError::new(format!("native clipboard unavailable: {error}")))?;
+@@ -207,6 +300,7 @@ fn arboard_file_paths() -> Result<Vec<PathBuf>, ClipboardError> {
+     })
+ }
+ 
++#[cfg(not(target_os = "android"))]
+ fn clipboard_file_paths() -> Result<Vec<PathBuf>, ClipboardError> {
+     match arboard_file_paths() {
+         Ok(paths) if !paths.is_empty() => Ok(paths),
+@@ -237,7 +331,7 @@ fn fallback_clipboard_file_paths() -> Result<Vec<PathBuf>, ClipboardError> {
+     Ok(paths)
+ }
+ 
+-#[cfg(not(target_os = "macos"))]
++#[cfg(all(not(target_os = "macos"), not(target_os = "android")))]
+ fn fallback_clipboard_file_paths() -> Result<Vec<PathBuf>, ClipboardError> {
+     Err(ClipboardError::new(
+         "no platform clipboard file fallback is available",
+@@ -254,6 +348,7 @@ fn macos_furl_output_paths(output: &str) -> Vec<PathBuf> {
+         .collect()
+ }
+ 
++#[cfg(any(not(target_os = "android"), test))]
+ fn encode_image_as_png(width: usize, height: usize, rgba: &[u8]) -> Result<Vec<u8>, String> {
+     let expected_len = width
+         .checked_mul(height)

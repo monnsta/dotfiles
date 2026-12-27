@@ -1,0 +1,20 @@
+# suite	case	script	description
+profiles	selection	install/tests/test-runner-profiles.sh	Named profile expansion and expensive Concord build confirmation
+android-sdk	installer	install/tests/test-android-sdk-installer.sh	Android SDK host selection, isolated layout, and ownership safety
+installer	deployment	install/tests/test-installer.sh	Configuration deployment, conflicts, backups, and platform overlays
+termux-font	installer	install/tests/test-termux-font.sh	Pinned Nerd Font download, validation, and safe cleanup
+installer	interface	install/tests/test-ui.sh	Installer interface, wrapping, colors, and summaries
+runner	task-lifecycle	install/tests/test-task-runner.sh	Task selection, dependencies, cleanup, and package handling
+runner	registry-invariants	install/tests/test-runner-registry.sh	Task registry lookup, ordering, and cleanup metadata
+runner	package-catalog	install/tests/test-runner-packages.sh	Platform package mappings and unsupported tools
+hierarchy	tree-validation	install/tests/test-task-hierarchy.sh	Task hierarchy and registry invariants
+hierarchy	tree-rendering	install/tests/test-hierarchy-rendering.sh	Task tree wrapping and nested presentation
+layout	repository-integrity	install/tests/test-layout.sh	Repository structure and POSIX shell syntax
+layout	registry-contract	install/tests/test-layout-registry.sh	Test registry schema, unique IDs, and script paths
+cli	command-contract	install/tests/test-cli.sh	Public commands, aliases, help, listing, and removal
+cli	test-filtering	install/tests/test-cli-filtering.sh	Filtered test listings and quiet case selection
+framework	runner-contract	install/tests/test-test-runner.sh	Test discovery, filtering, failure handling, and diagnostics
+framework	assertion-library	install/tests/test-runner-assertions.sh	Reusable assertions and isolated fixture helpers
+framework	quiet-output	install/tests/test-runner-quiet.sh	Compact quiet mode and case progress output
+framework	failure-traceback	install/tests/test-runner-failures.sh	Failure IDs, shell traces, retained logs, and continued execution
+projects	private-checkouts	install/tests/test-projects.sh	Private project task discovery, safe cloning, and preservation
