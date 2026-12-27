@@ -48,8 +48,8 @@ jobs:
           NO_COLOR: "1"
         run: |
           output=$(./dotfiles install --task environment.preflight --dry-run --non-interactive)
-          printf '%s\n' "$output"
-          printf '%s\n' "$output" | grep -F "Platform: $EXPECTED_PLATFORM"
+          printf '%s\\n' "$output"
+          printf '%s\\n' "$output" | grep -F "Platform: $EXPECTED_PLATFORM"
 
   freebsd:
     name: FreeBSD
@@ -68,9 +68,9 @@ jobs:
             sh -n dotfiles
             NO_COLOR=1 sh install/tests/run.sh
             output=$(NO_COLOR=1 ./dotfiles install --task environment.preflight --dry-run --non-interactive)
-            printf '%s\n' "$output"
-            printf '%s\n' "$output" | grep -F 'Platform: freebsd'
-            printf '%s\n' "$output" | grep -F 'Package manager: pkg'
+            printf '%s\\n' "$output"
+            printf '%s\\n' "$output" | grep -F 'Platform: freebsd'
+            printf '%s\\n' "$output" | grep -F 'Package manager: pkg'
 
   openbsd:
     name: OpenBSD
@@ -89,13 +89,14 @@ jobs:
             sh -n dotfiles
             NO_COLOR=1 sh install/tests/run.sh
             output=$(NO_COLOR=1 ./dotfiles install --task environment.preflight --dry-run --non-interactive)
-            printf '%s\n' "$output"
-            printf '%s\n' "$output" | grep -F 'Platform: openbsd'
-            printf '%s\n' "$output" | grep -F 'Package manager: pkg_add'
+            printf '%s\\n' "$output"
+            printf '%s\\n' "$output" | grep -F 'Platform: openbsd'
+            printf '%s\\n' "$output" | grep -F 'Package manager: pkg_add'
 
   termux:
     name: Termux (Android emulator)
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
