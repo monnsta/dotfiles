@@ -112,7 +112,7 @@ archive_path=$termux_prefix/tmp/dotfiles-ci.tar.gz
 run_termux "Create the Termux checkout directory" 60 "$termux_prefix/bin/mkdir" -p "$repo_dir"
 run_adb "Transfer repository archive into Termux" 180 exec-in run-as com.termux "$termux_prefix/bin/tee" "$archive_path" < "$tmp_dir/dotfiles.tar.gz" >/dev/null
 run_termux "Verify transferred repository archive" 30 "$termux_prefix/bin/test" -s "$archive_path"
-run_termux "Validate repository archive contents" 30 "$termux_prefix/bin/tar" -tzf "$archive_path" >/dev/null
+run_termux "Verify test runner is present in archive" 30 "$termux_prefix/bin/tar" -tzf "$archive_path" install/tests/run.sh >/dev/null
 run_termux "Extract repository archive" 180 "$termux_prefix/bin/tar" -xzf "$archive_path" -C "$repo_dir"
 run_termux "Remove transferred repository archive" 30 "$termux_prefix/bin/rm" -f "$archive_path"
 run_termux "Verify the extracted test runner" 30 "$termux_prefix/bin/test" -f "$repo_dir/install/tests/run.sh"
