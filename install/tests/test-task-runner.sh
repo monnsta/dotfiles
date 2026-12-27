@@ -467,11 +467,11 @@ sh "$runner" -p minimal --include tools.android-sdk --platform termux --dry-run 
 grep -q 'Prepare the operating environment' "$tmp/all-with-sdk"
 grep -q 'Set up application configurations' "$tmp/all-with-sdk"
 grep -q 'Install Android SDK' "$tmp/all-with-sdk"
-sh "$runner" --task tools.android-sdk -i tools.android-sdk --platform linux --dry-run > "$tmp/sdk-short-include"
+sh "$runner" --task tools.android-sdk -i tools.android-sdk --platform macos --dry-run > "$tmp/sdk-short-include"
 [ "$(grep -c 'Destination:' "$tmp/sdk-short-include")" -eq 1 ]
 sh "$runner" --task tools --skip tools.browsh --skip tools.lazygit --platform linux --dry-run > "$tmp/tools-default"
 grep -q 'Install Android SDK' "$tmp/tools-default"
-sh "$runner" --task environment.preflight --include tools.android-sdk --platform linux --dry-run > "$tmp/tools-with-sdk"
+sh "$runner" --task environment.preflight --include tools.android-sdk --platform macos --dry-run > "$tmp/tools-with-sdk"
 grep -Fq "Destination: $HOME/.local/share/android-sdk" "$tmp/tools-with-sdk"
 [ "$(grep -c 'Destination:' "$tmp/tools-with-sdk")" -eq 1 ]
 sh "$runner" --task environment.preflight --include tools.android-sdk --include tools.android-sdk --platform linux --dry-run > "$tmp/tools-with-sdk-twice"
@@ -481,7 +481,7 @@ if grep -q 'Destination:' "$tmp/tools-sdk-skipped"; then
 	printf 'Skipping an included task did not take precedence.\n' >&2
 	exit 1
 fi
-sh "$runner" --task tools.android-sdk --platform linux --dry-run > "$tmp/sdk-explicit"
+sh "$runner" --task tools.android-sdk --platform macos --dry-run > "$tmp/sdk-explicit"
 grep -Fq "Destination: $HOME/.local/share/android-sdk" "$tmp/sdk-explicit"
 sh "$runner" --task environment.preflight --include tools.rsync --platform linux --dry-run > "$tmp/include-ordinary"
 grep -q 'Install rsync' "$tmp/include-ordinary"
