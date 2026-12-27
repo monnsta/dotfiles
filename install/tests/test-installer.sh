@@ -91,7 +91,7 @@ run_installer --component demo --non-interactive > "$tmp/demo-add.log"
 rm "$repo/config/demo/stale.conf"
 run_installer --component demo --dry-run > "$tmp/demo-delete-dry-run.log"
 grep -q 'Remove stale managed link:' "$tmp/demo-delete-dry-run.log"
-tr -d '\n' < "$tmp/demo-delete-dry-run.log" | grep -q 'stale.conf'
+tr -d '[:space:]' < "$tmp/demo-delete-dry-run.log" | grep -q 'stale.conf'
 [ -L "$home/config/demo/stale.conf" ] || {
 	printf 'Dry-run refresh removed a stale link.\n' >&2
 	exit 1
