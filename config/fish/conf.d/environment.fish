@@ -6,6 +6,7 @@ set -gx STARDICT_DATA_DIR "$HOME/.config/sdcv"
 
 set -g fish_greeting ""
 set -gx PROMPT_DIRTRIM 3
+set -gx GNUPGHOME "$HOME/.config/gnupg"
 
 # Default applications
 set -gx EDITOR nvim
