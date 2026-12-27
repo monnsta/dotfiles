@@ -1,29 +1,155 @@
-name: Installer
+name: Installer CI
 
 on:
   pull_request:
-    paths:
-      - "install/**"
-      - ".github/workflows/installer.yml"
   push:
     branches:
       - main
-    paths:
-      - "install/**"
-      - ".github/workflows/installer.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
-  test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+  native:
+    name: ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Linux
+            runner: ubuntu-latest
+            expected_platform: linux
+          - platform: macOS
+            runner: macos-latest
+            expected_platform: macos
     steps:
-      - uses: actions/checkout@v4
-      - name: Check shell syntax
-        run: find install -type f -name '*.sh' -exec sh -n {} \;
+      - name: Check out repository
+        uses: actions/checkout@v7
 
-      - name: Run test suites
+      - name: Check POSIX shell syntax
+        run: |
+          find install -type f -name '*.sh' -exec sh -n {} +
+          sh -n dotfiles
+
+      - name: Run registered test suites
+        env:
+          NO_COLOR: "1"
         run: sh install/tests/run.sh
+
+      - name: Verify native platform detection
+        env:
+          EXPECTED_PLATFORM: ${{ matrix.expected_platform }}
+          NO_COLOR: "1"
+        run: |
+          output=$(sh dotfiles install --task environment.preflight --dry-run --non-interactive)
+          printf '%s\n' "$output"
+          printf '%s\n' "$output" | grep -F "Platform: $EXPECTED_PLATFORM"
+
+  freebsd:
+    name: FreeBSD
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Run tests in FreeBSD
+        uses: vmactions/freebsd-vm@v1
+        with:
+          prepare: pkg install -y git
+          run: |
+            set -eu
+            find install -type f -name '*.sh' -exec sh -n {} +
+            sh -n dotfiles
+            NO_COLOR=1 sh install/tests/run.sh
+            output=$(NO_COLOR=1 sh dotfiles install --task environment.preflight --dry-run --non-interactive)
+            printf '%s\n' "$output"
+            printf '%s\n' "$output" | grep -F 'Platform: freebsd'
+            printf '%s\n' "$output" | grep -F 'Package manager: pkg'
+
+  openbsd:
+    name: OpenBSD
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Run tests in OpenBSD
+        uses: vmactions/openbsd-vm@v1
+        with:
+          prepare: pkg_add -I git
+          run: |
+            set -eu
+            find install -type f -name '*.sh' -exec sh -n {} +
+            sh -n dotfiles
+            NO_COLOR=1 sh install/tests/run.sh
+            output=$(NO_COLOR=1 sh dotfiles install --task environment.preflight --dry-run --non-interactive)
+            printf '%s\n' "$output"
+            printf '%s\n' "$output" | grep -F 'Platform: openbsd'
+            printf '%s\n' "$output" | grep -F 'Package manager: pkg_add'
+
+  termux:
+    name: Termux (Android emulator)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Run tests in Termux
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 29
+          target: default
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            set -eu
+
+            termux_home=/data/data/com.termux/files/home
+            termux_prefix=/data/data/com.termux/files/usr
+            termux_apk="$RUNNER_TEMP/termux.apk"
+            termux_version=0.118.3
+
+            curl -fL \
+              "https://github.com/termux/termux-app/releases/download/v$termux_version/termux-app_v$termux_version+apt-android-7-github-debug_x86_64.apk" \
+              -o "$termux_apk"
+            adb install "$termux_apk"
+            adb shell am start -n com.termux/.app.TermuxActivity
+
+            for attempt in $(seq 1 60); do
+              if adb shell run-as com.termux test -x "$termux_prefix/bin/sh" >/dev/null 2>&1; then
+                break
+              fi
+              sleep 2
+            done
+            adb shell run-as com.termux test -x "$termux_prefix/bin/sh"
+
+            termux_env() {
+              adb shell run-as com.termux "$termux_prefix/bin/env" \
+                "HOME=$termux_home" \
+                "PREFIX=$termux_prefix" \
+                "TMPDIR=$termux_prefix/tmp" \
+                "PATH=$termux_prefix/bin:/system/bin" \
+                "TERMUX_VERSION=$termux_version" \
+                "NO_COLOR=1" \
+                "$@"
+            }
+
+            termux_env "$termux_prefix/bin/sh" -c 'pkg install -y git'
+
+            tar -czf "$RUNNER_TEMP/dotfiles.tar.gz" --exclude=.git .
+            adb exec-in run-as com.termux "$termux_prefix/bin/tar" -xz -C "$termux_home" < "$RUNNER_TEMP/dotfiles.tar.gz"
+
+            termux_env "$termux_prefix/bin/sh" "$termux_home/dotfiles/install/tests/run.sh"
+
+            output=$(termux_env "$termux_prefix/bin/sh" "$termux_home/dotfiles/dotfiles" install --task environment.preflight --dry-run --non-interactive)
+            printf '%s\n' "$output"
+            printf '%s\n' "$output" | grep -F 'Platform: termux'
+            printf '%s\n' "$output" | grep -F 'Package manager: pkg'
