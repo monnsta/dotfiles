@@ -16,13 +16,13 @@ adb shell am start -n com.termux/.app.TermuxActivity
 
 attempt=0
 while [ "$attempt" -lt 60 ]; do
-    if adb shell run-as com.termux "$termux_prefix/bin/sh" -c 'exit 0' >/dev/null 2>&1; then
+    if adb shell run-as com.termux "$termux_prefix/bin/sh" -c exit >/dev/null 2>&1; then
         break
     fi
     attempt=$((attempt + 1))
     sleep 2
 done
-adb shell run-as com.termux "$termux_prefix/bin/sh" -c 'exit 0'
+adb shell run-as com.termux "$termux_prefix/bin/sh" -c exit
 
 termux_env() {
     adb shell run-as com.termux "$termux_prefix/bin/env" \
@@ -35,7 +35,7 @@ termux_env() {
         "$@"
 }
 
-termux_env "$termux_prefix/bin/sh" -c 'pkg install -y git python'
+termux_env "$termux_prefix/bin/pkg" install -y git python
 
 tar -czf "$tmp_dir/dotfiles.tar.gz" --exclude="$repo_name/.git" -C "$repo_parent" "$repo_name"
 adb exec-in run-as com.termux "$termux_prefix/bin/tar" -xz -C "$termux_home" < "$tmp_dir/dotfiles.tar.gz"
