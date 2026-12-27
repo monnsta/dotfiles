@@ -483,9 +483,9 @@ case "$actual_output" in
 		;;
 esac
 [ "$(grep -c 'Destination:' "$tmp/tools-with-sdk")" -eq 1 ]
-sh "$runner" --task environment.preflight --include tools.android-sdk --include tools.android-sdk --platform linux --dry-run > "$tmp/tools-with-sdk-twice"
+sh "$runner" --task environment.preflight --include tools.android-sdk --include tools.android-sdk --platform macos --dry-run > "$tmp/tools-with-sdk-twice"
 [ "$(grep -c 'Destination:' "$tmp/tools-with-sdk-twice")" -eq 1 ]
-sh "$runner" --task environment.preflight --include tools.android-sdk --skip tools.android-sdk --platform linux --dry-run > "$tmp/tools-sdk-skipped"
+sh "$runner" --task environment.preflight --include tools.android-sdk --skip tools.android-sdk --platform macos --dry-run > "$tmp/tools-sdk-skipped"
 if grep -q 'Destination:' "$tmp/tools-sdk-skipped"; then
 	printf 'Skipping an included task did not take precedence.\n' >&2
 	exit 1

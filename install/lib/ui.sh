@@ -6,7 +6,7 @@ ui_init() {
 		width=
 		if [ -t 1 ] && [ "${TERM:-dumb}" != dumb ]; then
 			if command -v stty >/dev/null 2>&1; then
-				width=$(stty size <&1 2>/dev/null | awk 'NF >= 2 { print $2; exit }')
+				width=$(stty size <&2 2>/dev/null | awk 'NF >= 2 { print $2; exit }')
 			fi
 			case "$width" in
 				''|*[!0-9]*)
