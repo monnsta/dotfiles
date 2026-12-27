@@ -23,7 +23,7 @@ git -C "$fixture/source" tag v1.0
 printf 'AI-Agent\t%s\tProjects/0/AI-Agent\tv1.0\n' "$fixture/source" > "$XDG_CONFIG_HOME/dotfiles/projects.tsv"
 
 sh "$install_root/install.sh" --list > "$fixture/task-list"
-grep -q '^projects[[:space:]]\+Clone personal Git projects' "$fixture/task-list"
+grep -E -q '^projects[[:space:]]+Clone personal Git projects' "$fixture/task-list"
 grep -q '^  projects\.AI-Agent[[:space:]]\+Clone AI-Agent' "$fixture/task-list"
 
 sh "$install_root/install.sh" --task projects --non-interactive
