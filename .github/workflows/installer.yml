@@ -61,7 +61,7 @@ jobs:
       - name: Run tests in FreeBSD
         uses: vmactions/freebsd-vm@v1
         with:
-          prepare: pkg install -y git
+          prepare: pkg install -y git python3
           run: |
             set -eu
             find install -type f -name '*.sh' -exec sh -n {} +
@@ -82,7 +82,7 @@ jobs:
       - name: Run tests in OpenBSD
         uses: vmactions/openbsd-vm@v1
         with:
-          prepare: pkg_add -I git
+          prepare: pkg_add -I git python%3.14
           run: |
             set -eu
             find install -type f -name '*.sh' -exec sh -n {} +
@@ -142,7 +142,7 @@ jobs:
                 "$@"
             }
 
-            termux_env "$termux_prefix/bin/sh" -c 'pkg install -y git'
+            termux_env "$termux_prefix/bin/sh" -c 'pkg install -y git python'
 
             tar -czf "$RUNNER_TEMP/dotfiles.tar.gz" --exclude=.git .
             adb exec-in run-as com.termux "$termux_prefix/bin/tar" -xz -C "$termux_home" < "$RUNNER_TEMP/dotfiles.tar.gz"
