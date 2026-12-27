@@ -21,7 +21,8 @@ export XDG_CONFIG_HOME=$tmp/config
 export XDG_STATE_HOME=$tmp/state
 mkdir -p "$HOME" "$tmp/prefix" "$tmp/bin"
 printf '#!/bin/sh\\nexit 0\\n' > "$tmp/bin/pkg"
-chmod 755 "$tmp/bin/pkg"
+printf '#!/bin/sh\\nexit 0\\n' > "$tmp/bin/apt-get"
+chmod 755 "$tmp/bin/pkg" "$tmp/bin/apt-get"
 export PREFIX=$tmp/prefix
 export PATH="$tmp/bin:$PATH"
 sh "$runner" --list > "$tmp/task-list"
