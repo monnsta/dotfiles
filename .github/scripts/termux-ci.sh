@@ -108,8 +108,13 @@ run_termux "Install only the test runtime (without GUI/build recommendations)" 4
 
 run_limited "Create repository archive" 60 sh -c 'git archive --format=tar HEAD | gzip -c > "$1"' sh "$tmp_dir/dotfiles.tar.gz"
 repo_dir=$termux_home/dotfiles
+archive_path=$termux_prefix/tmp/dotfiles-ci.tar.gz
 run_termux "Create the Termux checkout directory" 60 "$termux_prefix/bin/mkdir" -p "$repo_dir"
-run_adb "Transfer and extract the repository" 180 exec-in run-as com.termux "$termux_prefix/bin/tar" -xzf - -C "$repo_dir" < "$tmp_dir/dotfiles.tar.gz"
+run_adb "Transfer repository archive into Termux" 180 exec-in run-as com.termux "$termux_prefix/bin/tee" "$archive_path" < "$tmp_dir/dotfiles.tar.gz" >/dev/null
+run_termux "Verify transferred repository archive" 30 "$termux_prefix/bin/test" -s "$archive_path"
+run_termux "Validate repository archive contents" 30 "$termux_prefix/bin/tar" -tzf "$archive_path" >/dev/null
+run_termux "Extract repository archive" 180 "$termux_prefix/bin/tar" -xzf "$archive_path" -C "$repo_dir"
+run_termux "Remove transferred repository archive" 30 "$termux_prefix/bin/rm" -f "$archive_path"
 run_termux "Verify the extracted test runner" 30 "$termux_prefix/bin/test" -f "$repo_dir/install/tests/run.sh"
 
 run_termux "Run the registered installer test suites" 600 "$termux_prefix/bin/sh" "$repo_dir/install/tests/run.sh"
