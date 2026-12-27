@@ -1,6 +1,10 @@
 # dotfiles
 
+[![Installer CI](https://github.com/monnsta/dotfiles/actions/workflows/installer.yml/badge.svg?branch=main)](https://github.com/monnsta/dotfiles/actions/workflows/installer.yml)
+
 Portable configuration and setup tooling for Termux (Android), Linux, macOS, FreeBSD, and OpenBSD.
+
+CI runs the registered installer test suite on Linux, macOS, FreeBSD, OpenBSD, and Termux in an Android emulator. Each host also verifies that the installer detects its native platform and package manager.
 
 The repository contains a task-oriented setup CLI, individual configuration deployment tasks, installer fixture tests, setup documentation, and the Concord Termux compatibility patch. Configuration files are imported from the audited environment in separate, reviewable changes.
 
