@@ -250,6 +250,7 @@ import termios
 
 installer, repo, home = sys.argv[1:]
 environment = os.environ.copy()
+environment.pop("NO_COLOR", None)
 environment.update({
 	"HOME": home,
 	"XDG_CONFIG_HOME": os.path.join(home, "config"),
