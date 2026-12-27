@@ -24,7 +24,7 @@ printf 'AI-Agent\t%s\tProjects/0/AI-Agent\tv1.0\n' "$fixture/source" > "$XDG_CON
 
 sh "$install_root/install.sh" --list > "$fixture/task-list"
 grep -E -q '^projects[[:space:]]+Clone personal Git projects' "$fixture/task-list"
-grep -E -q '^  projects\\.AI-Agent[[:space:]]+Clone AI-Agent' "$fixture/task-list"
+grep -E -q '^  projects[.]AI-Agent[[:space:]]+Clone AI-Agent' "$fixture/task-list"
 
 sh "$install_root/install.sh" --task projects --non-interactive
 [ -f "$HOME/Projects/0/AI-Agent/README.md" ] || {
