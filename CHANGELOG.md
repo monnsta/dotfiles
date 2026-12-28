@@ -6,3 +6,8 @@ This project follows [Semantic Versioning](https://semver.org/) and the release 
 
 ## [Unreleased]
 
+### Added
+
+- Cross-platform installer CI for Linux, macOS, FreeBSD, OpenBSD, and Termux.
+- Project logo and MIT license.
+- Documentation for the release process.
