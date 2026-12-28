@@ -96,7 +96,7 @@ esac
 
 [ -z "$include_path" ] || [ -z "$exclude_path" ] || die 'use either --include or --exclude, not both'
 case "$include_path$exclude_path" in
-	*../*|../*|*/..) die 'include and exclude paths must stay inside the config tree' ;;
+	*../*|*/..) die 'include and exclude paths must stay inside the config tree' ;;
 esac
 [ "$home_only" -eq 0 ] || [ "$component" = all ] || die '--home-only requires --component all'
 case "$component" in

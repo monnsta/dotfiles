@@ -200,7 +200,7 @@ ui_task_status() {
 	UI_STATUS=$1
 	UI_STATUS_TASK=$2
 	case "$UI_STATUS" in
-		complete) UI_STATUS_LABEL=done; UI_STATUS_COLOR=$UI_GREEN ;;
+		complete) UI_STATUS_LABEL='done'; UI_STATUS_COLOR=$UI_GREEN ;;
 		failed) UI_STATUS_LABEL=failed; UI_STATUS_COLOR=$UI_RED ;;
 		blocked) UI_STATUS_LABEL=blocked; UI_STATUS_COLOR=$UI_YELLOW ;;
 	esac

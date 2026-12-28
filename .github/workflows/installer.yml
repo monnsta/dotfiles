@@ -41,8 +41,9 @@ jobs:
 
       - name: Analyze POSIX shell scripts
         run: |
-          find install .github/scripts -type f -name '*.sh' -exec shellcheck --severity=warning --shell=sh {} +
-          shellcheck --severity=warning --shell=sh dotfiles
+          # Shared shell state, empty CDPATH assignments, and glob-like fixture strings are intentional.
+          find install .github/scripts -type f -name '*.sh' -exec shellcheck --severity=warning --exclude=SC1007,SC2034,SC2100,SC2154 --shell=sh {} +
+          shellcheck --severity=warning --exclude=SC1007,SC2034,SC2100,SC2154 --shell=sh dotfiles
 
   native:
     name: ${{ matrix.platform }}

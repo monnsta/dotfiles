@@ -63,6 +63,6 @@ Configuration cleanup uses ownership records and preserves modified or unrelated
 
 ## Validation
 
-The Installer CI workflow runs POSIX shell syntax checks and the registered test suites on Linux, macOS, FreeBSD, OpenBSD, and Termux in an Android emulator. A separate ShellCheck job analyzes the POSIX shell scripts. Changes to installer code, configuration, platform overlays, and workflows trigger CI; documentation-only changes are excluded.
+The Installer CI workflow runs POSIX shell syntax checks and the registered test suites on Linux, macOS, FreeBSD, OpenBSD, and Termux in an Android emulator. A separate ShellCheck job runs warning-level analysis across POSIX shell scripts, excluding known cross-file/global-variable and test-fixture false positives. Changes to installer code, configuration, platform overlays, and workflows trigger CI; documentation-only changes are excluded.
 
 These checks validate installer behavior and platform-specific execution paths. They do not deploy every application configuration to a user's machine, exercise graphical application features, or replace a real Android ARM64 Gradle build. Those behaviors need validation in their actual runtime environments.
