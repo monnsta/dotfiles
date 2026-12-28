@@ -97,13 +97,13 @@ Existing Git checkouts are left in place, and removing the projects task does no
 
 The installer supports Termux (Android), Linux, macOS, FreeBSD, and OpenBSD. Native Windows is not supported; WSL follows the Linux path.
 
-The [Installer CI workflow](https://github.com/monnsta/dotfiles/actions/workflows/installer.yml) checks POSIX shell syntax and runs the registered installer tests across all five platforms, including Termux in an Android emulator. It also verifies native platform detection; the BSD jobs check their package-manager identifiers.
+The [Installer CI workflow](https://github.com/monnsta/dotfiles/actions/workflows/installer.yml) runs ShellCheck, checks POSIX shell syntax, and runs the registered installer tests across all five platforms, including Termux in an Android emulator. It also verifies native platform detection; the BSD jobs check their package-manager identifiers. Documentation-only changes skip the platform workflow.
 
 ## Documentation
 
 - [Installer guide](install/README.md) — commands, options, profiles, package setup, cleanup, and tests.
 - [Configuration layout](docs/config-layout.md) — repository structure, path mapping, and deployment behavior.
-- [Setup plan](docs/setup-plan.md) — project scope, implementation notes, and audit status.
+- [Setup overview](docs/setup-plan.md) — supported platforms, installation behavior, dependency pins, and validation scope.
 - [Changelog](CHANGELOG.md) — notable changes by release.
 - [Release guide](docs/releasing.md) — versioning, release notes, and publishing steps.
 

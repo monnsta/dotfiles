@@ -32,7 +32,7 @@ dotfiles help chroot
 
 The main `dotfiles help` output lists all commands, list subcommands, and documentation topics. List accepts `tasks|t` and `tests|ts`, so `dotfiles l t config` lists the `config` task subtree. Documentation topics are `tasks`, `tests`, `cleanup`, `backup`, `chroot`, `configuration|config`, and `packages`.
 
-The global command symlink is created by the `environment.cli-link` task during installation. There is no separate link command; run `dotfiles install environment.cli-link` to refresh it after moving or recloning the repository.
+Install or refresh the global `dotfiles` command symlink with `dotfiles install environment.cli-link`.
 
 ## Install
 
@@ -143,7 +143,7 @@ Removal runs only the cleanup handlers declared by selected tasks. It does not p
 | `--dry-run` / `-d` | Preview removal without changing files. |
 | `--non-interactive` / `-n` | Do not ask for confirmation. |
 | `--backup` / `-b [y\|n]` | Move recognized artifacts into the state backup directory instead of deleting them. Default: no backup. |
-| `--platform` / `-p NAME` | Force the platform used for platform-specific cleanup. |
+| `--platform NAME` | Force the platform used for platform-specific cleanup. |
 
 Examples:
 
@@ -198,7 +198,6 @@ dotfiles test cli
 dotfiles test framework
 dotfiles test installer.deployment
 dotfiles test runner.registry-invariants
-dotfiles test framework.assertion-library
 dotfiles test framework.assertion-library
 dotfiles test framework.quiet-output
 dotfiles test --quiet
@@ -282,9 +281,11 @@ Package managers requiring elevated access use root, sudo, or doas. Homebrew mus
 
 Concord uses a checksum-verified v2.7.0 prebuilt on supported Linux and macOS architectures. Termux has no compatible prebuilt, so an interactive installation asks before installing build dependencies and compiling from source. In non-interactive mode, the source build is skipped unless `DOTFILES_CONCORD_BUILD_FROM_SOURCE=1` is explicitly set.
 
-Browsh setup installs Firefox first. On Termux, it enables the X11 repository for Firefox and the Termux User Repository for Browsh. On macOS, it adds the official Browsh Homebrew tap. Other platforms need Browsh installed using the upstream package or binary instructions before deploying its config.
+Browsh setup installs Firefox first. On Termux, it enables the X11 repository for Firefox and the Termux User Repository for Browsh. On macOS, it adds the official Browsh Homebrew tap. Other platforms need Browsh installed using the upstream package or binary instructions before deploying its config. The HTTP server listens on loopback and is not exposed to other network interfaces.
 
-The SDCV setup task installs the WordNet StarDict dictionary into `$XDG_CONFIG_HOME/sdcv/dic`, defaulting to `~/.config/sdcv/dic`. The archive defaults to a pinned upstream commit and is downloaded at install time. Set `DOTFILES_SDCV_DICTIONARY_URL` to a compatible mirror URL when needed. The dictionary is never stored in this repository.
+Fish bootstraps Fisher from a pinned Git commit. Every entry in `config/fish/fish_plugins` is pinned to a full commit ID, so a fresh installation reproduces the same plugin revisions. TPM is also fetched at an exact commit rather than the current default branch. Update these pins deliberately and review the resulting configuration before merging.
+
+The SDCV setup task installs the WordNet StarDict dictionary into `$XDG_CONFIG_HOME/sdcv/dic`, defaulting to `~/.config/sdcv/dic`. The archive is downloaded from a pinned upstream commit and verified against that exact Git blob ID before extraction. Set `DOTFILES_SDCV_DICTIONARY_URL` to a mirror of the identical archive when needed; different archive bytes are rejected. The dictionary is never stored in this repository.
 
 On Termux, `config.termux.font` downloads JetBrainsMono Nerd Font Regular v3.5.1 and its SIL Open Font License 1.1 text from the pinned Nerd Fonts source. Both files are verified against their Git object hashes before installation. The font is installed at `~/.termux/font.ttf`; an existing different font is preserved unless `--backup y` is supplied. Removing the task deletes only files recorded as managed and still matching the pinned content hashes.
 
