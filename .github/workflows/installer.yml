@@ -2,9 +2,21 @@ name: Installer CI
 
 on:
   pull_request:
+    paths-ignore:
+      - 'README*'
+      - 'CHANGELOG.md'
+      - 'LICENSE*'
+      - 'docs/**'
+      - 'assets/**'
   push:
     branches:
       - main
+    paths-ignore:
+      - 'README*'
+      - 'CHANGELOG.md'
+      - 'LICENSE*'
+      - 'docs/**'
+      - 'assets/**'
   workflow_dispatch:
 
 permissions:
@@ -48,8 +60,8 @@ jobs:
           NO_COLOR: "1"
         run: |
           output=$(./dotfiles install --task environment.preflight --dry-run --non-interactive)
-          printf '%s\n' "$output"
-          printf '%s\n' "$output" | grep -F "Platform: $EXPECTED_PLATFORM"
+          printf '%s\\n' "$output"
+          printf '%s\\n' "$output" | grep -F "Platform: $EXPECTED_PLATFORM"
 
   freebsd:
     name: FreeBSD
@@ -68,9 +80,9 @@ jobs:
             sh -n dotfiles
             NO_COLOR=1 sh install/tests/run.sh
             output=$(NO_COLOR=1 ./dotfiles install --task environment.preflight --dry-run --non-interactive)
-            printf '%s\n' "$output"
-            printf '%s\n' "$output" | grep -F 'Platform: freebsd'
-            printf '%s\n' "$output" | grep -F 'Package manager: pkg'
+            printf '%s\\n' "$output"
+            printf '%s\\n' "$output" | grep -F 'Platform: freebsd'
+            printf '%s\\n' "$output" | grep -F 'Package manager: pkg'
 
   openbsd:
     name: OpenBSD
@@ -89,9 +101,9 @@ jobs:
             sh -n dotfiles
             NO_COLOR=1 sh install/tests/run.sh
             output=$(NO_COLOR=1 ./dotfiles install --task environment.preflight --dry-run --non-interactive)
-            printf '%s\n' "$output"
-            printf '%s\n' "$output" | grep -F 'Platform: openbsd'
-            printf '%s\n' "$output" | grep -F 'Package manager: pkg_add'
+            printf '%s\\n' "$output"
+            printf '%s\\n' "$output" | grep -F 'Platform: openbsd'
+            printf '%s\\n' "$output" | grep -F 'Package manager: pkg_add'
 
   termux:
     name: Termux (Android emulator)
@@ -103,7 +115,7 @@ jobs:
 
       - name: Enable KVM
         run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          echo 'KERNEL==\\"kvm\\", GROUP=\\"kvm\\", MODE=\\"0666\\", OPTIONS+=\\"static_node=kvm\\"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
