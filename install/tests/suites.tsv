@@ -2,6 +2,7 @@
 profiles	selection	install/tests/test-runner-profiles.sh	Named profile expansion and expensive Concord build confirmation
 android-sdk	installer	install/tests/test-android-sdk-installer.sh	Android SDK host selection, isolated layout, and ownership safety
 installer	deployment	install/tests/test-installer.sh	Configuration deployment, conflicts, backups, and platform overlays
+installer	dependency-pins	install/tests/test-pinned-dependencies.sh	Immutable Fisher and TPM revisions and WordNet archive verification
 termux-font	installer	install/tests/test-termux-font.sh	Pinned Nerd Font download, validation, and safe cleanup
 installer	interface	install/tests/test-ui.sh	Installer interface, wrapping, colors, and summaries
 runner	task-lifecycle	install/tests/test-task-runner.sh	Task selection, dependencies, cleanup, and package handling

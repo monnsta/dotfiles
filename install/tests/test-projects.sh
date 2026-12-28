@@ -12,9 +12,11 @@ export XDG_CONFIG_HOME=$fixture/config
 export XDG_CACHE_HOME=$fixture/cache
 mkdir -p "$HOME" "$XDG_CONFIG_HOME/dotfiles"
 
+git config --global commit.gpgsign true
 git init -q "$fixture/source"
 git -C "$fixture/source" config user.name 'Dotfiles Tests'
 git -C "$fixture/source" config user.email 'tests@example.invalid'
+git -C "$fixture/source" config commit.gpgsign false
 printf 'upstream\n' > "$fixture/source/README.md"
 git -C "$fixture/source" add README.md
 git -C "$fixture/source" commit -qm 'initial project'

@@ -19,7 +19,7 @@ small_pixel_frame_rate = 250
 
 [http-server]
 port = 4333
-bind = "0.0.0.0"
+bind = "127.0.0.1"
 render_delay = 100
 timeout = 30
 columns = 100

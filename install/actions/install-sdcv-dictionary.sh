@@ -35,6 +35,7 @@ dictionary_root=$config_root/sdcv/dic
 destination=$dictionary_root/$dictionary_name
 archive_name=$dictionary_name.tar.xz
 archive_url=${DOTFILES_SDCV_DICTIONARY_URL:-https://raw.githubusercontent.com/shanyouli/stardict/3d14395f2ad47d20874ace4835c63f6cb5b2f7f4/$archive_name}
+archive_git_blob=bdbc566ae169686e5d4168d40dd7894ef3aef319
 files='dictd_www.dict.org_wn.dict.dz dictd_www.dict.org_wn.idx dictd_www.dict.org_wn.idx.oft dictd_www.dict.org_wn.ifo'
 
 if [ "$remove_managed" -eq 1 ]; then
@@ -106,6 +107,10 @@ else
 	ui_error 'WordNet download requires curl or wget.'
 	exit 1
 fi
+command -v git >/dev/null 2>&1 || {
+	ui_error 'Git is required to verify the WordNet archive.'
+	exit 1
+}
 
 mkdir -p "$dictionary_root"
 work_dir=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-sdcv-wn.XXXXXX")
@@ -120,6 +125,12 @@ if [ "$download_command" = curl ]; then
 else
 	wget -O "$archive" "$archive_url"
 fi
+
+actual_archive_git_blob=$(git hash-object -- "$archive")
+[ "$actual_archive_git_blob" = "$archive_git_blob" ] || {
+	ui_error 'The WordNet archive does not match the pinned source file.'
+	exit 1
+}
 
 ui_info 'Extracting WordNet dictionary files.'
 tar -xf "$archive" -C "$extract_dir"

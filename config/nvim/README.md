@@ -14,7 +14,7 @@ LazyVim manages plugins and language-server installations. Tree-sitter and langu
 
 ## Installation
 
-Back up your existing Neovim config before installing this repository as your config directory. Start Neovim and let lazy.nvim install the plugins. After changing plugin specs, use **:Lazy sync**; after updates, check **:Lazy** for errors.
+The installer deploys this configuration as individual symlinks under your Neovim config directory. Resolve any existing-file conflicts before replacing custom files. Start Neovim and let lazy.nvim install the plugins. After changing plugin specs, use **:Lazy sync**; after updates, check **:Lazy** for errors.
 
 ## Personal choices
 

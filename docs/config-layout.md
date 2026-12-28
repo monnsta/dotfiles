@@ -1,6 +1,6 @@
 # Configuration layout and deployment
 
-This document defines how configuration files are stored and deployed. It is a design specification, not an installer implementation.
+This document describes how configuration files are organized and how the installer deploys them.
 
 ## Repository structure
 
@@ -88,14 +88,14 @@ File-level links allow existing application state and user-created files to coex
 - Never touch runtime data, credentials, caches, or unrelated files.
 - Backups must not be placed in or cleaned from `$HOME/Downloads`.
 
-The installer should record enough ownership information to distinguish its own links from unrelated symlinks. It must not infer ownership merely because a path is under `~/.config`.
+The installer records ownership information to distinguish its own links from unrelated symlinks. It does not infer ownership merely because a path is under `~/.config`.
 
 ## Application-specific placement
 
 ### Fish
 
 - Put portable startup, aliases, functions, plugin declarations, and shared `conf.d` snippets under `config/fish/`.
-- Put Termux-only snippets under `platform/termux/config/fish/conf.d/`, including the optional chroot startup, Termux:API notifications, Android SDK environment, and clipboard integration.
+- Put Termux-only snippets under `platform/termux/config/fish/conf.d/`, including the optional chroot startup, Termux:API notifications, and clipboard integration. The Android SDK task does not write Fish configuration, add SDK paths to `PATH`, or set `ANDROID_HOME` or `ANDROID_SDK_ROOT`.
 - Put generic Linux-specific snippets under `platform/linux/config/fish/conf.d/` only when needed. Add macOS or BSD overlays only when a real platform-specific difference requires one.
 - Use distinct filenames for additive snippets so shared and platform files coexist. Reserve same-path replacement for a deliberate full-file override.
 - Track `fish_plugins`; do not track Fisher-generated plugin runtime files or `fish_variables`.
@@ -104,12 +104,12 @@ The installer should record enough ownership information to distinguish its own 
 
 - Keep the audited Lua configuration and its required metadata under `config/nvim/`.
 - Keep this as a single shared configuration unless a real platform-specific incompatibility is found.
-- Do not copy the old repository's Git history or alter the existing `~/.config/nvim` checkout during development.
+- Deploy Neovim configuration files individually so user data and unrelated files in the Neovim config directory remain untouched.
 
 ### tmux
 
 - Store the primary file at `config/tmux/tmux.conf`, which deploys to `~/.config/tmux/tmux.conf`.
-- Store TPM under the XDG plugin directory `~/.config/tmux/plugins/`.
+- Store TPM under the XDG plugin directory `~/.config/tmux/plugins/`; the installer checks out a reviewed, pinned commit.
 - The primary config should conditionally source `platform.conf` from the same config directory when it exists. The Termux overlay supplies this file for the Termux Fish path and Termux clipboard commands; the generic Linux overlay supplies Linux-specific behavior if needed.
 - Keep the TPM bootstrap path rooted at `~/.config/tmux/plugins/tpm/tpm`.
 - Do not deploy the unused Catppuccin checkouts.
@@ -118,7 +118,7 @@ The installer should record enough ownership information to distinguish its own 
 
 - Store the shared configuration at `config/browsh/config.toml`, which deploys to `${XDG_CONFIG_HOME:-$HOME/.config}/browsh/config.toml`.
 - Keep Browsh's Firefox profile, browsing history, cache, and session state outside the repository.
-- Check the current Termux Firefox executable path and terminal true-colour support before finalizing shared settings.
+- The configuration uses the `firefox` executable from `PATH` and requires a true-colour terminal.
 
 ### Concord
 
@@ -131,38 +131,18 @@ The installer should record enough ownership information to distinguish its own 
 - GitHub CLI: deploy only `config/gh/config.yml`; never deploy or track `hosts.yml`.
 - Qalculate: deploy `config/qalculate/qalc.cfg`; keep history and runtime state out.
 - Kew: keep the shared configuration at `config/kew/kewrc` and use a complete Termux override at `platform/termux/config/kew/kewrc` for the Android music path. Kew has no verified include mechanism, so the platform file intentionally replaces the shared file. Do not copy bundled themes or layouts; Kew manages its included themes, and custom assets should be added only when the user creates them.
-- Do not deploy Ranger or lazygit configs unless a later audit identifies intentional non-default settings worth keeping.
+- Ranger and lazygit use their application defaults; this repository does not manage custom configuration for them.
 
 ### Termux settings
 
 - Put `.termux/termux.properties` and `.termux/colors.properties` under `platform/termux/home/.termux/`. Deploy them with the dedicated home-only task so selecting it does not redeploy every XDG configuration.
 - Install JetBrainsMono Nerd Font Regular v3.5.1 at `~/.termux/font.ttf` from the pinned Nerd Fonts source; retain its SIL Open Font License 1.1 text beside it. Verify both downloads before replacing any existing files.
-- Keep `allow-external-apps=false` by default and document the security implications before enabling it.
+- The tracked Termux setting keeps `allow-external-apps=false`, preventing external applications from invoking Termux commands.
 
-## Installer boundaries
+## Installer behavior
 
-The installer should be implemented in portable shell and run under Termux, Linux, macOS, FreeBSD, and OpenBSD. WSL follows the Linux path; native Windows is outside the installer scope. It should:
+The POSIX shell installer supports Termux, Linux, macOS, FreeBSD, and OpenBSD. WSL follows the Linux path; native Windows is not supported.
 
-- use the repository's relative paths and resolved destination roots rather than hardcoded home paths;
-- detect Termux, Linux, macOS, FreeBSD, and OpenBSD separately;
-- apply exactly one platform overlay;
-- support preview/dry-run before changing files;
-- back up conflicts and require confirmation before replacement;
-- provide explicit noninteractive options for conflicts and optional stages;
-- be safe to run repeatedly;
-- never remove files merely because they are absent from the repository;
-- keep package installation, config linking, SDK migration, and Concord checkout/build as independently skippable stages.
+The installer resolves the home and XDG configuration directories, detects the platform, applies the matching overlay, and deploys individual file symlinks. It supports dry runs, managed ownership records, conflict backups, and explicit non-interactive behavior. Installation and cleanup are task-based, and package installation, configuration deployment, Android SDK setup, and Concord setup can be selected independently.
 
-The installer must not use a blanket `git add -A` or broad home-directory cleanup. It must never include `$HOME/Downloads` in cleanup.
-
-## Deferred implementation details
-
-The following belong to implementation and testing, not this layout specification:
-
-- exact installer command-line flags and prompt wording;
-- package-manager and package-name mappings;
-- backup naming and retention details;
-- Android SDK copy/verification/migration procedure;
-- Concord patch application and build commands;
-- exact Browsh option list after reviewing the current configuration;
-- validation on a generic Linux environment.
+The installer does not delete files simply because they are absent from the repository. It preserves unrelated application state, credentials, caches, and user files. Cleanup never includes `$HOME/Downloads`.
