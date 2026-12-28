@@ -1,29 +1,132 @@
-name: Installer
+name: Installer CI
 
 on:
   pull_request:
-    paths:
-      - "install/**"
-      - ".github/workflows/installer.yml"
+    paths-ignore:
+      - 'README*'
+      - 'CHANGELOG.md'
+      - 'LICENSE*'
+      - 'docs/**'
+      - 'assets/**'
   push:
     branches:
       - main
-    paths:
-      - "install/**"
-      - ".github/workflows/installer.yml"
+    paths-ignore:
+      - 'README*'
+      - 'CHANGELOG.md'
+      - 'LICENSE*'
+      - 'docs/**'
+      - 'assets/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
-  test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+  native:
+    name: ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Linux
+            runner: ubuntu-latest
+            expected_platform: linux
+          - platform: macOS
+            runner: macos-latest
+            expected_platform: macos
     steps:
-      - uses: actions/checkout@v4
-      - name: Check shell syntax
-        run: find install -type f -name '*.sh' -exec sh -n {} \;
+      - name: Check out repository
+        uses: actions/checkout@v7
 
-      - name: Run test suites
+      - name: Check POSIX shell syntax
+        run: |
+          find install -type f -name '*.sh' -exec sh -n {} +
+          sh -n dotfiles
+
+      - name: Run registered test suites
+        env:
+          NO_COLOR: "1"
         run: sh install/tests/run.sh
+
+      - name: Verify native platform detection
+        env:
+          EXPECTED_PLATFORM: ${{ matrix.expected_platform }}
+          NO_COLOR: "1"
+        run: |
+          output=$(./dotfiles install --task environment.preflight --dry-run --non-interactive)
+          printf '%s\n' "$output"
+          printf '%s\n' "$output" | grep -F "Platform: $EXPECTED_PLATFORM"
+
+  freebsd:
+    name: FreeBSD
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Run tests in FreeBSD
+        uses: vmactions/freebsd-vm@v1
+        with:
+          prepare: pkg install -y git python3
+          run: |
+            set -eu
+            find install -type f -name '*.sh' -exec sh -n {} +
+            sh -n dotfiles
+            NO_COLOR=1 sh install/tests/run.sh
+            output=$(NO_COLOR=1 ./dotfiles install --task environment.preflight --dry-run --non-interactive)
+            printf '%s\n' "$output"
+            printf '%s\n' "$output" | grep -F 'Platform: freebsd'
+            printf '%s\n' "$output" | grep -F 'Package manager: pkg'
+
+  openbsd:
+    name: OpenBSD
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Run tests in OpenBSD
+        uses: vmactions/openbsd-vm@v1
+        with:
+          prepare: pkg_add -I git python%3.14
+          run: |
+            set -eu
+            find install -type f -name '*.sh' -exec sh -n {} +
+            sh -n dotfiles
+            NO_COLOR=1 sh install/tests/run.sh
+            output=$(NO_COLOR=1 ./dotfiles install --task environment.preflight --dry-run --non-interactive)
+            printf '%s\n' "$output"
+            printf '%s\n' "$output" | grep -F 'Platform: openbsd'
+            printf '%s\n' "$output" | grep -F 'Package manager: pkg_add'
+
+  termux:
+    name: Termux (Android emulator)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run tests in Termux
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 29
+          target: default
+          arch: x86_64
+          profile: pixel_2
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: sh .github/scripts/termux-ci.sh

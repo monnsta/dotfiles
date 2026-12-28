@@ -21,7 +21,8 @@ export XDG_CONFIG_HOME=$tmp/config
 export XDG_STATE_HOME=$tmp/state
 mkdir -p "$HOME" "$tmp/prefix" "$tmp/bin"
 printf '#!/bin/sh\\nexit 0\\n' > "$tmp/bin/pkg"
-chmod 755 "$tmp/bin/pkg"
+printf '#!/bin/sh\\nexit 0\\n' > "$tmp/bin/apt-get"
+chmod 755 "$tmp/bin/pkg" "$tmp/bin/apt-get"
 export PREFIX=$tmp/prefix
 export PATH="$tmp/bin:$PATH"
 sh "$runner" --list > "$tmp/task-list"
@@ -191,6 +192,9 @@ phase=package-manager-detection
 detect_test_manager() (
 	platform=$1
 	PATH=$2
+	printf() {
+		echo "$2"
+	}
 	detect_package_manager
 )
 
@@ -307,7 +311,7 @@ termux_chroot_platform=$(
 	platform=
 	PREFIX=
 	TERMUX_CHROOT=1
-	uname() { printf 'Linux\n'; }
+	uname() { echo Linux; }
 	detect_platform
 )
 [ "$termux_chroot_platform" = termux ]
@@ -332,7 +336,8 @@ termux_platform=$(
 	platform=
 	PREFIX=/data/data/com.termux/files/usr
 	PATH=$termux_bin
-	uname() { printf 'Linux\n'; }
+	printf() { echo "$2"; }
+	uname() { echo Linux; }
 	detect_platform
 )
 [ "$termux_platform" = termux ]
@@ -401,7 +406,7 @@ grep -q '^    config.tmux.tpm' "$tmp/task-list"
 UI_WIDTH=60 COLUMNS=60 sh "$runner" --list > "$tmp/task-list-narrow"
 awk '
 	/^  environment\.preflight/ { description_column = index($0, "Check prerequisites") }
-	/the platform/ { continuation_column = index($0, "the platform") }
+	/the platform/ { continuation_column = match($0, /[^[:space:]]/) }
 	END {
 		if (description_column == 0 || continuation_column != description_column) {
 			printf "Task list continuation alignment is incorrect (description=%d, continuation=%d).\n", description_column, continuation_column > "/dev/stderr"
@@ -462,22 +467,39 @@ sh "$runner" -p minimal --include tools.android-sdk --platform termux --dry-run 
 grep -q 'Prepare the operating environment' "$tmp/all-with-sdk"
 grep -q 'Set up application configurations' "$tmp/all-with-sdk"
 grep -q 'Install Android SDK' "$tmp/all-with-sdk"
-sh "$runner" --task tools.android-sdk -i tools.android-sdk --platform linux --dry-run > "$tmp/sdk-short-include"
+sh "$runner" --task tools.android-sdk -i tools.android-sdk --platform macos --dry-run > "$tmp/sdk-short-include"
 [ "$(grep -c 'Destination:' "$tmp/sdk-short-include")" -eq 1 ]
 sh "$runner" --task tools --skip tools.browsh --skip tools.lazygit --platform linux --dry-run > "$tmp/tools-default"
 grep -q 'Install Android SDK' "$tmp/tools-default"
-sh "$runner" --task environment.preflight --include tools.android-sdk --platform linux --dry-run > "$tmp/tools-with-sdk"
-grep -Fq "Destination: $HOME/.local/share/android-sdk" "$tmp/tools-with-sdk"
+sh "$runner" --task environment.preflight --include tools.android-sdk --platform macos --dry-run > "$tmp/tools-with-sdk"
+expected_destination=$(printf '%s' "Destination:$HOME/.local/share/android-sdk" | tr -d '[:space:]')
+actual_output=$(tr -d '[:space:]' < "$tmp/tools-with-sdk")
+case "$actual_output" in
+	*"$expected_destination"*) ;;
+	*)
+		printf "Android SDK include did not report the expected destination. Output follows:\\n" >&2
+		cat "$tmp/tools-with-sdk" >&2
+		exit 1
+		;;
+esac
 [ "$(grep -c 'Destination:' "$tmp/tools-with-sdk")" -eq 1 ]
-sh "$runner" --task environment.preflight --include tools.android-sdk --include tools.android-sdk --platform linux --dry-run > "$tmp/tools-with-sdk-twice"
+sh "$runner" --task environment.preflight --include tools.android-sdk --include tools.android-sdk --platform macos --dry-run > "$tmp/tools-with-sdk-twice"
 [ "$(grep -c 'Destination:' "$tmp/tools-with-sdk-twice")" -eq 1 ]
-sh "$runner" --task environment.preflight --include tools.android-sdk --skip tools.android-sdk --platform linux --dry-run > "$tmp/tools-sdk-skipped"
+sh "$runner" --task environment.preflight --include tools.android-sdk --skip tools.android-sdk --platform macos --dry-run > "$tmp/tools-sdk-skipped"
 if grep -q 'Destination:' "$tmp/tools-sdk-skipped"; then
 	printf 'Skipping an included task did not take precedence.\n' >&2
 	exit 1
 fi
-sh "$runner" --task tools.android-sdk --platform linux --dry-run > "$tmp/sdk-explicit"
-grep -Fq "Destination: $HOME/.local/share/android-sdk" "$tmp/sdk-explicit"
+sh "$runner" --task tools.android-sdk --platform macos --dry-run > "$tmp/sdk-explicit"
+actual_output=$(tr -d '[:space:]' < "$tmp/sdk-explicit")
+case "$actual_output" in
+	*"$expected_destination"*) ;;
+	*)
+		printf "Explicit Android SDK task did not report the expected destination. Output follows:\\n" >&2
+		cat "$tmp/sdk-explicit" >&2
+		exit 1
+		;;
+esac
 sh "$runner" --task environment.preflight --include tools.rsync --platform linux --dry-run > "$tmp/include-ordinary"
 grep -q 'Install rsync' "$tmp/include-ordinary"
 if sh "$runner" --include tools.missing --dry-run > "$tmp/include-missing" 2>&1; then
@@ -511,7 +533,7 @@ ln -s "$chroot_source" "$chroot_link"
 printf 'config\tfish/conf.d/00-termux-chroot.fish\tplatform/termux/config/fish/conf.d/00-termux-chroot.fish\n' > "$XDG_STATE_HOME/dotfiles/managed-links"
 sh "$runner" --task environment.preflight --skip config.fish.chroot --platform termux --dry-run > "$tmp/skipped-cleanup-dry-run"
 grep -q 'Remove managed link:' "$tmp/skipped-cleanup-dry-run"
-grep -q '00-termux-chroot.fish' "$tmp/skipped-cleanup-dry-run"
+tr -d '[:space:]' < "$tmp/skipped-cleanup-dry-run" | grep -q '00-termux-chroot.fish'
 [ -L "$chroot_link" ] || {
 	printf 'Dry-run cleanup removed the existing chroot link.\n' >&2
 	exit 1

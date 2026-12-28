@@ -4,8 +4,17 @@ ui_init() {
 	UI_RESET= UI_BOLD= UI_DIM= UI_CYAN= UI_BLUE= UI_GREEN= UI_YELLOW= UI_RED=
 	if [ -z "${UI_WIDTH:-}" ]; then
 		width=
-		if [ -t 1 ] && [ "${TERM:-dumb}" != dumb ] && command -v tput >/dev/null 2>&1; then
-			width=$(tput cols 2>/dev/null || true)
+		if [ -t 1 ] && [ "${TERM:-dumb}" != dumb ]; then
+			if command -v stty >/dev/null 2>&1; then
+				width=$(stty size <&2 2>/dev/null | awk 'NF >= 2 { print $2; exit }')
+			fi
+			case "$width" in
+				''|*[!0-9]*)
+					if command -v tput >/dev/null 2>&1; then
+						width=$(tput cols 2>/dev/null || true)
+					fi
+					;;
+			esac
 		fi
 		case "$width" in ''|*[!0-9]*) width=${COLUMNS:-80} ;; esac
 		case "$width" in ''|*[!0-9]*) width=80 ;; esac
@@ -233,7 +242,11 @@ ui_input() {
 			cyan=$5
 			reset=$6
 			printf -v prompt "\\001%s%s\\002? %s\\001%s\\002" "$bold" "$cyan" "$prompt" "$reset"
-			IFS= read -e -r -p "$prompt" -i "$default" value || exit $?
+			if help read 2>/dev/null | grep -q -- '-i'; then
+				IFS= read -e -r -p "$prompt" -i "$default" value || exit $?
+			else
+				IFS= read -e -r -p "$prompt" value || exit $?
+			fi
 			printf "%s" "${value:-$default}"
 		' dotfiles-input "$UI_INPUT_PROMPT" "$UI_INPUT_DEFAULT" "$UI_INPUT_COMPLETION" "$UI_BOLD" "$UI_CYAN" "$UI_RESET") || return 1
 	else

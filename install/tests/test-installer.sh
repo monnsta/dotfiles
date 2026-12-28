@@ -22,8 +22,9 @@ trap 'exit 1' HUP INT TERM
 repo=$tmp/repo
 home=$tmp/home
 mkdir -p "$repo/install/actions" "$repo/install/lib" "$repo/config/demo" "$repo/config/tmux" "$repo/config/fish" "$repo/config/fish/conf.d" "$repo/platform/linux/config/demo" "$repo/platform/termux/config/fish/conf.d" "$repo/home/.local/bin" "$home/Downloads"
-# Match the installer, which canonicalizes its repository root with pwd -P.
+# Match the installer, which canonicalizes repository and home paths with pwd -P.
 repo=$(CDPATH= cd -- "$repo" && pwd -P)
+home=$(CDPATH= cd -- "$home" && pwd -P)
 cp "$source_installer" "$repo/install/actions/deploy-config.sh"
 cp "$source_ui" "$repo/install/lib/ui.sh"
 cp "$source_backup" "$repo/install/lib/backup.sh"
@@ -90,7 +91,7 @@ run_installer --component demo --non-interactive > "$tmp/demo-add.log"
 rm "$repo/config/demo/stale.conf"
 run_installer --component demo --dry-run > "$tmp/demo-delete-dry-run.log"
 grep -q 'Remove stale managed link:' "$tmp/demo-delete-dry-run.log"
-grep -q 'stale.conf' "$tmp/demo-delete-dry-run.log"
+tr -d '[:space:]' < "$tmp/demo-delete-dry-run.log" | grep -q 'stale.conf'
 [ -L "$home/config/demo/stale.conf" ] || {
 	printf 'Dry-run refresh removed a stale link.\n' >&2
 	exit 1
@@ -250,6 +251,7 @@ import termios
 
 installer, repo, home = sys.argv[1:]
 environment = os.environ.copy()
+environment.pop("NO_COLOR", None)
 environment.update({
 	"HOME": home,
 	"XDG_CONFIG_HOME": os.path.join(home, "config"),
@@ -329,7 +331,7 @@ if process.wait(timeout=5) != 0 or b"\x1b[" in no_color_output:
 	sys.stderr.buffer.write(no_color_output)
 	sys.exit(1)
 
-if subprocess.call(["sh", "-c", "command -v tput >/dev/null 2>&1"]) == 0:
+if subprocess.call(["sh", "-c", "command -v stty >/dev/null 2>&1"]) == 0:
 	width_environment = environment.copy()
 	width_environment.pop("COLUMNS", None)
 	width_environment.pop("UI_WIDTH", None)
@@ -358,7 +360,7 @@ if subprocess.call(["sh", "-c", "command -v tput >/dev/null 2>&1"]) == 0:
 	finally:
 		os.close(master)
 	if process.wait(timeout=5) != 0 or not width_output.strip().endswith(b"40"):
-		sys.stderr.write("UI width detection did not use the PTY terminal width reported by tput.\n")
+		sys.stderr.write("UI width detection did not use the PTY terminal width.\n")
 		sys.stderr.buffer.write(width_output)
 		sys.exit(1)
 

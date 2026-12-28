@@ -9,6 +9,7 @@ repo_root=$(CDPATH= cd -- "$install_root/.." && pwd -P)
 . "$install_root/tasks/handlers/tools.sh"
 
 ui_info() { :; }
+ui_warning() { :; }
 task_install_tool() { task_install_tool_called=$1; }
 platform=linux
 task_install_termux_api

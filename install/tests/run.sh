@@ -170,7 +170,7 @@ print_failure_log() {
 			printf "%s%s%s", option_color, token, reset
 		} else if (token ~ /^\$[[:alnum:]_{]/) {
 			printf "%s%s%s", variable_color, token, reset
-		} else if (token ~ /^\/|^\.\.?\/|^~\// || token ~ /\/[^/]/) {
+		} else if (token ~ /^\/|^\.\.?\/|^~\// || index(token, "/") > 0) {
 			printf "%s%s%s", path_color, token, reset
 		} else if (token ~ /[\[\]\^*]/ || token ~ /^[0-9]+$/) {
 			printf "%s%s%s", number_color, token, reset

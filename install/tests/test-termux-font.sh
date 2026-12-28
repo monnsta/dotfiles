@@ -9,7 +9,7 @@ HOME=$tmp/home
 export HOME
 mkdir -p "$HOME/.termux"
 
-sh "$install_root/actions/install-termux-font.sh" --dry-run > "$tmp/dry-run"
+UI_WIDTH=200 sh "$install_root/actions/install-termux-font.sh" --dry-run > "$tmp/dry-run"
 grep -Fq "JetBrainsMono Nerd Font Regular" "$tmp/dry-run"
 grep -Fq "$HOME/.termux/font.ttf" "$tmp/dry-run"
 grep -Fq 'SIL Open Font License 1.1' "$tmp/dry-run"
