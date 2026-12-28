@@ -1,7 +1,7 @@
 if not set -q __dotfiles_fisher_bootstrap
 	if not type -q fisher
 		set -gx __dotfiles_fisher_bootstrap 1
-		curl --fail --silent --show-error --location https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source
+		curl --fail --silent --show-error --location https://raw.githubusercontent.com/jorgebucaran/fisher/65805abcdc4d73294b1cf6c5700576b017c6121a/functions/fisher.fish | source
 		and fisher update
 		set -e __dotfiles_fisher_bootstrap
 	else if test -f "$__fish_config_dir/fish_plugins"

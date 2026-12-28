@@ -29,6 +29,7 @@ case "$config_root" in
 esac
 
 tpm_dir=$config_root/tmux/plugins/tpm
+tpm_commit=e261deb1b47614eed3400089ce7197dc68acc4eb
 
 if [ "$remove_managed" -eq 1 ]; then
 	if [ ! -e "$tpm_dir" ] && [ ! -L "$tpm_dir" ]; then
@@ -81,7 +82,11 @@ fi
 command -v git >/dev/null 2>&1 || { ui_error 'Git is required to install TPM.'; exit 1; }
 mkdir -p "$(dirname "$tpm_dir")"
 staging_dir=$(mktemp -d "$(dirname "$tpm_dir")/.tpm-install.XXXXXX")
-if git clone --depth 1 https://github.com/tmux-plugins/tpm "$staging_dir/tpm"; then
+if git init --quiet "$staging_dir/tpm" &&
+	git -C "$staging_dir/tpm" remote add origin https://github.com/tmux-plugins/tpm &&
+	git -C "$staging_dir/tpm" fetch --quiet --depth 1 origin "$tpm_commit" &&
+	git -C "$staging_dir/tpm" checkout --quiet --detach FETCH_HEAD &&
+	[ "$(git -C "$staging_dir/tpm" rev-parse HEAD)" = "$tpm_commit" ]; then
 	if mv "$staging_dir/tpm" "$tpm_dir"; then
 		rmdir "$staging_dir"
 		ui_success "TPM installed: $tpm_dir"
