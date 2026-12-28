@@ -12,6 +12,7 @@ A portable, task-based setup for **Termux, Linux, macOS, FreeBSD, and OpenBSD**.
 ![macOS](https://img.shields.io/badge/macOS-supported-success?style=flat-square)
 ![FreeBSD](https://img.shields.io/badge/FreeBSD-supported-success?style=flat-square)
 ![OpenBSD](https://img.shields.io/badge/OpenBSD-supported-success?style=flat-square)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
 
 </div>
 
@@ -103,3 +104,7 @@ The [Installer CI workflow](https://github.com/monnsta/dotfiles/actions/workflow
 - [Installer guide](install/README.md) — commands, options, profiles, package setup, cleanup, and tests.
 - [Configuration layout](docs/config-layout.md) — repository structure, path mapping, and deployment behavior.
 - [Setup plan](docs/setup-plan.md) — project scope, implementation notes, and audit status.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
