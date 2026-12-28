@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/dotfiles-logo.png" alt="dotfiles logo" width="180">
+
 # dotfiles
 
 A portable, task-based setup for **Termux, Linux, macOS, FreeBSD, and OpenBSD**.
