@@ -104,6 +104,8 @@ The [Installer CI workflow](https://github.com/monnsta/dotfiles/actions/workflow
 - [Installer guide](install/README.md) — commands, options, profiles, package setup, cleanup, and tests.
 - [Configuration layout](docs/config-layout.md) — repository structure, path mapping, and deployment behavior.
 - [Setup plan](docs/setup-plan.md) — project scope, implementation notes, and audit status.
+- [Changelog](CHANGELOG.md) — notable changes by release.
+- [Release guide](docs/releasing.md) — versioning, release notes, and publishing steps.
 
 ## License
 
