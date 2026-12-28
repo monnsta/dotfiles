@@ -18,6 +18,13 @@ export HOME=$tmp/home
 export XDG_CONFIG_HOME=$tmp/config
 export XDG_STATE_HOME=$tmp/state
 
+UI_WIDTH=160 sh "$install_root/../dotfiles" list profiles > "$tmp/profiles"
+test_assert_contains "$tmp/profiles" 'Includes: environment config.fish config.tmux.config config.termux'
+test_assert_contains "$tmp/profiles" 'tools.fzf'
+test_assert_contains "$tmp/profiles" 'Excludes: all other registered tasks'
+test_assert_contains "$tmp/profiles" 'default'
+test_assert_contains "$tmp/profiles" 'Excludes: none'
+
 sh "$runner" --platform termux --dry-run > "$tmp/automatic"
 test_assert_contains "$tmp/automatic" 'Profile: default'
 test_assert_contains "$tmp/automatic" 'Clone personal Git projects'

@@ -107,7 +107,7 @@ list_profiles_help() {
 	ui_banner 'List installation profiles'
 	ui_section 'Usage'
 	ui_command 'dotfiles list|l profiles|p'
-	ui_detail 'Show each profile, its purpose, and the task groups it excludes.'
+	ui_detail 'Show each profile, its purpose, and the task groups it includes or excludes.'
 }
 
 list_tests_help() {
@@ -270,8 +270,11 @@ list_profiles() {
 		ui_wrap_message '    ' 4 '    ' "$UI_DIM" "$description"
 		if [ "$excludes" != "-" ] && [ -n "$excludes" ]; then
 			ui_wrap_message '    Excludes: ' 13 '    ' "$UI_DIM" "$excludes"
-		else
+		elif [ "$roots" = "environment config tools projects" ]; then
 			ui_wrap_message '    Excludes: ' 13 '    ' "$UI_DIM" 'none'
+		else
+			ui_wrap_message '    Includes: ' 13 '    ' "$UI_DIM" "$roots"
+			ui_wrap_message '    Excludes: ' 13 '    ' "$UI_DIM" 'all other registered tasks'
 		fi
 	done < "$repo_root/install/data/profiles.tsv"
 	printf '\n'
