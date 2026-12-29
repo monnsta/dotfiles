@@ -11,7 +11,7 @@ UI_WIDTH=40 COLUMNS=40 sh "$runner" --help > "$tmp/help"
 UI_WIDTH=40 COLUMNS=40 sh "$runner" --print-help > "$tmp/print-help"
 cmp "$tmp/help" "$tmp/print-help"
 UI_WIDTH=40 COLUMNS=40 sh "$runner" --list > "$tmp/list"
-UI_WIDTH=40 COLUMNS=40 sh "$runner" --task config.tmux --dry-run > "$tmp/install"
+UI_WIDTH=40 COLUMNS=40 sh "$runner" --task config.zellij --dry-run > "$tmp/install"
 for output in "$tmp/help" "$tmp/list" "$tmp/install"; do
 	if ! awk 'length($0) > 40 { exit 1 }' "$output"; then
 		printf 'Wrapped UI output exceeded 40 columns: %s\n' "$output" >&2
@@ -25,7 +25,7 @@ grep -q -- '--skip|-s' "$tmp/help"
 grep -q '^  environment.preflight$' "$tmp/list"
 grep -q '^    Check prerequisites' "$tmp/list"
 grep -q '^  \[i\] Platform:' "$tmp/install"
-grep -q '^  \[done\] config.tmux' "$tmp/install"
+grep -q '^  \[done\] config.zellij' "$tmp/install"
 
 sh -c '
 	. "$1"
