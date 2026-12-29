@@ -114,11 +114,13 @@ The installer records ownership information to distinguish its own links from un
 
 - Install Zellij through the `tools.zellij` package task and install the pinned zjstatus v0.25.0 plugin through `config.zellij.status-plugin`.
 - Deploy `config/zellij/config.kdl`, `config/zellij/layouts/default.kdl`, and `config/zellij/scripts/help.sh` under the Zellij config directory.
-- Keep two status rows: the top row shows the focused pane's working directory and local time; the bottom row shows the active mode, clickable tabs, and a right-aligned clickable F1 help entry.
-- F1 opens a floating, searchable fzf menu with one mode shortcut per row. Enter or double-click switches to the selected mode; Escape closes the menu.
-- Use the Termux ANSI palette for the status bars and help menu. The status plugin is stored at `~/.local/share/zellij/plugins/zjstatus.wasm` and verified against its pinned SHA-256 checksum.
-- On first launch, approve zjstatus's Zellij permissions for reading application state, changing application state (clickable tabs), and running its configured commands (working directory, time, and F1 help).
+- Keep two status rows. The top row shows the focused pane's working directory on the left, with clickable Sessions and F1 Help controls on the right. The Sessions control opens Zellij's native session manager.
+- Use Zellij's native compact bar for the bottom row. This restores native mode hints, tab switching, tab rename by double-click, and the built-in session controls without duplicating tab indices.
+- F1 and the clickable Help control open the searchable vertical fzf mode picker in a compact floating pane at the bottom right. The list scrolls when it exceeds the available height; Enter or double-click switches mode, and Escape closes it.
+- Use the Termux palette across the native bar, status row, and help menu. Git branch information and the redundant cwd label are omitted.
+- On first launch, approve zjstatus's Zellij permissions for reading application state and running its configured commands.
 
+The zjstatus v0.25.0 WASM plugin is installed to `~/.local/share/zellij/plugins/zjstatus.wasm` and verified against its pinned SHA-256 checksum. The F1 menu uses the `fzf` package task.
 
 ### Browsh
 
