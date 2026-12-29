@@ -153,7 +153,7 @@ return {
                         for index, part in ipairs(parts) do
                             local value = part[1]
                             if index == #parts then
-                                value = value .. "\\n"
+                                value = value .. "\n"
                             end
                             table.insert(text, { value, hl = part.hl })
                         end
