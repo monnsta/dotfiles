@@ -11,7 +11,7 @@ alias tre 'ls --tree --ignore-glob ".git" --ignore-glob "__pycache__" --ignore-g
 # Utilities
 alias grep 'grep --color=auto'
 alias img 'chafa --scale 4'
-alias c 'clear; and tmux clear-history'
+alias c clear
 alias e 'exit'
 
 alias music kew

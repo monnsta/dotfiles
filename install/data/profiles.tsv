@@ -2,4 +2,4 @@
 default	Install all registered tools, configurations, and optional components	environment config tools projects	-
 minimal	Skip large SDK downloads and tasks that may require long source builds	environment config tools projects	tools.android-sdk tools.concord config.concord
 slim	Minimal setup without large media packages or full language toolchains	environment config tools projects	tools.android-sdk tools.concord config.concord tools.ffmpeg tools.mpv tools.rclone tools.java tools.go tools.rust tools.c-cpp
-super-slim	Fast Termux bootstrap with the familiar shell, terminal, and essential command-line tools	environment config.fish config.tmux.config config.termux tools.lsd tools.less tools.lynx tools.fzf	-
+super-slim	Fast Termux bootstrap with the familiar shell, terminal, and essential command-line tools	environment config.fish tools.zellij config.termux tools.lsd tools.less tools.lynx tools.fzf	-

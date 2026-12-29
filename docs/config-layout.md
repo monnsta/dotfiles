@@ -19,8 +19,6 @@ dotfiles/
 │   │   ├── .neoconf.json
 │   │   ├── stylua.toml
 │   │   └── lua/
-│   ├── tmux/
-│   │   └── tmux.conf
 │   ├── browsh/
 │   │   └── config.toml
 │   ├── kew/
@@ -106,13 +104,12 @@ The installer records ownership information to distinguish its own links from un
 - Keep this as a single shared configuration unless a real platform-specific incompatibility is found.
 - Deploy Neovim configuration files individually so user data and unrelated files in the Neovim config directory remain untouched.
 
-### tmux
+### Zellij
 
-- Store the primary file at `config/tmux/tmux.conf`, which deploys to `~/.config/tmux/tmux.conf`.
-- Store TPM under the XDG plugin directory `~/.config/tmux/plugins/`; the installer checks out a reviewed, pinned commit.
-- The primary config should conditionally source `platform.conf` from the same config directory when it exists. The Termux overlay supplies this file for the Termux Fish path and Termux clipboard commands; the generic Linux overlay supplies Linux-specific behavior if needed.
-- Keep the TPM bootstrap path rooted at `~/.config/tmux/plugins/tpm/tpm`.
-- Do not deploy the unused Catppuccin checkouts.
+- Install Zellij through the `tools.zellij` package task.
+- Leave its configuration unmanaged so the upstream defaults and first-run interface remain available while learning the application.
+- Add a managed configuration only after the desired settings and keybindings have been established.
+
 
 ### Browsh
 

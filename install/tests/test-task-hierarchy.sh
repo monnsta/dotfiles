@@ -12,7 +12,7 @@ sh "$install_root/install.sh" --list > "$task_list"
 grep -qE '^tools[[:space:]]+Install command-line tools' "$task_list"
 grep -qE '^projects[[:space:]]+Clone personal Git projects' "$task_list"
 grep -qE '^  tools\.fish[[:space:]]+Install Fish shell' "$task_list"
-grep -qE '^  tools\.tmux[[:space:]]+Install tmux' "$task_list"
+grep -qE '^  tools\.zellij[[:space:]]+Install Zellij' "$task_list"
 grep -qE '^  tools\.termux-api[[:space:]]+Install Termux:API command-line tools' "$task_list"
 grep -qE '^  tools\.gh[[:space:]]+Install GitHub CLI' "$task_list"
 grep -qE '^  tools\.fzf[[:space:]]+Install fzf' "$task_list"
@@ -53,8 +53,6 @@ assert_cleanup_handler config.fish.config task_cleanup_fish_config
 assert_cleanup_handler config.fish.chroot task_cleanup_termux_chroot_config
 assert_cleanup_handler config.nvim task_cleanup_config
 assert_cleanup_handler config.sdcv.dictionary task_cleanup_sdcv_dictionary
-assert_cleanup_handler config.tmux.tpm task_cleanup_tpm
-assert_cleanup_handler config.tmux.config task_cleanup_config
 assert_cleanup_handler config.browsh task_cleanup_config
 assert_cleanup_handler config.kew.config task_cleanup_config
 assert_cleanup_handler config.qalculate.config task_cleanup_config
@@ -97,8 +95,8 @@ fi
 
 sh "$install_root/install.sh" --list > "$task_list"
 
-if grep -q '^tools\.\(fish\|tmux\|firefox\|browsh\) ' "$task_list"; then
-	printf 'Fish, tmux, Firefox, and Browsh must be children of the tools task.\n' >&2
+if grep -q '^tools\.\(fish\|zellij\|firefox\|browsh\) ' "$task_list"; then
+	printf 'Fish, Zellij, Firefox, and Browsh must be children of the tools task.\n' >&2
 	cat "$task_list" >&2
 	exit 1
 fi
@@ -107,10 +105,10 @@ if ! awk -F '\t' '$1 == "config.browsh" && $4 == "tools.browsh" { found=1 } END 
 	printf 'Browsh configuration must depend on the Browsh installation task.\n' >&2
 	exit 1
 fi
-grep -Fq "if-shell '[ -x \"\$HOME/.config/tmux/plugins/tpm/tpm\" ]' \\" "$repo_root/config/tmux/tmux.conf" &&
-	grep -Fq "'run-shell \"\$HOME/.config/tmux/plugins/tpm/tpm\"'" "$repo_root/config/tmux/tmux.conf" || {
-	printf 'The tmux config must tolerate TPM being skipped.\n' >&2
+[ ! -e "$repo_root/config/tmux/tmux.conf" ] || {
+	printf 'Legacy tmux configuration is still present.\n' >&2
 	exit 1
+
 }
 
 printf 'Task hierarchy tests passed.\n'

@@ -36,12 +36,12 @@ registry_field_number=outer-field
 registry_id=outer-id
 registry_parent=outer-parent
 registry_parent_id=outer-parent-id
-task_field config.tmux.config 1 >/dev/null
+task_field tools.zellij 1 >/dev/null
 [ "$registry_lookup_id" = outer-lookup ]
 [ "$registry_field_number" = outer-field ]
 [ "$registry_id" = outer-id ]
 [ "$registry_parent" = outer-parent ]
-task_children config.tmux >/dev/null
+task_children tools >/dev/null
 [ "$registry_parent_id" = outer-parent-id ]
 [ "$registry_id" = outer-id ]
 selected_task=outer-selection
@@ -50,7 +50,7 @@ UI_WIDTH=80
 UI_BOLD=
 UI_CYAN=
 UI_RESET=
-print_task_tree config.tmux 0 >/dev/null
+print_task_tree tools.zellij 0 >/dev/null
 [ "$selected_task" = outer-selection ]
 [ "$max_depth" = outer-depth ]
 
@@ -69,15 +69,9 @@ registry_roots=$(task_roots | tr '\n' ' ')
 	printf 'Task registry roots were parsed incorrectly: %s\n' "$registry_roots" >&2
 	exit 1
 }
-registry_children=$(task_children config.tmux | tr '\n' ' ')
-[ "$registry_children" = "config.tmux.tpm config.tmux.config " ] || {
-	printf 'Task registry children were parsed incorrectly: %s\n' "$registry_children" >&2
-	exit 1
-}
-[ "$(task_field config.tmux.config 6)" = tmux ]
-[ "$(task_field config.tmux.config 8)" = task_cleanup_config ]
-task_exists config.tmux.config
-[ "$(task_category config.tmux.tpm)" = CONFIG ]
+[ "$(task_field tools.zellij 6)" = zellij ]
+task_exists tools.zellij
+[ "$(task_category tools.zellij)" = TOOLS ]
 
 lookup_package() (
 	platform=$1
@@ -180,11 +174,11 @@ grep -q "config.sdcv.dictionary" "$tmp/task-list"
 grep -q "tools.neovim" "$tmp/task-list"
 grep -q "config.nvim" "$tmp/task-list"
 macos_fish=$(lookup_package macos brew fish)
-freebsd_tmux=$(lookup_package freebsd pkg tmux)
+termux_zellij=$(lookup_package termux pkg zellij)
 openbsd_fish=$(lookup_package openbsd pkg_add fish)
 linux_emerge_fish=$(lookup_package linux emerge fish)
 [ "$macos_fish" = fish ]
-[ "$freebsd_tmux" = tmux ]
+[ "$termux_zellij" = zellij ]
 [ "$openbsd_fish" = fish ]
 [ "$linux_emerge_fish" = app-shells/fish ]
 
@@ -401,8 +395,7 @@ grep -q '^environment *Prepare the operating environment' "$tmp/task-list"
 grep -q 'environment.preflight' "$tmp/task-list"
 grep -q '^config *Set up application configurations' "$tmp/task-list"
 grep -q '^  environment.preflight' "$tmp/task-list"
-grep -q '^    config.tmux.config' "$tmp/task-list"
-grep -q '^    config.tmux.tpm' "$tmp/task-list"
+grep -q '^  tools.zellij' "$tmp/task-list"
 UI_WIDTH=60 COLUMNS=60 sh "$runner" --list > "$tmp/task-list-narrow"
 awk '
 	/^  environment\.preflight/ { description_column = index($0, "Check prerequisites") }
@@ -443,8 +436,8 @@ if grep -q '[│├╰╭]' "$tmp/task-fish"; then
 	printf 'Task output should not use tree or box-drawing characters.\n' >&2
 	exit 1
 fi
-if grep -q 'Set up tmux' "$tmp/task-fish"; then
-	printf 'Fish task unexpectedly ran the tmux task.\n' >&2
+if grep -q 'Install Zellij' "$tmp/task-fish"; then
+	printf 'Fish task unexpectedly ran the Zellij task.\n' >&2
 	exit 1
 fi
 sh "$runner" --task config.fish --skip config.fish.chroot --dry-run > "$tmp/task-fish-no-chroot"
@@ -561,51 +554,6 @@ cleanup_skipped_tasks() {
 	' sh "$repo_root"
 }
 
-phase=tpm-cleanup
-mock_bin=$tmp/mock-bin
-mkdir -p "$mock_bin"
-cat > "$mock_bin/git" <<'EOF'
-#!/bin/sh
-[ "$1" = -C ] || exit 1
-case "$3" in
-	remote) printf '%s\n' 'https://github.com/tmux-plugins/tpm' ;;
-	status)
-		[ ! -f "$2/.modified" ] || printf '%s\n' ' M tpm'
-		;;
-	*) exit 1 ;;
-esac
-EOF
-chmod +x "$mock_bin/git"
-PATH=$mock_bin:$PATH
-export PATH
-
-tpm_dir=$XDG_CONFIG_HOME/tmux/plugins/tpm
-mkdir -p "$tpm_dir"
-printf '#!/bin/sh\n' > "$tpm_dir/tpm"
-chmod +x "$tpm_dir/tpm"
-cleanup_skipped_tasks 'config.tmux.tpm' 1 > "$tmp/tpm-cleanup-dry-run"
-grep -q 'Remove managed TPM checkout' "$tmp/tpm-cleanup-dry-run"
-[ -x "$tpm_dir/tpm" ] || {
-	printf 'Dry-run cleanup removed TPM.\n' >&2
-	exit 1
-}
-cleanup_skipped_tasks 'config.tmux.tpm' 0 > "$tmp/tpm-cleanup"
-[ ! -e "$tpm_dir" ] || {
-	printf 'Skipping the TPM task did not remove its managed checkout.\n' >&2
-	exit 1
-}
-
-mkdir -p "$tpm_dir"
-printf '#!/bin/sh\n# user change\n' > "$tpm_dir/tpm"
-chmod +x "$tpm_dir/tpm"
-: > "$tpm_dir/.modified"
-cleanup_skipped_tasks 'config.tmux.tpm' 0 > "$tmp/tpm-cleanup-modified"
-[ -f "$tpm_dir/tpm" ] || {
-	printf 'Skipped TPM cleanup removed a modified checkout.\n' >&2
-	exit 1
-}
-rm -rf "$tpm_dir"
-
 phase=wordnet-cleanup
 dictionary_dir=$XDG_CONFIG_HOME/sdcv/dic/stardict-dictd_www.dict.org_wn-2.4.2
 mkdir -p "$dictionary_dir"
@@ -640,52 +588,6 @@ DOTFILES_SDCV_DICTIONARY_URL=$dictionary_mirror sh "$repo_root/install/actions/i
 grep -Fq "Archive: $dictionary_mirror" "$tmp/wordnet-mirror"
 
 phase=task-selection-and-formatting
-phase=task-selection-tmux
-sh "$runner" --task config.tmux --dry-run > "$tmp/task-tmux"
-if ! grep -q '^  \[i\] Platform:' "$tmp/task-tmux"; then
-	printf 'Selected root task logs should use the same simple prefix.\n' >&2
-	cat "$tmp/task-tmux" >&2
-	exit 1
-fi
-if ! grep -q '^\[1/5\] \[ENVIRONMENT\] Check prerequisites' "$tmp/task-tmux"; then
-	printf 'Selected tmux task dependencies should start at the output root.\n' >&2
-	cat "$tmp/task-tmux" >&2
-	exit 1
-fi
-if ! grep -q '^\[3/5\] \[CONFIG\] Set up tmux' "$tmp/task-tmux"; then
-	printf 'Selected tmux parent task should not retain an ancestor guide.\n' >&2
-	cat "$tmp/task-tmux" >&2
-	exit 1
-fi
-if ! grep -q '^\[4/5\] \[CONFIG\] Install or verify TPM' "$tmp/task-tmux"; then
-	printf 'Task headings should remain flush-left regardless of hierarchy.\n' >&2
-	cat "$tmp/task-tmux" >&2
-	exit 1
-fi
-grep -q 'Set up tmux' "$tmp/task-tmux"
-grep -q 'Would install TPM' "$tmp/task-tmux"
-grep -q 'Deploy tmux configuration' "$tmp/task-tmux"
-parent_status=$(grep -nFx '  [done] config.tmux' "$tmp/task-tmux" | cut -d: -f1)
-child_status=$(grep -nF '  [done] config.tmux.config' "$tmp/task-tmux" | cut -d: -f1)
-if [ -z "$parent_status" ] || [ -z "$child_status" ] || [ "$child_status" -ge "$parent_status" ]; then
-	printf 'Parent task status should appear after its child task status.\n' >&2
-	cat "$tmp/task-tmux" >&2
-	exit 1
-fi
-phase=task-selection-tmux-no-tpm
-sh "$runner" --task config.tmux --skip config.tmux.tpm --dry-run > "$tmp/task-tmux-no-tpm"
-grep -q 'Deploy tmux configuration' "$tmp/task-tmux-no-tpm"
-if grep -q 'Would install TPM' "$tmp/task-tmux-no-tpm"; then
-	printf 'Skipped TPM task was executed.\n' >&2
-	exit 1
-fi
-phase=task-selection-tmux-config
-sh "$runner" --task config.tmux.config --dry-run > "$tmp/task-tmux-config"
-grep -q 'Deploy tmux configuration' "$tmp/task-tmux-config"
-if grep -q 'Would install TPM' "$tmp/task-tmux-config"; then
-	printf 'Selecting the config leaf unexpectedly ran TPM.\n' >&2
-	exit 1
-fi
 phase=task-selection-shell
 TERMUX_CHROOT= sh "$runner" --task environment.set-shell --dry-run > "$tmp/task-shell"
 if ! grep -q 'Dry run:' "$tmp/task-shell" ||
@@ -705,30 +607,9 @@ if sh "$runner" --group config > /dev/null 2>&1; then
 	printf 'Removed --group option should be rejected.\n' >&2
 	exit 1
 fi
-phase=task-selection-removed-skip-tpm
-if sh "$runner" --skip-tpm > /dev/null 2>&1; then
-	printf 'Removed --skip-tpm option should be rejected.\n' >&2
-	exit 1
-fi
 phase=task-selection-unknown-task
 if sh "$runner" --task unknown.task > /dev/null 2>&1; then
 	printf 'Unknown task should have failed.\n' >&2
 	exit 1
 fi
-phase=tpm-argument-validation
-if HOME=$tmp/home XDG_CONFIG_HOME=relative sh "$install_root/actions/install-tpm.sh" --dry-run > "$tmp/tpm-relative.log" 2>&1; then
-	printf 'TPM installer should reject a relative XDG_CONFIG_HOME.\n' >&2
-	exit 1
-fi
-grep -q 'XDG_CONFIG_HOME must be an absolute path' "$tmp/tpm-relative.log"
-if HOME= XDG_CONFIG_HOME= sh "$install_root/actions/install-tpm.sh" --dry-run > "$tmp/tpm-home.log" 2>&1; then
-	printf 'TPM installer should reject an empty HOME.\n' >&2
-	exit 1
-fi
-grep -q 'HOME is not set' "$tmp/tpm-home.log"
-if HOME=$tmp/home XDG_CONFIG_HOME=$tmp/config sh "$install_root/actions/install-tpm.sh" --dryrun > "$tmp/tpm-argument.log" 2>&1; then
-	printf 'TPM installer should reject unknown arguments.\n' >&2
-	exit 1
-fi
-grep -q 'Usage:' "$tmp/tpm-argument.log"
 printf 'Task runner tests passed.\n'

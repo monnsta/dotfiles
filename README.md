@@ -60,10 +60,10 @@ A few useful examples:
 ```sh
 dotfiles install --profile slim
 dotfiles install --profile minimal --include tools.android-sdk
-dotfiles install config.tmux
+dotfiles install tools.zellij
 dotfiles install --task config.fish --skip config.fish.chroot
 dotfiles install --rm config.fish.chroot
-dotfiles remove config.tmux
+dotfiles remove tools.zellij
 dotfiles list tasks --task config.fish
 dotfiles test --quiet
 ```

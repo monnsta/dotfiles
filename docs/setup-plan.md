@@ -18,7 +18,7 @@ Windows is not supported natively. WSL uses the Linux path.
 
 Shared application configuration lives under `config/`; shared home files live under `home/`. Platform-specific files live under `platform/PLATFORM/config/` and `platform/PLATFORM/home/`. The installer uses a platform overlay when a file has the same destination as a shared file, and deploys individual symlinks rather than replacing complete configuration directories.
 
-The tracked application configuration covers Fish, Neovim, tmux, Browsh, Concord, Kew, Qalculate, and GitHub CLI. Termux also has its own Fish integrations, terminal properties, colors, and font setup. Runtime state, credentials, caches, downloaded dictionaries, and application profiles are kept outside the repository.
+The tracked application configuration covers Fish, Neovim, Zellij, Browsh, Concord, Kew, Qalculate, and GitHub CLI. Termux also has its own Fish integrations, terminal properties, colors, and font setup. Runtime state, credentials, caches, downloaded dictionaries, and application profiles are kept outside the repository.
 
 The task hierarchy and supported package mappings are defined in `install/tasks/registry.tsv` and `install/data/package-catalog.tsv`. Installation profiles are declared in `install/data/profiles.tsv`:
 
@@ -48,7 +48,6 @@ The Gradle AAPT2 compatibility override is managed separately in `~/.gradle/grad
 Network-installed components use reviewed, immutable revisions:
 
 - **Fisher and Fish plugins:** the bootstrap script and every entry in `config/fish/fish_plugins` are pinned to full Git commit IDs. Fisher supports commit pins in plugin specifications.
-- **TPM:** the installer fetches and checks out one exact Git commit.
 - **WordNet:** the archive URL points to a specific source commit. Before extraction, the installer checks the downloaded bytes against the archive's Git blob object ID from that commit. This Git object ID uses SHA-1; it is an object-identity check rather than a SHA-256 release checksum.
 - **Termux font:** the font and its license are checked against pinned Git object IDs.
 - **Concord:** supported prebuilt binaries are checked against their published SHA-256 digests.

@@ -1,5 +1,5 @@
 # id	parent	description	dependencies	handler	argument	selection_mode	cleanup_handler
-environment	-	Prepare the operating environment	tools.fish tools.tmux	task_noop	-
+environment	-	Prepare the operating environment	tools.fish tools.zellij	task_noop	-
 environment.preflight	environment	Check prerequisites and detect the platform	-	task_environment_preflight	-
 environment.cli-link	environment	Make the dotfiles command available globally	environment.preflight	task_link_cli	-
 environment.set-shell	environment	Set Fish as the login shell	tools.fish	task_environment_set_shell	-
@@ -38,7 +38,7 @@ tools.rust	tools	Install Rust and Cargo	environment.preflight	task_install_tool	
 tools.java	tools	Install a Java development kit	environment.preflight	task_install_tool	java
 tools.c-cpp	tools	Install C/C++ compilers and build tools	environment.preflight	task_install_tool	c-cpp
 tools.android-sdk	tools	Install Android SDK	environment.preflight	task_install_android_sdk	-	-	task_cleanup_android_sdk
-tools.tmux	tools	Install tmux	environment.preflight	task_install_tool	tmux
+tools.zellij	tools	Install Zellij	environment.preflight	task_install_tool	zellij
 tools.termux-api	tools	Install Termux:API command-line tools	environment.preflight	task_install_termux_api	-
 tools.firefox	tools	Install Firefox	-	task_install_firefox	-
 tools.browsh	tools	Install Browsh	tools.firefox	task_install_browsh	-
@@ -50,9 +50,6 @@ config.fish.chroot	config.fish	Deploy Termux chroot startup integration	tools.ch
 config.nvim	config	Deploy Neovim configuration	tools.neovim	task_deploy_config	nvim	-	task_cleanup_config
 config.sdcv	config	Set up SDCV dictionary	tools.sdcv	task_noop	-
 config.sdcv.dictionary	config.sdcv	Install WordNet dictionary	-	task_install_sdcv_dictionary	-	-	task_cleanup_sdcv_dictionary
-config.tmux	config	Set up tmux	tools.tmux	task_noop	-
-config.tmux.tpm	config.tmux	Install or verify TPM	tools.tmux	task_install_tpm	-	-	task_cleanup_tpm
-config.tmux.config	config.tmux	Deploy tmux configuration	tools.tmux	task_deploy_config	tmux	-	task_cleanup_config
 config.browsh	config	Deploy Browsh configuration	tools.browsh	task_deploy_config	browsh	-	task_cleanup_config
 config.kew	config	Set up Kew configuration	tools.kew	task_noop	-
 config.kew.config	config.kew	Deploy Kew configuration	tools.kew	task_deploy_config	kew	-	task_cleanup_config

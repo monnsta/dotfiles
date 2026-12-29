@@ -9,7 +9,6 @@ required_paths='
 install.sh
 README.md
 actions/deploy-config.sh
-actions/install-tpm.sh
 actions/install-sdcv-dictionary.sh
 actions/install-termux-font.sh
 actions/install-android-sdk.sh
@@ -82,7 +81,6 @@ fi
 
 misplaced_paths='
 deploy-config.sh
-install-tpm.sh
 packages.sh
 ui.sh
 test-installer.sh

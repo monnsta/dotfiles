@@ -63,8 +63,8 @@ dotfiles install --dry-run
 dotfiles install -p minimal
 dotfiles install -p super-slim
 dotfiles install -p minimal --skip config.fish.chroot
-dotfiles install config.tmux
-dotfiles install --task config.tmux --skip config.tmux.tpm
+dotfiles install tools.zellij
+dotfiles install --task config.Zellij --skip config.Zellij.plugin manager
 dotfiles install -p slim -i tools.android-sdk
 dotfiles install -t tools.neovim --platform termux
 dotfiles install --skip config.fish.chroot
@@ -73,7 +73,7 @@ dotfiles install environment.cli-link
 dotfiles install --backup y
 ```
 
-Selecting a parent includes its regular descendants. Dependency-only tasks are skipped during parent expansion and are added automatically when required. `--include` adds any task to the chosen profile, including tasks that profile excludes. `--skip` takes precedence over profile selections, explicit tasks, and includes. Profiles and their excluded task IDs are declared in `install/data/profiles.tsv`; use `dotfiles list profiles` to browse them. The `super-slim` profile selects the `environment`, Fish, tmux configuration, Termux settings, and a small set of command-line tools used directly by the Fish setup. It installs Fish, tmux, lsd, less, Lynx, fzf for the configured Fish plugin, Termux:API CLI support, chroot startup integration, the familiar configurations, and the pinned Termux font; it leaves out project checkouts, editors, language runtimes, and larger optional tools. Use `--include` to add anything else.
+Selecting a parent includes its regular descendants. Dependency-only tasks are skipped during parent expansion and are added automatically when required. `--include` adds any task to the chosen profile, including tasks that profile excludes. `--skip` takes precedence over profile selections, explicit tasks, and includes. Profiles and their excluded task IDs are declared in `install/data/profiles.tsv`; use `dotfiles list profiles` to browse them. The `super-slim` profile selects the `environment`, Fish, Zellij configuration, Termux settings, and a small set of command-line tools used directly by the Fish setup. It installs Fish, Zellij, lsd, less, Lynx, fzf for the configured Fish plugin, Termux:API CLI support, chroot startup integration, the familiar configurations, and the pinned Termux font; it leaves out project checkouts, editors, language runtimes, and larger optional tools. Use `--include` to add anything else.
 
 `--rm` is a removal-only shortcut. For example, `dotfiles install --rm config.fish.chroot` invokes the cleanup handler for that task and returns without running the installer.
 
@@ -149,15 +149,15 @@ Examples:
 
 ```sh
 dotfiles remove config.fish.chroot
-dotfiles remove --task config.tmux
+dotfiles remove --task config.Zellij
 dotfiles remove -t config.sdcv.dictionary -b y
 dotfiles remove --all --dry-run
 dotfiles r -t config.fish -n
 ```
 
-Removing a parent processes its cleanup-enabled descendants. Tasks without cleanup handlers have no removable managed artifacts. The command does not uninstall shared system packages such as Fish, tmux, Firefox, or proot. In a non-interactive shell, removal is rejected unless `--non-interactive` is explicitly supplied; `--dry-run` never prompts.
+Removing a parent processes its cleanup-enabled descendants. Tasks without cleanup handlers have no removable managed artifacts. The command does not uninstall shared system packages such as Fish, Zellij, Firefox, or proot. In a non-interactive shell, removal is rejected unless `--non-interactive` is explicitly supplied; `--dry-run` never prompts.
 
-Cleanup handlers verify ownership before removing data. Changed symlinks, replaced files, modified TPM checkouts, and WordNet directories containing unrecognized files are preserved. With `--backup y`, recognized managed symlinks, TPM, and WordNet data are moved into the backup directory instead.
+Cleanup handlers verify ownership before removing data. Changed symlinks, replaced files, WordNet directories containing unrecognized files are preserved. With `--backup y`, recognized managed symlinks and WordNet data are moved into the backup directory instead.
 
 ## List
 
@@ -166,8 +166,8 @@ Task listing defaults to the complete hierarchy. The `tasks|t` and `tests|ts` su
 ```sh
 dotfiles list
 dotfiles list tasks
-dotfiles list tasks --task config.tmux
-dotfiles list tasks --task config.tmux --depth 1
+dotfiles list tasks --task config.Zellij
+dotfiles list tasks --task config.Zellij --depth 1
 dotfiles list tasks -t config.fish -d 0
 ```
 
@@ -258,7 +258,7 @@ sh install/tests/test-test-runner.sh
 
 Each task row defines an ID, parent, description, dependencies, handler, handler argument, optional selection mode, and optional cleanup handler. Dependency-only tasks are pulled in by their consumers rather than running as part of their parent group. Task behavior lives in handler and action modules; the registry owns task hierarchy and cleanup declarations.
 
-The `environment` group checks the platform and package manager, creates the global command symlink, and offers to set Fish as the login shell. Fish and tmux are package tasks under `tools`; the environment group depends on both. The Termux `tools.chroot` task installs proot only when pulled in by `config.fish.chroot`.
+The `environment` group checks the platform and package manager, creates the global command symlink, and offers to set Fish as the login shell. Fish and Zellij are package tasks under `tools`; the environment group depends on both. The Termux `tools.chroot` task installs proot only when pulled in by `config.fish.chroot`.
 
 The Termux chroot startup integration is the `config.fish.chroot` task. Skip it during installation or remove it later:
 
@@ -283,7 +283,7 @@ Concord uses a checksum-verified v2.7.0 prebuilt on supported Linux and macOS ar
 
 Browsh setup installs Firefox first. On Termux, it enables the X11 repository for Firefox and the Termux User Repository for Browsh. On macOS, it adds the official Browsh Homebrew tap. Other platforms need Browsh installed using the upstream package or binary instructions before deploying its config. The HTTP server listens on loopback and is not exposed to other network interfaces.
 
-Fish bootstraps Fisher from a pinned Git commit. Every entry in `config/fish/fish_plugins` is pinned to a full commit ID, so a fresh installation reproduces the same plugin revisions. TPM is also fetched at an exact commit rather than the current default branch. Update these pins deliberately and review the resulting configuration before merging.
+Fish bootstraps Fisher from a pinned Git commit. Every entry in `config/fish/fish_plugins` is pinned to a full commit ID, so a fresh installation reproduces the same plugin revisions. Update these pins deliberately and review the resulting configuration before merging.
 
 The SDCV setup task installs the WordNet StarDict dictionary into `$XDG_CONFIG_HOME/sdcv/dic`, defaulting to `~/.config/sdcv/dic`. The archive is downloaded from a pinned upstream commit and verified against that exact Git blob ID before extraction. Set `DOTFILES_SDCV_DICTIONARY_URL` to a mirror of the identical archive when needed; different archive bytes are rejected. The dictionary is never stored in this repository.
 
@@ -295,7 +295,7 @@ Configuration tasks deploy individual file symlinks, platform overlays, conflict
 
 The manifest records ownership under `$XDG_STATE_HOME/dotfiles`, defaulting to `~/.local/state/dotfiles`. Backups are stored under `$XDG_STATE_HOME/dotfiles/backups`. The installer never cleans Downloads. Configuration conflicts are preserved unless replacement is approved or backup replacement is enabled.
 
-TPM cleanup preserves modified checkouts. WordNet cleanup preserves directories containing custom files. Skipping or removing a task does not uninstall system packages or reverse unrelated system changes.
+WordNet cleanup preserves directories containing custom files. Skipping or removing a task does not uninstall system packages or reverse unrelated system changes.
 
 ## Repository layout
 
@@ -337,7 +337,7 @@ Add task metadata to `tasks/registry.tsv` and use an existing handler when possi
 - `task_install_firefox` installs the Firefox runtime required by Browsh.
 - `task_install_browsh` prepares the relevant repository or Homebrew tap before installing Browsh.
 - `task_deploy_config` deploys a component directory from `config/` or the selected platform overlay.
-- `task_install_tpm` handles the tmux plugin-manager bootstrap.
+- Zellij uses its upstream defaults until a managed configuration is introduced.
 - `task_install_termux_font` installs the pinned Termux Nerd Font and its license.
 - `task_install_android_sdk` installs the Android SDK into a separate, ownership-marked directory.
 - `task_link_cli` creates or refreshes the global dotfiles symlink.

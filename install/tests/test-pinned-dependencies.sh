@@ -7,7 +7,6 @@ repo_root=$(CDPATH= cd -- "$script_dir/../.." && pwd -P)
 fish_plugins=$repo_root/config/fish/fish_plugins
 fish_config=$repo_root/config/fish/config.fish
 termux_fish_config=$repo_root/platform/termux/config/fish/conf.d/termux.fish
-tpm_installer=$repo_root/install/actions/install-tpm.sh
 wordnet_installer=$repo_root/install/actions/install-sdcv-dictionary.sh
 
 fisher_commit=$(sed -n 's#^jorgebucaran/fisher@##p' "$fish_plugins")
@@ -33,7 +32,6 @@ awk '
 	}
 ' "$fish_plugins"
 
-grep -Fq 'tpm_commit=e261deb1b47614eed3400089ce7197dc68acc4eb' "$tpm_installer"
 grep -Fq 'git hash-object -- "$archive"' "$wordnet_installer"
 grep -Fq 'archive_git_blob=bdbc566ae169686e5d4168d40dd7894ef3aef319' "$wordnet_installer"
 
