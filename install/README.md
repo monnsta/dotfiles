@@ -263,14 +263,14 @@ The `environment` group checks the platform and package manager, creates the glo
 
 The managed default layout keeps both status rows:
 
-- The top row shows the focused pane's working directory on the left and India local time on the right.
-- The bottom row shows the active mode and clickable tabs on the left, with a clickable F1 Help entry aligned to the right.
-- F1 opens a floating fzf menu with mode shortcuts arranged vertically. Enter or double-click switches to the selected mode; Escape closes the menu.
-- Both bars and the help menu use the Termux ANSI palette. Git branch information is intentionally omitted.
-- On first launch, approve zjstatus's Zellij permissions for application state, clickable tab switching, and the configured shell commands.
+- The top row shows the focused pane's working directory on the left, with clickable Sessions and F1 Help controls on the right.
+- Sessions opens Zellij's native session manager, which lists and switches between running sessions.
+- The bottom row uses Zellij's native compact bar for mode hints, tabs, tab switching, double-click tab rename, and built-in session controls.
+- F1 and the clickable Help control open the searchable vertical fzf mode picker in a compact floating pane at the bottom right. The list scrolls when needed; Enter or double-click switches to the selected mode, and Escape closes it.
+- Both rows and the help menu use the Termux palette. Git branch information and the redundant cwd label are omitted.
+- On first launch, approve zjstatus's Zellij permissions for application state and configured shell commands.
 
 The zjstatus v0.25.0 WASM plugin is installed to `~/.local/share/zellij/plugins/zjstatus.wasm` and verified against its pinned SHA-256 checksum. The F1 menu uses the `fzf` package task.
-
 
 The Termux chroot startup integration is the `config.fish.chroot` task. Skip it during installation or remove it later:
 
