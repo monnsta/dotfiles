@@ -25,8 +25,6 @@ dotfiles/
 │   │   ├── config.kdl
 │   │   ├── layouts/
 │   │   │   └── default.kdl
-│   │   └── scripts/
-│   │       └── help.sh
 │   ├── kew/
 │   │   └── kewrc
 │   ├── concord/
@@ -113,14 +111,14 @@ The installer records ownership information to distinguish its own links from un
 ### Zellij
 
 - Install Zellij through the `tools.zellij` package task and install the pinned zjstatus v0.25.0 plugin through `config.zellij.status-plugin`.
-- Deploy `config/zellij/config.kdl`, `config/zellij/layouts/default.kdl`, and `config/zellij/scripts/help.sh` under the Zellij config directory.
-- Keep two status rows. The top row shows the focused pane's working directory on the left, with clickable Sessions and F1 Help controls on the right. The Sessions control opens Zellij's native session manager.
+- Deploy `config/zellij/config.kdl` and `config/zellij/layouts/default.kdl` under the Zellij config directory.
+- Keep two status rows. The top row shows the focused pane's working directory on the left and a clickable Sessions control on the right. The Sessions control opens Zellij's native session manager.
 - Use Zellij's native compact bar for the bottom row. This restores native mode hints, tab switching, tab rename by double-click, and the built-in session controls without duplicating tab indices.
-- F1 and the clickable Help control open the searchable vertical fzf mode picker in a compact floating pane at the bottom right. The list scrolls when it exceeds the available height; Enter or double-click switches mode, and Escape closes it.
-- Use the Termux palette across the native bar, status row, and help menu. Git branch information and the redundant cwd label are omitted.
+- F1 toggles Zellij's native compact-bar keybinding tooltip on the bottom row. This uses Zellij's built-in help UI rather than launching a separate command pane.
+- Configure the native compact bar's F1 tooltip in the Zellij plugin alias so the shortcut stays on the bottom row. Use the Termux palette for the custom status row. Git branch information and the redundant cwd label are omitted.
 - On first launch, approve zjstatus's Zellij permissions for reading application state and running its configured commands.
 
-The zjstatus v0.25.0 WASM plugin is installed to `~/.local/share/zellij/plugins/zjstatus.wasm` and verified against its pinned SHA-256 checksum. The F1 menu uses the `fzf` package task.
+The zjstatus v0.25.0 WASM plugin is installed to `~/.local/share/zellij/plugins/zjstatus.wasm` and verified against its pinned SHA-256 checksum.
 
 ### Browsh
 
