@@ -30,4 +30,4 @@ if sh "$runner" --task config.zellij --skip environment.preflight --dry-run > "$
 	test_fail 'selection accepted a skipped required dependency'
 fi
 
-printf 'Task selection tests passed.\\n'
+printf 'Task selection tests passed.\n'
