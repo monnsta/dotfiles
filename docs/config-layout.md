@@ -117,6 +117,7 @@ The installer records ownership information to distinguish its own links from un
 - Keep two status rows: the top row shows the focused pane's working directory and local time; the bottom row shows the active mode, clickable tabs, and a right-aligned clickable F1 help entry.
 - F1 opens a floating, searchable fzf menu with one mode shortcut per row. Enter or double-click switches to the selected mode; Escape closes the menu.
 - Use the Termux ANSI palette for the status bars and help menu. The status plugin is stored at `~/.local/share/zellij/plugins/zjstatus.wasm` and verified against its pinned SHA-256 checksum.
+- On first launch, approve zjstatus's Zellij permissions for reading application state, changing application state (clickable tabs), and running its configured commands (working directory, time, and F1 help).
 
 
 ### Browsh
