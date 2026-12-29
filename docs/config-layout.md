@@ -22,7 +22,11 @@ dotfiles/
 │   ├── browsh/
 │   │   └── config.toml
 │   ├── zellij/
-│   │   └── config.kdl
+│   │   ├── config.kdl
+│   │   ├── layouts/
+│   │   │   └── default.kdl
+│   │   └── scripts/
+│   │       └── help.sh
 │   ├── kew/
 │   │   └── kewrc
 │   ├── concord/
@@ -108,9 +112,11 @@ The installer records ownership information to distinguish its own links from un
 
 ### Zellij
 
-- Install Zellij through the `tools.zellij` package task.
-- Deploy the managed Zellij configuration from `config/zellij/config.kdl` to `${XDG_CONFIG_HOME:-$HOME/.config}/zellij/config.kdl`. It uses the compact layout and Termux color palette.
-- Keep the upstream keybindings and settings unchanged while learning the default interface; customize them in a later change.
+- Install Zellij through the `tools.zellij` package task and install the pinned zjstatus v0.25.0 plugin through `config.zellij.status-plugin`.
+- Deploy `config/zellij/config.kdl`, `config/zellij/layouts/default.kdl`, and `config/zellij/scripts/help.sh` under the Zellij config directory.
+- Keep two status rows: the top row shows the focused pane's working directory and local time; the bottom row shows the active mode, clickable tabs, and a right-aligned clickable F1 help entry.
+- F1 opens a floating, searchable fzf menu with one mode shortcut per row. Enter or double-click switches to the selected mode; Escape closes the menu.
+- Use the Termux ANSI palette for the status bars and help menu. The status plugin is stored at `~/.local/share/zellij/plugins/zjstatus.wasm` and verified against its pinned SHA-256 checksum.
 
 
 ### Browsh
