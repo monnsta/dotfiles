@@ -63,7 +63,6 @@ dotfiles install --profile minimal --include tools.android-sdk
 dotfiles install tools.zellij
 dotfiles install --task config.fish --skip config.fish.chroot
 dotfiles install --rm config.fish.chroot
-dotfiles remove tools.zellij
 dotfiles list tasks --task config.fish
 dotfiles test --quiet
 ```
