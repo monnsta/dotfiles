@@ -19,6 +19,12 @@ return {
                         preset_keys = preset_keys(self)
                     end
 
+                    preset_keys = vim.tbl_filter(function(item)
+                        local key = item.key or item[1]
+                        return key ~= "l" and key ~= "x" and key ~= "q"
+                    end, type(preset_keys) == "table" and preset_keys or {})
+                    self.opts.preset.keys = preset_keys
+
                     for _, item in ipairs(type(preset_keys) == "table" and preset_keys or {}) do
                         local enabled = item.enabled
                         if type(enabled) == "function" then
@@ -130,29 +136,10 @@ return {
                 end,
                 function(self)
                     local gap = self.clean_nvim_dashboard and self.clean_nvim_dashboard.gap or 1
-                    local keys = {}
-                    local preset_keys = self.opts.preset.keys or {}
-
-                    if type(preset_keys) == "function" then
-                        preset_keys = preset_keys(self)
-                    end
-
-                    for _, item in ipairs(type(preset_keys) == "table" and preset_keys or {}) do
-                        local enabled = item.enabled
-                        if type(enabled) == "function" then
-                            enabled = enabled(self.opts)
-                        end
-                        local key = item.key or item[1]
-                        if enabled ~= false and not item.hidden and key ~= "l" and key ~= "x" and key ~= "q" then
-                            table.insert(keys, item)
-                        end
-                    end
-
                     return {
                         section = "keys",
                         gap = gap,
                         padding = gap,
-                        items = keys,
                     }
                 end,
                 { section = "startup" },
