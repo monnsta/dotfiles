@@ -8,8 +8,8 @@ repo_root=$(CDPATH= cd -- "$install_root/.." && pwd -P)
 . "$install_root/tasks/registry.sh"
 
 test_assert_equal 'environment config tools projects' "$(task_roots | tr '\n' ' ' | sed 's/ $//')" 'root task order'
-test_assert_equal 'config.tmux.tpm config.tmux.config' "$(task_children config.tmux | tr '\n' ' ' | sed 's/ $//')" 'tmux child order'
-test_assert_equal 'task_cleanup_config' "$(task_field config.tmux.config 8)" 'tmux config cleanup registration'
+test_assert_equal 'config.zellij.config' "$(task_children config.tmux | tr '\n' ' ' | sed 's/ $//')" 'tmux child order'
+test_assert_equal 'task_cleanup_config' "$(task_field config.zellij.config 8)" 'tmux config cleanup registration'
 test_assert_equal - "$(task_field tools.android-sdk 7)" 'Android SDK is selected through profiles'
 test_assert_equal task_cleanup_android_sdk "$(task_field tools.android-sdk 8)" 'Android SDK cleanup registration'
 test_assert_equal task_install_tool "$(task_field tools.htop 5)" 'htop handler registration'
@@ -28,7 +28,7 @@ test_assert_equal task_install_tool "$(task_field tools.translate-shell 5)" 'tra
 test_assert_equal translate-shell "$(task_field tools.translate-shell 6)" 'translate-shell package argument'
 test_assert_equal task_install_tool "$(task_field tools.rclone 5)" 'rclone handler registration'
 test_assert_equal rclone "$(task_field tools.rclone 6)" 'rclone package argument'
-test_assert task-exists task_exists config.tmux.config
+test_assert task-exists task_exists config.zellij.config
 if task_exists config.not-real; then
 	test_fail 'unknown task unexpectedly exists'
 fi
