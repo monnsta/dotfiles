@@ -50,6 +50,7 @@ assert_cleanup_handler() {
 }
 
 assert_cleanup_handler config.fish.config task_cleanup_fish_config
+assert_cleanup_handler config.zellij.config task_cleanup_config
 assert_cleanup_handler config.fish.chroot task_cleanup_termux_chroot_config
 assert_cleanup_handler config.nvim task_cleanup_config
 assert_cleanup_handler config.sdcv.dictionary task_cleanup_sdcv_dictionary
@@ -62,6 +63,7 @@ assert_cleanup_handler config.termux.font task_cleanup_termux_font
 assert_cleanup_handler config.concord task_cleanup_config
 assert_cleanup_handler tools.android-sdk task_cleanup_android_sdk
 
+grep -q 'config.zellij' "$task_list"
 grep -q 'config.kew' "$task_list"
 grep -q 'config.qalculate' "$task_list"
 grep -q 'config.gh' "$task_list"
