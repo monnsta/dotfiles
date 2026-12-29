@@ -108,7 +108,6 @@ fi
 [ ! -e "$repo_root/config/tmux/tmux.conf" ] || {
 	printf 'Legacy tmux configuration is still present.\n' >&2
 	exit 1
-
 }
 
 printf 'Task hierarchy tests passed.\n'
