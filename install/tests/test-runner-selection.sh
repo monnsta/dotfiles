@@ -13,14 +13,14 @@ export HOME=$tmp/home
 export XDG_CONFIG_HOME=$tmp/config
 export XDG_STATE_HOME=$tmp/state
 
-sh "$runner" --task config.zellij --dry-run > "$tmp/tmux"
-test_assert_contains "$tmp/tmux" 'Set up Zellij configuration'
-test_assert_contains "$tmp/tmux" 'Install Zellij status bar plugin'
-test_assert_contains "$tmp/tmux" 'Deploy Zellij configuration'
+sh "$runner" --task config.zellij --dry-run > "$tmp/zellij"
+test_assert_contains "$tmp/zellij" 'Set up Zellij configuration'
+test_assert_contains "$tmp/zellij" 'Install Zellij status bar plugin'
+test_assert_contains "$tmp/zellij" 'Deploy Zellij configuration'
 
-sh "$runner" --task config.zellij --skip config.zellij.status-plugin --dry-run > "$tmp/tmux-without-tpm"
-test_assert_contains "$tmp/tmux-without-tpm" 'Deploy Zellij configuration'
-test_assert_not_contains "$tmp/tmux-without-tpm" 'Install Zellij status bar plugin'
+sh "$runner" --task config.zellij --skip config.zellij.status-plugin --dry-run > "$tmp/zellij-without-status-plugin"
+test_assert_not_contains "$tmp/zellij-without-status-plugin" 'Deploy Zellij configuration'
+test_assert_not_contains "$tmp/zellij-without-status-plugin" 'Install Zellij status bar plugin'
 
 sh "$runner" --task config.fish --skip config.fish.chroot --dry-run > "$tmp/fish-without-chroot"
 test_assert_contains "$tmp/fish-without-chroot" 'Deploy Fish configuration'
