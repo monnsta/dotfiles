@@ -141,6 +141,12 @@ return {
                         add_line({ { version_text, hl = "String" } })
                     end
 
+                    if #text == 0 then
+                        return {}
+                    end
+
+                    text[#text][1] = text[#text][1]:sub(1, -2)
+
                     return {
                         align = "center",
                         text = text,
