@@ -46,6 +46,8 @@ tools.chroot	tools	Install Termux chroot support	environment.preflight	task_inst
 tools.concord	tools	Install Concord (prebuilt where available; source build on Termux)	environment.preflight	task_install_concord	-
 config.fish	config	Set up Fish configuration	tools.fish tools.termux-api	task_noop	-
 config.fish.config	config.fish	Deploy Fish configuration	tools.fish	task_deploy_fish_config	-	-	task_cleanup_fish_config
+config.zellij	config	Set up Zellij configuration	tools.zellij	task_noop	-
+config.zellij.config	config.zellij	Deploy Zellij configuration	tools.zellij	task_deploy_config	zellij	-	task_cleanup_config
 config.fish.chroot	config.fish	Deploy Termux chroot startup integration	tools.chroot	task_deploy_termux_chroot_config	-	-	task_cleanup_termux_chroot_config
 config.nvim	config	Deploy Neovim configuration	tools.neovim	task_deploy_config	nvim	-	task_cleanup_config
 config.sdcv	config	Set up SDCV dictionary	tools.sdcv	task_noop	-
