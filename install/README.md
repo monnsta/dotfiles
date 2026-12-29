@@ -166,7 +166,7 @@ Task listing defaults to the complete hierarchy. The `tasks|t` and `tests|ts` su
 dotfiles list
 dotfiles list tasks
 dotfiles list tasks --task tools.zellij
-dotfiles list tasks --task config.Zellij --depth 1
+dotfiles list tasks --task tools.zellij --depth 0
 dotfiles list tasks -t config.fish -d 0
 ```
 
