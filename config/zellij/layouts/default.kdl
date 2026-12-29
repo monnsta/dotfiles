@@ -57,7 +57,7 @@ layout {
                 command_help_format "#[fg=#98a3db,bold] F1 #[fg=#c8cdd6] Help "
                 command_help_interval "0"
                 command_help_rendermode "static"
-                command_help_clickaction "zellij run --floating --close-on-exit --width 80% --height 76% --x 10% --y 12% -- sh -c 'exec \"$HOME/.local/share/zellij/scripts/help.sh\"'"
+                command_help_clickaction "zellij run --floating --close-on-exit --width 80% --height 76% --x 10% --y 12% -- sh -c 'exec \"$HOME/.config/zellij/scripts/help.sh\"'"
             }
         }
     }
