@@ -13,8 +13,13 @@ return {
                     local version_text = string.format("NVIM v%d.%d.%d", version.major, version.minor, version.patch)
                     local separator = string.rep("─", math.max(1, math.min(44, dashboard_width - 4)))
                     local key_count = 0
+                    local preset_keys = self.opts.preset.keys or {}
 
-                    for _, item in ipairs(self.opts.preset.keys or {}) do
+                    if type(preset_keys) == "function" then
+                        preset_keys = preset_keys(self)
+                    end
+
+                    for _, item in ipairs(type(preset_keys) == "table" and preset_keys or {}) do
                         local enabled = item.enabled
                         if type(enabled) == "function" then
                             enabled = enabled(self.opts)
