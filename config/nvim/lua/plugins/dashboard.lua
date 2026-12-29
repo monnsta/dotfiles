@@ -186,16 +186,6 @@ return {
                         add_line({ { separator, hl = "NonText" } })
                     end
 
-                    local function add_help(command, suffix, prefix)
-                        add_line({
-                            { prefix or "type  " },
-                            { ":", hl = "SpecialKey" },
-                            { command, hl = "Identifier" },
-                            { "<Enter>", hl = "SpecialKey" },
-                            { suffix or "" },
-                        })
-                    end
-
                     if dashboard_width >= 9 and level > 0 then
                         add_logo()
                     end
@@ -225,7 +215,6 @@ return {
                     return {
                         section = "keys",
                         gap = gap,
-                        padding = gap,
                     }
                 end,
             }
