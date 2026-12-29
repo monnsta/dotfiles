@@ -50,6 +50,7 @@ assert_cleanup_handler() {
 }
 
 assert_cleanup_handler config.fish.config task_cleanup_fish_config
+assert_cleanup_handler config.zellij.status-plugin task_cleanup_zellij_status_plugin
 assert_cleanup_handler config.zellij.config task_cleanup_config
 assert_cleanup_handler config.fish.chroot task_cleanup_termux_chroot_config
 assert_cleanup_handler config.nvim task_cleanup_config
