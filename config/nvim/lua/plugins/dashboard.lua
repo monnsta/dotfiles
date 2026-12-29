@@ -13,12 +13,61 @@ return {
                     })
                 end,
             })
-            opts.dashboard.row = 0
+            opts.dashboard.row = 2
+            local dashboard_group = vim.api.nvim_create_augroup("clean_nvim_dashboard", { clear = true })
+
+            local function resize_dashboard()
+                for _, tabpage in ipairs(vim.api.nvim_list_tabpages()) do
+                    for _, win in ipairs(vim.api.nvim_tabpage_list_wins(tabpage)) do
+                        local buf = vim.api.nvim_win_get_buf(win)
+                        if vim.bo[buf].filetype == "snacks_dashboard" then
+                            local config = vim.api.nvim_win_get_config(win)
+                            if config.relative ~= "" then
+                                local height = math.max(1, vim.api.nvim_buf_line_count(buf))
+                                local width = math.max(1, math.min(64, vim.o.columns))
+                                height = math.min(height, vim.o.lines)
+
+                                local row = math.max(0, math.floor((vim.o.lines - height) / 2))
+                                local col = math.max(0, math.floor((vim.o.columns - width) / 2))
+
+                                if config.height ~= height
+                                    or config.width ~= width
+                                    or config.row ~= row
+                                    or config.col ~= col
+                                then
+                                    config.height = height
+                                    config.width = width
+                                    config.row = row
+                                    config.col = col
+                                    vim.api.nvim_win_set_config(win, config)
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+
+            vim.api.nvim_create_autocmd("User", {
+                group = dashboard_group,
+                pattern = "SnacksDashboardUpdatePost",
+                callback = resize_dashboard,
+            })
+
+            vim.api.nvim_create_autocmd("VimResized", {
+                group = dashboard_group,
+                callback = function()
+                    vim.api.nvim_exec_autocmds("User", {
+                        pattern = "SnacksDashboardUpdate",
+                        modeline = false,
+                    })
+                end,
+            })
+
             opts.dashboard.width = math.max(1, math.min(60, vim.o.columns - 4))
             opts.dashboard.sections = {
                 function(self)
                     local screen_width = self._size.width
-                    local screen_height = self._size.height
+                    local screen_height = vim.o.lines
                     local dashboard_width = math.max(1, math.min(60, screen_width - 4))
                     local version = vim.version()
                     local version_text = string.format("NVIM v%d.%d.%d", version.major, version.minor, version.patch)
@@ -153,7 +202,6 @@ return {
                         padding = gap,
                     }
                 end,
-                { section = "startup" },
             }
         end,
     },
