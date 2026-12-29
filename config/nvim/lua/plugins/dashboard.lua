@@ -24,7 +24,8 @@ return {
                         if type(enabled) == "function" then
                             enabled = enabled(self.opts)
                         end
-                        if enabled ~= false and not item.hidden then
+                        local key = item.key or item[1]
+                        if enabled ~= false and not item.hidden and key ~= "l" and key ~= "x" and key ~= "q" then
                             key_count = key_count + 1
                         end
                     end
@@ -107,36 +108,10 @@ return {
                         add_logo()
                     end
 
-                    if level >= 3 then
+                    if level >= 1 then
                         add_plain_line(" ")
                         add_line({ { version_text, hl = "String" } })
                         add_rule()
-                        add_plain_line("Nvim is open source and freely distributable")
-                        add_plain_line("https://neovim.io/#chat")
-                        add_rule()
-                        add_help("help nvim", "     if you are new! ")
-                        add_help("checkhealth", "   to optimize Nvim")
-                        add_help("q", "             to exit         ")
-                        add_help("help", "          for help        ")
-                        add_rule()
-                        add_help("help news", string.format("     for v%d.%d notes ", version.major, version.minor))
-                        add_rule()
-                        add_plain_line("Help poor children in Uganda!")
-                        add_help("help Kuwasha", "  for information ")
-                    elseif level >= 2 then
-                        add_plain_line(" ")
-                        add_line({ { version_text, hl = "String" } })
-                        add_rule()
-                        add_plain_line("Nvim is open source")
-                        add_plain_line("https://neovim.io/#chat")
-                        add_rule()
-                        add_help("help nvim", "", "")
-                        add_help("checkhealth", "", "")
-                        add_help("q", " to exit", "")
-                    elseif level >= 1 then
-                        add_line({ { version_text, hl = "String" } })
-                        add_rule()
-                        add_help("help nvim", "", "")
                     elseif level >= 0.5 then
                         add_line({ { version_text, hl = "String" } })
                     end
@@ -155,10 +130,29 @@ return {
                 end,
                 function(self)
                     local gap = self.clean_nvim_dashboard and self.clean_nvim_dashboard.gap or 1
+                    local keys = {}
+                    local preset_keys = self.opts.preset.keys or {}
+
+                    if type(preset_keys) == "function" then
+                        preset_keys = preset_keys(self)
+                    end
+
+                    for _, item in ipairs(type(preset_keys) == "table" and preset_keys or {}) do
+                        local enabled = item.enabled
+                        if type(enabled) == "function" then
+                            enabled = enabled(self.opts)
+                        end
+                        local key = item.key or item[1]
+                        if enabled ~= false and not item.hidden and key ~= "l" and key ~= "x" and key ~= "q" then
+                            table.insert(keys, item)
+                        end
+                    end
+
                     return {
                         section = "keys",
                         gap = gap,
                         padding = gap,
+                        items = keys,
                     }
                 end,
                 { section = "startup" },
