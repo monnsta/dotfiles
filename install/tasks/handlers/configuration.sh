@@ -31,6 +31,20 @@ task_cleanup_config() {
 	deploy_config "$1" --remove-managed
 }
 
+task_install_zellij_status_plugin() {
+	set --
+	[ "$dry_run" -eq 0 ] || set -- "$@" --dry-run
+	[ "$backup_replace" -eq 0 ] || set -- "$@" --backup
+	sh "$repo_root/install/actions/install-zellij-status.sh" "$@"
+}
+
+task_cleanup_zellij_status_plugin() {
+	set -- --remove-managed
+	[ "$dry_run" -eq 0 ] || set -- "$@" --dry-run
+	[ "$backup_replace" -eq 0 ] || set -- "$@" --backup
+	sh "$repo_root/install/actions/install-zellij-status.sh" "$@"
+}
+
 task_cleanup_fish_config() {
 	deploy_config fish --exclude fish/conf.d/00-termux-chroot.fish --remove-managed
 }
