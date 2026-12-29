@@ -8,7 +8,8 @@ repo_root=$(CDPATH= cd -- "$install_root/.." && pwd -P)
 . "$install_root/tasks/registry.sh"
 
 test_assert_equal 'environment config tools projects' "$(task_roots | tr '\n' ' ' | sed 's/ $//')" 'root task order'
-test_assert_equal 'config.zellij.config' "$(task_children config.zellij | tr '\n' ' ' | sed 's/ $//')" 'Zellij child order'
+test_assert_equal 'config.zellij.status-plugin config.zellij.config' "$(task_children config.zellij | tr '\n' ' ' | sed 's/ $//')" 'Zellij child order'
+test_assert_equal 'task_cleanup_zellij_status_plugin' "$(task_field config.zellij.status-plugin 8)" 'Zellij status plugin cleanup registration'
 test_assert_equal 'task_cleanup_config' "$(task_field config.zellij.config 8)" 'Zellij config cleanup registration'
 test_assert_equal - "$(task_field tools.android-sdk 7)" 'Android SDK is selected through profiles'
 test_assert_equal task_cleanup_android_sdk "$(task_field tools.android-sdk 8)" 'Android SDK cleanup registration'
