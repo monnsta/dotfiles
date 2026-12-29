@@ -11,6 +11,13 @@ show_setup_screen false
 
 theme "termux"
 
+plugins {
+    compact-bar location="zellij:bars" {
+        role "compact-bar"
+        tooltip "F1"
+    }
+}
+
 ui {
     pane_frames {
         hide_session_name true
@@ -168,22 +175,6 @@ themes {
             bright_magenta "#d6dcff"
             bright_cyan "#9cf4fc"
             bright_white "#eef2f7"
-        }
-    }
-}
-
-keybinds {
-    shared {
-        bind "F1" {
-            Run "sh" "-c" "exec \"$HOME/.config/zellij/scripts/help.sh\"" {
-                name "Keybindings"
-                floating true
-                close_on_exit true
-                x "34%"
-                y "54%"
-                width "64%"
-                height "44%"
-            }
         }
     }
 }
