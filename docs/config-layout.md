@@ -21,6 +21,8 @@ dotfiles/
 │   │   └── lua/
 │   ├── browsh/
 │   │   └── config.toml
+│   ├── zellij/
+│   │   └── config.kdl
 │   ├── kew/
 │   │   └── kewrc
 │   ├── concord/
@@ -107,8 +109,8 @@ The installer records ownership information to distinguish its own links from un
 ### Zellij
 
 - Install Zellij through the `tools.zellij` package task.
-- Leave its configuration unmanaged so the upstream defaults and first-run interface remain available while learning the application.
-- Add a managed configuration only after the desired settings and keybindings have been established.
+- Deploy the upstream v0.46.2 default configuration from `config/zellij/config.kdl` to `${XDG_CONFIG_HOME:-$HOME/.config}/zellij/config.kdl`.
+- Keep the upstream keybindings and settings unchanged while learning the default interface; customize them in a later change.
 
 
 ### Browsh
