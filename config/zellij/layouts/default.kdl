@@ -1,0 +1,64 @@
+layout {
+    default_tab_template {
+        pane size=1 borderless=true {
+            plugin location="file:~/.local/share/zellij/plugins/zjstatus.wasm" {
+                format_left "{command_cwd}"
+                format_right "{datetime}"
+                format_space "#[bg=#000000] "
+                format_precedence "rlc"
+                format_hide_on_overlength "true"
+
+                border_enabled "false"
+                hide_frame_for_single_pane "false"
+
+                command_cwd_command "pwd"
+                command_cwd_cwd "{focused_pane_cwd}"
+                command_cwd_format "#[fg=#6c7185] cwd #[fg=#c8cdd6]{stdout}"
+                command_cwd_interval "1"
+                command_cwd_rendermode "static"
+
+                datetime "#[fg=#47c2cc,bold] {format} "
+                datetime_format "%H:%M"
+                datetime_timezone "Asia/Kolkata"
+            }
+        }
+
+        children
+
+        pane size=1 borderless=true {
+            plugin location="file:~/.local/share/zellij/plugins/zjstatus.wasm" {
+                format_left "{mode} {tabs}"
+                format_right "{command_help}"
+                format_space "#[bg=#000000] "
+                format_precedence "lcr"
+                format_hide_on_overlength "true"
+
+                border_enabled "false"
+                hide_frame_for_single_pane "false"
+
+                mode_normal "#[fg=#6ec478,bold] NORMAL "
+                mode_locked "#[fg=#d94b6b,bold] LOCKED "
+                mode_pane "#[fg=#69b8d4,bold] PANE "
+                mode_tab "#[fg=#98a3db,bold] TAB "
+                mode_resize "#[fg=#d99b8c,bold] RESIZE "
+                mode_move "#[fg=#47c2cc,bold] MOVE "
+                mode_scroll "#[fg=#a6e4f7,bold] SCROLL "
+                mode_session "#[fg=#ff8aa3,bold] SESSION "
+                mode_default_to_mode "normal"
+
+                tab_normal "#[fg=#6c7185] {index}:{name} "
+                tab_active "#[fg=#ffffff,bold] {index}:{name} "
+                tab_separator " #[fg=#3a3d4a]| "
+                tab_display_count "2"
+                tab_truncate_start_format "#[fg=#6c7185] +{count} "
+                tab_truncate_end_format "#[fg=#6c7185] +{count} "
+
+                command_help_command "true"
+                command_help_format "#[fg=#98a3db,bold] F1 #[fg=#c8cdd6] Help "
+                command_help_interval "0"
+                command_help_rendermode "static"
+                command_help_clickaction "zellij run --floating --close-on-exit --width 80% --height 76% --x 10% --y 12% -- sh -c 'exec \"$HOME/.local/share/zellij/scripts/help.sh\"'"
+            }
+        }
+    }
+}
