@@ -11,6 +11,12 @@ show_setup_screen false
 
 theme "termux"
 
+ui {
+    pane_frames {
+        hide_session_name true
+    }
+}
+
 plugins {
     compact-bar location="zellij:compact-bar" {
         tooltip "F1"
