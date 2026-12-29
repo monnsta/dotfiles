@@ -72,6 +72,8 @@ registry_roots=$(task_roots | tr '\n' ' ')
 [ "$(task_field tools.zellij 6)" = zellij ]
 task_exists tools.zellij
 [ "$(task_category tools.zellij)" = TOOLS ]
+task_exists config.zellij.config
+[ "$(task_category config.zellij.config)" = CONFIG ]
 
 lookup_package() (
 	platform=$1
