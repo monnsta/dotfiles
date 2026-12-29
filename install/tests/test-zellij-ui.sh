@@ -14,6 +14,7 @@ sh -n "$help_script"
 sh -n "$plugin_installer"
 
 test_assert_contains "$config" 'default_layout "default"'
+test_assert_contains "$config" 'shared {'
 test_assert_contains "$config" 'bind "F1"'
 test_assert_contains "$config" 'Run "sh" "-c"'
 test_assert_contains "$config" 'floating true'
