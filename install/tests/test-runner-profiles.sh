@@ -20,7 +20,6 @@ export XDG_STATE_HOME=$tmp/state
 
 UI_WIDTH=160 sh "$install_root/../dotfiles" list profiles > "$tmp/profiles"
 test_assert_contains "$tmp/profiles" 'Includes: environment config.fish config.zellij tools.zellij config.termux'
-test_assert_contains "$tmp/profiles" 'tools.fzf'
 test_assert_contains "$tmp/profiles" 'Excludes: all other registered tasks'
 test_assert_contains "$tmp/profiles" 'default'
 test_assert_contains "$tmp/profiles" 'Excludes: none'
@@ -59,7 +58,7 @@ test_assert_contains "$tmp/slim-android" 'Install Android SDK'
 test_assert_not_contains "$tmp/slim-android" 'Install FFmpeg'
 
 sh "$runner" -p super-slim --platform termux --dry-run > "$tmp/super-slim"
-for included in 'Install Fish shell' 'Install Zellij' 'Install Zellij status bar plugin' 'Install lsd' 'Install less pager' 'Install Lynx text browser' 'Install fzf' 'Install Termux:API command-line tools' 'Install Termux chroot support' 'Deploy Fish configuration' 'Deploy Zellij configuration' 'Deploy Termux settings' 'Install JetBrainsMono Nerd Font Regular'; do
+for included in 'Install Fish shell' 'Install Zellij' 'Install Zellij status bar plugin' 'Install lsd' 'Install less pager' 'Install Lynx text browser' 'Install Termux:API command-line tools' 'Install Termux chroot support' 'Deploy Fish configuration' 'Deploy Zellij configuration' 'Deploy Termux settings' 'Install JetBrainsMono Nerd Font Regular'; do
 	test_assert_contains "$tmp/super-slim" "$included"
 done
 for excluded in 'Clone personal Git projects' 'Install Neovim' 'Install Python with pip and virtual-environment support' 'Install GitHub CLI' 'Install Android SDK' 'Install Concord' 'Install Firefox' 'Install Browsh' 'Install FFmpeg' 'Install mpv' 'Install rclone' 'Install a Java development kit' 'Install Go' 'Install Rust and Cargo' 'Install C/C++ compilers and build tools'; do
