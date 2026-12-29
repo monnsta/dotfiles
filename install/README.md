@@ -267,6 +267,7 @@ The managed default layout keeps both status rows:
 - The bottom row shows the active mode and clickable tabs on the left, with a clickable F1 Help entry aligned to the right.
 - F1 opens a floating fzf menu with mode shortcuts arranged vertically. Enter or double-click switches to the selected mode; Escape closes the menu.
 - Both bars and the help menu use the Termux ANSI palette. Git branch information is intentionally omitted.
+- On first launch, approve zjstatus's Zellij permissions for application state, clickable tab switching, and the configured shell commands.
 
 The zjstatus v0.25.0 WASM plugin is installed to `~/.local/share/zellij/plugins/zjstatus.wasm` and verified against its pinned SHA-256 checksum. The F1 menu uses the `fzf` package task.
 
