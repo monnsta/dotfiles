@@ -36,22 +36,22 @@ return {
                         local available = screen_height - key_rows - 2
 
                         if screen_width >= 50 and available >= 18 then
-                            return 3, available
+                            return 3
                         elseif dashboard_width >= 30 and available >= 12 then
-                            return 2, available
+                            return 2
                         elseif dashboard_width >= 9 and available >= 6 then
-                            return 1, available
+                            return 1
                         elseif dashboard_width >= 9 and available >= 4 then
-                            return 0.5, available
+                            return 0.5
                         end
 
-                        return 0, available
+                        return 0
                     end
 
                     local spaced_level = banner_level(1)
                     local compact_level = banner_level(0)
                     local key_gap = compact_level > spaced_level and 0 or 1
-                    local level, available = banner_level(key_gap)
+                    local level = banner_level(key_gap)
                     self.clean_nvim_dashboard = { gap = key_gap }
 
                     local text = {}
