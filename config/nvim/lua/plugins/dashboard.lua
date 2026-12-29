@@ -3,6 +3,29 @@ return {
         "folke/snacks.nvim",
         opts = function(_, opts)
             opts.dashboard = opts.dashboard or {}
+
+            vim.api.nvim_create_autocmd("FileType", {
+                pattern = "snacks_dashboard",
+                callback = function(event)
+                    vim.keymap.set({ "n", "x" }, {
+                        "j",
+                        "k",
+                        "<Down>",
+                        "<Up>",
+                        "<C-d>",
+                        "<C-u>",
+                        "<C-f>",
+                        "<C-b>",
+                        "<PageDown>",
+                        "<PageUp>",
+                        "<ScrollWheelDown>",
+                        "<ScrollWheelUp>",
+                    }, "<Nop>", {
+                        buffer = event.buf,
+                        silent = true,
+                    })
+                end,
+            })
             opts.dashboard.width = math.max(1, math.min(60, vim.o.columns - 4))
             opts.dashboard.sections = {
                 function(self)
