@@ -9,8 +9,8 @@ trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 
 UI_WIDTH=40 COLUMNS=40 sh "$install_root/install.sh" --list > "$tmp/tasks"
 test_assert_contains "$tmp/tasks" 'environment'
-test_assert_contains "$tmp/tasks" 'config.tmux'
-test_assert_contains "$tmp/tasks" 'config.tmux.tpm'
+test_assert_contains "$tmp/tasks" 'config.zellij'
+test_assert_contains "$tmp/tasks" 'config.zellij.config'
 if awk 'length($0) > 40 { exit 1 }' "$tmp/tasks"; then :; else
 	printf 'Task tree exceeded 40 columns. Output follows:\n' >&2
 	cat "$tmp/tasks" >&2
