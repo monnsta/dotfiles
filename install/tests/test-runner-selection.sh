@@ -13,20 +13,20 @@ export HOME=$tmp/home
 export XDG_CONFIG_HOME=$tmp/config
 export XDG_STATE_HOME=$tmp/state
 
-sh "$runner" --task config.tmux --dry-run > "$tmp/tmux"
-test_assert_contains "$tmp/tmux" 'Set up tmux'
-test_assert_contains "$tmp/tmux" 'Install or verify TPM'
-test_assert_contains "$tmp/tmux" 'Deploy tmux configuration'
+sh "$runner" --task config.zellij --dry-run > "$tmp/tmux"
+test_assert_contains "$tmp/tmux" 'Set up Zellij configuration'
+test_assert_contains "$tmp/tmux" 'Install Zellij status bar plugin'
+test_assert_contains "$tmp/tmux" 'Deploy Zellij configuration'
 
-sh "$runner" --task config.tmux --skip config.tmux.tpm --dry-run > "$tmp/tmux-without-tpm"
-test_assert_contains "$tmp/tmux-without-tpm" 'Deploy tmux configuration'
-test_assert_not_contains "$tmp/tmux-without-tpm" 'Install or verify TPM'
+sh "$runner" --task config.zellij --skip config.zellij.status-plugin --dry-run > "$tmp/tmux-without-tpm"
+test_assert_contains "$tmp/tmux-without-tpm" 'Deploy Zellij configuration'
+test_assert_not_contains "$tmp/tmux-without-tpm" 'Install Zellij status bar plugin'
 
 sh "$runner" --task config.fish --skip config.fish.chroot --dry-run > "$tmp/fish-without-chroot"
 test_assert_contains "$tmp/fish-without-chroot" 'Deploy Fish configuration'
 test_assert_not_contains "$tmp/fish-without-chroot" 'Termux chroot'
 
-if sh "$runner" --task config.tmux --skip environment.preflight --dry-run > "$tmp/invalid-selection" 2>&1; then
+if sh "$runner" --task config.zellij --skip environment.preflight --dry-run > "$tmp/invalid-selection" 2>&1; then
 	test_fail 'selection accepted a skipped required dependency'
 fi
 
