@@ -12,7 +12,7 @@ hierarchy	tree-validation	install/tests/test-task-hierarchy.sh	Task hierarchy an
 hierarchy	tree-rendering	install/tests/test-hierarchy-rendering.sh	Task tree wrapping and nested presentation
 layout	repository-integrity	install/tests/test-layout.sh	Repository structure and POSIX shell syntax
 layout	registry-contract	install/tests/test-layout-registry.sh	Test registry schema, unique IDs, and script paths
-zellij	status-ui	install/tests/test-zellij-ui.sh	Two-row status UI, Termux palette, F1 mode chooser, and pinned plugin
+zellij	status-ui	install/tests/test-zellij-ui.sh	Native compact-bar F1 tooltip, session control, and pinned status plugin
 cli	command-contract	install/tests/test-cli.sh	Public commands, aliases, help, listing, and removal
 cli	test-filtering	install/tests/test-cli-filtering.sh	Filtered test listings and quiet case selection
 framework	runner-contract	install/tests/test-test-runner.sh	Test discovery, filtering, failure handling, and diagnostics
