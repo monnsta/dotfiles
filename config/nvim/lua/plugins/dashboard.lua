@@ -50,7 +50,7 @@ return {
 
                     local spaced_level = banner_level(1)
                     local compact_level = banner_level(0)
-                    local key_gap = compact_level > spaced_level or spaced_level == 0 and 0 or 1
+                    local key_gap = (compact_level > spaced_level or spaced_level == 0) and 0 or 1
                     local level = banner_level(key_gap)
                     self.clean_nvim_dashboard = { gap = key_gap }
 
