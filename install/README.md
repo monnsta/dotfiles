@@ -257,7 +257,19 @@ sh install/tests/test-test-runner.sh
 
 Each task row defines an ID, parent, description, dependencies, handler, handler argument, optional selection mode, and optional cleanup handler. Dependency-only tasks are pulled in by their consumers rather than running as part of their parent group. Task behavior lives in handler and action modules; the registry owns task hierarchy and cleanup declarations.
 
-The `environment` group checks the platform and package manager, creates the global command symlink, and offers to set Fish as the login shell. Fish and Zellij are package tasks under `tools`; the environment group depends on both. The default profile also deploys the managed Zellij configuration to `~/.config/zellij/config.kdl` (or the XDG config directory). It uses the compact layout, a one-row bar with keybinding hints available on demand, and a UI theme built from the Termux color palette. The Termux `tools.chroot` task installs proot only when pulled in by `config.fish.chroot`.
+The `environment` group checks the platform and package manager, creates the global command symlink, and offers to set Fish as the login shell. Fish and Zellij are package tasks under `tools`; the environment group depends on both. The default profile also deploys the managed Zellij configuration and installs the pinned zjstatus v0.25.0 status plugin. The Termux `tools.chroot` task installs proot only when pulled in by `config.fish.chroot`.
+
+### Zellij interface
+
+The managed default layout keeps both status rows:
+
+- The top row shows the focused pane's working directory on the left and India local time on the right.
+- The bottom row shows the active mode and clickable tabs on the left, with a clickable F1 Help entry aligned to the right.
+- F1 opens a floating fzf menu with mode shortcuts arranged vertically. Enter or double-click switches to the selected mode; Escape closes the menu.
+- Both bars and the help menu use the Termux ANSI palette. Git branch information is intentionally omitted.
+
+The zjstatus v0.25.0 WASM plugin is installed to `~/.local/share/zellij/plugins/zjstatus.wasm` and verified against its pinned SHA-256 checksum. The F1 menu uses the `fzf` package task.
+
 
 The Termux chroot startup integration is the `config.fish.chroot` task. Skip it during installation or remove it later:
 
@@ -336,7 +348,7 @@ Add task metadata to `tasks/registry.tsv` and use an existing handler when possi
 - `task_install_firefox` installs the Firefox runtime required by Browsh.
 - `task_install_browsh` prepares the relevant repository or Homebrew tap before installing Browsh.
 - `task_deploy_config` deploys a component directory from `config/` or the selected platform overlay.
-- Zellij uses a managed compact UI configuration and the Termux color palette.
+- Zellij uses two managed status bars, a vertical F1 mode chooser, and the Termux color palette.
 - `task_install_termux_font` installs the pinned Termux Nerd Font and its license.
 - `task_install_android_sdk` installs the Android SDK into a separate, ownership-marked directory.
 - `task_link_cli` creates or refreshes the global dotfiles symlink.
