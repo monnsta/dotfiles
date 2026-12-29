@@ -135,17 +135,17 @@ sh "$cli" l ts > "$tmp/tests-short-alias"
 grep -Fqx '  installer' "$tmp/tests-short-alias"
 grep -q '^environment ' "$tmp/tasks"
 grep -q 'environment.cli-link' "$tmp/tasks"
-sh "$cli" list tasks --task config.tmux --depth 1 > "$tmp/tasks-tmux"
-grep -q 'config.tmux' "$tmp/tasks-tmux"
-grep -q 'config.tmux.tpm' "$tmp/tasks-tmux"
-grep -q 'config.tmux.config' "$tmp/tasks-tmux"
+sh "$cli" list tasks --task config.zellij --depth 1 > "$tmp/tasks-tmux"
+grep -q 'config.zellij' "$tmp/tasks-tmux"
+grep -q 'config.zellij.config' "$tmp/tasks-tmux"
+grep -q 'config.zellij.config' "$tmp/tasks-tmux"
 if grep -q '^config ' "$tmp/tasks-tmux" || grep -q 'config.fish' "$tmp/tasks-tmux"; then
 	printf 'Filtered task listing included tasks outside the selected subtree.\n' >&2
 	exit 1
 fi
-sh "$cli" l tasks -t config.tmux -d 0 > "$tmp/tasks-tmux-root"
-grep -q 'config.tmux' "$tmp/tasks-tmux-root"
-if grep -q 'config.tmux.tpm' "$tmp/tasks-tmux-root"; then
+sh "$cli" l tasks -t config.zellij -d 0 > "$tmp/tasks-tmux-root"
+grep -q 'config.zellij' "$tmp/tasks-tmux-root"
+if grep -q 'config.zellij.config' "$tmp/tasks-tmux-root"; then
 	printf 'Depth zero should show only the selected task.\n' >&2
 	exit 1
 fi
