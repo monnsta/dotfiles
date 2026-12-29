@@ -9,6 +9,12 @@ ui_init
 zjstatus_version=v0.25.0
 zjstatus_url=https://github.com/dj95/zjstatus/releases/download/v0.25.0/zjstatus.wasm
 zjstatus_sha256=282ceab219e56e1908c9fac33907241fe6c3e1ef7d85faab3e5f438cef87b8fe
+
+[ -n "${HOME:-}" ] || {
+    ui_error 'HOME is not set.'
+    exit 1
+}
+
 plugin_root=$HOME/.local/share/zellij/plugins
 plugin_path=$plugin_root/zjstatus.wasm
 marker_path=$plugin_root/.dotfiles-zjstatus-managed
@@ -26,11 +32,6 @@ while [ "$#" -gt 0 ]; do
     esac
     shift
 done
-
-[ -n "${HOME:-}" ] || {
-    ui_error 'HOME is not set.'
-    exit 1
-}
 
 path_exists() {
     [ -e "$1" ] || [ -L "$1" ]
