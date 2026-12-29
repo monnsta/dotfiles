@@ -179,10 +179,10 @@ keybinds {
                 name "Keybindings"
                 floating true
                 close_on_exit true
-                x "10%"
-                y "12%"
-                width "80%"
-                height "76%"
+                x "34%"
+                y "54%"
+                width "64%"
+                height "44%"
             }
         }
     }
