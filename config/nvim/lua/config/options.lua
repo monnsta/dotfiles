@@ -6,6 +6,7 @@ local function set_indent(size, use_spaces)
 	vim.opt_local.shiftround = true
 end
 
+vim.opt.virtualedit = "all"
 vim.opt.expandtab = false
 vim.opt.tabstop = 4
 vim.opt.shiftwidth = 0
