@@ -12,6 +12,7 @@ actions/deploy-config.sh
 actions/install-sdcv-dictionary.sh
 actions/install-termux-font.sh
 actions/install-android-sdk.sh
+actions/install-zellij-status.sh
 actions/link-cli.sh
 data/package-catalog.tsv
 lib/backup.sh
@@ -29,6 +30,10 @@ tasks/handlers/configuration.sh
 tasks/handlers/environment.sh
 tasks/handlers/projects.sh
 tasks/handlers/tools.sh
+../config/zellij/config.kdl
+../config/zellij/layouts/default.kdl
+../config/zellij/scripts/help.sh
+tests/test-zellij-ui.sh
 tests/test-cli.sh
 tests/test-projects.sh
 tests/test-installer.sh
