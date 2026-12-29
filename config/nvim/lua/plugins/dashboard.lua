@@ -114,7 +114,7 @@ return {
                         add_plain_line("Nvim is open source and freely distributable")
                         add_plain_line("https://neovim.io/#chat")
                         add_rule()
-                        add_help("help nvim", "     if you are new!")
+                        add_help("help nvim", "     if you are new! ")
                         add_help("checkhealth", "   to optimize Nvim")
                         add_help("q", "             to exit         ")
                         add_help("help", "          for help        ")
