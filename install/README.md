@@ -64,7 +64,7 @@ dotfiles install -p minimal
 dotfiles install -p super-slim
 dotfiles install -p minimal --skip config.fish.chroot
 dotfiles install tools.zellij
-dotfiles install --task config.Zellij --skip config.Zellij.plugin manager
+dotfiles install tools.zellij
 dotfiles install -p slim -i tools.android-sdk
 dotfiles install -t tools.neovim --platform termux
 dotfiles install --skip config.fish.chroot
@@ -73,7 +73,7 @@ dotfiles install environment.cli-link
 dotfiles install --backup y
 ```
 
-Selecting a parent includes its regular descendants. Dependency-only tasks are skipped during parent expansion and are added automatically when required. `--include` adds any task to the chosen profile, including tasks that profile excludes. `--skip` takes precedence over profile selections, explicit tasks, and includes. Profiles and their excluded task IDs are declared in `install/data/profiles.tsv`; use `dotfiles list profiles` to browse them. The `super-slim` profile selects the `environment`, Fish, Zellij configuration, Termux settings, and a small set of command-line tools used directly by the Fish setup. It installs Fish, Zellij, lsd, less, Lynx, fzf for the configured Fish plugin, Termux:API CLI support, chroot startup integration, the familiar configurations, and the pinned Termux font; it leaves out project checkouts, editors, language runtimes, and larger optional tools. Use `--include` to add anything else.
+Selecting a parent includes its regular descendants. Dependency-only tasks are skipped during parent expansion and are added automatically when required. `--include` adds any task to the chosen profile, including tasks that profile excludes. `--skip` takes precedence over profile selections, explicit tasks, and includes. Profiles and their excluded task IDs are declared in `install/data/profiles.tsv`; use `dotfiles list profiles` to browse them. The `super-slim` profile selects the `environment`, Fish, Zellij package, Termux settings, and a small set of command-line tools used directly by the Fish setup. It installs Fish, Zellij, lsd, less, Lynx, fzf for the configured Fish plugin, Termux:API CLI support, chroot startup integration, the familiar configurations, and the pinned Termux font; it leaves out project checkouts, editors, language runtimes, and larger optional tools. Use `--include` to add anything else.
 
 `--rm` is a removal-only shortcut. For example, `dotfiles install --rm config.fish.chroot` invokes the cleanup handler for that task and returns without running the installer.
 
@@ -149,7 +149,6 @@ Examples:
 
 ```sh
 dotfiles remove config.fish.chroot
-dotfiles remove --task config.Zellij
 dotfiles remove -t config.sdcv.dictionary -b y
 dotfiles remove --all --dry-run
 dotfiles r -t config.fish -n
@@ -166,7 +165,7 @@ Task listing defaults to the complete hierarchy. The `tasks|t` and `tests|ts` su
 ```sh
 dotfiles list
 dotfiles list tasks
-dotfiles list tasks --task config.Zellij
+dotfiles list tasks --task tools.zellij
 dotfiles list tasks --task config.Zellij --depth 1
 dotfiles list tasks -t config.fish -d 0
 ```
