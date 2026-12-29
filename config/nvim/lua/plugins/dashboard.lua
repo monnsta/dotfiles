@@ -7,17 +7,32 @@ return {
             vim.api.nvim_create_autocmd("FileType", {
                 pattern = "snacks_dashboard",
                 callback = function(event)
-                    vim.wo.scrolloff = 0
-                    vim.wo.sidescrolloff = 0
-
                     vim.keymap.set("n", "<LeftMouse>", "<Nop>", {
                         buffer = event.buf,
                         silent = true,
                     })
                 end,
             })
+
             opts.dashboard.row = 2
             local dashboard_group = vim.api.nvim_create_augroup("clean_nvim_dashboard", { clear = true })
+
+            local function configure_dashboard_windows()
+                for _, tabpage in ipairs(vim.api.nvim_list_tabpages()) do
+                    for _, win in ipairs(vim.api.nvim_tabpage_list_wins(tabpage)) do
+                        local buf = vim.api.nvim_win_get_buf(win)
+
+                        if vim.bo[buf].filetype == "snacks_dashboard" then
+                            vim.api.nvim_set_option_value("scrolloff", 0, { win = win })
+                            vim.api.nvim_set_option_value("sidescrolloff", 0, { win = win })
+
+                            if vim.fn.exists("+scrolloffpad") == 1 then
+                                vim.api.nvim_set_option_value("scrolloffpad", 0, { win = win })
+                            end
+                        end
+                    end
+                end
+            end
 
             local function resize_dashboard()
                 for _, tabpage in ipairs(vim.api.nvim_list_tabpages()) do
@@ -48,12 +63,20 @@ return {
                         end
                     end
                 end
+
+                configure_dashboard_windows()
             end
 
             vim.api.nvim_create_autocmd("User", {
                 group = dashboard_group,
                 pattern = "SnacksDashboardUpdatePost",
                 callback = resize_dashboard,
+            })
+
+            vim.api.nvim_create_autocmd("User", {
+                group = dashboard_group,
+                pattern = "SnacksDashboardOpened",
+                callback = configure_dashboard_windows,
             })
 
             vim.api.nvim_create_autocmd("VimResized", {
@@ -130,7 +153,7 @@ return {
                         for index, part in ipairs(parts) do
                             local value = part[1]
                             if index == #parts then
-                                value = value .. "\n"
+                                value = value .. "\\n"
                             end
                             table.insert(text, { value, hl = part.hl })
                         end
