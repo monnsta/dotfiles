@@ -7,61 +7,13 @@ return {
             vim.api.nvim_create_autocmd("FileType", {
                 pattern = "snacks_dashboard",
                 callback = function(event)
-                    vim.keymap.set({ "n", "x" }, {
-                        "h",
-                        "j",
-                        "k",
-                        "l",
-                        "w",
-                        "W",
-                        "b",
-                        "B",
-                        "e",
-                        "E",
-                        "0",
-                        "^",
-                        "$",
-                        "gg",
-                        "G",
-                        "%",
-                        "{",
-                        "}",
-                        "(",
-                        ")",
-                        "H",
-                        "M",
-                        "L",
-                        "<Left>",
-                        "<Down>",
-                        "<Up>",
-                        "<Right>",
-                        "<Home>",
-                        "<End>",
-                        "<C-b>",
-                        "<C-d>",
-                        "<C-f>",
-                        "<C-u>",
-                        "<C-y>",
-                        "<C-e>",
-                        "<PageDown>",
-                        "<PageUp>",
-                        "<ScrollWheelDown>",
-                        "<ScrollWheelUp>",
-                        "<S-ScrollWheelDown>",
-                        "<S-ScrollWheelUp>",
-                        "<C-ScrollWheelDown>",
-                        "<C-ScrollWheelUp>",
-                    }, "<Nop>", {
-                        buffer = event.buf,
-                        silent = true,
-                    })
-
                     vim.keymap.set("n", "<LeftMouse>", "<Nop>", {
                         buffer = event.buf,
                         silent = true,
                     })
                 end,
             })
+            opts.dashboard.row = 0
             opts.dashboard.width = math.max(1, math.min(60, vim.o.columns - 4))
             opts.dashboard.sections = {
                 function(self)
