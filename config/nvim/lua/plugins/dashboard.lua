@@ -7,6 +7,9 @@ return {
             vim.api.nvim_create_autocmd("FileType", {
                 pattern = "snacks_dashboard",
                 callback = function(event)
+                    vim.wo.scrolloff = 0
+                    vim.wo.sidescrolloff = 0
+
                     vim.keymap.set("n", "<LeftMouse>", "<Nop>", {
                         buffer = event.buf,
                         silent = true,
