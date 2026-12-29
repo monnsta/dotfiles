@@ -108,10 +108,14 @@ The installer records ownership information to distinguish its own links from un
 
 ### tmux
 
-- Store the primary file at `config/tmux/tmux.conf`, which deploys to `~/.config/tmux/tmux.conf`.
-- Store TPM under the XDG plugin directory `~/.config/tmux/plugins/`; the installer checks out a reviewed, pinned commit.
-- The primary config should conditionally source `platform.conf` from the same config directory when it exists. The Termux overlay supplies this file for the Termux Fish path and Termux clipboard commands; the generic Linux overlay supplies Linux-specific behavior if needed.
-- Keep the TPM bootstrap path rooted at `~/.config/tmux/plugins/tpm/tpm`.
+- Store the main configuration at `config/tmux/tmux.conf`; key tables and helper scripts live under `config/tmux/scripts/`.
+- The bottom status line shows the active mode on the left, a centered window strip, and a clickable **F1 Menu** control on the right. The old time display and tab-padding scripts are removed.
+- The center strip reserves space for the mode label, menu control, and paging controls. It shows at least two tabs at narrow terminal widths where the rest of the status line fits; the `+1` controls move the visible window range one tab at a time.
+- New windows created through the configured new-tab action are named `Tab #n`. Double-click a tab to rename it; the manually entered name replaces the default completely and remains unchanged.
+- Clicking the mode indicator returns the client to Normal mode. The F1 menu opens at the bottom-right and has two pages: all Zellij-style modes, followed by the tmux keybindings. Clicking a menu item invokes the same action as its keyboard binding. tmux's native menu shortcuts are single keys, so the displayed multi-key chords identify the real tmux binding while menu navigation uses a one-key mnemonic.
+- The mode list is Normal, Locked, Resize, Pane, Move, Tab, Scroll, Search, Enter Search, Rename Tab, Rename Pane, Rename Session, Session, and Tmux. Locked mode passes ordinary key presses through to the active pane and unlocks with `Alt+``.
+- `Ctrl+h` enters Move mode, where `h/j/k/l` swap the active pane with its nearest directional neighbour. `Ctrl+n` enters Resize mode. `Ctrl+b` remains the native tmux prefix; it never opens the menu. Only F1 or the status-line F1 Menu control opens the popup.
+- Keep TPM under `~/.config/tmux/plugins/`; the installer checks out a reviewed, pinned commit. The primary config conditionally sources `platform.conf` when present, and the Termux overlay supplies its Fish shell and clipboard integration.
 - Do not deploy the unused Catppuccin checkouts.
 
 ### Browsh

@@ -1,0 +1,166 @@
+#!/bin/sh
+set -eu
+
+script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+repo_root=$(CDPATH= cd -- "$script_dir/../.." && pwd -P)
+tmux_dir=$repo_root/config/tmux
+scripts_dir=$tmux_dir/scripts
+tmux_config=$tmux_dir/tmux.conf
+modes=$scripts_dir/modes.conf
+menu=$scripts_dir/mode-menu.sh
+
+for script in "$scripts_dir"/*.sh; do
+    sh -n "$script"
+done
+
+for required in bind-status.sh mode-action.sh mode-menu.sh modes.conf name-window.sh new-tab.sh rename-tab.sh status-action.sh tab-page.sh pwd.sh; do
+    [ -f "$scripts_dir/$required" ] || {
+        printf 'Missing tmux UI file: %s\n' "$required" >&2
+        exit 1
+    }
+done
+
+for obsolete in tab-pad.sh; do
+    if [ -e "$tmux_dir/$obsolete" ] || [ -e "$scripts_dir/$obsolete" ]; then
+        printf 'Obsolete tmux helper remains: %s\n' "$obsolete" >&2
+        exit 1
+    fi
+done
+
+for obsolete in keybinds.conf which-key-delay.sh which-key-exec.sh which-key-generate.sh which-key-popup.sh which-key.sh; do
+    if [ -e "$scripts_dir/$obsolete" ]; then
+        printf 'Obsolete tmux key dispatcher remains: %s\n' "$obsolete" >&2
+        exit 1
+    fi
+done
+
+if grep -Eq 'tab-pad|which-key-delay|which-key-popup|which-key-generate|which-key-exec|which-key\.sh|status-right|date \+' "$tmux_config" "$modes"; then
+    printf 'The current tmux configuration still references the old key dispatcher or tab padding.\n' >&2
+    exit 1
+fi
+
+for expected in \
+    'status-format[0]' \
+    'range=user|mode' \
+    'range=user|menu' \
+    'range=user|tab-prev' \
+    'range=user|tab-next' \
+    'F1 Menu' \
+    'client_key_table' \
+    'name-window.sh #{window_id}' \
+    'prefix C-b' \
+    'C-h run-shell' \
+    'C-n run-shell' \
+    'M-n next-window' \
+    'M-p previous-window'; do
+    grep -Fq "$expected" "$tmux_config" || {
+        printf 'Missing tmux configuration feature: %s\n' "$expected" >&2
+        exit 1
+    }
+done
+
+for mode in \
+    Normal Locked Resize Pane Move Tab Scroll Search 'Enter Search' \
+    'Rename Tab' 'Rename Pane' 'Rename Session' Session Tmux; do
+    grep -Fq "$mode" "$menu" || {
+        printf 'Missing mode in the F1 menu: %s\n' "$mode" >&2
+        exit 1
+    }
+done
+
+grep -Fq 'bind-key -T mode-locked Any send-keys' "$modes"
+grep -Fq "bind-key -T mode-locked 'M-\`'" "$scripts_dir/bind-status.sh"
+if grep -Fq 'mode-locked F1' "$scripts_dir/bind-status.sh"; then
+    printf 'F1 must not open the menu while Locked mode is active.\n' >&2
+    exit 1
+fi
+
+grep -Fq 'bind-key -T mode-move h swap-pane -s' "$modes"
+grep -Fq "'{left-of}'" "$modes"
+grep -Fq 'bind-key -T mode-move l swap-pane -s' "$modes"
+grep -Fq "'{right-of}'" "$modes"
+grep -Fq 'DoubleClick1Status' "$scripts_dir/bind-status.sh"
+grep -Fq 'rename-window -t "#{window_id}" "%%"' "$scripts_dir/rename-tab.sh"
+grep -Fq 'bind-status.sh' "$tmux_config"
+
+if grep -Fq 'which-key-delay.sh' "$tmux_config" || grep -Fq 'switch-client -T which-root' "$tmux_config"; then
+    printf 'Ctrl+B must use the native prefix and must not launch the F1 menu.
+' >&2
+    exit 1
+fi
+
+fake_dir=$(mktemp -d "${TMPDIR:-/tmp}/tmux-ui-test.XXXXXX")
+trap 'rm -rf "$fake_dir"' EXIT HUP INT TERM
+fake_tmux=$fake_dir/tmux
+log=$fake_dir/tmux.log
+cat > "$fake_tmux" <<'FAKE'
+#!/bin/sh
+set -eu
+printf '%s\n' "$*" >> "$TMUX_TEST_LOG"
+last=
+for argument do
+    last=$argument
+done
+case "$1" in
+    display-message)
+        case "$last" in
+            *pane_id*) printf '%%7|0\n' ;;
+            *client_width*session_windows*) printf 'session|%s|3|10\n' "${TMUX_WIDTH:-80}" ;;
+            *window_index*pane_current_path*) printf 'session|4|/tmp\n' ;;
+            *window_name*pane_current_command*) printf '4|fish|fish\n' ;;
+            *) printf 'client\n' ;;
+        esac
+        ;;
+    show-options)
+        printf '1\n'
+        ;;
+esac
+FAKE
+chmod 755 "$fake_tmux"
+
+export TMUX_BIN=$fake_tmux
+export TMUX_TEST_LOG=$log
+export HOME=$fake_dir
+mkdir -p "$HOME/.config/tmux/scripts"
+cp "$scripts_dir"/*.sh "$HOME/.config/tmux/scripts/"
+
+"$HOME/.config/tmux/scripts/tab-page.sh" next client
+grep -Fq 'set-option -t session @tab-page-size 3' "$log"
+grep -Fq 'set-option -t session @tab-offset 2' "$log"
+grep -Fq 'refresh-client -S -t client' "$log"
+
+: > "$log"
+TMUX_WIDTH=43 "$HOME/.config/tmux/scripts/tab-page.sh" sync client
+grep -Fq 'set-option -t session @tab-page-size 2' "$log"
+
+: > "$log"
+"$HOME/.config/tmux/scripts/new-tab.sh" client
+grep -Fq 'new-window -a -n Tab #5 -c /tmp -t session' "$log"
+grep -Fq 'switch-client -c client -T root' "$log"
+
+: > "$log"
+"$HOME/.config/tmux/scripts/mode-action.sh" resize client
+grep -Fq 'switch-client -c client -T mode-resize' "$log"
+
+: > "$log"
+"$HOME/.config/tmux/scripts/mode-action.sh" rename-tab client
+grep -Fq 'switch-client -c client -T mode-rename-tab' "$log"
+grep -Fq 'command-prompt -t client -F -p Rename tab:' "$log"
+
+: > "$log"
+"$HOME/.config/tmux/scripts/status-action.sh" mode client
+grep -Fq 'switch-client -c client -T root' "$log"
+
+: > "$log"
+"$HOME/.config/tmux/scripts/mode-menu.sh" modes client
+grep -Fq 'display-menu -c client -M -x R -y P' "$log"
+grep -Fq 'Rename Session' "$log"
+grep -Fq 'Keybinds' "$log"
+
+: > "$log"
+"$HOME/.config/tmux/scripts/mode-menu.sh" keybinds client
+grep -Fq 'TMUX KEYBINDS' "$log"
+grep -Fq 'New tab  [C-b c]' "$log"
+grep -Fq 'Modes' "$log"
+
+printf 'tmux UI tests passed.\n'

@@ -19,3 +19,4 @@ framework	assertion-library	install/tests/test-runner-assertions.sh	Reusable ass
 framework	quiet-output	install/tests/test-runner-quiet.sh	Compact quiet mode and case progress output
 framework	failure-traceback	install/tests/test-runner-failures.sh	Failure IDs, shell traces, retained logs, and continued execution
 projects	private-checkouts	install/tests/test-projects.sh	Private project task discovery, safe cloning, and preservation
+tmux	mode-ui	install/tests/test-tmux-ui.sh	Mode-driven status, clickable menus, tab paging, naming, and mouse controls
