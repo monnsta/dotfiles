@@ -257,7 +257,7 @@ sh install/tests/test-test-runner.sh
 
 Each task row defines an ID, parent, description, dependencies, handler, handler argument, optional selection mode, and optional cleanup handler. Dependency-only tasks are pulled in by their consumers rather than running as part of their parent group. Task behavior lives in handler and action modules; the registry owns task hierarchy and cleanup declarations.
 
-The `environment` group checks the platform and package manager, creates the global command symlink, and offers to set Fish as the login shell. Fish and Zellij are package tasks under `tools`; the environment group depends on both. The Termux `tools.chroot` task installs proot only when pulled in by `config.fish.chroot`.
+The `environment` group checks the platform and package manager, creates the global command symlink, and offers to set Fish as the login shell. Fish and Zellij are package tasks under `tools`; the environment group depends on both. The default profile also deploys the upstream Zellij v0.46.2 configuration to `~/.config/zellij/config.kdl` (or the XDG config directory). The configuration is intentionally unmodified. The Termux `tools.chroot` task installs proot only when pulled in by `config.fish.chroot`.
 
 The Termux chroot startup integration is the `config.fish.chroot` task. Skip it during installation or remove it later:
 
