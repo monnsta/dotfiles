@@ -263,14 +263,13 @@ The `environment` group checks the platform and package manager, creates the glo
 
 The managed default layout keeps both status rows:
 
-- The top row shows the focused pane's working directory on the left, with clickable Sessions and F1 Help controls on the right.
-- Sessions opens Zellij's native session manager, which lists and switches between running sessions.
+- The top row shows the focused pane's working directory on the left and a clickable Sessions control on the right. Sessions opens Zellij's native session manager.
 - The bottom row uses Zellij's native compact bar for mode hints, tabs, tab switching, double-click tab rename, and built-in session controls.
-- F1 and the clickable Help control open the searchable vertical fzf mode picker in a compact floating pane at the bottom right. The list scrolls when needed; Enter or double-click switches to the selected mode, and Escape closes it.
-- Both rows and the help menu use the Termux palette. Git branch information and the redundant cwd label are omitted.
+- F1 toggles Zellij's native compact-bar keybinding tooltip on the bottom row. It uses the built-in help UI and does not spawn a floating command pane.
+- The custom status row uses the Termux palette. Git branch information and the redundant cwd label are omitted.
 - On first launch, approve zjstatus's Zellij permissions for application state and configured shell commands.
 
-The zjstatus v0.25.0 WASM plugin is installed to `~/.local/share/zellij/plugins/zjstatus.wasm` and verified against its pinned SHA-256 checksum. The F1 menu uses the `fzf` package task.
+The zjstatus v0.25.0 WASM plugin is installed to `~/.local/share/zellij/plugins/zjstatus.wasm` and verified against its pinned SHA-256 checksum.
 
 The Termux chroot startup integration is the `config.fish.chroot` task. Skip it during installation or remove it later:
 
@@ -349,7 +348,7 @@ Add task metadata to `tasks/registry.tsv` and use an existing handler when possi
 - `task_install_firefox` installs the Firefox runtime required by Browsh.
 - `task_install_browsh` prepares the relevant repository or Homebrew tap before installing Browsh.
 - `task_deploy_config` deploys a component directory from `config/` or the selected platform overlay.
-- Zellij uses two managed status bars, a vertical F1 mode chooser, and the Termux color palette.
+- Zellij uses two managed status bars, the native compact-bar F1 tooltip, and the Termux color palette.
 - `task_install_termux_font` installs the pinned Termux Nerd Font and its license.
 - `task_install_android_sdk` installs the Android SDK into a separate, ownership-marked directory.
 - `task_link_cli` creates or refreshes the global dotfiles symlink.
