@@ -109,7 +109,7 @@ The installer records ownership information to distinguish its own links from un
 ### Zellij
 
 - Install Zellij through the `tools.zellij` package task.
-- Deploy the upstream v0.46.2 default configuration from `config/zellij/config.kdl` to `${XDG_CONFIG_HOME:-$HOME/.config}/zellij/config.kdl`.
+- Deploy the managed Zellij configuration from `config/zellij/config.kdl` to `${XDG_CONFIG_HOME:-$HOME/.config}/zellij/config.kdl`. It uses the compact layout and Termux color palette.
 - Keep the upstream keybindings and settings unchanged while learning the default interface; customize them in a later change.
 
 
