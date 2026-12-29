@@ -173,7 +173,7 @@ themes {
 }
 
 keybinds {
-    shared_except "locked" {
+    shared {
         bind "F1" {
             Run "sh" "-c" "exec \"$HOME/.config/zellij/scripts/help.sh\"" {
                 name "Keybindings"
