@@ -75,7 +75,7 @@ return {
 
             vim.api.nvim_create_autocmd("User", {
                 group = dashboard_group,
-                pattern = "SnacksDashboardOpened",
+                pattern = "SnacksDashboardUpdatePre",
                 callback = configure_dashboard_windows,
             })
 
