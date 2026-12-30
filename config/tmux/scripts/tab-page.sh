@@ -22,11 +22,7 @@ case "$width" in ''|*[!0-9]*) width=80 ;; esac
 case "$active" in ''|*[!0-9]*) active=1 ;; esac
 case "$count" in ''|*[!0-9]*) count=1 ;; esac
 
-if [ "$width" -lt 70 ]; then
-    slot_width=8
-else
-    slot_width=14
-fi
+slot_width=8
 page_size=$(((width - 27) / slot_width))
 [ "$page_size" -lt 2 ] && page_size=2
 [ "$page_size" -gt 9 ] && page_size=9
