@@ -45,7 +45,7 @@ case "$action" in
     pane-right) "$tmux_bin" select-pane -R -t "$pane" ;;
     split-down) "$tmux_bin" split-window -v -t "$pane" ;;
     split-right) "$tmux_bin" split-window -h -t "$pane" ;;
-    floating) "$tmux_bin" new-pane -c "$pane_path" ;;
+    floating) "$tmux_bin" new-pane -c "$pane_path" -t "$pane" ;;
     zoom) "$tmux_bin" resize-pane -Z -t "$pane" ;;
     previous) "$tmux_bin" previous-window -t "$session" ;;
     next) "$tmux_bin" next-window -t "$session" ;;
@@ -57,15 +57,15 @@ case "$action" in
     bottom) "$tmux_bin" send-keys -t "$pane" -X history-bottom ;;
     search-forward) "$tmux_bin" command-prompt -t "$client" -p 'Search forward:' 'send-keys -X search-forward "%%"' ;;
     search-backward) "$tmux_bin" command-prompt -t "$client" -p 'Search backward:' 'send-keys -X search-backward "%%"' ;;
-    choose-session) "$tmux_bin" choose-tree -Zs ;;
+    choose-session) "$tmux_bin" choose-tree -Zs -t "$pane" ;;
     new-session)
         new_session="$("$tmux_bin" new-session -d -P -F '#{session_name}')"
         "$tmux_bin" switch-client -c "$client" -t "$new_session"
         ;;
     detach) "$tmux_bin" detach-client -t "$client" ;;
     rename-tab) "$script_dir/rename-tab.sh" "$client" ;;
-    rename-pane) "$tmux_bin" command-prompt -t "$client" -p 'Rename pane:' 'select-pane -T "%%"' ;;
-    rename-session) "$tmux_bin" command-prompt -t "$client" -p 'Rename session:' 'rename-session "%%"' ;;
+    rename-pane) "$tmux_bin" command-prompt -t "$client" -p 'Rename pane:' 'select-pane -T "%%" \; switch-client -T root' ;;
+    rename-session) "$tmux_bin" command-prompt -t "$client" -p 'Rename session:' 'rename-session "%%" \; switch-client -T root' ;;
     *) printf 'Unknown panel action: %s\n' "$action" >&2; exit 2 ;;
 esac
 
