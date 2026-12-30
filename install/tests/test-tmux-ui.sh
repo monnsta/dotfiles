@@ -65,6 +65,7 @@ for expected in \
     'e|<|' \
     '@tab-offset' \
     '@tab-page-size' \
+    '@tab-max-offset' \
     '#[fg=#000000#,bg=#3a3d4a#,bold]' \
     '#[fg=#000000#,bg=#7dcfff#,bold]' \
     'status-justify left' \
@@ -107,9 +108,8 @@ grep -Fq 'pane-border-status "$pane_status"' "$scripts_dir/pane-topbar.sh"
 grep -Fq 'source-file "$HOME/.config/tmux/scripts/status-format.conf"' "$tmux_config"
 grep -Fq 'source-file "$HOME/.config/tmux/scripts/status-mode.conf"' "$status_format"
 grep -Fq 'source-file "$HOME/.config/tmux/scripts/status-tabs.conf"' "$status_format"
-grep -Fq '#[fg=#c8cdd6,bg=#000000,nobold]#{E:@status-tab-list}#[align=right] ' "$status_format"
-grep -Fq '#[align=right] #[fg=#c8cdd6,bg=#000000,nobold]#{E:@status-tab-prev} ' "$status_format"
-grep -Fq '#[fg=#c8cdd6,bg=#000000,nobold]#{E:@status-tab-next} ' "$status_format"
+grep -Fq '#[fg=#c8cdd6,bg=#000000,nobold]#{E:@status-tab-list}#[align=right]#{E:@status-tab-prev}' "$status_format"
+grep -Fq '#{E:@status-tab-counter} #{E:@status-tab-next}' "$status_format"
 grep -Fq '#[range=user|tab-new]' "$status_format"
 grep -Fq '#[range=user|menu]' "$status_format"
 grep -Fq 'bold] <+#{e|-|:#{@tab-offset},1}  #[norange default],}' "$status_tabs"
@@ -383,6 +383,7 @@ grep -Fq 'set-option -p -t %2 pane-border-status top' "$log"
 TMUX_WIDTH=51 "$HOME/.config/tmux/scripts/tab-page.sh" next client
 grep -Fq 'set-option -t session @tab-page-size 3' "$log"
 grep -Fq 'set-option -t session @tab-offset 2' "$log"
+grep -Fq 'set-option -t session @tab-max-offset 8' "$log"
 grep -Fq 'refresh-client -S -t client' "$log"
 
 : > "$log"
