@@ -9,6 +9,9 @@ if [ -z "$window" ]; then
 fi
 [ -n "$window" ] || exit 0
 
+windows="$("$tmux_bin" list-windows -a -F '#{window_id}' 2>/dev/null || true)"
+printf '%s\n' "$windows" | grep -Fxq "$window" || exit 0
+
 panes="$("$tmux_bin" list-panes -t "$window" \
     -F '#{pane_id}|#{pane_floating_flag}' 2>/dev/null || true)"
 [ -n "$panes" ] || exit 0
