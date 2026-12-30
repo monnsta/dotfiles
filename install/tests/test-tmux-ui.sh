@@ -41,6 +41,9 @@ fi
 
 for expected in \
     'status-format[0]' \
+    'window-status-format' \
+    'window-status-current-format' \
+    '#{W:#{E:window-status-format},#{E:window-status-current-format}}' \
     'range=user|mode' \
     'range=user|menu' \
     'range=user|tab-prev' \
