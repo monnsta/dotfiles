@@ -10,7 +10,14 @@ if [ -z "$client" ]; then
     client="$("$tmux_bin" display-message -p '#{client_name}')"
 fi
 
-"$script_dir/mode-action.sh" "$mode" "$client"
+case "$mode" in
+    rename-tab|rename-pane|rename-session)
+        "$tmux_bin" switch-client -c "$client" -T "mode-$mode"
+        ;;
+    *)
+        "$script_dir/mode-action.sh" "$mode" "$client"
+        ;;
+esac
 
 style='bg=#000000,fg=#c8cdd6'
 border='bg=#000000,fg=#000000'
