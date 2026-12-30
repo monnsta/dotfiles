@@ -129,8 +129,12 @@ grep -Fq '#[range=user|tab-next]' "$status_tabs"
 grep -Fq '#[norange default],#[default]   #[default]}' "$status_tabs"
 grep -Fq 'fg=#c8cdd6#,bg=colour236' "$status_tabs"
 
-if sed -n '/pane-border-format/,/remain-on-exit/p' "$tmux_config" | grep -Eq 'pwd[.]sh|pane_current_path|T:%'; then
-    printf 'Pane borders must not duplicate the path or clock from the second status line.\n' >&2
+grep -Fq 'pwd.sh #{q/s:pane_current_path}' "$tmux_config"
+
+if grep -Eq 'pwd[.]sh|pane_current_path' "$status_format" ||
+    sed -n '/^set-option -g status-format\[1\]/p' "$tmux_config" |
+        grep -Eq 'pwd[.]sh|pane_current_path'; then
+    printf 'The path must appear only in the pane-border path block.\n' >&2
     exit 1
 fi
 
