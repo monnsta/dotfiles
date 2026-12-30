@@ -29,6 +29,9 @@ case "$range" in
     tab-next)
         run_action "$script_dir/tab-page.sh" next "$client"
         ;;
+    tab-new)
+        run_action "$script_dir/new-tab.sh" "$client"
+        ;;
     menu)
         run_action "$script_dir/mode-menu.sh" modes "$client"
         ;;

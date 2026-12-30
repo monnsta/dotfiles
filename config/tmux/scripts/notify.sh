@@ -24,11 +24,15 @@ case "$action" in
         exec "$tmux_bin" display-menu -c "$client" -M -x R -y 0 \
             -T 'COMMAND ERROR' \
             -s 'bg=#000000,fg=#c8cdd6' \
-            -S 'bg=#3a3d4a,fg=#d94b6b' \
+            -S 'bg=#000000,fg=#d94b6b' \
             -H 'bg=#d94b6b,fg=#000000,bold' \
             '-#{q/h:@tmux-notice-display}' '' '' \
             'Copy to clipboard' 'c' "$copy_command" \
             '× Close' 'x' "$close_command"
+        ;;
+    command-error)
+        message="tmux command failed: $message"
+        exec "$0" show "$client" "$message"
         ;;
     copy)
         message="$("$tmux_bin" show-options -qv -t "$session_id" @tmux-notice-message)"
