@@ -251,7 +251,11 @@ case "$1" in
         printf '@5\n'
         ;;
     list-panes)
-        printf '%%1|1|0\n%%2|2|0\n%%3|3|1\n'
+        if [ "${TMUX_TEST_FIRST_FLOATING:-0}" = 1 ]; then
+            printf '%%3|1\n%%2|0\n'
+        else
+            printf '%%1|0\n%%2|0\n%%3|1\n'
+        fi
         ;;
     list-commands)
         printf 'move-pane [-bdfhMv] [-D lines] [-l size] [-L columns] [-P position] [-R columns] [-s src-pane] [-t dst-pane] [-U lines] [-X x-position] [-Y y-position] [-z z-index]\n'
@@ -302,6 +306,11 @@ cp "$scripts_dir"/*.sh "$HOME/.config/tmux/scripts/"
 grep -Fq 'set-option -p -t %1 pane-border-status top' "$log"
 grep -Fq 'set-option -p -t %2 pane-border-status off' "$log"
 grep -Fq 'set-option -p -t %3 pane-border-status off' "$log"
+
+: > "$log"
+TMUX_TEST_FIRST_FLOATING=1 "$HOME/.config/tmux/scripts/pane-topbar.sh" @1
+grep -Fq 'set-option -p -t %3 pane-border-status off' "$log"
+grep -Fq 'set-option -p -t %2 pane-border-status top' "$log"
 
 "$HOME/.config/tmux/scripts/tab-page.sh" next client
 grep -Fq 'set-option -t session @tab-page-size 3' "$log"
