@@ -51,7 +51,6 @@ return {
 				separator = { fg = theme.background, bg = theme.background },
 				separator_visible = { fg = theme.surface, bg = theme.surface },
 				separator_selected = { fg = theme.surface_alt, bg = theme.surface_alt },
-				offset = { fg = theme.accent, bg = theme.background },
 				offset_separator = { fg = theme.surface_alt, bg = theme.background },
 				duplicate = { fg = theme.muted, bg = theme.background, italic = true },
 				duplicate_visible = { fg = theme.muted, bg = theme.surface, italic = true },
