@@ -167,6 +167,7 @@ case "$1" in
         case "$last" in
             *pane_id*pane_floating_flag*) printf '%%7|%s\n' "${TMUX_TEST_FLOATING:-0}" ;;
             *session_windows*pane_current_path*) printf 'session|4|/tmp\n' ;;
+            *session_name*) printf 'session\n' ;;
             *client_width*session_windows*) printf 'session|%s|3|10\n' "${TMUX_WIDTH:-80}" ;;
             *pane_id*) printf '%%7|0\n' ;;
             *window_name*pane_current_command*) printf '4|fish|fish\n' ;;
