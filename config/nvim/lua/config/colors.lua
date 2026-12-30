@@ -1,8 +1,9 @@
-local primary = "#B5CCE8"
-local secondary = "#BCE3E3"
-local warm = "#E8C2B8"
-local string_color = "#CEE8B8"
-local neutral = "#E5E9F0"
+local theme = require("config.theme")
+local primary = theme.syntax_function
+local secondary = theme.syntax_type
+local warm = theme.syntax_keyword
+local string_color = theme.syntax_string
+local neutral = theme.syntax_neutral
 
 local highlights = {
 	Function = { fg = primary, bold = true },
@@ -63,7 +64,7 @@ local highlights = {
 	["@punctuation.delimiter"] = { fg = neutral },
 	["@punctuation.special"] = { fg = neutral, bold = true },
 
-	TrailingWhitespace = { bg = "#ff0000" },
+	TrailingWhitespace = { bg = theme.danger },
 }
 
 local M = {}
