@@ -108,8 +108,8 @@ grep -Fq 'source-file "$HOME/.config/tmux/scripts/status-format.conf"' "$tmux_co
 grep -Fq 'source-file "$HOME/.config/tmux/scripts/status-mode.conf"' "$status_format"
 grep -Fq 'source-file "$HOME/.config/tmux/scripts/status-tabs.conf"' "$status_format"
 grep -Fq '#[fg=#c8cdd6,bg=#000000,nobold]#{E:@status-tab-list}#[align=right]#{E:@status-tab-prev}' "$tmux_config"
-grep -Fq '#{E:@status-tab-counter} #{E:@status-tab-next}' "$status_format"
-grep -Fq '#[range=user|tab-new]' "$status_format"
+grep -Fq '#{E:@status-tab-counter} #{E:@status-tab-next}' "$tmux_config"
+grep -Fq '#[range=user|tab-new]' "$tmux_config"
 grep -Fq '#[range=user|menu]' "$status_format"
 grep -Fq 'bold] < #[norange default]' "$status_tabs"
 grep -Fq 'bold] > #[norange default]' "$status_tabs"
@@ -255,7 +255,7 @@ fi
 
 grep -Fq 'bind-status.sh' "$tmux_config"
 grep -Fq 'bg=#3a3d4a#,bold]' "$status_mode"
-grep -Fq 'range=user|tab-new' "$status_format"
+grep -Fq 'range=user|tab-new' "$tmux_config"
 grep -Fq 'border=bg=#000000' "$menu" || grep -Fq "border='bg=#000000" "$menu"
 grep -Fq 'mode-panel.sh move' "$menu"
 grep -Fq 'mode-panel.sh resize' "$menu"
@@ -298,6 +298,9 @@ case "$1" in
     new-window)
         printf '@5\n'
         ;;
+    list-windows)
+        printf '@1\n'
+        ;;
     list-panes)
         if [ "${TMUX_TEST_FIRST_FLOATING:-0}" = 1 ]; then
             printf '%%3|1\n%%2|0\n'
@@ -328,7 +331,7 @@ case "$1" in
             *pane_at_top*) printf '%s\n' "${TMUX_TEST_AT_TOP:-0}" ;;
             *pane_at_right*) printf '%s\n' "${TMUX_TEST_AT_RIGHT:-0}" ;;
             *session_name*) printf 'session\n' ;;
-            *client_width*session_windows*) printf '$1|%s|3|10\n' "${TMUX_WIDTH:-80}" ;;
+            *client_width*session_windows*) printf 'session|%s|3|10\n' "${TMUX_WIDTH:-80}" ;;
             *session_id*) printf 'session\n' ;;
             *session_windows*) printf '4\n' ;;
             *pane_current_path*) printf '%s\n' "${TMUX_TEST_PATH:-/tmp}" ;;
@@ -429,7 +432,7 @@ grep -Fq 'Floating pane [,]' "$log"
 
 : > "$log"
 "$HOME/.config/tmux/scripts/panel-action.sh" floating client pane
-grep -Fq 'new-pane -c client' "$log"
+grep -Fq 'new-pane -c /tmp' "$log"
 grep -Fq 'switch-client -c client -T mode-pane' "$log"
 
 : > "$log"
