@@ -105,6 +105,19 @@ grep -Fq 'move-pane.sh right 1' "$modes"
 grep -Fq 'bind-key -T mode-move Left run-shell' "$modes"
 grep -Fq 'switch-client -T mode-move' "$modes"
 grep -Fq "bind-key -T mode-resize h if-shell -F '#{pane_at_left}'" "$modes"
+grep -Fq "'resize-pane -L 1' \; switch-client -T mode-resize" "$modes"
+grep -Fq "'resize-pane -D 1' \; switch-client -T mode-resize" "$modes"
+grep -Fq "'resize-pane -U 1' \; switch-client -T mode-resize" "$modes"
+grep -Fq "'resize-pane -R 1' \; switch-client -T mode-resize" "$modes"
+grep -Fq "'resize-pane -R -1' \; switch-client -T mode-resize" "$modes"
+grep -Fq "'resize-pane -U -1' \; switch-client -T mode-resize" "$modes"
+grep -Fq "'resize-pane -D -1' \; switch-client -T mode-resize" "$modes"
+grep -Fq "'resize-pane -L -1' \; switch-client -T mode-resize" "$modes"
+if grep -Fq "\; switch-client -T mode-resize'" "$modes"; then
+    printf 'Resize if-shell branches must not contain nested command separators.\n' >&2
+    exit 1
+fi
+
 grep -Fq "bind-key -T mode-resize Left if-shell -F '#{pane_at_left}'" "$modes"
 grep -Fq "bind-key -T mode-resize M-h if-shell -F '#{pane_at_right}'" "$modes"
 grep -Fq "bind-key -T mode-resize M-j if-shell -F '#{pane_at_top}'" "$modes"
