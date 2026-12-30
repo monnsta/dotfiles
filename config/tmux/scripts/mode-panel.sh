@@ -19,9 +19,9 @@ case "$mode" in
         ;;
 esac
 
-style='bg=#000000,fg=#c8cdd6'
-border='bg=#000000,fg=#000000'
-selected='bg=#7dcfff,fg=#000000,bold'
+style='bg=#{@theme_background},fg=#{@theme_muted}'
+border='bg=#{@theme_background},fg=#{@theme_background}'
+selected='bg=#{@theme_accent_alt},fg=#{@theme_background},bold'
 run="$script_dir/panel-action.sh"
 
 case "$mode" in
