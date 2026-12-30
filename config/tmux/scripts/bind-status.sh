@@ -16,11 +16,11 @@ for table in $interactive_tables; do
         "$mode_action locked #{client_name}"
     "$tmux_bin" bind-key -T "$table" MouseUp1Status if-shell -F \
         '#{==:#{mouse_status_range},window}' \
-        'select-window -t =' \
+        'select-window' \
         "run-shell -b '$status_action #{mouse_status_range} #{client_name}'"
     "$tmux_bin" bind-key -T "$table" DoubleClick1Status if-shell -F \
         '#{==:#{mouse_status_range},window}' \
-        'command-prompt -t = -p "Rename tab:" "rename-window \"%%\""' \
+        "select-window \\; command-prompt -p 'Rename tab:' 'rename-window \"%%\"'" \
         'run-shell -b true'
 done
 

@@ -44,9 +44,12 @@ fi
 for expected in \
     'status-format[0]' \
     '#[norange default]' \
-    '#{W:#{E:window-status-format},#{E:window-status-current-format}}' \
-    'window-status-format' \
-    'window-status-current-format' \
+    '#{W:' \
+    'window_active' \
+    'e|>=|' \
+    'e|<|' \
+    '@tab-offset' \
+    '@tab-page-size' \
     '#[fg=#000000#,bg=#3a3d4a#,bold]' \
     '#[fg=#000000#,bg=#7dcfff#,bold]' \
     'status-justify left' \
@@ -98,7 +101,12 @@ grep -Fq 'bind-key -T mode-move l swap-pane -s' "$modes"
 grep -Fq "'{right-of}'" "$modes"
 grep -Fq 'DoubleClick1Status' "$scripts_dir/bind-status.sh"
 grep -Fq 'mouse_status_range' "$scripts_dir/bind-status.sh"
-grep -Fq "'select-window -t ='" "$scripts_dir/bind-status.sh"
+grep -Fq "'select-window'" "$scripts_dir/bind-status.sh"
+grep -Fq 'select-window \\; command-prompt -p' "$scripts_dir/bind-status.sh"
+if grep -Fq 'command-prompt -t =' "$scripts_dir/bind-status.sh"; then
+    printf 'Double-click rename must not target a client named =.\\n' >&2
+    exit 1
+fi
 if grep -Fq 'select-window -t = \\;' "$scripts_dir/bind-status.sh"; then
     printf 'Status clicks must not chain commands through if-shell.\n' >&2
     exit 1
@@ -134,6 +142,9 @@ for argument do
     last=$argument
 done
 case "$1" in
+    new-window)
+        printf '@5\\n'
+        ;;
     display-menu)
         if [ -n "${TMUX_FAIL_FIRST_MENU:-}" ] && [ ! -e "$TMUX_FAIL_FIRST_MENU" ]; then
             : > "$TMUX_FAIL_FIRST_MENU"
@@ -174,8 +185,10 @@ grep -Fq 'set-option -t session @tab-page-size 2' "$log"
 
 : > "$log"
 "$HOME/.config/tmux/scripts/new-tab.sh" client
-grep -Fq 'new-window -a -n Tab #5 -c /tmp -t session' "$log"
+grep -Fq 'new-window -a -P -F #{window_id} -n Tab #5 -c /tmp -t session' "$log"
+grep -Fq 'select-window -t @5' "$log"
 grep -Fq 'switch-client -c client -T root' "$log"
+grep -Fq 'set-option -t session @tab-page-size 3' "$log"
 
 : > "$log"
 "$HOME/.config/tmux/scripts/mode-action.sh" resize client
