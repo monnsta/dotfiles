@@ -44,7 +44,8 @@ fi
 for expected in \
     'status-format[0]' \
     '#[norange default]' \
-    '#{W:' \
+    '#{W/i:' \
+    '#{loop_index' \
     'window_active' \
     'e|>=|' \
     'e|<|' \
