@@ -135,6 +135,7 @@ grep -Fq 'locked-status.sh' "$scripts_dir/bind-status.sh"
 grep -Fq 'tab-new)' "$scripts_dir/status-action.sh"
 grep -Fq 'switch-client -c "$client" -T $return_table' "$scripts_dir/rename-tab.sh"
 grep -Fq 'rename-tab.sh "#{client_name}" mode-locked' "$modes"
+grep -Fq "bind-key -T prefix ',' run-shell" "$modes"
 grep -Fq 'return_table="${2:-root}"' "$scripts_dir/new-tab.sh"
 grep -Fq 'mode-locked' "$scripts_dir/locked-status.sh"
 
