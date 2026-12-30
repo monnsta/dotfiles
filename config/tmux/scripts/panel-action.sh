@@ -56,8 +56,8 @@ case "$action" in
     page-down) "$tmux_bin" send-keys -t "$pane" -X page-down ;;
     top) "$tmux_bin" send-keys -t "$pane" -X history-top ;;
     bottom) "$tmux_bin" send-keys -t "$pane" -X history-bottom ;;
-    search-forward) "$tmux_bin" command-prompt -t "$client" -p 'Search forward:' 'send-keys -X search-forward "%%"' ;;
-    search-backward) "$tmux_bin" command-prompt -t "$client" -p 'Search backward:' 'send-keys -X search-backward "%%"' ;;
+    search-forward) "$tmux_bin" command-prompt -t "$client" -T search -p 'Search forward:' 'send-keys -X search-forward "%%%"' ;;
+    search-backward) "$tmux_bin" command-prompt -t "$client" -T search -p 'Search backward:' 'send-keys -X search-backward "%%%"' ;;
     choose-session) "$tmux_bin" choose-tree -Zs -t "$pane" ;;
     new-session)
         new_session="$("$tmux_bin" new-session -d -P -F '#{session_name}')"
@@ -71,7 +71,7 @@ case "$action" in
 esac
 
 case "$action" in
-    normal|rename|rename-tab|rename-pane|rename-session|detach|choose-session) ;;
+    normal|rename|rename-tab|rename-pane|rename-session|detach|choose-session|search-forward|search-backward) ;;
     *)
         if [ -n "$mode" ]; then
             "$script_dir/mode-panel.sh" "$mode" "$client"
