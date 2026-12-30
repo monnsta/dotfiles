@@ -17,7 +17,7 @@ for script in "$scripts_dir"/*.sh; do
     }
 done
 
-for required in bind-status.sh locked-status.sh menu-action.sh mode-action.sh mode-menu.sh mode-panel.sh panel-action.sh move-pane.sh notify.sh modes.conf name-window.sh new-tab.sh rename-tab.sh status-action.sh tab-page.sh pwd.sh; do
+for required in bind-status.sh locked-status.sh menu-action.sh mode-action.sh mode-menu.sh mode-panel.sh panel-action.sh move-pane.sh notify.sh modes.conf name-window.sh new-tab.sh pane-topbar.sh rename-tab.sh status-action.sh tab-page.sh pwd.sh; do
     [ -f "$scripts_dir/$required" ] || {
         printf 'Missing tmux UI file: %s\n' "$required" >&2
         exit 1
@@ -54,7 +54,13 @@ for expected in \
     '#[fg=#000000#,bg=#3a3d4a#,bold]' \
     '#[fg=#000000#,bg=#7dcfff#,bold]' \
     'status-justify left' \
+    'pane-border-status off' \
+    'pane-border-format' \
+    '#{T:%H:%M}' \
+    'pane-topbar.sh #{hook_window}' \
+    'pane-topbar.sh #{window_id}' \
     '#[align=centre]' \
+    'pane-topbar.sh' \
     '#{=/7/…:window_name}' \
     'range=user|mode' \
     'range=user|menu' \
@@ -80,6 +86,11 @@ for expected in \
         exit 1
     }
 done
+
+if grep -Fq 'align=centre,width=8' "$tmux_config"; then
+    printf 'Tab alignment must not constrain the status segment to a fixed width.\\n' >&2
+    exit 1
+fi
 
 if grep -Fq 'C-s copy-mode' "$tmux_config"; then
     printf 'Ctrl+S must remain available to applications.\n' >&2
@@ -239,6 +250,9 @@ case "$1" in
     new-window)
         printf '@5\n'
         ;;
+    list-panes)
+        printf '%%1|1|0\\n%%2|2|0\\n%%3|3|1\\n'
+        ;;
     list-commands)
         printf 'move-pane [-bdfhMv] [-D lines] [-l size] [-L columns] [-P position] [-R columns] [-s src-pane] [-t dst-pane] [-U lines] [-X x-position] [-Y y-position] [-z z-index]\n'
         ;;
@@ -282,6 +296,12 @@ export TMUX_TEST_LOG=$log
 export HOME=$fake_dir
 mkdir -p "$HOME/.config/tmux/scripts"
 cp "$scripts_dir"/*.sh "$HOME/.config/tmux/scripts/"
+
+: > "$log"
+"$HOME/.config/tmux/scripts/pane-topbar.sh" @1
+grep -Fq 'set-option -p -t %1 pane-border-status top' "$log"
+grep -Fq 'set-option -p -t %2 pane-border-status off' "$log"
+grep -Fq 'set-option -p -t %3 pane-border-status off' "$log"
 
 "$HOME/.config/tmux/scripts/tab-page.sh" next client
 grep -Fq 'set-option -t session @tab-page-size 3' "$log"
