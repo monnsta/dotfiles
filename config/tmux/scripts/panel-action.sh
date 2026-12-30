@@ -4,6 +4,7 @@ set -eu
 tmux_bin="${TMUX_BIN:-tmux}"
 action="${1:?Missing action}"
 client="${2:-}"
+mode="${3:-}"
 script_dir="$HOME/.config/tmux/scripts"
 
 if [ -z "$client" ]; then
@@ -53,4 +54,13 @@ case "$action" in
     rename-pane) "$tmux_bin" command-prompt -t "$client" -p 'Rename pane:' 'select-pane -T "%%"' ;;
     rename-session) "$tmux_bin" command-prompt -t "$client" -p 'Rename session:' 'rename-session "%%"' ;;
     *) printf 'Unknown panel action: %s\n' "$action" >&2; exit 2 ;;
+esac
+
+case "$action" in
+    normal|rename|rename-tab|rename-pane|rename-session|detach|choose-session) ;;
+    *)
+        if [ -n "$mode" ]; then
+            "$script_dir/mode-panel.sh" "$mode" "$client"
+        fi
+        ;;
 esac
