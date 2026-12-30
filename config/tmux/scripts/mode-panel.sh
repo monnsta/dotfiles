@@ -91,7 +91,7 @@ case "$mode" in
         ;;
     rename-tab|rename-pane|rename-session)
         title='RENAME'
-        set -- 'Enter name' '' "run-shell -b '$run' $mode $client" \
+        set -- 'Enter name' '' "run-shell -b '$run $mode $client'" \
             'Exit mode' 'q' "run-shell -b '$run normal $client'"
         ;;
     tmux)
