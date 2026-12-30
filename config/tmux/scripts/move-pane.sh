@@ -50,7 +50,7 @@ EOF_CONTEXT
 
 if [ "$floating" = 1 ]; then
     move_options="$("$tmux_bin" list-commands move-pane 2>/dev/null || true)"
-    for option in '-D [lines]' '-L [columns]' '-R [columns]' '-U [lines]'; do
+    for option in '-D lines' '-L columns' '-R columns' '-U lines'; do
         case "$move_options" in
             *"$option"*)
                 ;;

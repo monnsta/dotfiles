@@ -139,7 +139,7 @@ case "$1" in
         printf '@5\n'
         ;;
     list-commands)
-        printf 'move-pane [-bdfhMv] [-D [lines]] [-l size] [-L [columns]] [-P position] [-R [columns]] [-s src-pane] [-t dst-pane] [-U [lines]] [-X x-position] [-Y y-position] [-z z-index]\n'
+        printf 'move-pane [-bdfhMv] [-D lines] [-l size] [-L columns] [-P position] [-R columns] [-s src-pane] [-t dst-pane] [-U lines] [-X x-position] [-Y y-position] [-z z-index]\n'
         ;;
     display-menu)
         if [ -n "${TMUX_FAIL_FIRST_MENU:-}" ] && [ ! -e "$TMUX_FAIL_FIRST_MENU" ]; then
