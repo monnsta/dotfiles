@@ -95,8 +95,8 @@ for expected in \
     }
 done
 
-if sed -n '/pane-border-format/,/remain-on-exit/p' "$tmux_config" | grep -Eq 'pwd\\.sh|pane_current_path|T:%'; then
-    printf 'Pane borders must not duplicate the path or clock from the second status line.\\n' >&2
+if sed -n '/pane-border-format/,/remain-on-exit/p' "$tmux_config" | grep -Eq 'pwd[.]sh|pane_current_path|T:%'; then
+    printf 'Pane borders must not duplicate the path or clock from the second status line.\n' >&2
     exit 1
 fi
 
