@@ -103,7 +103,7 @@ grep -Fq 'bind-key -r -T mode-resize k resize-pane -U 5' "$modes"
 grep -Fq 'bind-key -r -T mode-resize Left resize-pane -L 5' "$modes"
 grep -Fq 'DoubleClick1Status' "$scripts_dir/bind-status.sh"
 grep -Fq 'mouse_status_range' "$scripts_dir/bind-status.sh"
-grep -Fq "'select-window'" "$scripts_dir/bind-status.sh"
+grep -Fq "'select-window -t ='" "$scripts_dir/bind-status.sh"
 grep -Fq 'select-window \; run-shell -b' "$scripts_dir/bind-status.sh"
 if grep -Fq 'command-prompt -t =' "$scripts_dir/bind-status.sh"; then
     printf 'Double-click rename must not target a client named =.\n' >&2
