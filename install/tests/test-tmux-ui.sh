@@ -12,7 +12,7 @@ menu=$scripts_dir/mode-menu.sh
 for script in "$scripts_dir"/*.sh; do
     sh -n "$script"
     [ -x "$script" ] || {
-        printf 'tmux helper is not executable: %s\\n' "$script" >&2
+        printf 'tmux helper is not executable: %s\n' "$script" >&2
         exit 1
     }
 done
@@ -101,7 +101,7 @@ grep -Fq 'mouse_status_range' "$scripts_dir/bind-status.sh"
 grep -Fq "'select-window -t ='" "$scripts_dir/bind-status.sh"
 grep -Fq 'select-window -t =; run-shell -b' "$scripts_dir/bind-status.sh"
 if grep -Fq 'command-prompt -t =' "$scripts_dir/bind-status.sh"; then
-    printf 'Double-click rename must not target a client named =.\\n' >&2
+    printf 'Double-click rename must not target a client named =.\n' >&2
     exit 1
 fi
 grep -Fq -- '-x R -y S' "$menu"
@@ -144,7 +144,7 @@ case "$1" in
     display-menu)
         if [ -n "${TMUX_FAIL_FIRST_MENU:-}" ] && [ ! -e "$TMUX_FAIL_FIRST_MENU" ]; then
             : > "$TMUX_FAIL_FIRST_MENU"
-            printf 'test menu failure\\n' >&2
+            printf 'test menu failure\n' >&2
             exit 1
         fi
         ;;
@@ -155,7 +155,7 @@ case "$1" in
             *client_width*session_windows*) printf 'session|%s|3|10\n' "${TMUX_WIDTH:-80}" ;;
             *pane_id*) printf '%%7|0\n' ;;
             *window_name*pane_current_command*) printf '4|fish|fish\n' ;;
-            *) printf 'client\\n' ;;
+            *) printf 'client\n' ;;
         esac
         ;;
     show-options)
