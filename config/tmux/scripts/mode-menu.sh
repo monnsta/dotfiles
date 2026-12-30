@@ -23,7 +23,7 @@ case "$page" in
             'Pane  [C-p]' 'C-p' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh pane #{client_name}"' \
             'Move  [C-h]' 'C-h' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh move #{client_name}"' \
             'Tab  [C-t]' 'C-t' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh tab #{client_name}"' \
-            'Scroll  [C-b []' '[' 'copy-mode' \
+            'Scroll  [C-b []' '[' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh scroll #{client_name}"' \
             'Search  [C-f]' 'C-f' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh search #{client_name}"' \
             'Enter Search  [Enter]' 'Enter' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh enter-search #{client_name}"' \
             'Rename Tab  [C-t r]' 'T' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh rename-tab #{client_name}"' \
@@ -45,7 +45,7 @@ case "$page" in
             'Zoom pane  [C-b z]' 'z' 'resize-pane -Z \; switch-client -T root' \
             'Detach  [C-b d]' 'd' 'detach-client' \
             'Choose session  [C-b s]' 's' 'choose-tree -Zs \; switch-client -T root' \
-            'Scrollback  [C-b [ ]' '[' 'copy-mode' \
+            'Scrollback  [C-b [ ]' '[' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh scroll #{client_name}"' \
             'Command prompt  [C-b :]' ':' 'command-prompt -p "Command:" "%% \; switch-client -T root"' \
             'List keybinds  [C-b ?]' '?' 'display-popup -E -w 80% -h 80% "tmux list-keys" \; switch-client -T root' \
             'Rename tab  [C-b ,]' ',' 'run-shell -b "$HOME/.config/tmux/scripts/rename-tab.sh #{client_name}"' \
