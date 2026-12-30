@@ -43,6 +43,8 @@ for expected in \
     'status-format[0]' \
     '#[norange default]' \
     '#{W:' \
+    '#[fg=#000000#,bg=#3a3d4a#,bold]' \
+    '#[fg=#000000#,bg=#7dcfff#,bold]' \
     'range=user|mode' \
     'range=user|menu' \
     'range=user|tab-prev' \
