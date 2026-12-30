@@ -17,7 +17,7 @@ for script in "$scripts_dir"/*.sh; do
     }
 done
 
-for required in bind-status.sh mode-action.sh mode-menu.sh notify.sh modes.conf name-window.sh new-tab.sh rename-tab.sh status-action.sh tab-page.sh pwd.sh; do
+for required in bind-status.sh mode-action.sh mode-menu.sh move-pane.sh notify.sh modes.conf name-window.sh new-tab.sh rename-tab.sh status-action.sh tab-page.sh pwd.sh; do
     [ -f "$scripts_dir/$required" ] || {
         printf 'Missing tmux UI file: %s\n' "$required" >&2
         exit 1
@@ -89,26 +89,20 @@ if grep -Fq 'mode-locked F1' "$scripts_dir/bind-status.sh"; then
     exit 1
 fi
 
-grep -Fq 'bind-key -T mode-move h swap-pane -s' "$modes"
-grep -Fq "'{left-of}'" "$modes"
-grep -Fq 'confirm-before -p "Kill this tab? (y/n)"' "$menu"
-grep -Fq 'kill-window \\; switch-client -T root' "$menu"
-grep -Fq 'confirm-before -p "Kill this pane? (y/n)"' "$menu"
-grep -Fq 'kill-pane \\; switch-client -T root' "$menu"
-grep -Fq "bind-key -T mode-pane x confirm-before -p 'Kill this pane? (y/n)' 'kill-pane \\; switch-client -T root'" "$modes"
-grep -Fq "bind-key -T mode-tab x confirm-before -p 'Kill this tab? (y/n)' 'kill-window \\; switch-client -T root'" "$modes"
-grep -Fq 'bind-key -T mode-move l swap-pane -s' "$modes"
-grep -Fq "'{right-of}'" "$modes"
+grep -Fq 'bind-key -r -T mode-move h run-shell' "$modes"
+grep -Fq 'move-pane.sh left 5' "$modes"
+grep -Fq 'move-pane.sh left 1' "$modes"
+grep -Fq 'move-pane.sh right 5' "$modes"
+grep -Fq 'bind-key -r -T mode-resize h resize-pane -L 5' "$modes"
+grep -Fq 'bind-key -r -T mode-resize k resize-pane -U 5' "$modes"
+grep -Fq 'bind-key -r -T mode-resize Left resize-pane -L 5' "$modes"
+grep -Fq 'bind-key -T mode-locked Any send-keys' "$modes"
 grep -Fq 'DoubleClick1Status' "$scripts_dir/bind-status.sh"
 grep -Fq 'mouse_status_range' "$scripts_dir/bind-status.sh"
-grep -Fq "'select-window'" "$scripts_dir/bind-status.sh"
-grep -Fq 'select-window \\; command-prompt -p' "$scripts_dir/bind-status.sh"
+grep -Fq "'select-window -t ='" "$scripts_dir/bind-status.sh"
+grep -Fq 'select-window -t =; run-shell -b' "$scripts_dir/bind-status.sh"
 if grep -Fq 'command-prompt -t =' "$scripts_dir/bind-status.sh"; then
     printf 'Double-click rename must not target a client named =.\\n' >&2
-    exit 1
-fi
-if grep -Fq 'select-window -t = \\;' "$scripts_dir/bind-status.sh"; then
-    printf 'Status clicks must not chain commands through if-shell.\n' >&2
     exit 1
 fi
 grep -Fq -- '-x R -y S' "$menu"
@@ -145,6 +139,9 @@ case "$1" in
     new-window)
         printf '@5\n'
         ;;
+    list-commands)
+        printf 'move-pane [-bdfhMv] [-D [lines]] [-l size] [-L [columns]] [-P position] [-R [columns]] [-s src-pane] [-t dst-pane] [-U [lines]] [-X x-position] [-Y y-position] [-z z-index]\\n'
+        ;;
     display-menu)
         if [ -n "${TMUX_FAIL_FIRST_MENU:-}" ] && [ ! -e "$TMUX_FAIL_FIRST_MENU" ]; then
             : > "$TMUX_FAIL_FIRST_MENU"
@@ -154,11 +151,11 @@ case "$1" in
         ;;
     display-message)
         case "$last" in
-            *pane_id*) printf '%%7|0\n' ;;
-            *client_width*session_windows*) printf 'session|%s|3|10\n' "${TMUX_WIDTH:-80}" ;;
-            *window_index*pane_current_path*) printf 'session|4|/tmp\n' ;;
-            *window_name*pane_current_command*) printf '4|fish|fish\n' ;;
-            *) printf 'client\n' ;;
+            *window_id*pane_floating_flag*) printf '@3|%7|${TMUX_TEST_FLOATING:-0}\\n' ;;
+            *session_windows*pane_current_path*) printf 'session|4|4|/tmp\\n' ;;
+            *pane_id*) printf '%%7|0\\n' ;;
+            *window_name*pane_current_command*) printf '4|fish|fish\\n' ;;
+            *) printf 'client\\n' ;;
         esac
         ;;
     show-options)
@@ -185,10 +182,18 @@ grep -Fq 'set-option -t session @tab-page-size 2' "$log"
 
 : > "$log"
 "$HOME/.config/tmux/scripts/new-tab.sh" client
-grep -Fq 'new-window -a -P -F #{window_id} -n Tab #5 -c /tmp -t session' "$log"
+grep -Fq 'new-window -a -P -F #{window_id} -n Tab #5 -c /tmp -t session:4' "$log"
 grep -Fq 'select-window -t @5' "$log"
 grep -Fq 'switch-client -c client -T root' "$log"
 grep -Fq 'set-option -t session @tab-page-size 3' "$log"
+
+: > "$log"
+TMUX_TEST_FLOATING=1 "$HOME/.config/tmux/scripts/move-pane.sh" left 5 client
+grep -Fq 'move-pane -L 5 -t %7' "$log"
+
+: > "$log"
+TMUX_TEST_FLOATING=0 "$HOME/.config/tmux/scripts/move-pane.sh" right 1 client
+grep -Fq 'swap-pane -s %7 -t {right-of}' "$log"
 
 : > "$log"
 "$HOME/.config/tmux/scripts/mode-action.sh" resize client

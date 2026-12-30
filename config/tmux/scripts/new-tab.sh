@@ -10,16 +10,16 @@ if [ -z "$client" ]; then
 fi
 
 context="$("$tmux_bin" display-message -p -c "$client" \
-    '#{session_name}|#{window_index}|#{pane_current_path}')"
-IFS='|' read -r session index pane_path <<EOF_CONTEXT
+    '#{session_name}|#{window_index}|#{session_windows}|#{pane_current_path}')"
+IFS='|' read -r session index count pane_path <<EOF_CONTEXT
 $context
 EOF_CONTEXT
 
-case "$index" in ''|*[!0-9]*) index=0 ;; esac
-name="Tab #$((index + 1))"
+case "$count" in ''|*[!0-9]*|0) count=1 ;; esac
+name="Tab #$((count + 1))"
 
 new_window="$("$tmux_bin" new-window -a -P -F '#{window_id}' \
-    -n "$name" -c "$pane_path" -t "$session")"
+    -n "$name" -c "$pane_path" -t "$session:$count")"
 [ -n "$new_window" ] || {
     printf 'tmux did not return the new window ID.\n' >&2
     exit 1
