@@ -46,6 +46,7 @@ grep -Fq 'offset_separator = { fg = theme.surface_alt, bg = theme.background }' 
 grep -Fq 'set-option -g menu-style' "$repo_root/config/tmux/theme.conf"
 grep -Fq 'set-option -g menu-selected-style' "$repo_root/config/tmux/theme.conf"
 grep -Fq 'set-option -g popup-style' "$repo_root/config/tmux/theme.conf"
+grep -Fq '$script_dir/mode-menu.sh modes #{client_name}' "$repo_root/config/tmux/scripts/bind-status.sh"
 if grep -Fq '#{@theme_' "$repo_root/config/tmux/scripts/mode-menu.sh" "$repo_root/config/tmux/scripts/mode-panel.sh"; then
     printf 'Menu scripts contain unresolved theme formats.\n' >&2
     exit 1
