@@ -9,9 +9,9 @@ if [ -z "$client" ]; then
     client="$("$tmux_bin" display-message -p '#{client_name}')"
 fi
 
-style='bg=#000000,fg=#c8cdd6'
-border='bg=#000000,fg=#47c2cc'
-selected='bg=#47c2cc,fg=#000000,bold'
+style='bg=#{@theme_background},fg=#{@theme_muted}'
+border='bg=#{@theme_background},fg=#{@theme_accent}'
+selected='bg=#{@theme_accent},fg=#{@theme_background},bold'
 
 case "$page" in
     modes)
