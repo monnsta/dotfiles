@@ -24,8 +24,7 @@ case "$count" in ''|*[!0-9]*) count=1 ;; esac
 
 slot_width=8
 page_size=$(((width - 27) / slot_width))
-[ "$page_size" -lt 2 ] && page_size=2
-[ "$page_size" -gt 9 ] && page_size=9
+[ "$page_size" -lt 1 ] && page_size=1
 
 offset="$("$tmux_bin" show-options -qv -t "$session_id" @tab-offset 2>/dev/null || printf '1')"
 case "$offset" in ''|*[!0-9]*) offset=1 ;; esac

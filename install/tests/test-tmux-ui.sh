@@ -75,7 +75,7 @@ for expected in \
     'pane-topbar.sh #{window_id}' \
     '#[align=centre,fg=#c8cdd6]' \
     'pane-topbar.sh' \
-    '#{=/7/…:window_name}' \
+    '#{=/6/…:window_name}' \
     'range=user|mode' \
     'range=user|menu' \
     'range=user|tab-prev' \
@@ -107,6 +107,15 @@ grep -Fq 'pane-border-status "$pane_status"' "$scripts_dir/pane-topbar.sh"
 grep -Fq 'source-file "$HOME/.config/tmux/scripts/status-format.conf"' "$tmux_config"
 grep -Fq 'source-file "$HOME/.config/tmux/scripts/status-mode.conf"' "$status_format"
 grep -Fq 'source-file "$HOME/.config/tmux/scripts/status-tabs.conf"' "$status_format"
+grep -Fq '#[align=left]#{E:@status-tab-prev}' "$status_format"
+grep -Fq '#[align=centre]#{E:@status-tab-list}' "$status_format"
+grep -Fq '#[align=right]#{E:@status-tab-next}' "$status_format"
+grep -Fq '#[norange]#[fg=#c8cdd6,bg=#000000]' "$status_format"
+grep -Fq ' +1 ,    }' "$status_tabs"
+grep -Fq '#[range=user|tab-prev]' "$status_tabs"
+grep -Fq '#[range=user|tab-next]' "$status_tabs"
+grep -Fq '#[norange default],}}' "$status_tabs"
+grep -Fq 'bg=#202020' "$status_tabs"
 
 if sed -n '/pane-border-format/,/remain-on-exit/p' "$tmux_config" | grep -Eq 'pwd[.]sh|pane_current_path|T:%'; then
     printf 'Pane borders must not duplicate the path or clock from the second status line.\n' >&2
@@ -129,6 +138,10 @@ fi
 grep -Fq 'set-option -s set-clipboard external' "$tmux_config"
 grep -Fq 'copy-pipe-and-cancel termux-clipboard-set' "$tmux_config"
 grep -Fq "slot_width=8" "$scripts_dir/tab-page.sh"
+if grep -Fq '[ "$page_size" -gt 9 ]' "$scripts_dir/tab-page.sh"; then
+    printf 'Tab paging must not impose an arbitrary nine-tab limit.\n' >&2
+    exit 1
+fi
 grep -Fq '#(~/.config/tmux/scripts/pwd.sh #{q/s:pane_current_path})' "$tmux_config"
 grep -Fq "'Scroll  [C-b []' '[' 'copy-mode'" "$scripts_dir/mode-menu.sh"
 
