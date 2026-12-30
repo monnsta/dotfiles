@@ -22,6 +22,7 @@ if [ -z "$client" ]; then
 fi
 pane="$("$tmux_bin" display-message -p -c "$client" '#{pane_id}')"
 session="$("$tmux_bin" display-message -p -c "$client" '#{session_name}')"
+pane_path="$("$tmux_bin" display-message -p -c "$client" '#{pane_current_path}')"
 
 case "$action" in
     normal) "$tmux_bin" switch-client -c "$client" -T root ;;
@@ -43,7 +44,8 @@ case "$action" in
     pane-up) "$tmux_bin" select-pane -U -t "$pane" ;;
     pane-right) "$tmux_bin" select-pane -R -t "$pane" ;;
     split-down) "$tmux_bin" split-window -v -t "$pane"; "$tmux_bin" switch-client -c "$client" -T root ;;
-    split-right) "$tmux_bin" split-window -h -t "$pane"; "$tmux_bin" switch-client -c "$client" -T root ;;
+    split-right) "$tmux_bin" split-window -h -t "$pane" ;;
+    floating) "$tmux_bin" new-pane -c "$pane_path" ;;
     zoom) "$tmux_bin" resize-pane -Z -t "$pane"; "$tmux_bin" switch-client -c "$client" -T root ;;
     previous) "$tmux_bin" previous-window -t "$session" ;;
     next) "$tmux_bin" next-window -t "$session" ;;

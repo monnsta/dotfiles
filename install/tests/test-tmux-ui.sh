@@ -117,7 +117,17 @@ grep -Fq "bind-key -T mode-resize M-Right if-shell -F '#{pane_at_left}'" "$modes
 grep -Fq 'bind-key -T mode-move q switch-client -T root' "$modes"
 grep -Fq 'bind-key -T mode-resize q switch-client -T root' "$modes"
 grep -Fq 'bind-key -T mode-pane h select-pane -L' "$modes"
+grep -Fq 'bind-key -T mode-pane Left select-pane -L' "$modes"
+grep -Fq 'bind-key -T mode-pane Down select-pane -D' "$modes"
+grep -Fq 'bind-key -T mode-pane Up select-pane -U' "$modes"
+grep -Fq 'bind-key -T mode-pane Right select-pane -R' "$modes"
+grep -Fq 'bind-key -T mode-pane n split-window -v' "$modes"
+grep -Fq 'bind-key -T mode-pane m split-window -h' "$modes"
+grep -Fq 'bind-key -T mode-pane'\'' ,'\'' new-pane' "$modes"
 grep -Fq 'bind-key -T mode-pane q switch-client -T root' "$modes"
+grep -Fq 'Focus left [h/←]' "$scripts_dir/mode-panel.sh"
+grep -Fq 'Split pane right [m]' "$scripts_dir/mode-panel.sh"
+grep -Fq 'Floating pane [,]' "$scripts_dir/mode-panel.sh"
 grep -Fq 'bind-key -T mode-tab h previous-window' "$modes"
 grep -Fq 'bind-key -T mode-tab q switch-client -T root' "$modes"
 grep -Fq 'bind-key -T mode-session s choose-tree -Zs' "$modes"
@@ -284,6 +294,12 @@ if grep -Fq 'resize-pane' "$log"; then
     exit 1
 fi
 
+
+: > "$log"
+"$HOME/.config/tmux/scripts/mode-panel.sh" pane client
+grep -Fq 'Focus left [h/←]' "$log"
+grep -Fq 'Split pane right [m]' "$log"
+grep -Fq 'Floating pane [,]' "$log"
 
 : > "$log"
 "$HOME/.config/tmux/scripts/mode-panel.sh" move client

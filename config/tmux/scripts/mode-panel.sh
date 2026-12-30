@@ -51,14 +51,15 @@ case "$mode" in
         ;;
     pane)
         title='PANE CONTROL'
-        set -- 'Focus left' 'h' "run-shell -b '$run pane-left $client $mode'" \
-            'Focus down' 'j' "run-shell -b '$run pane-down $client $mode'" \
-            'Focus up' 'k' "run-shell -b '$run pane-up $client $mode'" \
-            'Focus right' 'l' "run-shell -b '$run pane-right $client $mode'" \
-            'Split below' 'n' "run-shell -b '$run split-down $client $mode'" \
-            'Split right' 's' "run-shell -b '$run split-right $client $mode'" \
-            'Zoom' 'z' "run-shell -b '$run zoom $client $mode'" \
-            'Exit mode' 'q' "run-shell -b '$run normal $client $mode'"
+        set -- 'Focus left [h/←]' 'h' "run-shell -b '$run pane-left $client $mode'" \
+            'Focus down [j/↓]' 'j' "run-shell -b '$run pane-down $client $mode'" \
+            'Focus up [k/↑]' 'k' "run-shell -b '$run pane-up $client $mode'" \
+            'Focus right [l/→]' 'l' "run-shell -b '$run pane-right $client $mode'" \
+            'Split pane below [n]' 'n' "run-shell -b '$run split-down $client $mode'" \
+            'Split pane right [m]' 'm' "run-shell -b '$run split-right $client $mode'" \
+            'Floating pane [,]' ',' "run-shell -b '$run floating $client $mode'" \
+            'Zoom [z]' 'z' "run-shell -b '$run zoom $client $mode'" \
+            'Exit mode [q]' 'q' "run-shell -b '$run normal $client $mode'"
         ;;
     tab)
         title='TAB CONTROL'
