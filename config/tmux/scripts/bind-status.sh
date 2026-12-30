@@ -3,7 +3,6 @@ set -eu
 
 tmux_bin="${TMUX_BIN:-tmux}"
 script_dir="$HOME/.config/tmux/scripts"
-mode_menu="$script_dir/mode-menu.sh"
 mode_action="$script_dir/mode-action.sh"
 status_action="$script_dir/status-action.sh"
 
@@ -16,12 +15,12 @@ for table in $interactive_tables; do
         "$mode_action locked #{client_name}"
     "$tmux_bin" bind-key -T "$table" MouseUp1Status if-shell -F \
         '#{==:#{mouse_status_range},window}' \
-        'select-window' \
+        'select-window -t =' \
         "run-shell -b '$status_action #{mouse_status_range} #{client_name}'"
     "$tmux_bin" bind-key -T "$table" DoubleClick1Status if-shell -F \
-    '#{==:#{mouse_status_range},window}' \
-    "run-shell -b '$script_dir/status-rename.sh #{client_name} #{mouse_window_id}'" \
-    'run-shell -b true'
+        '#{==:#{mouse_status_range},window}' \
+        'select-window -t = \\; run-shell -b "$HOME/.config/tmux/scripts/rename-tab.sh #{client_name}"' \
+        'run-shell -b true'
 done
 
 "$tmux_bin" bind-key -T mode-locked 'M-`' switch-client -T root
@@ -31,5 +30,5 @@ done
     "run-shell -b \"$script_dir/locked-status.sh #{mouse_status_range} #{client_name}\""
 "$tmux_bin" bind-key -T mode-locked DoubleClick1Status if-shell -F \
     '#{==:#{mouse_status_range},window}' \
-    "run-shell -b '$script_dir/status-rename.sh #{client_name} #{mouse_window_id}'" \
+    'select-window -t = \\; run-shell -b "$HOME/.config/tmux/scripts/rename-tab.sh #{client_name} locked"' \
     'run-shell -b true'
