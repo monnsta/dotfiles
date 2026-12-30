@@ -335,7 +335,8 @@ case "$1" in
             *session_id*) printf 'session\n' ;;
             *session_windows*) printf '4\n' ;;
             *pane_current_path*) printf '%s\n' "${TMUX_TEST_PATH:-/tmp}" ;;
-            *pane_id*) printf '%%7|0\n' ;;
+            *pane_id*pane_in_mode*) printf '%%7|0\n' ;;
+            *pane_id*) printf '%%7\n' ;;
             *window_id*) printf '@5\n' ;;
             *window_index*) printf '4\n' ;;
             *window_name*) printf 'fish|custom\n' ;;
