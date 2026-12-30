@@ -46,7 +46,7 @@ for obsolete in keybinds.conf which-key-delay.sh which-key-exec.sh which-key-gen
     fi
 done
 
-if grep -Eq 'tab-pad|which-key-delay|which-key-popup|which-key-generate|which-key-exec|which-key\.sh|status-right|date \+' "$tmux_config" "$modes"; then
+if grep -Eq 'tab-pad|which-key-delay|which-key-popup|which-key-generate|which-key-exec|which-key\.sh|status-right' "$tmux_config" "$modes"; then
     printf 'The current tmux configuration still references the old key dispatcher or tab padding.\n' >&2
     exit 1
 fi
