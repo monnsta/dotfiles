@@ -57,10 +57,10 @@ case "$action" in
         ;;
     rename-pane)
         "$tmux_bin" command-prompt -t "$client" -F -p 'Rename pane:' \
-            'select-pane -T "%%" \; switch-client -T root'
+            'select-pane -T "%%%" \; switch-client -T root'
         ;;
     rename-session)
         "$tmux_bin" command-prompt -t "$client" -F -p 'Rename session:' \
-            'rename-session "%%" \; switch-client -T root'
+            'rename-session "%%%" \; switch-client -T root'
         ;;
 esac
