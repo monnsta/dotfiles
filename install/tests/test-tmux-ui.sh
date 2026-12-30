@@ -128,7 +128,11 @@ grep -Fq "message-command-style 'bg=#000000,fg=#d94b6b,fill=#000000,bold'" "$tmu
 grep -Fq 'DoubleClick1Status' "$scripts_dir/bind-status.sh"
 grep -Fq 'mouse_status_range' "$scripts_dir/bind-status.sh"
 grep -Fq "'select-window -t ='" "$scripts_dir/bind-status.sh"
-grep -Fq 'select-window \; run-shell -b' "$scripts_dir/bind-status.sh"
+if grep -Fq 'select-window \; run-shell -b' "$scripts_dir/bind-status.sh"; then
+    printf 'Double-click handler must not chain select-window with the rename helper.\n' >&2
+    exit 1
+fi
+grep -Fq 'rename-tab.sh #{client_name}' "$scripts_dir/bind-status.sh"
 if grep -Fq 'command-prompt -t =' "$scripts_dir/bind-status.sh"; then
     printf 'Double-click rename must not target a client named =.\n' >&2
     exit 1
