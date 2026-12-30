@@ -65,8 +65,8 @@ case "$action" in
         ;;
     detach) "$tmux_bin" detach-client -t "$client" ;;
     rename-tab) "$script_dir/rename-tab.sh" "$client" ;;
-    rename-pane) "$tmux_bin" command-prompt -t "$client" -p 'Rename pane:' 'select-pane -T "%%" \; switch-client -T root' ;;
-    rename-session) "$tmux_bin" command-prompt -t "$client" -p 'Rename session:' 'rename-session "%%" \; switch-client -T root' ;;
+    rename-pane) "$tmux_bin" command-prompt -t "$client" -p 'Rename pane:' 'select-pane -T "%%%" \; switch-client -T root' ;;
+    rename-session) "$tmux_bin" command-prompt -t "$client" -p 'Rename session:' 'rename-session "%%%" \; switch-client -T root' ;;
     *) printf 'Unknown panel action: %s\n' "$action" >&2; exit 2 ;;
 esac
 
