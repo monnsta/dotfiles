@@ -185,24 +185,28 @@ grep -Fq "'resize-pane -L 1' \; switch-client -T mode-resize" "$modes"
 grep -Fq "'resize-pane -D 1' \; switch-client -T mode-resize" "$modes"
 grep -Fq "'resize-pane -U 1' \; switch-client -T mode-resize" "$modes"
 grep -Fq "'resize-pane -R 1' \; switch-client -T mode-resize" "$modes"
-grep -Fq "'resize-pane -R -1' \; switch-client -T mode-resize" "$modes"
-grep -Fq "'resize-pane -U -1' \; switch-client -T mode-resize" "$modes"
-grep -Fq "'resize-pane -D -1' \; switch-client -T mode-resize" "$modes"
-grep -Fq "'resize-pane -L -1' \; switch-client -T mode-resize" "$modes"
+grep -Fq 'bind-key -T mode-resize M-h resize-pane -R -1' "$modes"
+grep -Fq 'bind-key -T mode-resize M-Left resize-pane -R -1' "$modes"
+grep -Fq 'bind-key -T mode-resize M-j resize-pane -U -1' "$modes"
+grep -Fq 'bind-key -T mode-resize M-Down resize-pane -U -1' "$modes"
+grep -Fq 'bind-key -T mode-resize M-k resize-pane -D -1' "$modes"
+grep -Fq 'bind-key -T mode-resize M-Up resize-pane -D -1' "$modes"
+grep -Fq 'bind-key -T mode-resize M-l resize-pane -L -1' "$modes"
+grep -Fq 'bind-key -T mode-resize M-Right resize-pane -L -1' "$modes"
 if grep -Fq "\; switch-client -T mode-resize'" "$modes"; then
     printf 'Resize if-shell branches must not contain nested command separators.\n' >&2
     exit 1
 fi
 
 grep -Fq "bind-key -T mode-resize Left if-shell -F '#{pane_at_left}'" "$modes"
-grep -Fq "bind-key -T mode-resize M-h if-shell -F '#{pane_at_right}'" "$modes"
-grep -Fq "bind-key -T mode-resize M-j if-shell -F '#{pane_at_top}'" "$modes"
-grep -Fq "bind-key -T mode-resize M-k if-shell -F '#{pane_at_bottom}'" "$modes"
-grep -Fq "bind-key -T mode-resize M-l if-shell -F '#{pane_at_left}'" "$modes"
-grep -Fq "bind-key -T mode-resize M-Left if-shell -F '#{pane_at_right}'" "$modes"
-grep -Fq "bind-key -T mode-resize M-Down if-shell -F '#{pane_at_top}'" "$modes"
-grep -Fq "bind-key -T mode-resize M-Up if-shell -F '#{pane_at_bottom}'" "$modes"
-grep -Fq "bind-key -T mode-resize M-Right if-shell -F '#{pane_at_left}'" "$modes"
+grep -Fq 'bind-key -T mode-resize M-h resize-pane' "$modes"
+grep -Fq 'bind-key -T mode-resize M-j resize-pane' "$modes"
+grep -Fq 'bind-key -T mode-resize M-k resize-pane' "$modes"
+grep -Fq 'bind-key -T mode-resize M-l resize-pane' "$modes"
+grep -Fq 'bind-key -T mode-resize M-Left resize-pane' "$modes"
+grep -Fq 'bind-key -T mode-resize M-Down resize-pane' "$modes"
+grep -Fq 'bind-key -T mode-resize M-Up resize-pane' "$modes"
+grep -Fq 'bind-key -T mode-resize M-Right resize-pane' "$modes"
 grep -Fq 'bind-key -T mode-move q switch-client -T root' "$modes"
 grep -Fq 'bind-key -T mode-resize q switch-client -T root' "$modes"
 grep -Fq 'bind-key -T mode-pane h select-pane -L' "$modes"
@@ -425,6 +429,10 @@ if grep -Fq 'resize-pane' "$log"; then
     printf 'Resizing toward the window edge should be a no-op.\n' >&2
     exit 1
 fi
+
+: > "$log"
+TMUX_TEST_AT_RIGHT=1 "$HOME/.config/tmux/scripts/panel-action.sh" shrink-right client resize
+grep -Fq 'resize-pane -R -1 -t %7' "$log"
 
 
 : > "$log"
