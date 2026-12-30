@@ -129,8 +129,12 @@ grep -Fq 'mode-panel.sh move' "$menu"
 grep -Fq 'mode-panel.sh resize' "$menu"
 grep -Fq 'move-left' "$scripts_dir/mode-panel.sh"
 grep -Fq 'resize-right' "$scripts_dir/mode-panel.sh"
-grep -Fq 'command-error' "$tmux_config"
-grep -Fq 'hook_arguments' "$tmux_config"
+grep -Fq "message-style 'bg=#d94b6b,fg=#000000,bold'" "$tmux_config"
+grep -Fq "message-command-style 'bg=#000000,fg=#d94b6b,bold'" "$tmux_config"
+if grep -Fq 'set-hook -g command-error' "$tmux_config"; then
+    printf 'Custom command-error hook should use native tmux message styling.\\n' >&2
+    exit 1
+fi
 grep -Fq 'locked-status.sh' "$scripts_dir/bind-status.sh"
 grep -Fq 'tab-new)' "$scripts_dir/status-action.sh"
 grep -Fq 'switch-client -c "$client" -T $return_table' "$scripts_dir/rename-tab.sh"
