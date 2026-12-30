@@ -27,6 +27,10 @@ case "$action" in
     resize-down) "$tmux_bin" resize-pane -D 5 -t "$pane" ;;
     resize-up) "$tmux_bin" resize-pane -U 5 -t "$pane" ;;
     resize-right) "$tmux_bin" resize-pane -R 5 -t "$pane" ;;
+    shrink-right) "$tmux_bin" resize-pane -R -5 -t "$pane" ;;
+    shrink-top) "$tmux_bin" resize-pane -U -5 -t "$pane" ;;
+    shrink-bottom) "$tmux_bin" resize-pane -D -5 -t "$pane" ;;
+    shrink-left) "$tmux_bin" resize-pane -L -5 -t "$pane" ;;
     pane-left) "$tmux_bin" select-pane -L -t "$pane" ;;
     pane-down) "$tmux_bin" select-pane -D -t "$pane" ;;
     pane-up) "$tmux_bin" select-pane -U -t "$pane" ;;

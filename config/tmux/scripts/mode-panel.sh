@@ -31,23 +31,27 @@ case "$mode" in
         ;;
     move)
         title='MOVE PANE'
-        set -- '← Left' 'h' "run-shell -b '$run move-left $client $mode'" \
-            '↓ Down' 'j' "run-shell -b '$run move-down $client $mode'" \
-            '↑ Up' 'k' "run-shell -b '$run move-up $client $mode'" \
-            '→ Right' 'l' "run-shell -b '$run move-right $client $mode'" \
-            'Fine left' 'H' "run-shell -b '$run move-left-fine $client $mode'" \
-            'Fine down' 'J' "run-shell -b '$run move-down-fine $client $mode'" \
-            'Fine up' 'K' "run-shell -b '$run move-up-fine $client $mode'" \
-            'Fine right' 'L' "run-shell -b '$run move-right-fine $client $mode'" \
-            'Exit mode' 'q' "run-shell -b '$run normal $client $mode'"
+        set -- 'Move left (5) [h]' 'h' "run-shell -b '$run move-left $client $mode'" \
+            'Move down (5) [j]' 'j' "run-shell -b '$run move-down $client $mode'" \
+            'Move up (5) [k]' 'k' "run-shell -b '$run move-up $client $mode'" \
+            'Move right (5) [l]' 'l' "run-shell -b '$run move-right $client $mode'" \
+            'Fine left (1) [H/←]' 'H' "run-shell -b '$run move-left-fine $client $mode'" \
+            'Fine down (1) [J/↓]' 'J' "run-shell -b '$run move-down-fine $client $mode'" \
+            'Fine up (1) [K/↑]' 'K' "run-shell -b '$run move-up-fine $client $mode'" \
+            'Fine right (1) [L/→]' 'L' "run-shell -b '$run move-right-fine $client $mode'" \
+            'Exit mode [q]' 'q' "run-shell -b '$run normal $client $mode'"
         ;;
     resize)
         title='RESIZE PANE'
-        set -- '← Narrow' 'h' "run-shell -b '$run resize-left $client $mode'" \
-            '↓ Shorter' 'j' "run-shell -b '$run resize-down $client $mode'" \
-            '↑ Taller' 'k' "run-shell -b '$run resize-up $client $mode'" \
-            '→ Wider' 'l' "run-shell -b '$run resize-right $client $mode'" \
-            'Exit mode' 'q' "run-shell -b '$run normal $client $mode'"
+        set -- 'Expand left [h/←]' 'h' "run-shell -b '$run resize-left $client $mode'" \
+            'Expand down [j/↓]' 'j' "run-shell -b '$run resize-down $client $mode'" \
+            'Expand up [k/↑]' 'k' "run-shell -b '$run resize-up $client $mode'" \
+            'Expand right [l/→]' 'l' "run-shell -b '$run resize-right $client $mode'" \
+            'Shrink from right [M-h/M-←]' 'M-h' "run-shell -b '$run shrink-right $client $mode'" \
+            'Shrink from top [M-j/M-↓]' 'M-j' "run-shell -b '$run shrink-top $client $mode'" \
+            'Shrink from bottom [M-k/M-↑]' 'M-k' "run-shell -b '$run shrink-bottom $client $mode'" \
+            'Shrink from left [M-l/M-→]' 'M-l' "run-shell -b '$run shrink-left $client $mode'" \
+            'Exit mode [q]' 'q' "run-shell -b '$run normal $client $mode'"
         ;;
     pane)
         title='PANE CONTROL'
