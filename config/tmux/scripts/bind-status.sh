@@ -20,7 +20,7 @@ for table in $interactive_tables; do
         "run-shell -b '$status_action #{mouse_status_range} #{client_name}'"
     "$tmux_bin" bind-key -T "$table" DoubleClick1Status if-shell -F \
         '#{==:#{mouse_status_range},window}' \
-        'command-prompt -t = -p "Rename tab:" "rename-window \\"%%\\""' \
+        'command-prompt -t = -p "Rename tab:" "rename-window \"%%\""' \
         'run-shell -b true'
 done
 

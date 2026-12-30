@@ -175,7 +175,7 @@ grep -Fq 'switch-client -c client -T root' "$log"
 
 : > "$log"
 "$HOME/.config/tmux/scripts/mode-menu.sh" modes client
-grep -Fq 'display-menu -c client -M -x R -y P' "$log"
+grep -Fq 'display-menu -c client -M -x R -y S' "$log"
 grep -Fq 'Rename Session' "$log"
 grep -Fq 'Keybinds' "$log"
 
