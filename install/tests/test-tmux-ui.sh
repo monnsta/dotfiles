@@ -53,6 +53,8 @@ for expected in \
     '#[fg=#000000#,bg=#3a3d4a#,bold]' \
     '#[fg=#000000#,bg=#7dcfff#,bold]' \
     'status-justify left' \
+    '#[align=centre,width=8]' \
+    '#{=/7/…:window_name}' \
     'range=user|mode' \
     'range=user|menu' \
     'range=user|tab-prev' \
@@ -68,7 +70,6 @@ for expected in \
     'C-n switch-client -T mode-resize' \
     'C-p switch-client -T mode-pane' \
     'C-t switch-client -T mode-tab' \
-    'C-s copy-mode' \
     'C-f copy-mode' \
     'C-o switch-client -T mode-session' \
     'M-n next-window' \
@@ -78,6 +79,19 @@ for expected in \
         exit 1
     }
 done
+
+if grep -Fq 'C-s copy-mode' "$tmux_config"; then
+    printf 'Ctrl+S must remain available to applications.\\n' >&2
+    exit 1
+fi
+if grep -Eq 'bind-key -T copy-mode-vi (v|V|y) ' "$tmux_config" "$modes"; then
+    printf 'Copy mode must retain tmux native selection and copy keys.\\n' >&2
+    exit 1
+fi
+grep -Fq 'set-option -s set-clipboard external' "$tmux_config"
+grep -Fq 'copy-pipe-and-cancel termux-clipboard-set' "$tmux_config"
+grep -Fq "slot_width=8" "$scripts_dir/tab-page.sh"
+grep -Fq "'Scroll  [C-b []' '[' 'copy-mode'" "$scripts_dir/mode-menu.sh"
 
 for mode in \
     Normal Locked Resize Pane Move Tab Scroll Search 'Enter Search' \
