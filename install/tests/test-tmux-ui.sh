@@ -117,6 +117,10 @@ grep -Fq 'bind-key -T mode-tab h previous-window' "$modes"
 grep -Fq 'bind-key -T mode-tab q switch-client -T root' "$modes"
 grep -Fq 'bind-key -T mode-session s choose-tree -Zs' "$modes"
 grep -Fq 'bind-key -T mode-session q switch-client -T root' "$modes"
+if grep -Eq 'mode-(move|resize).*(5|fine)|Move left \(5\)|Fine left' "$modes" "$scripts_dir/mode-panel.sh"; then
+    printf 'Move and resize modes must use only one-cell controls.\n' >&2
+    exit 1
+fi
 grep -Fq 'Move left [h/←]' "$scripts_dir/mode-panel.sh"
 grep -Fq 'Expand left [h/←]' "$scripts_dir/mode-panel.sh"
 grep -Fq 'Shrink from up [M-j/M-↓]' "$scripts_dir/mode-panel.sh"
@@ -245,8 +249,8 @@ grep -Fq 'switch-client -c client -T root' "$log"
 grep -Fq 'set-option -t session @tab-page-size 3' "$log"
 
 : > "$log"
-TMUX_TEST_FLOATING=1 "$HOME/.config/tmux/scripts/move-pane.sh" left 5 client
-grep -Fq 'move-pane -L 5 -t %7' "$log"
+TMUX_TEST_FLOATING=1 "$HOME/.config/tmux/scripts/move-pane.sh" left 1 client
+grep -Fq 'move-pane -L 1 -t %7' "$log"
 
 : > "$log"
 TMUX_TEST_FLOATING=0 "$HOME/.config/tmux/scripts/move-pane.sh" right 1 client
