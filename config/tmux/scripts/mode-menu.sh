@@ -11,30 +11,23 @@ fi
 
 case "$page" in
     modes)
-        menu_label() {
-            name=$1
-            shortcut=$2
-            padding=$((30 - ${#name} - ${#shortcut}))
-            printf '%s%*s%s' "$name" "$padding" '' "$shortcut"
-        }
-
         exec "$tmux_bin" display-menu -c "$client" -M -x R -y S \
             -T '#[fg=colour6]MODES#[default]' \
-            "$(menu_label 'Normal' 'Esc')" 'NoKey' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh normal #{client_name}"' \
-            "$(menu_label 'Locked' 'Alt `')" 'NoKey' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh locked #{client_name}"' \
-            "$(menu_label 'Resize' 'Ctrl n')" 'NoKey' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh resize #{client_name}"' \
-            "$(menu_label 'Pane' 'Ctrl p')" 'NoKey' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh pane #{client_name}"' \
-            "$(menu_label 'Move' 'ctrl h')" 'NoKey' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh move #{client_name}"' \
-            "$(menu_label 'Tab' 'ctrl t')" 'NoKey' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh tab #{client_name}"' \
-            "$(menu_label 'Scroll' '[')" 'NoKey' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh scroll #{client_name}"' \
-            "$(menu_label 'Search' 'Ctrl f')" 'NoKey' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh search #{client_name}"' \
-            "$(menu_label 'Enter Search' 'Enter')" 'NoKey' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh enter-search #{client_name}"' \
-            "$(menu_label 'Rename Tab' 'T')" 'NoKey' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh rename-tab #{client_name}"' \
-            "$(menu_label 'Rename Pane' 'P')" 'NoKey' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh rename-pane #{client_name}"' \
-            "$(menu_label 'Rename Session' 'S')" 'NoKey' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh rename-session #{client_name}"' \
-            "$(menu_label 'Session' 'Ctrl o')" 'NoKey' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh session #{client_name}"' \
-            "$(menu_label 'Tmux' 'Ctrl b')" 'NoKey' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh tmux #{client_name}"' \
-            "$(menu_label 'Keybinds  →' 'b')" 'NoKey' 'run-shell -b "$HOME/.config/tmux/scripts/mode-menu.sh keybinds #{client_name}"'
+            "Normal" 'Escape' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh normal #{client_name}"' \
+            "Locked" 'M-`' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh locked #{client_name}"' \
+            "Resize" 'C-n' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh resize #{client_name}"' \
+            "Pane" 'C-p' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh pane #{client_name}"' \
+            "Move" 'C-h' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh move #{client_name}"' \
+            "Tab" 'C-t' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh tab #{client_name}"' \
+            "Scroll" '[' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh scroll #{client_name}"' \
+            "Search" 'C-f' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh search #{client_name}"' \
+            "Enter Search" 'NoKey' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh enter-search #{client_name}"' \
+            "Rename Tab" 'T' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh rename-tab #{client_name}"' \
+            "Rename Pane" 'P' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh rename-pane #{client_name}"' \
+            "Rename Session" 'S' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh rename-session #{client_name}"' \
+            "Session" 'C-o' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh session #{client_name}"' \
+            "Tmux" 'C-b' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh tmux #{client_name}"' \
+            "Keybinds  →" 'b' 'run-shell -b "$HOME/.config/tmux/scripts/mode-menu.sh keybinds #{client_name}"'
         ;;
     keybinds)
         exec "$tmux_bin" display-menu -c "$client" -M -x R -y S \
