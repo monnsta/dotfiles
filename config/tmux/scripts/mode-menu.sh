@@ -23,7 +23,7 @@ case "$page" in
             'Pane  [C-p]' 'C-p' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh pane #{client_name}"' \
             'Move  [C-h]' 'C-h' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh move #{client_name}"' \
             'Tab  [C-t]' 'C-t' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh tab #{client_name}"' \
-            'Scroll  [C-s]' 'C-s' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh scroll #{client_name}"' \
+            'Scroll  [C-b []' '[' 'copy-mode' \
             'Search  [C-f]' 'C-f' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh search #{client_name}"' \
             'Enter Search  [Enter]' 'Enter' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh enter-search #{client_name}"' \
             'Rename Tab  [C-t r]' 'T' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh rename-tab #{client_name}"' \
