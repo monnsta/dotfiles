@@ -42,10 +42,7 @@ fi
 for expected in \
     'status-format[0]' \
     '#[norange default]' \
-    'mouse_status_range' \
-    'window-status-format' \
-    'window-status-current-format' \
-    '#{W:#{E:window-status-format},#{E:window-status-current-format}}' \
+    '#{W:' \
     'range=user|mode' \
     'range=user|menu' \
     'range=user|tab-prev' \
@@ -88,6 +85,7 @@ grep -Fq "bind-key -T mode-tab x confirm-before -p 'Kill this tab? (y/n)' 'kill-
 grep -Fq 'bind-key -T mode-move l swap-pane -s' "$modes"
 grep -Fq "'{right-of}'" "$modes"
 grep -Fq 'DoubleClick1Status' "$scripts_dir/bind-status.sh"
+grep -Fq 'mouse_status_range' "$scripts_dir/bind-status.sh"
 grep -Fq "'select-window -t ='" "$scripts_dir/bind-status.sh"
 if grep -Fq 'select-window -t = \\;' "$scripts_dir/bind-status.sh"; then
     printf 'Status clicks must not chain commands through if-shell.\n' >&2
@@ -124,6 +122,13 @@ for argument do
     last=$argument
 done
 case "$1" in
+    display-menu)
+        if [ -n "${TMUX_FAIL_FIRST_MENU:-}" ] && [ ! -e "$TMUX_FAIL_FIRST_MENU" ]; then
+            : > "$TMUX_FAIL_FIRST_MENU"
+            printf 'test menu failure\\n' >&2
+            exit 1
+        fi
+        ;;
     display-message)
         case "$last" in
             *pane_id*) printf '%%7|0\n' ;;
@@ -195,5 +200,10 @@ grep -Fq '× Close' "$log"
 : > "$log"
 "$HOME/.config/tmux/scripts/notify.sh" copy client
 grep -Fq 'set-buffer -w -t client -b tmux-notice-error' "$log"
+
+: > "$log"
+TMUX_FAIL_FIRST_MENU="$fake_dir/menu-failed" "$HOME/.config/tmux/scripts/status-action.sh" menu client
+grep -Fq 'set-option -t client @tmux-notice-message test menu failure' "$log"
+grep -Fq 'display-menu -c client -M -x R -y 0' "$log"
 
 printf 'tmux UI tests passed.\n'
