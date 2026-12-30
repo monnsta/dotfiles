@@ -6,6 +6,9 @@ repo_root=$(CDPATH= cd -- "$script_dir/../.." && pwd -P)
 tmux_dir=$repo_root/config/tmux
 scripts_dir=$tmux_dir/scripts
 tmux_config=$tmux_dir/tmux.conf
+status_format=$scripts_dir/status-format.conf
+status_mode=$scripts_dir/status-mode.conf
+status_tabs=$scripts_dir/status-tabs.conf
 modes=$scripts_dir/modes.conf
 menu=$scripts_dir/mode-menu.sh
 
@@ -13,6 +16,13 @@ for script in "$scripts_dir"/*.sh; do
     sh -n "$script"
     [ -x "$script" ] || {
         printf 'tmux helper is not executable: %s\n' "$script" >&2
+        exit 1
+    }
+done
+
+for helper in "$status_format" "$status_mode" "$status_tabs"; do
+    [ -f "$helper" ] || {
+        printf 'Missing tmux status helper: %s\n' "$helper" >&2
         exit 1
     }
 done
@@ -43,12 +53,11 @@ fi
 
 for expected in \
     'status 2' \
-    'status-position top' \
+    'status-position bottom' \
     'status-format[0]' \
     'status-format[1]' \
-    '#{session_name}' \
     '#{pane_width}×#{pane_height}' \
-    '#[norange default]' \
+    '#[default,norange]' \
     '#{W/i:' \
     '#{loop_index' \
     'window_active' \
@@ -59,15 +68,12 @@ for expected in \
     '#[fg=#000000#,bg=#3a3d4a#,bold]' \
     '#[fg=#000000#,bg=#7dcfff#,bold]' \
     'status-justify left' \
-    'pane-border-status off' \
     'pane-border-format' \
     'P#{pane_index} · #{pane_current_command}' \
     '#{pane_width}×#{pane_height}' \
-    '#{?window_zoomed_flag, · ZOOM,}' \
-    '#{?pane_in_mode, · COPY,}' \
     'pane-topbar.sh #{hook_window}' \
     'pane-topbar.sh #{window_id}' \
-    '#[align=centre]' \
+    '#[align=centre,fg=#c8cdd6]' \
     'pane-topbar.sh' \
     '#{=/7/…:window_name}' \
     'range=user|mode' \
@@ -89,11 +95,18 @@ for expected in \
     'C-o switch-client -T mode-session' \
     'M-n next-window' \
     'M-p previous-window'; do
-    grep -Fq "$expected" "$tmux_config" || {
+    grep -Fq "$expected" "$tmux_config" "$status_format" "$status_mode" "$status_tabs" || {
         printf 'Missing tmux configuration feature: %s\n' "$expected" >&2
         exit 1
     }
 done
+
+grep -Fq 'pane-border-status top' "$tmux_config"
+grep -Fq 'pane_status=off' "$scripts_dir/pane-topbar.sh"
+grep -Fq 'pane-border-status "$pane_status"' "$scripts_dir/pane-topbar.sh"
+grep -Fq 'source-file "$HOME/.config/tmux/scripts/status-format.conf"' "$tmux_config"
+grep -Fq 'source-file "$HOME/.config/tmux/scripts/status-mode.conf"' "$status_format"
+grep -Fq 'source-file "$HOME/.config/tmux/scripts/status-tabs.conf"' "$status_format"
 
 if sed -n '/pane-border-format/,/remain-on-exit/p' "$tmux_config" | grep -Eq 'pwd[.]sh|pane_current_path|T:%'; then
     printf 'Pane borders must not duplicate the path or clock from the second status line.\n' >&2
@@ -116,6 +129,7 @@ fi
 grep -Fq 'set-option -s set-clipboard external' "$tmux_config"
 grep -Fq 'copy-pipe-and-cancel termux-clipboard-set' "$tmux_config"
 grep -Fq "slot_width=8" "$scripts_dir/tab-page.sh"
+grep -Fq '#(~/.config/tmux/scripts/pwd.sh #{q/s:pane_current_path})' "$tmux_config"
 grep -Fq "'Scroll  [C-b []' '[' 'copy-mode'" "$scripts_dir/mode-menu.sh"
 
 for mode in \
@@ -219,8 +233,8 @@ if grep -Fq 'after-kill-window' "$tmux_config"; then
 fi
 
 grep -Fq 'bind-status.sh' "$tmux_config"
-grep -Fq 'bg=#000000,bold]' "$tmux_config"
-grep -Fq 'range=user|tab-new' "$tmux_config"
+grep -Fq 'bg=#000000#,bold]' "$status_mode"
+grep -Fq 'range=user|tab-new' "$status_format"
 grep -Fq 'border=bg=#000000' "$menu" || grep -Fq "border='bg=#000000" "$menu"
 grep -Fq 'mode-panel.sh move' "$menu"
 grep -Fq 'mode-panel.sh resize' "$menu"
@@ -292,12 +306,16 @@ case "$1" in
             *pane_at_bottom*) printf '%s\n' "${TMUX_TEST_AT_BOTTOM:-0}" ;;
             *pane_at_top*) printf '%s\n' "${TMUX_TEST_AT_TOP:-0}" ;;
             *pane_at_right*) printf '%s\n' "${TMUX_TEST_AT_RIGHT:-0}" ;;
-            *session_windows*pane_current_path*) printf 'session|4|/tmp\n' ;;
             *session_name*) printf 'session\n' ;;
-            *client_width*session_windows*) printf 'session|%s|3|10\n' "${TMUX_WIDTH:-80}" ;;
+            *client_width*session_windows*) printf '$1|%s|3|10\n' "${TMUX_WIDTH:-80}" ;;
+            *session_id*) printf '$1\n' ;;
+            *session_windows*) printf '4\n' ;;
+            *pane_current_path*) printf '%s\n' "${TMUX_TEST_PATH:-/tmp}" ;;
             *pane_id*) printf '%%7|0\n' ;;
             *window_id*) printf '@5\n' ;;
-            *window_name*pane_current_command*) printf '4|fish|fish\n' ;;
+            *window_index*) printf '4\n' ;;
+            *window_name*) printf 'fish|custom\n' ;;
+            *pane_current_command*) printf 'fish|custom\n' ;;
             *) printf 'client\n' ;;
         esac
         ;;
@@ -315,6 +333,21 @@ mkdir -p "$HOME/.config/tmux/scripts"
 cp "$scripts_dir"/*.sh "$HOME/.config/tmux/scripts/"
 
 : > "$log"
+"$HOME/.config/tmux/scripts/name-window.sh" @5
+grep -Fq 'rename-window -t @5 Tab #4' "$log"
+
+short_path="$("$HOME/.config/tmux/scripts/pwd.sh" "$HOME/Project Name/Sub Folder/file [1].txt")"
+[ "$short_path" = '~/P/S/file [1].txt' ] || {
+    printf 'Unexpected shortened home path: %s\n' "$short_path" >&2
+    exit 1
+}
+short_path="$("$HOME/.config/tmux/scripts/pwd.sh" '/tmp/with spaces/file * [1].txt')"
+[ "$short_path" = '/t/w/file * [1].txt' ] || {
+    printf 'Unexpected shortened absolute path: %s\n' "$short_path" >&2
+    exit 1
+}
+
+: > "$log"
 "$HOME/.config/tmux/scripts/pane-topbar.sh" @1
 grep -Fq 'set-option -p -t %1 pane-border-status top' "$log"
 grep -Fq 'set-option -p -t %2 pane-border-status off' "$log"
@@ -325,21 +358,21 @@ TMUX_TEST_FIRST_FLOATING=1 "$HOME/.config/tmux/scripts/pane-topbar.sh" @1
 grep -Fq 'set-option -p -t %3 pane-border-status off' "$log"
 grep -Fq 'set-option -p -t %2 pane-border-status top' "$log"
 
-"$HOME/.config/tmux/scripts/tab-page.sh" next client
-grep -Fq 'set-option -t session @tab-page-size 3' "$log"
-grep -Fq 'set-option -t session @tab-offset 2' "$log"
+TMUX_WIDTH=51 "$HOME/.config/tmux/scripts/tab-page.sh" next client
+grep -Fq 'set-option -t $1 @tab-page-size 3' "$log"
+grep -Fq 'set-option -t $1 @tab-offset 2' "$log"
 grep -Fq 'refresh-client -S -t client' "$log"
 
 : > "$log"
 TMUX_WIDTH=43 "$HOME/.config/tmux/scripts/tab-page.sh" sync client
-grep -Fq 'set-option -t session @tab-page-size 2' "$log"
+grep -Fq 'set-option -t $1 @tab-page-size 2' "$log"
 
 : > "$log"
-"$HOME/.config/tmux/scripts/new-tab.sh" client
-grep -Fq 'new-window -a -P -F #{window_id} -n Tab #5 -c /tmp -t session:4' "$log"
+TMUX_WIDTH=51 TMUX_TEST_PATH='/tmp/path|with spaces' "$HOME/.config/tmux/scripts/new-tab.sh" client
+grep -Fq 'new-window -a -P -F #{window_id} -n Tab #5 -c /tmp/path|with spaces -t $1:4' "$log"
 grep -Fq 'select-window -t @5' "$log"
 grep -Fq 'switch-client -c client -T root' "$log"
-grep -Fq 'set-option -t session @tab-page-size 3' "$log"
+grep -Fq 'set-option -t $1 @tab-page-size 3' "$log"
 
 : > "$log"
 TMUX_TEST_FLOATING=1 "$HOME/.config/tmux/scripts/move-pane.sh" left 1 client

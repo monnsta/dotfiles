@@ -19,8 +19,8 @@ case "$action" in
         display_message=$(printf '%s' "$message" | tr '\r\n' '  ' | cut -c 1-58)
         "$tmux_bin" set-option -t "$session_id" @tmux-notice-message "$message"
         "$tmux_bin" set-option -t "$session_id" @tmux-notice-display "$display_message"
-        copy_command="run-shell -b '$HOME/.config/tmux/scripts/notify.sh copy #{client_name}'"
-        close_command="run-shell -b '$HOME/.config/tmux/scripts/notify.sh close #{client_name}'"
+        copy_command="run-shell -b '$script_dir/notify.sh copy #{client_name}'"
+        close_command="run-shell -b '$script_dir/notify.sh close #{client_name}'"
         exec "$tmux_bin" display-menu -c "$client" -M -x R -y 0 \
             -T 'COMMAND ERROR' \
             -s 'bg=#000000,fg=#c8cdd6' \

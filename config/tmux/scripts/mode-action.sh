@@ -7,10 +7,10 @@ client="${2:-}"
 script_dir="$HOME/.config/tmux/scripts"
 
 if [ -z "$client" ]; then
-    client="$($tmux_bin display-message -p '#{client_name}')"
+    client="$("$tmux_bin" display-message -p '#{client_name}')"
 fi
 
-context="$($tmux_bin display-message -p -c "$client" '#{pane_id}|#{pane_in_mode}')"
+context="$("$tmux_bin" display-message -p -c "$client" '#{pane_id}|#{pane_in_mode}')"
 IFS='|' read -r pane in_mode <<EOF_CONTEXT
 $context
 EOF_CONTEXT
@@ -18,12 +18,12 @@ EOF_CONTEXT
 case "$action" in
     normal|locked|resize|pane|move|tab|session|tmux|rename-tab|rename-pane|rename-session)
         if [ "$in_mode" = 1 ]; then
-            $tmux_bin send-keys -t "$pane" -X cancel
+            "$tmux_bin" send-keys -t "$pane" -X cancel
         fi
         ;;
     scroll|search|enter-search)
         if [ "$in_mode" != 1 ]; then
-            $tmux_bin copy-mode -t "$pane"
+            "$tmux_bin" copy-mode -t "$pane"
         fi
         ;;
     *)
@@ -49,18 +49,18 @@ case "$action" in
     tmux) table=prefix ;;
 esac
 
-$tmux_bin switch-client -c "$client" -T "$table"
+"$tmux_bin" switch-client -c "$client" -T "$table"
 
 case "$action" in
     rename-tab)
         "$script_dir/rename-tab.sh" "$client"
         ;;
     rename-pane)
-        $tmux_bin command-prompt -t "$client" -F -p 'Rename pane:' \
+        "$tmux_bin" command-prompt -t "$client" -F -p 'Rename pane:' \
             'select-pane -T "%%" \; switch-client -T root'
         ;;
     rename-session)
-        $tmux_bin command-prompt -t "$client" -F -p 'Rename session:' \
+        "$tmux_bin" command-prompt -t "$client" -F -p 'Rename session:' \
             'rename-session "%%" \; switch-client -T root'
         ;;
 esac

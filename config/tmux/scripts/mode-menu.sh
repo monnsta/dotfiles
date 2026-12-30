@@ -6,7 +6,7 @@ page="${1:-modes}"
 client="${2:-}"
 
 if [ -z "$client" ]; then
-    client="$($tmux_bin display-message -p '#{client_name}')"
+    client="$("$tmux_bin" display-message -p '#{client_name}')"
 fi
 
 style='bg=#000000,fg=#c8cdd6'

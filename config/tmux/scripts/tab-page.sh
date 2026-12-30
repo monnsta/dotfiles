@@ -6,15 +6,15 @@ action="${1:-sync}"
 client="${2:-}"
 
 if [ -z "$client" ]; then
-    client="$($tmux_bin display-message -p '#{client_name}' 2>/dev/null || true)"
+    client="$("$tmux_bin" display-message -p '#{client_name}' 2>/dev/null || true)"
 fi
 [ -n "$client" ] || exit 0
 
-context="$($tmux_bin display-message -p -c "$client" \
-    '#{session_name}|#{client_width}|#{window_index}|#{session_windows}' 2>/dev/null || true)"
+context="$("$tmux_bin" display-message -p -c "$client" \
+    '#{session_id}|#{client_width}|#{window_index}|#{session_windows}' 2>/dev/null || true)"
 [ -n "$context" ] || exit 0
 
-IFS='|' read -r session width active count <<EOF_CONTEXT
+IFS='|' read -r session_id width active count <<EOF_CONTEXT
 $context
 EOF_CONTEXT
 
@@ -27,7 +27,7 @@ page_size=$(((width - 27) / slot_width))
 [ "$page_size" -lt 2 ] && page_size=2
 [ "$page_size" -gt 9 ] && page_size=9
 
-offset="$($tmux_bin show-options -qv -t "$session" @tab-offset 2>/dev/null || printf '1')"
+offset="$("$tmux_bin" show-options -qv -t "$session_id" @tab-offset 2>/dev/null || printf '1')"
 case "$offset" in ''|*[!0-9]*) offset=1 ;; esac
 [ "$offset" -lt 1 ] && offset=1
 
@@ -57,6 +57,6 @@ case "$action" in
         ;;
 esac
 
-$tmux_bin set-option -t "$session" @tab-page-size "$page_size"
-$tmux_bin set-option -t "$session" @tab-offset "$offset"
-$tmux_bin refresh-client -S -t "$client"
+"$tmux_bin" set-option -t "$session_id" @tab-page-size "$page_size"
+"$tmux_bin" set-option -t "$session_id" @tab-offset "$offset"
+"$tmux_bin" refresh-client -S -t "$client"
