@@ -23,6 +23,7 @@ check_generated config/kew/themes/shared.theme
 
 grep -Fq 'require("config.theme")' "$repo_root/config/nvim/lua/config/colors.lua"
 grep -Fq 'Normal = { fg = theme.foreground, bg = theme.background }' "$repo_root/config/nvim/lua/config/colors.lua"
+grep -Fq 'Cursor = { fg = theme.background, bg = theme.cursor }' "$repo_root/config/nvim/lua/config/colors.lua"
 grep -Fq 'FloatBorder = { fg = theme.accent, bg = theme.surface }' "$repo_root/config/nvim/lua/config/colors.lua"
 grep -Fq 'vim.opt.termguicolors = true' "$repo_root/config/nvim/lua/config/options.lua"
 grep -Fq 'pattern = { "VeryLazy", "LazyLoad" }' "$repo_root/config/nvim/lua/config/autocmds.lua"

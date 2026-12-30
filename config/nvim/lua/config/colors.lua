@@ -8,9 +8,9 @@ local highlights = {
     FloatTitle = { fg = theme.accent, bg = theme.surface, bold = true },
     MsgArea = { fg = theme.foreground, bg = theme.background },
 
-    Cursor = { fg = theme.background, bg = theme.foreground },
-    lCursor = { fg = theme.background, bg = theme.foreground },
-    TermCursor = { fg = theme.background, bg = theme.foreground },
+    Cursor = { fg = theme.background, bg = theme.cursor },
+    lCursor = { fg = theme.background, bg = theme.cursor },
+    TermCursor = { fg = theme.background, bg = theme.cursor },
     CursorLine = { bg = theme.surface },
     CursorColumn = { bg = theme.surface },
     ColorColumn = { bg = theme.surface },
