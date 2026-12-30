@@ -41,8 +41,8 @@ case "$direction" in
 esac
 
 context="$("$tmux_bin" display-message -p -c "$client" \
-    '#{window_id}|#{pane_id}|#{pane_floating_flag}')"
-IFS='|' read -r window pane floating <<EOF_CONTEXT
+    '#{pane_id}|#{pane_floating_flag}')"
+IFS='|' read -r pane floating <<EOF_CONTEXT
 $context
 EOF_CONTEXT
 

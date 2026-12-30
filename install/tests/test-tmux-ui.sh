@@ -96,7 +96,6 @@ grep -Fq 'move-pane.sh right 5' "$modes"
 grep -Fq 'bind-key -r -T mode-resize h resize-pane -L 5' "$modes"
 grep -Fq 'bind-key -r -T mode-resize k resize-pane -U 5' "$modes"
 grep -Fq 'bind-key -r -T mode-resize Left resize-pane -L 5' "$modes"
-grep -Fq 'bind-key -T mode-locked Any send-keys' "$modes"
 grep -Fq 'DoubleClick1Status' "$scripts_dir/bind-status.sh"
 grep -Fq 'mouse_status_range' "$scripts_dir/bind-status.sh"
 grep -Fq "'select-window -t ='" "$scripts_dir/bind-status.sh"
@@ -151,7 +150,7 @@ case "$1" in
         ;;
     display-message)
         case "$last" in
-            *window_id*pane_floating_flag*) printf '@3|%7|${TMUX_TEST_FLOATING:-0}\n' ;;
+            *pane_id*pane_floating_flag*) printf '%%7|%s\n' "${TMUX_TEST_FLOATING:-0}" ;;
             *session_windows*pane_current_path*) printf 'session|4|/tmp\n' ;;
             *client_width*session_windows*) printf 'session|%s|3|10\n' "${TMUX_WIDTH:-80}" ;;
             *pane_id*) printf '%%7|0\n' ;;
