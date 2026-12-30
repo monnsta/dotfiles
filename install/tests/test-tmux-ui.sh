@@ -11,6 +11,10 @@ menu=$scripts_dir/mode-menu.sh
 
 for script in "$scripts_dir"/*.sh; do
     sh -n "$script"
+    [ -x "$script" ] || {
+        printf 'tmux helper is not executable: %s\\n' "$script" >&2
+        exit 1
+    }
 done
 
 for required in bind-status.sh mode-action.sh mode-menu.sh notify.sh modes.conf name-window.sh new-tab.sh rename-tab.sh status-action.sh tab-page.sh pwd.sh; do
