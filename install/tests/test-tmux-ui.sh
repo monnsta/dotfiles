@@ -83,7 +83,11 @@ for mode in \
     }
 done
 
-grep -Fq 'bind-key -T mode-locked Any send-keys' "$modes"
+grep -Fq 'bind-key -T mode-locked Any send-keys \\; switch-client -T mode-locked' "$modes"
+grep -Fq 'bind-key -T mode-locked C-b switch-client -T mode-locked-prefix' "$modes"
+grep -Fq 'bind-key -T mode-locked-prefix Any send-keys' "$modes"
+grep -Fq 'new-tab.sh "#{client_name}" mode-locked' "$modes"
+grep -Fq 'next-window \\; switch-client -T mode-locked' "$modes"
 grep -Fq "bind-key -T mode-locked 'M-\`'" "$scripts_dir/bind-status.sh"
 if grep -Fq 'mode-locked F1' "$scripts_dir/bind-status.sh"; then
     printf 'F1 must not open the menu while Locked mode is active.\n' >&2
