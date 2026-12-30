@@ -151,7 +151,7 @@ if grep -Fq '[ "$page_size" -gt 9 ]' "$scripts_dir/tab-page.sh"; then
     exit 1
 fi
 grep -Fq '#(~/.config/tmux/scripts/pwd.sh #{q/s:pane_current_path})' "$tmux_config"
-grep -Fq "'Scroll  [C-b []' '[' 'copy-mode'" "$scripts_dir/mode-menu.sh"
+grep -Fq 'mode-panel.sh scroll #{client_name}' "$scripts_dir/mode-menu.sh"
 
 for mode in \
     Normal Locked Resize Pane Move Tab Scroll Search 'Enter Search' \
@@ -432,8 +432,20 @@ grep -Fq 'Floating pane [,]' "$log"
 
 : > "$log"
 "$HOME/.config/tmux/scripts/panel-action.sh" floating client pane
-grep -Fq 'new-pane -c /tmp' "$log"
+grep -Fq 'new-pane -c /tmp -t %7' "$log"
 grep -Fq 'switch-client -c client -T mode-pane' "$log"
+
+: > "$log"
+"$HOME/.config/tmux/scripts/panel-action.sh" choose-session client session
+grep -Fq 'choose-tree -Zs -t %7' "$log"
+
+: > "$log"
+"$HOME/.config/tmux/scripts/panel-action.sh" rename-pane client rename-pane
+grep -Fq 'command-prompt -t client -p Rename pane: select-pane -T "%%" \; switch-client -T root' "$log"
+
+: > "$log"
+"$HOME/.config/tmux/scripts/panel-action.sh" rename-session client rename-session
+grep -Fq 'command-prompt -t client -p Rename session: rename-session "%%" \; switch-client -T root' "$log"
 
 : > "$log"
 "$HOME/.config/tmux/scripts/panel-action.sh" split-right client pane
@@ -489,6 +501,12 @@ grep -Fq 'Keybinds' "$log"
 grep -Fq 'TMUX KEYBINDS' "$log"
 grep -Fq 'New tab  [C-b c]' "$log"
 grep -Fq 'Modes' "$log"
+
+: > "$log"
+"$HOME/.config/tmux/scripts/mode-panel.sh" scroll client
+grep -Fq 'copy-mode -t %7' "$log"
+grep -Fq 'switch-client -c client -T mode-scroll' "$log"
+grep -Fq 'display-menu -c client -M -x R -y S -T SCROLLBACK' "$log"
 
 : > "$log"
 "$HOME/.config/tmux/scripts/notify.sh" show client 'Command select-window: too many arguments'
