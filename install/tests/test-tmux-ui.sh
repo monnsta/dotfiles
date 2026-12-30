@@ -13,7 +13,7 @@ for script in "$scripts_dir"/*.sh; do
     sh -n "$script"
 done
 
-for required in bind-status.sh mode-action.sh mode-menu.sh modes.conf name-window.sh new-tab.sh rename-tab.sh status-action.sh tab-page.sh pwd.sh; do
+for required in bind-status.sh mode-action.sh mode-menu.sh notify.sh modes.conf name-window.sh new-tab.sh rename-tab.sh status-action.sh tab-page.sh pwd.sh; do
     [ -f "$scripts_dir/$required" ] || {
         printf 'Missing tmux UI file: %s\n' "$required" >&2
         exit 1
@@ -41,6 +41,8 @@ fi
 
 for expected in \
     'status-format[0]' \
+    '#[norange default]' \
+    'mouse_status_range' \
     'window-status-format' \
     'window-status-current-format' \
     '#{W:#{E:window-status-format},#{E:window-status-current-format}}' \
@@ -86,6 +88,15 @@ grep -Fq "bind-key -T mode-tab x confirm-before -p 'Kill this tab? (y/n)' 'kill-
 grep -Fq 'bind-key -T mode-move l swap-pane -s' "$modes"
 grep -Fq "'{right-of}'" "$modes"
 grep -Fq 'DoubleClick1Status' "$scripts_dir/bind-status.sh"
+grep -Fq "'select-window -t ='" "$scripts_dir/bind-status.sh"
+if grep -Fq 'select-window -t = \\;' "$scripts_dir/bind-status.sh"; then
+    printf 'Status clicks must not chain commands through if-shell.\n' >&2
+    exit 1
+fi
+grep -Fq -- '-x R -y S' "$menu"
+grep -Fq 'Copy to clipboard' "$scripts_dir/notify.sh"
+grep -Fq '× Close' "$scripts_dir/notify.sh"
+grep -Fq 'set-buffer -w' "$scripts_dir/notify.sh"
 grep -Fq 'rename-window -t "#{window_id}" "%%"' "$scripts_dir/rename-tab.sh"
 if grep -Fq 'after-kill-window' "$tmux_config"; then
     printf 'tmux has no after-kill-window hook.\n' >&2
@@ -173,5 +184,16 @@ grep -Fq 'Keybinds' "$log"
 grep -Fq 'TMUX KEYBINDS' "$log"
 grep -Fq 'New tab  [C-b c]' "$log"
 grep -Fq 'Modes' "$log"
+
+: > "$log"
+"$HOME/.config/tmux/scripts/notify.sh" show client 'Command select-window: too many arguments'
+grep -Fq 'set-option -t client @tmux-notice-message Command select-window: too many arguments' "$log"
+grep -Fq 'display-menu -c client -M -x R -y 0' "$log"
+grep -Fq 'Copy to clipboard' "$log"
+grep -Fq '× Close' "$log"
+
+: > "$log"
+"$HOME/.config/tmux/scripts/notify.sh" copy client
+grep -Fq 'set-buffer -w -t client -b tmux-notice-error' "$log"
 
 printf 'tmux UI tests passed.\n'

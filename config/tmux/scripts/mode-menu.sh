@@ -15,7 +15,7 @@ selected='bg=#47c2cc,fg=#000000,bold'
 
 case "$page" in
     modes)
-        exec "$tmux_bin" display-menu -c "$client" -M -x R -y P \
+        exec "$tmux_bin" display-menu -c "$client" -M -x R -y S \
             -T 'MODES' -s "$style" -S "$border" -H "$selected" \
             'Normal  [Esc]' 'Escape' 'run-shell -b "$HOME/.config/tmux/scripts/mode-action.sh normal #{client_name}"' \
             'Locked  [M-`]' 'M-`' 'run-shell -b "$HOME/.config/tmux/scripts/mode-action.sh locked #{client_name}"' \
@@ -34,7 +34,7 @@ case "$page" in
             'Keybinds  →' 'b' 'run-shell -b "$HOME/.config/tmux/scripts/mode-menu.sh keybinds #{client_name}"'
         ;;
     keybinds)
-        exec "$tmux_bin" display-menu -c "$client" -M -x R -y P \
+        exec "$tmux_bin" display-menu -c "$client" -M -x R -y S \
             -T 'TMUX KEYBINDS' -s "$style" -S "$border" -H "$selected" \
             'New tab  [C-b c]' 'c' 'run-shell -b "$HOME/.config/tmux/scripts/new-tab.sh #{client_name}"' \
             'Split below  [C-b "]' '"' 'split-window -v \; switch-client -T root' \
