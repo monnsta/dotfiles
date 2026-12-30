@@ -9,14 +9,10 @@ if [ -z "$client" ]; then
     client="$("$tmux_bin" display-message -p '#{client_name}')"
 fi
 
-style='bg=#{@theme_background},fg=#{@theme_muted}'
-border='bg=#{@theme_background},fg=#{@theme_accent}'
-selected='bg=#{@theme_accent},fg=#{@theme_background},bold'
-
 case "$page" in
     modes)
         exec "$tmux_bin" display-menu -c "$client" -M -x R -y S \
-            -T 'MODES' -s "$style" -S "$border" -H "$selected" \
+            -T 'MODES' \
             'Normal  [Esc]' 'Escape' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh normal #{client_name}"' \
             'Locked  [M-`]' 'M-`' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh locked #{client_name}"' \
             'Resize  [C-n]' 'C-n' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh resize #{client_name}"' \
@@ -35,7 +31,7 @@ case "$page" in
         ;;
     keybinds)
         exec "$tmux_bin" display-menu -c "$client" -M -x R -y S \
-            -T 'TMUX KEYBINDS' -s "$style" -S "$border" -H "$selected" \
+            -T 'TMUX KEYBINDS' \
             'New tab  [C-b c]' 'c' 'run-shell -b "$HOME/.config/tmux/scripts/new-tab.sh #{client_name}"' \
             'Split below  [C-b "]' '"' 'split-window -v \; switch-client -T root' \
             'Split right  [C-b %]' '%' 'split-window -h \; switch-client -T root' \

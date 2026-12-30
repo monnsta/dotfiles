@@ -34,6 +34,17 @@ done
 
 grep -Fq 'require("config.theme")' "$repo_root/config/nvim/lua/config/colors.lua"
 grep -Fq 'Normal = { fg = theme.foreground, bg = theme.background }' "$repo_root/config/nvim/lua/config/colors.lua"
+grep -Fq 'BufferLineBufferSelected = { fg = theme.foreground, bg = theme.surface_alt, bold = true }' "$repo_root/config/nvim/lua/config/colors.lua"
+grep -Fq '["@lsp.type.class"] = "@type"' "$repo_root/config/nvim/lua/config/colors.lua"
+grep -Fq '["@constructor"] = { fg = theme.syntax_type, bold = true }' "$repo_root/config/nvim/lua/config/colors.lua"
+grep -Fq 'buffer_selected = { fg = theme.foreground, bg = theme.surface_alt, bold = true }' "$repo_root/config/nvim/lua/plugins/ui.lua"
+grep -Fq 'set-option -g menu-style' "$repo_root/config/tmux/theme.conf"
+grep -Fq 'set-option -g menu-selected-style' "$repo_root/config/tmux/theme.conf"
+grep -Fq 'set-option -g popup-style' "$repo_root/config/tmux/theme.conf"
+if grep -Fq '#{@theme_' "$repo_root/config/tmux/scripts/mode-menu.sh" "$repo_root/config/tmux/scripts/mode-panel.sh"; then
+    printf 'Menu scripts contain unresolved theme formats.\n' >&2
+    exit 1
+fi
 grep -Fq 'Cursor = { fg = theme.background, bg = theme.cursor }' "$repo_root/config/nvim/lua/config/colors.lua"
 grep -Fq 'FloatBorder = { fg = theme.accent, bg = theme.surface }' "$repo_root/config/nvim/lua/config/colors.lua"
 grep -Fq 'vim.opt.termguicolors = true' "$repo_root/config/nvim/lua/config/options.lua"
