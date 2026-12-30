@@ -39,7 +39,7 @@ grep -Fq '["@lsp.type.class"] = "@type"' "$repo_root/config/nvim/lua/config/colo
 grep -Fq '["@constructor"] = { fg = theme.syntax_type, bold = true }' "$repo_root/config/nvim/lua/config/colors.lua"
 grep -Fq 'buffer_selected = { fg = theme.foreground, bg = theme.surface_alt, bold = true }' "$repo_root/config/nvim/lua/plugins/ui.lua"
 if grep -Eq '^[[:space:]]*offset[[:space:]]*=' "$repo_root/config/nvim/lua/plugins/ui.lua"; then
-    printf 'BufferLine uses an invalid offset highlight key.\\n' >&2
+    printf 'BufferLine uses an invalid offset highlight key.\n' >&2
     exit 1
 fi
 grep -Fq 'offset_separator = { fg = theme.surface_alt, bg = theme.background }' "$repo_root/config/nvim/lua/plugins/ui.lua"
