@@ -10,6 +10,7 @@ if [ -z "$client" ]; then
     client="$("$tmux_bin" display-message -p '#{client_name}')"
 fi
 pane="$("$tmux_bin" display-message -p -c "$client" '#{pane_id}')"
+session="$("$tmux_bin" display-message -p -c "$client" '#{session_name}')"
 
 case "$action" in
     normal) "$tmux_bin" switch-client -c "$client" -T root ;;
@@ -32,8 +33,8 @@ case "$action" in
     split-down) "$tmux_bin" split-window -v -t "$pane"; "$tmux_bin" switch-client -c "$client" -T root ;;
     split-right) "$tmux_bin" split-window -h -t "$pane"; "$tmux_bin" switch-client -c "$client" -T root ;;
     zoom) "$tmux_bin" resize-pane -Z -t "$pane"; "$tmux_bin" switch-client -c "$client" -T root ;;
-    previous) "$tmux_bin" previous-window -t "$client" ;;
-    next) "$tmux_bin" next-window -t "$client" ;;
+    previous) "$tmux_bin" previous-window -t "$session" ;;
+    next) "$tmux_bin" next-window -t "$session" ;;
     new) "$script_dir/new-tab.sh" "$client" ;;
     rename) "$script_dir/rename-tab.sh" "$client" ;;
     page-up) "$tmux_bin" send-keys -t "$pane" -X page-up ;;
@@ -42,7 +43,7 @@ case "$action" in
     bottom) "$tmux_bin" send-keys -t "$pane" -X history-bottom ;;
     search-forward) "$tmux_bin" command-prompt -t "$client" -p 'Search forward:' 'send-keys -X search-forward "%%"' ;;
     search-backward) "$tmux_bin" command-prompt -t "$client" -p 'Search backward:' 'send-keys -X search-backward "%%"' ;;
-    choose-session) "$tmux_bin" choose-tree -Zs -t "$client" ;;
+    choose-session) "$tmux_bin" choose-tree -Zs ;;
     new-session) "$tmux_bin" new-session -d ;;
     detach) "$tmux_bin" detach-client -t "$client" ;;
     rename-tab) "$script_dir/rename-tab.sh" "$client" ;;
