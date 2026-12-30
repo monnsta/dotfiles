@@ -453,11 +453,27 @@ grep -Fq 'choose-tree -Zs -t %7' "$log"
 
 : > "$log"
 "$HOME/.config/tmux/scripts/panel-action.sh" rename-pane client rename-pane
-grep -Fq 'command-prompt -t client -p Rename pane: select-pane -T "%%" \; switch-client -T root' "$log"
+grep -Fq 'command-prompt -t client -p Rename pane: select-pane -T "%%%" \; switch-client -T root' "$log"
 
 : > "$log"
 "$HOME/.config/tmux/scripts/panel-action.sh" rename-session client rename-session
-grep -Fq 'command-prompt -t client -p Rename session: rename-session "%%" \; switch-client -T root' "$log"
+grep -Fq 'command-prompt -t client -p Rename session: rename-session "%%%" \; switch-client -T root' "$log"
+
+: > "$log"
+"$HOME/.config/tmux/scripts/panel-action.sh" search-forward client search
+grep -Fq 'command-prompt -t client -T search -p Search forward: send-keys -X search-forward "%%%"' "$log"
+if grep -Fq 'display-menu' "$log"; then
+    printf 'Search prompt must not be covered by the search menu.\n' >&2
+    exit 1
+fi
+
+: > "$log"
+"$HOME/.config/tmux/scripts/panel-action.sh" search-backward client search
+grep -Fq 'command-prompt -t client -T search -p Search backward: send-keys -X search-backward "%%%"' "$log"
+if grep -Fq 'display-menu' "$log"; then
+    printf 'Search prompt must not be covered by the search menu.\n' >&2
+    exit 1
+fi
 
 : > "$log"
 "$HOME/.config/tmux/scripts/panel-action.sh" split-right client pane
