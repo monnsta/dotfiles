@@ -44,13 +44,18 @@ fi
 for expected in \
     'status-format[0]' \
     '#[norange default]' \
-    '#{W:' \
+    '#{W:#{E:window-status-format},#{E:window-status-current-format}}' \
+    'window-status-format' \
+    'window-status-current-format' \
     '#[fg=#000000#,bg=#3a3d4a#,bold]' \
     '#[fg=#000000#,bg=#7dcfff#,bold]' \
+    'status-justify left' \
     'range=user|mode' \
     'range=user|menu' \
     'range=user|tab-prev' \
     'range=user|tab-next' \
+    '#[align=left]' \
+    '#[align=right range=user|menu]' \
     'F1 Menu' \
     'client_key_table' \
     'name-window.sh #{window_id}' \
