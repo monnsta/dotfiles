@@ -64,8 +64,13 @@ for expected in \
     'client_key_table' \
     'name-window.sh #{window_id}' \
     'prefix C-b' \
-    'C-h run-shell' \
-    'C-n run-shell' \
+    'C-h switch-client -T mode-move' \
+    'C-n switch-client -T mode-resize' \
+    'C-p switch-client -T mode-pane' \
+    'C-t switch-client -T mode-tab' \
+    'C-s copy-mode' \
+    'C-f copy-mode' \
+    'C-o switch-client -T mode-session' \
     'M-n next-window' \
     'M-p previous-window'; do
     grep -Fq "$expected" "$tmux_config" || {
@@ -99,16 +104,16 @@ grep -Fq 'move-pane.sh left 1' "$modes"
 grep -Fq 'move-pane.sh right 1' "$modes"
 grep -Fq 'bind-key -T mode-move Left run-shell' "$modes"
 grep -Fq 'switch-client -T mode-move' "$modes"
-grep -Fq 'bind-key -T mode-resize h resize-pane -L 1' "$modes"
-grep -Fq 'bind-key -T mode-resize Left resize-pane -L 1' "$modes"
-grep -Fq 'bind-key -T mode-resize M-h resize-pane -R -1' "$modes"
-grep -Fq 'bind-key -T mode-resize M-j resize-pane -U -1' "$modes"
-grep -Fq 'bind-key -T mode-resize M-k resize-pane -D -1' "$modes"
-grep -Fq 'bind-key -T mode-resize M-l resize-pane -L -1' "$modes"
-grep -Fq 'bind-key -T mode-resize M-Left resize-pane -R -1' "$modes"
-grep -Fq 'bind-key -T mode-resize M-Down resize-pane -U -1' "$modes"
-grep -Fq 'bind-key -T mode-resize M-Up resize-pane -D -1' "$modes"
-grep -Fq 'bind-key -T mode-resize M-Right resize-pane -L -1' "$modes"
+grep -Fq "bind-key -T mode-resize h if-shell -F '#{pane_at_left}'" "$modes"
+grep -Fq "bind-key -T mode-resize Left if-shell -F '#{pane_at_left}'" "$modes"
+grep -Fq "bind-key -T mode-resize M-h if-shell -F '#{pane_at_right}'" "$modes"
+grep -Fq "bind-key -T mode-resize M-j if-shell -F '#{pane_at_top}'" "$modes"
+grep -Fq "bind-key -T mode-resize M-k if-shell -F '#{pane_at_bottom}'" "$modes"
+grep -Fq "bind-key -T mode-resize M-l if-shell -F '#{pane_at_left}'" "$modes"
+grep -Fq "bind-key -T mode-resize M-Left if-shell -F '#{pane_at_right}'" "$modes"
+grep -Fq "bind-key -T mode-resize M-Down if-shell -F '#{pane_at_top}'" "$modes"
+grep -Fq "bind-key -T mode-resize M-Up if-shell -F '#{pane_at_bottom}'" "$modes"
+grep -Fq "bind-key -T mode-resize M-Right if-shell -F '#{pane_at_left}'" "$modes"
 grep -Fq 'bind-key -T mode-move q switch-client -T root' "$modes"
 grep -Fq 'bind-key -T mode-resize q switch-client -T root' "$modes"
 grep -Fq 'bind-key -T mode-pane h select-pane -L' "$modes"
@@ -209,7 +214,12 @@ case "$1" in
         ;;
     display-message)
         case "$last" in
-            *pane_id*pane_floating_flag*) printf '%%7|%s\n' "${TMUX_TEST_FLOATING:-0}" ;;
+            *pane_id*pane_floating_flag*) printf '%%7|%s|%s|%s|%s|%s\n' \
+                "${TMUX_TEST_FLOATING:-0}" \
+                "${TMUX_TEST_AT_LEFT:-0}" \
+                "${TMUX_TEST_AT_BOTTOM:-0}" \
+                "${TMUX_TEST_AT_TOP:-0}" \
+                "${TMUX_TEST_AT_RIGHT:-0}" ;;
             *session_windows*pane_current_path*) printf 'session|4|/tmp\n' ;;
             *session_name*) printf 'session\n' ;;
             *client_width*session_windows*) printf 'session|%s|3|10\n' "${TMUX_WIDTH:-80}" ;;
@@ -255,6 +265,13 @@ grep -Fq 'move-pane -L 1 -t %7' "$log"
 : > "$log"
 TMUX_TEST_FLOATING=0 "$HOME/.config/tmux/scripts/move-pane.sh" right 1 client
 grep -Fq 'swap-pane -s %7 -t {right-of}' "$log"
+
+: > "$log"
+TMUX_TEST_AT_BOTTOM=1 "$HOME/.config/tmux/scripts/move-pane.sh" down 1 client
+if grep -Fq 'swap-pane' "$log"; then
+    printf 'Moving toward the window edge should be a no-op.\n' >&2
+    exit 1
+fi
 
 
 : > "$log"

@@ -41,12 +41,19 @@ case "$direction" in
 esac
 
 context="$("$tmux_bin" display-message -p -c "$client" \
-    '#{pane_id}|#{pane_floating_flag}')"
-IFS='|' read -r pane floating <<EOF_CONTEXT
+    '#{pane_id}|#{pane_floating_flag}|#{pane_at_left}|#{pane_at_bottom}|#{pane_at_top}|#{pane_at_right}')"
+IFS='|' read -r pane floating at_left at_bottom at_top at_right <<EOF_CONTEXT
 $context
 EOF_CONTEXT
 
 [ -n "$pane" ] || exit 0
+
+case "$direction" in
+    left) at_edge="$at_left" ;;
+    down) at_edge="$at_bottom" ;;
+    up) at_edge="$at_top" ;;
+    right) at_edge="$at_right" ;;
+esac
 
 if [ "$floating" = 1 ]; then
     move_options="$("$tmux_bin" list-commands move-pane 2>/dev/null || true)"
@@ -60,7 +67,12 @@ if [ "$floating" = 1 ]; then
                 ;;
         esac
     done
-    "$tmux_bin" move-pane "-$movement" "$step" -t "$pane"
+    if ! "$tmux_bin" move-pane "-$movement" "$step" -t "$pane" 2>/dev/null; then
+        exit 0
+    fi
 else
-    "$tmux_bin" swap-pane -s "$pane" -t "$neighbour"
+    [ "$at_edge" != 1 ] || exit 0
+    if ! "$tmux_bin" swap-pane -s "$pane" -t "$neighbour" 2>/dev/null; then
+        exit 0
+    fi
 fi
