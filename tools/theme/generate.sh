@@ -66,6 +66,11 @@ awk -v output="$temporary_dir" -F '\t' '
             key = keys[i]
             print "set-option -g @theme_" key " \"" value[key] "\"" >> tmux
         }
+        print "set-option -g status-style \"bg=" value["surface"] ",fg=" value["muted"] "\"" >> tmux
+        print "set-option -g pane-border-style \"fg=" value["color8"] "\"" >> tmux
+        print "set-option -g pane-active-border-style \"fg=" value["foreground"] "\"" >> tmux
+        print "set-option -g message-style \"bg=" value["danger"] ",fg=" value["background"] ",fill=" value["danger"] ",bold\"" >> tmux
+        print "set-option -g message-command-style \"bg=" value["background"] ",fg=" value["danger"] ",fill=" value["background"] ",bold\"" >> tmux
     }
 ' "$source_file"
 
