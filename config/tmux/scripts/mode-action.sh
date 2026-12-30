@@ -6,6 +6,30 @@ action="${1:?Missing mode}"
 client="${2:-}"
 script_dir="$HOME/.config/tmux/scripts"
 
+if [ "$action" = pane-mode-changed ]; then
+    pane="$client"
+    mode_entered="${3:-0}"
+
+    [ "$mode_entered" = 0 ] || exit 0
+
+    clients="$("$tmux_bin" list-clients -F '#{client_name}|#{pane_id}|#{client_key_table}' 2>/dev/null || true)"
+
+    [ -n "$clients" ] || exit 0
+
+    printf '%s\n' "$clients" |
+        while IFS='|' read -r candidate_client candidate_pane key_table; do
+            [ "$candidate_pane" = "$pane" ] || continue
+
+            case "$key_table" in
+                mode-scroll|mode-search|mode-enter-search)
+                    "$tmux_bin" switch-client -c "$candidate_client" -T root 2>/dev/null || true
+                    ;;
+            esac
+        done
+
+    exit 0
+fi
+
 if [ -z "$client" ]; then
     client="$("$tmux_bin" display-message -p '#{client_name}')"
 fi
