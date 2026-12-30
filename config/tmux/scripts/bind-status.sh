@@ -30,5 +30,5 @@ done
     "run-shell -b \"$script_dir/locked-status.sh #{mouse_status_range} #{client_name}\""
 "$tmux_bin" bind-key -T mode-locked DoubleClick1Status if-shell -F \
     '#{==:#{mouse_status_range},window}' \
-    'select-window -t = \; run-shell -b "$HOME/.config/tmux/scripts/rename-tab.sh #{client_name} locked"' \
+    'select-window -t = \; run-shell -b "$HOME/.config/tmux/scripts/rename-tab.sh #{client_name} mode-locked"' \
     'run-shell -b true'
