@@ -66,7 +66,7 @@ for expected in \
     '@tab-offset' \
     '@tab-page-size' \
     '@tab-max-offset' \
-    '#[fg=#000000#,bg=#3a3d4a#,bold]' \
+    '#[fg=#f7768e#,bg=#3a3d4a#,bold]' \
     '#[fg=#000000#,bg=#7dcfff#,bold]' \
     'status-justify left' \
     'pane-border-format' \
@@ -255,7 +255,7 @@ if grep -Fq 'after-kill-window' "$tmux_config"; then
 fi
 
 grep -Fq 'bind-status.sh' "$tmux_config"
-grep -Fq 'bg=#000000#,bold]' "$status_mode"
+grep -Fq 'bg=#3a3d4a#,bold]' "$status_mode"
 grep -Fq 'range=user|tab-new' "$status_format"
 grep -Fq 'border=bg=#000000' "$menu" || grep -Fq "border='bg=#000000" "$menu"
 grep -Fq 'mode-panel.sh move' "$menu"
