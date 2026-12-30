@@ -20,12 +20,10 @@ for required in bind-status.sh mode-action.sh mode-menu.sh notify.sh modes.conf 
     }
 done
 
-for obsolete in tab-pad.sh; do
-    if [ -e "$tmux_dir/$obsolete" ] || [ -e "$scripts_dir/$obsolete" ]; then
-        printf 'Obsolete tmux helper remains: %s\n' "$obsolete" >&2
-        exit 1
-    fi
-done
+if [ -e "$tmux_dir/tab-pad.sh" ] || [ -e "$scripts_dir/tab-pad.sh" ]; then
+    printf 'Obsolete tmux helper remains: tab-pad.sh\n' >&2
+    exit 1
+fi
 
 for obsolete in keybinds.conf which-key-delay.sh which-key-exec.sh which-key-generate.sh which-key-popup.sh which-key.sh; do
     if [ -e "$scripts_dir/$obsolete" ]; then
@@ -81,7 +79,10 @@ fi
 
 grep -Fq 'bind-key -T mode-move h swap-pane -s' "$modes"
 grep -Fq "'{left-of}'" "$modes"
-grep -Fq 'confirm-before -p \\"Kill this tab? (y/n)\\" \\"kill-window \\\\; switch-client -T root\\"' "$menu"
+grep -Fq 'confirm-before -p "Kill this tab? (y/n)"' "$menu"
+grep -Fq 'kill-window \\; switch-client -T root' "$menu"
+grep -Fq 'confirm-before -p "Kill this pane? (y/n)"' "$menu"
+grep -Fq 'kill-pane \\; switch-client -T root' "$menu"
 grep -Fq "bind-key -T mode-pane x confirm-before -p 'Kill this pane? (y/n)' 'kill-pane \\; switch-client -T root'" "$modes"
 grep -Fq "bind-key -T mode-tab x confirm-before -p 'Kill this tab? (y/n)' 'kill-window \\; switch-client -T root'" "$modes"
 grep -Fq 'bind-key -T mode-move l swap-pane -s' "$modes"
