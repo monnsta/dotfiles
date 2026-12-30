@@ -47,17 +47,21 @@ grep -Fq 'set-option -g menu-style' "$repo_root/config/tmux/theme.conf"
 grep -Fq 'set-option -g menu-selected-style' "$repo_root/config/tmux/theme.conf"
 grep -Fq 'set-option -g popup-style' "$repo_root/config/tmux/theme.conf"
 grep -Fq 'sh "$script_dir/mode-menu.sh" modes #{client_name}' "$repo_root/config/tmux/scripts/bind-status.sh"
-grep -Fq 'padding=$((30 - ${#name} - ${#shortcut}))' "$repo_root/config/tmux/scripts/mode-menu.sh"
-grep -Fq "printf '%s%*s%s'" "$repo_root/config/tmux/scripts/mode-menu.sh"
-if grep -Fq '#[fg=colour7]' "$repo_root/config/tmux/scripts/mode-menu.sh"; then
-    printf 'F1 menu labels contain inline styles that trigger tmux truncation.\n' >&2
+mode_menu="$repo_root/config/tmux/scripts/mode-menu.sh"
+grep -Fq '"Tab" '\''C-t'\'' ' "$mode_menu"
+grep -Fq '"Resize" '\''C-n'\'' ' "$mode_menu"
+grep -Fq '"Pane" '\''C-p'\'' ' "$mode_menu"
+grep -Fq '"Move" '\''C-h'\'' ' "$mode_menu"
+grep -Fq '"Search" '\''C-f'\'' ' "$mode_menu"
+grep -Fq '"Session" '\''C-o'\'' ' "$mode_menu"
+grep -Fq '"Tmux" '\''C-b'\'' ' "$mode_menu"
+grep -Fq '"Enter Search" '\''NoKey'\'' ' "$mode_menu"
+if grep -Fq "'NoKey' 'run-shell" "$mode_menu"; then
+    printf 'F1 mode menu actions are missing native key bindings.\\n' >&2
     exit 1
 fi
-grep -Fq "menu_label 'Enter Search' 'Enter'" "$repo_root/config/tmux/scripts/mode-menu.sh"
-grep -Fq "menu_label 'Rename Session' 'S'" "$repo_root/config/tmux/scripts/mode-menu.sh"
-grep -Fq "'NoKey' 'run-shell" "$repo_root/config/tmux/scripts/mode-menu.sh"
-if grep -Fq "'' 'run-shell" "$repo_root/config/tmux/scripts/mode-menu.sh"; then
-    printf 'F1 menu contains empty key arguments.\\n' >&2
+if grep -Fq '#[fg=colour7]' "$mode_menu"; then
+    printf 'F1 menu labels contain inline styles that trigger tmux truncation.\\n' >&2
     exit 1
 fi
 if grep -Fq '#{@theme_' "$repo_root/config/tmux/scripts/mode-menu.sh" "$repo_root/config/tmux/scripts/mode-panel.sh"; then
