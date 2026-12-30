@@ -4,6 +4,7 @@ set -eu
 tmux_bin="${TMUX_BIN:-tmux}"
 action="${1:?Missing mode}"
 client="${2:-}"
+script_dir="$HOME/.config/tmux/scripts"
 
 if [ -z "$client" ]; then
     client="$($tmux_bin display-message -p '#{client_name}')"
@@ -52,8 +53,7 @@ $tmux_bin switch-client -c "$client" -T "$table"
 
 case "$action" in
     rename-tab)
-        $tmux_bin command-prompt -t "$client" -F -p 'Rename tab:' \
-            'rename-window -t "#{window_id}" "%%" \; switch-client -T root'
+        "$script_dir/rename-tab.sh" "$client"
         ;;
     rename-pane)
         $tmux_bin command-prompt -t "$client" -F -p 'Rename pane:' \

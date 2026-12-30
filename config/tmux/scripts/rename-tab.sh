@@ -10,5 +10,6 @@ if [ -z "$client" ]; then
 fi
 
 "$tmux_bin" switch-client -c "$client" -T mode-rename-tab
-prompt_command="rename-window -t \"#{window_id}\" \"%%\" \\; switch-client -T $return_table"
-"$tmux_bin" command-prompt -t "$client" -F -p 'Rename tab:' "$prompt_command"
+window_id="$("$tmux_bin" display-message -p -c "$client" '#{window_id}')"
+prompt_command="rename-window -t \"$window_id\" \"%%%\" \\; switch-client -c \"$client\" -T $return_table"
+"$tmux_bin" command-prompt -t "$client" -p 'Rename tab:' "$prompt_command"

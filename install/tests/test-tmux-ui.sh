@@ -115,7 +115,7 @@ grep -Fq '× Close' "$scripts_dir/notify.sh"
 grep -Fq 'notify.sh copy' "$scripts_dir/notify.sh"
 grep -Fq 'notify.sh close' "$scripts_dir/notify.sh"
 grep -Fq 'set-buffer -w -t "$client" -b tmux-notice-error' "$scripts_dir/notify.sh"
-grep -Fq 'rename-window -t "#{window_id}" "%%"' "$scripts_dir/rename-tab.sh"
+grep -Fq 'rename-window -t "$window_id" "%%%"' "$scripts_dir/rename-tab.sh"
 if grep -Fq 'after-kill-window' "$tmux_config"; then
     printf 'tmux has no after-kill-window hook.\n' >&2
     exit 1
@@ -133,7 +133,8 @@ grep -Fq 'command-error' "$tmux_config"
 grep -Fq 'hook_arguments' "$tmux_config"
 grep -Fq 'locked-status.sh' "$scripts_dir/bind-status.sh"
 grep -Fq 'tab-new)' "$scripts_dir/status-action.sh"
-grep -Fq 'switch-client -T $return_table' "$scripts_dir/rename-tab.sh"
+grep -Fq 'switch-client -c "$client" -T $return_table' "$scripts_dir/rename-tab.sh"
+grep -Fq 'rename-tab.sh "#{client_name}" mode-locked' "$modes"
 grep -Fq 'return_table="${2:-root}"' "$scripts_dir/new-tab.sh"
 grep -Fq 'mode-locked' "$scripts_dir/locked-status.sh"
 
@@ -176,6 +177,7 @@ case "$1" in
             *session_name*) printf 'session\n' ;;
             *client_width*session_windows*) printf 'session|%s|3|10\n' "${TMUX_WIDTH:-80}" ;;
             *pane_id*) printf '%%7|0\n' ;;
+            *window_id*) printf '@5\n' ;;
             *window_name*pane_current_command*) printf '4|fish|fish\n' ;;
             *) printf 'client\n' ;;
         esac
@@ -237,6 +239,8 @@ grep -Fq 'switch-client -c client -T mode-locked' "$log"
 "$HOME/.config/tmux/scripts/rename-tab.sh" client mode-locked
 grep -Fq 'switch-client -c client -T mode-rename-tab' "$log"
 grep -Fq 'switch-client -T mode-locked' "$log"
+grep -Fq 'rename-window -t @5 "%%%"' "$log"
+grep -Fq 'command-prompt -t client -p Rename tab:' "$log"
 
 : > "$log"
 "$HOME/.config/tmux/scripts/mode-action.sh" resize client
@@ -245,7 +249,8 @@ grep -Fq 'switch-client -c client -T mode-resize' "$log"
 : > "$log"
 "$HOME/.config/tmux/scripts/mode-action.sh" rename-tab client
 grep -Fq 'switch-client -c client -T mode-rename-tab' "$log"
-grep -Fq 'command-prompt -t client -F -p Rename tab:' "$log"
+grep -Fq 'rename-window -t @5 "%%%"' "$log"
+grep -Fq 'command-prompt -t client -p Rename tab:' "$log"
 
 : > "$log"
 "$HOME/.config/tmux/scripts/status-action.sh" mode client
