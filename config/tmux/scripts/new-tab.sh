@@ -10,8 +10,8 @@ if [ -z "$client" ]; then
 fi
 
 context="$("$tmux_bin" display-message -p -c "$client" \
-    '#{session_name}|#{window_index}|#{session_windows}|#{pane_current_path}')"
-IFS='|' read -r session index count pane_path <<EOF_CONTEXT
+    '#{session_name}|#{session_windows}|#{pane_current_path}')"
+IFS='|' read -r session count pane_path <<EOF_CONTEXT
 $context
 EOF_CONTEXT
 

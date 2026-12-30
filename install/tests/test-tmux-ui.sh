@@ -140,7 +140,7 @@ case "$1" in
         printf '@5\n'
         ;;
     list-commands)
-        printf 'move-pane [-bdfhMv] [-D [lines]] [-l size] [-L [columns]] [-P position] [-R [columns]] [-s src-pane] [-t dst-pane] [-U [lines]] [-X x-position] [-Y y-position] [-z z-index]\\n'
+        printf 'move-pane [-bdfhMv] [-D [lines]] [-l size] [-L [columns]] [-P position] [-R [columns]] [-s src-pane] [-t dst-pane] [-U [lines]] [-X x-position] [-Y y-position] [-z z-index]\n'
         ;;
     display-menu)
         if [ -n "${TMUX_FAIL_FIRST_MENU:-}" ] && [ ! -e "$TMUX_FAIL_FIRST_MENU" ]; then
@@ -151,10 +151,11 @@ case "$1" in
         ;;
     display-message)
         case "$last" in
-            *window_id*pane_floating_flag*) printf '@3|%7|${TMUX_TEST_FLOATING:-0}\\n' ;;
-            *session_windows*pane_current_path*) printf 'session|4|4|/tmp\\n' ;;
-            *pane_id*) printf '%%7|0\\n' ;;
-            *window_name*pane_current_command*) printf '4|fish|fish\\n' ;;
+            *window_id*pane_floating_flag*) printf '@3|%7|${TMUX_TEST_FLOATING:-0}\n' ;;
+            *session_windows*pane_current_path*) printf 'session|4|/tmp\n' ;;
+            *client_width*session_windows*) printf 'session|%s|3|10\n' "${TMUX_WIDTH:-80}" ;;
+            *pane_id*) printf '%%7|0\n' ;;
+            *window_name*pane_current_command*) printf '4|fish|fish\n' ;;
             *) printf 'client\\n' ;;
         esac
         ;;
