@@ -45,7 +45,7 @@ case "$page" in
             'Zoom pane  [C-b z]' 'z' 'resize-pane -Z \; switch-client -T root' \
             'Detach  [C-b d]' 'd' 'detach-client' \
             'Choose session  [C-b s]' 's' 'choose-tree -Zs \; switch-client -T root' \
-            'Scrollback  [C-b [ ]' '[' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh scroll #{client_name}"' \
+            'Scrollback  [C-b [ ]' '[' 'copy-mode' \
             'Command prompt  [C-b :]' ':' 'command-prompt -p "Command:" "%% \; switch-client -T root"' \
             'List keybinds  [C-b ?]' '?' 'display-popup -E -w 80% -h 80% "tmux list-keys" \; switch-client -T root' \
             'Rename tab  [C-b ,]' ',' 'run-shell -b "$HOME/.config/tmux/scripts/rename-tab.sh #{client_name}"' \
