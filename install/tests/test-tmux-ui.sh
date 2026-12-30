@@ -308,7 +308,7 @@ case "$1" in
             *pane_at_right*) printf '%s\n' "${TMUX_TEST_AT_RIGHT:-0}" ;;
             *session_name*) printf 'session\n' ;;
             *client_width*session_windows*) printf '$1|%s|3|10\n' "${TMUX_WIDTH:-80}" ;;
-            *session_id*) printf '$1\n' ;;
+            *session_id*) printf 'session\n' ;;
             *session_windows*) printf '4\n' ;;
             *pane_current_path*) printf '%s\n' "${TMUX_TEST_PATH:-/tmp}" ;;
             *pane_id*) printf '%%7|0\n' ;;
@@ -359,20 +359,20 @@ grep -Fq 'set-option -p -t %3 pane-border-status off' "$log"
 grep -Fq 'set-option -p -t %2 pane-border-status top' "$log"
 
 TMUX_WIDTH=51 "$HOME/.config/tmux/scripts/tab-page.sh" next client
-grep -Fq 'set-option -t $1 @tab-page-size 3' "$log"
-grep -Fq 'set-option -t $1 @tab-offset 2' "$log"
+grep -Fq 'set-option -t session @tab-page-size 3' "$log"
+grep -Fq 'set-option -t session @tab-offset 2' "$log"
 grep -Fq 'refresh-client -S -t client' "$log"
 
 : > "$log"
 TMUX_WIDTH=43 "$HOME/.config/tmux/scripts/tab-page.sh" sync client
-grep -Fq 'set-option -t $1 @tab-page-size 2' "$log"
+grep -Fq 'set-option -t session @tab-page-size 2' "$log"
 
 : > "$log"
 TMUX_WIDTH=51 TMUX_TEST_PATH='/tmp/path|with spaces' "$HOME/.config/tmux/scripts/new-tab.sh" client
-grep -Fq 'new-window -a -P -F #{window_id} -n Tab #5 -c /tmp/path|with spaces -t $1:4' "$log"
+grep -Fq 'new-window -a -P -F #{window_id} -n Tab #5 -c /tmp/path|with spaces -t session:4' "$log"
 grep -Fq 'select-window -t @5' "$log"
 grep -Fq 'switch-client -c client -T root' "$log"
-grep -Fq 'set-option -t $1 @tab-page-size 3' "$log"
+grep -Fq 'set-option -t session @tab-page-size 3' "$log"
 
 : > "$log"
 TMUX_TEST_FLOATING=1 "$HOME/.config/tmux/scripts/move-pane.sh" left 1 client
@@ -465,7 +465,7 @@ grep -Fq 'Modes' "$log"
 
 : > "$log"
 "$HOME/.config/tmux/scripts/notify.sh" show client 'Command select-window: too many arguments'
-grep -Fq 'set-option -t client @tmux-notice-message Command select-window: too many arguments' "$log"
+grep -Fq 'set-option -t session @tmux-notice-message Command select-window: too many arguments' "$log"
 grep -Fq 'display-menu -c client -M -x R -y 0' "$log"
 grep -Fq 'Copy to clipboard' "$log"
 grep -Fq '× Close' "$log"
