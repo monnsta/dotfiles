@@ -43,10 +43,10 @@ case "$action" in
     pane-down) "$tmux_bin" select-pane -D -t "$pane" ;;
     pane-up) "$tmux_bin" select-pane -U -t "$pane" ;;
     pane-right) "$tmux_bin" select-pane -R -t "$pane" ;;
-    split-down) "$tmux_bin" split-window -v -t "$pane"; "$tmux_bin" switch-client -c "$client" -T root ;;
+    split-down) "$tmux_bin" split-window -v -t "$pane" ;;
     split-right) "$tmux_bin" split-window -h -t "$pane" ;;
     floating) "$tmux_bin" new-pane -c "$pane_path" ;;
-    zoom) "$tmux_bin" resize-pane -Z -t "$pane"; "$tmux_bin" switch-client -c "$client" -T root ;;
+    zoom) "$tmux_bin" resize-pane -Z -t "$pane" ;;
     previous) "$tmux_bin" previous-window -t "$session" ;;
     next) "$tmux_bin" next-window -t "$session" ;;
     new) "$script_dir/new-tab.sh" "$client" ;;

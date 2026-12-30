@@ -123,7 +123,7 @@ grep -Fq 'bind-key -T mode-pane Up select-pane -U' "$modes"
 grep -Fq 'bind-key -T mode-pane Right select-pane -R' "$modes"
 grep -Fq 'bind-key -T mode-pane n split-window -v' "$modes"
 grep -Fq 'bind-key -T mode-pane m split-window -h' "$modes"
-grep -Fq 'bind-key -T mode-pane'\'' ,'\'' new-pane' "$modes"
+grep -Fq "bind-key -T mode-pane ',' new-pane" "$modes"
 grep -Fq 'bind-key -T mode-pane q switch-client -T root' "$modes"
 grep -Fq 'Focus left [h/←]' "$scripts_dir/mode-panel.sh"
 grep -Fq 'Split pane right [m]' "$scripts_dir/mode-panel.sh"
@@ -300,6 +300,16 @@ fi
 grep -Fq 'Focus left [h/←]' "$log"
 grep -Fq 'Split pane right [m]' "$log"
 grep -Fq 'Floating pane [,]' "$log"
+
+: > "$log"
+"$HOME/.config/tmux/scripts/panel-action.sh" floating client pane
+grep -Fq 'new-pane -c client' "$log"
+grep -Fq 'switch-client -c client -T mode-pane' "$log"
+
+: > "$log"
+"$HOME/.config/tmux/scripts/panel-action.sh" split-right client pane
+grep -Fq 'split-window -h -t %7' "$log"
+grep -Fq 'switch-client -c client -T mode-pane' "$log"
 
 : > "$log"
 "$HOME/.config/tmux/scripts/mode-panel.sh" move client
