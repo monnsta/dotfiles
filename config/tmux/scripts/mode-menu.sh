@@ -15,8 +15,7 @@ case "$page" in
             name=$1
             shortcut=$2
             padding=$((30 - ${#name} - ${#shortcut}))
-            printf '#[fg=colour7]%s#[default]%*s#[fg=colour6]%s#[default]' \
-                "$name" "$padding" '' "$shortcut"
+            printf '%s%*s%s' "$name" "$padding" '' "$shortcut"
         }
 
         exec "$tmux_bin" display-menu -c "$client" -M -x R -y S \
