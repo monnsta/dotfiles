@@ -19,9 +19,9 @@ for table in $interactive_tables; do
         'select-window' \
         "run-shell -b '$status_action #{mouse_status_range} #{client_name}'"
     "$tmux_bin" bind-key -T "$table" DoubleClick1Status if-shell -F \
-        '#{==:#{mouse_status_range},window}' \
-        "run-shell -b \\"$script_dir/status-rename.sh #{client_name} #{mouse_window_id}\""
-        'run-shell -b true'
+    '#{==:#{mouse_status_range},window}' \
+    "run-shell -b '$script_dir/status-rename.sh #{client_name} #{mouse_window_id}'" \
+    'run-shell -b true'
 done
 
 "$tmux_bin" bind-key -T mode-locked 'M-`' switch-client -T root
@@ -31,5 +31,5 @@ done
     "run-shell -b \"$script_dir/locked-status.sh #{mouse_status_range} #{client_name}\""
 "$tmux_bin" bind-key -T mode-locked DoubleClick1Status if-shell -F \
     '#{==:#{mouse_status_range},window}' \
-        "run-shell -b \\"$script_dir/status-rename.sh #{client_name} #{mouse_window_id}\""
+    "run-shell -b '$script_dir/status-rename.sh #{client_name} #{mouse_window_id}'" \
     'run-shell -b true'
