@@ -241,7 +241,6 @@ local highlights = {
     ["@diff.plus"] = { fg = theme.success },
     ["@diff.minus"] = { fg = theme.danger },
     ["@diff.delta"] = { fg = theme.warning },
-}
 
     BufferLineFill = { fg = theme.muted, bg = theme.background },
     BufferLineBackground = { fg = theme.muted, bg = theme.background },
@@ -261,11 +260,12 @@ local highlights = {
     BufferLineSeparator = { fg = theme.background, bg = theme.background },
     BufferLineSeparatorVisible = { fg = theme.surface, bg = theme.surface },
     BufferLineSeparatorSelected = { fg = theme.surface_alt, bg = theme.surface_alt },
-    BufferLineOffset = { fg = theme.accent, bg = theme.background },
     BufferLineOffsetSeparator = { fg = theme.surface_alt, bg = theme.background },
     BufferLineDuplicate = { fg = theme.muted, bg = theme.background, italic = true },
     BufferLineDuplicateVisible = { fg = theme.muted, bg = theme.surface, italic = true },
     BufferLineDuplicateSelected = { fg = theme.accent_alt, bg = theme.surface_alt, italic = true },
+
+}
 
 local links = {
     ["@lsp.type.class"] = "@type",
