@@ -41,7 +41,7 @@ case "$page" in
             'Split right  [C-b %]' '%' 'split-window -h \; switch-client -T root' \
             'Next tab  [C-b n]' 'n' 'next-window \; switch-client -T root' \
             'Previous tab  [C-b p]' 'p' 'previous-window \; switch-client -T root' \
-            'Kill pane  [C-b x]' 'x' 'confirm-before -p "Kill this pane? (y/n)" kill-pane \; switch-client -T root' \
+            'Kill pane  [C-b x]' 'x' 'confirm-before -p "Kill this pane? (y/n)" "kill-pane \\; switch-client -T root"' \
             'Zoom pane  [C-b z]' 'z' 'resize-pane -Z \; switch-client -T root' \
             'Detach  [C-b d]' 'd' 'detach-client' \
             'Choose session  [C-b s]' 's' 'choose-tree -Zs \; switch-client -T root' \
@@ -51,7 +51,7 @@ case "$page" in
             'Rename tab  [C-b ,]' ',' 'run-shell -b "$HOME/.config/tmux/scripts/rename-tab.sh #{client_name}"' \
             'Next pane  [C-b o]' 'o' 'select-pane -t :.+ \; switch-client -T root' \
             'Break pane  [C-b !]' '!' 'break-pane \; switch-client -T root' \
-            'Kill tab  [C-b &]' '&' 'confirm-before -p "Kill this tab? (y/n)" kill-window \; switch-client -T root' \
+            'Kill tab  [C-b &]' '&' 'confirm-before -p "Kill this tab? (y/n)" "kill-window \\; switch-client -T root"' \
             'Modes  ←' 'm' 'run-shell -b "$HOME/.config/tmux/scripts/mode-menu.sh modes #{client_name}"'
         ;;
     *)
