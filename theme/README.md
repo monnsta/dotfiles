@@ -16,7 +16,7 @@ The POSIX `awk` generator writes:
 - `config/fish/conf.d/theme.fish` for Fish syntax, prompt, pager, and Git prompt colors.
 - `config/kew/themes/shared.theme` for Kew's TrueColor interface.
 
-Neovim uses the generated Lua module for its editor, floating windows, statusline, diagnostics, completion menus, and plugin interfaces. TrueColor rendering is enabled explicitly. The theme is reapplied after colorscheme changes and after LazyVim's startup event.
+Neovim uses the generated Lua module for its editor, floating windows, statusline, diagnostics, completion menus, and plugin interfaces. TrueColor rendering is enabled explicitly. The theme is reapplied after colorscheme changes, Neovim startup, LazyVim's startup event, and later lazy-loaded plugins.
 
 Fish loads its generated theme from `conf.d`; its prompt and Git status colors use the same palette. Kew is configured to use the generated `shared` theme in TrueColor mode. Termux and tmux consume the same source palette through their native configuration formats.
 
