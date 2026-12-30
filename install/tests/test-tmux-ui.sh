@@ -104,6 +104,8 @@ done
 grep -Fq 'pane-border-status top' "$tmux_config"
 grep -Fq 'pane_status=off' "$scripts_dir/pane-topbar.sh"
 grep -Fq 'pane-border-status "$pane_status"' "$scripts_dir/pane-topbar.sh"
+grep -Fq 'set-hook -g client-session-changed' "$tmux_config"
+grep -Fq 'tab-page.sh sync #{client_name}' "$tmux_config"
 grep -Fq 'source-file "$HOME/.config/tmux/scripts/status-format.conf"' "$tmux_config"
 grep -Fq 'source-file "$HOME/.config/tmux/scripts/status-mode.conf"' "$status_format"
 grep -Fq 'source-file "$HOME/.config/tmux/scripts/status-tabs.conf"' "$status_format"
