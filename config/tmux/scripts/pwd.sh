@@ -1,32 +1,67 @@
 #!/bin/sh
-p=$1
-[ -n "$HOME" ] && case "$p" in "$HOME"|"$HOME"/*) p="~${p#"$HOME"}" ;; esac
-case "$p" in
-	/|~) printf '%s\n' "$p"; exit 0 ;;
+set -eu
+
+path="${1:-}"
+[ -n "$path" ] || exit 0
+
+case "$HOME" in
+    '')
+        ;;
+    *)
+        case "$path" in
+            "$HOME"|"$HOME"/*)
+                path="~${path#"$HOME"}"
+                ;;
+        esac
+        ;;
 esac
-IFS=/ read -r first rest <<EOF
-$p
-EOF
-[ -z "$rest" ] && { printf '%s\n' "$p"; exit 0; }
-out=""
-old_ifs=$IFS
-IFS=/
-set -- $rest
-IFS=$old_ifs
-last_idx=$#
-i=1
-for seg in "$@"; do
-	if [ "$i" -eq "$last_idx" ]; then
-		out="$out/$seg"
-	else
-		case "$seg" in
-			.*) out="$out/$(printf '%.2s' "$seg")" ;;
-			*)  out="$out/$(printf '%.1s' "$seg")" ;;
-		esac
-	fi
-	i=$((i + 1))
+
+case "$path" in
+    /|~)
+        printf '%s\n' "$path"
+        exit 0
+        ;;
+esac
+
+prefix=
+case "$path" in
+    /*)
+        prefix=/
+        path=${path#/}
+        ;;
+esac
+
+result=
+while [ -n "$path" ]; do
+    case "$path" in
+        */*)
+            segment=${path%%/*}
+            path=${path#*/}
+            shorten=1
+            ;;
+        *)
+            segment=$path
+            path=
+            shorten=0
+            ;;
+    esac
+
+    if [ "$shorten" -eq 1 ]; then
+        case "$segment" in
+            .*)
+                segment=$(printf '%.2s' "$segment")
+                ;;
+            *)
+                segment=$(printf '%.1s' "$segment")
+                ;;
+        esac
+    fi
+
+    if [ -n "$result" ]; then
+        result="$result/$segment"
+    else
+        result=$segment
+    fi
 done
-case "$p" in
-	/*) printf '/%s\n' "${out#/}" ;;
-	*)  printf '%s%s\n' "$first" "$out" ;;
-esac
+
+printf '%s%s\n' "$prefix" "$result"
