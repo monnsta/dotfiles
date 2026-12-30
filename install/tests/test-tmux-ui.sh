@@ -42,7 +42,12 @@ if grep -Eq 'tab-pad|which-key-delay|which-key-popup|which-key-generate|which-ke
 fi
 
 for expected in \
+    'status 2' \
+    'status-position top' \
     'status-format[0]' \
+    'status-format[1]' \
+    '#{session_name}' \
+    '#{pane_width}×#{pane_height}' \
     '#[norange default]' \
     '#{W/i:' \
     '#{loop_index' \
@@ -56,7 +61,10 @@ for expected in \
     'status-justify left' \
     'pane-border-status off' \
     'pane-border-format' \
-    '#{T:%H:%M}' \
+    'P#{pane_index} · #{pane_current_command}' \
+    '#{pane_width}×#{pane_height}' \
+    '#{?window_zoomed_flag, · ZOOM,}' \
+    '#{?pane_in_mode, · COPY,}' \
     'pane-topbar.sh #{hook_window}' \
     'pane-topbar.sh #{window_id}' \
     '#[align=centre]' \
@@ -86,6 +94,11 @@ for expected in \
         exit 1
     }
 done
+
+if sed -n '/pane-border-format/,/remain-on-exit/p' "$tmux_config" | grep -Eq 'pwd\\.sh|pane_current_path|T:%'; then
+    printf 'Pane borders must not duplicate the path or clock from the second status line.\\n' >&2
+    exit 1
+fi
 
 if grep -Fq 'align=centre,width=8' "$tmux_config"; then
     printf 'Tab alignment must not constrain the status segment to a fixed width.\n' >&2
