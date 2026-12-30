@@ -11,9 +11,10 @@ resize_pane() {
     direction="$1"
     amount="$2"
     edge_format="$3"
-    at_edge="$("$tmux_bin" display-message -p -t "$pane" "$edge_format")"
-
-    [ "$at_edge" != 1 ] || return 0
+    if [ -n "$edge_format" ]; then
+        at_edge="$("$tmux_bin" display-message -p -t "$pane" "$edge_format")"
+        [ "$at_edge" != 1 ] || return 0
+    fi
     "$tmux_bin" resize-pane "$direction" "$amount" -t "$pane"
 }
 
@@ -35,10 +36,10 @@ case "$action" in
     resize-down) resize_pane -D 1 '#{pane_at_bottom}' ;;
     resize-up) resize_pane -U 1 '#{pane_at_top}' ;;
     resize-right) resize_pane -R 1 '#{pane_at_right}' ;;
-    shrink-right) resize_pane -R -1 '#{pane_at_right}' ;;
-    shrink-top) resize_pane -U -1 '#{pane_at_top}' ;;
-    shrink-bottom) resize_pane -D -1 '#{pane_at_bottom}' ;;
-    shrink-left) resize_pane -L -1 '#{pane_at_left}' ;;
+    shrink-right) resize_pane -R -1 '' ;;
+    shrink-top) resize_pane -U -1 '' ;;
+    shrink-bottom) resize_pane -D -1 '' ;;
+    shrink-left) resize_pane -L -1 '' ;;
     pane-left) "$tmux_bin" select-pane -L -t "$pane" ;;
     pane-down) "$tmux_bin" select-pane -D -t "$pane" ;;
     pane-up) "$tmux_bin" select-pane -U -t "$pane" ;;
