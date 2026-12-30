@@ -15,22 +15,19 @@ session="$("$tmux_bin" display-message -p -c "$client" '#{session_name}')"
 
 case "$action" in
     normal) "$tmux_bin" switch-client -c "$client" -T root ;;
-    move-left|move-down|move-up|move-right|move-left-fine|move-down-fine|move-up-fine|move-right-fine)
+    move-left|move-down|move-up|move-right)
         direction=${action#move-}
-        step=5
-        case "$direction" in
-            *-fine) step=1; direction=${direction%-fine} ;;
-        esac
+        step=1
         "$script_dir/move-pane.sh" "$direction" "$step" "$client"
         ;;
-    resize-left) "$tmux_bin" resize-pane -L 5 -t "$pane" ;;
-    resize-down) "$tmux_bin" resize-pane -D 5 -t "$pane" ;;
-    resize-up) "$tmux_bin" resize-pane -U 5 -t "$pane" ;;
-    resize-right) "$tmux_bin" resize-pane -R 5 -t "$pane" ;;
-    shrink-right) "$tmux_bin" resize-pane -R -5 -t "$pane" ;;
-    shrink-top) "$tmux_bin" resize-pane -U -5 -t "$pane" ;;
-    shrink-bottom) "$tmux_bin" resize-pane -D -5 -t "$pane" ;;
-    shrink-left) "$tmux_bin" resize-pane -L -5 -t "$pane" ;;
+    resize-left) "$tmux_bin" resize-pane -L 1 -t "$pane" ;;
+    resize-down) "$tmux_bin" resize-pane -D 1 -t "$pane" ;;
+    resize-up) "$tmux_bin" resize-pane -U 1 -t "$pane" ;;
+    resize-right) "$tmux_bin" resize-pane -R 1 -t "$pane" ;;
+    shrink-right) "$tmux_bin" resize-pane -R -1 -t "$pane" ;;
+    shrink-top) "$tmux_bin" resize-pane -U -1 -t "$pane" ;;
+    shrink-bottom) "$tmux_bin" resize-pane -D -1 -t "$pane" ;;
+    shrink-left) "$tmux_bin" resize-pane -L -1 -t "$pane" ;;
     pane-left) "$tmux_bin" select-pane -L -t "$pane" ;;
     pane-down) "$tmux_bin" select-pane -D -t "$pane" ;;
     pane-up) "$tmux_bin" select-pane -U -t "$pane" ;;

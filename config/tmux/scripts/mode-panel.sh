@@ -31,14 +31,10 @@ case "$mode" in
         ;;
     move)
         title='MOVE PANE'
-        set -- 'Move left (5) [h]' 'h' "run-shell -b '$run move-left $client $mode'" \
-            'Move down (5) [j]' 'j' "run-shell -b '$run move-down $client $mode'" \
-            'Move up (5) [k]' 'k' "run-shell -b '$run move-up $client $mode'" \
-            'Move right (5) [l]' 'l' "run-shell -b '$run move-right $client $mode'" \
-            'Fine left (1) [H/←]' 'H' "run-shell -b '$run move-left-fine $client $mode'" \
-            'Fine down (1) [J/↓]' 'J' "run-shell -b '$run move-down-fine $client $mode'" \
-            'Fine up (1) [K/↑]' 'K' "run-shell -b '$run move-up-fine $client $mode'" \
-            'Fine right (1) [L/→]' 'L' "run-shell -b '$run move-right-fine $client $mode'" \
+        set -- 'Move left [h/←]' 'h' "run-shell -b '$run move-left $client $mode'" \
+            'Move down [j/↓]' 'j' "run-shell -b '$run move-down $client $mode'" \
+            'Move up [k/↑]' 'k' "run-shell -b '$run move-up $client $mode'" \
+            'Move right [l/→]' 'l' "run-shell -b '$run move-right $client $mode'" \
             'Exit mode [q]' 'q' "run-shell -b '$run normal $client $mode'"
         ;;
     resize)
@@ -48,8 +44,8 @@ case "$mode" in
             'Expand up [k/↑]' 'k' "run-shell -b '$run resize-up $client $mode'" \
             'Expand right [l/→]' 'l' "run-shell -b '$run resize-right $client $mode'" \
             'Shrink from right [M-h/M-←]' 'M-h' "run-shell -b '$run shrink-right $client $mode'" \
-            'Shrink from top [M-j/M-↓]' 'M-j' "run-shell -b '$run shrink-top $client $mode'" \
-            'Shrink from bottom [M-k/M-↑]' 'M-k' "run-shell -b '$run shrink-bottom $client $mode'" \
+            'Shrink from up [M-j/M-↓]' 'M-j' "run-shell -b '$run shrink-top $client $mode'" \
+            'Shrink from down [M-k/M-↑]' 'M-k' "run-shell -b '$run shrink-bottom $client $mode'" \
             'Shrink from left [M-l/M-→]' 'M-l' "run-shell -b '$run shrink-left $client $mode'" \
             'Exit mode [q]' 'q' "run-shell -b '$run normal $client $mode'"
         ;;
