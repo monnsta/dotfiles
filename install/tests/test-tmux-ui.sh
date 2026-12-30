@@ -17,7 +17,7 @@ for script in "$scripts_dir"/*.sh; do
     }
 done
 
-for required in bind-status.sh mode-action.sh mode-menu.sh move-pane.sh notify.sh modes.conf name-window.sh new-tab.sh rename-tab.sh status-action.sh tab-page.sh pwd.sh; do
+for required in bind-status.sh locked-status.sh menu-action.sh mode-action.sh mode-menu.sh mode-panel.sh panel-action.sh move-pane.sh notify.sh modes.conf name-window.sh new-tab.sh rename-tab.sh status-action.sh tab-page.sh pwd.sh; do
     [ -f "$scripts_dir/$required" ] || {
         printf 'Missing tmux UI file: %s\n' "$required" >&2
         exit 1
@@ -57,6 +57,7 @@ for expected in \
     'range=user|menu' \
     'range=user|tab-prev' \
     'range=user|tab-next' \
+    'range=user|tab-new' \
     '#[align=left]' \
     '#[align=right range=user|menu]' \
     'F1 Menu' \
@@ -99,7 +100,7 @@ grep -Fq 'bind-key -r -T mode-resize Left resize-pane -L 5' "$modes"
 grep -Fq 'DoubleClick1Status' "$scripts_dir/bind-status.sh"
 grep -Fq 'mouse_status_range' "$scripts_dir/bind-status.sh"
 grep -Fq "'select-window'" "$scripts_dir/bind-status.sh"
-grep -Fq 'select-window; run-shell -b' "$scripts_dir/bind-status.sh"
+grep -Fq 'select-window \\; run-shell -b' "$scripts_dir/bind-status.sh"
 if grep -Fq 'command-prompt -t =' "$scripts_dir/bind-status.sh"; then
     printf 'Double-click rename must not target a client named =.\n' >&2
     exit 1
@@ -115,6 +116,17 @@ if grep -Fq 'after-kill-window' "$tmux_config"; then
 fi
 
 grep -Fq 'bind-status.sh' "$tmux_config"
+grep -Fq 'bg=#000000,bold]' "$tmux_config"
+grep -Fq 'range=user|tab-new' "$tmux_config"
+grep -Fq 'border=bg=#000000' "$menu" || grep -Fq "border='bg=#000000" "$menu"
+grep -Fq 'mode-panel.sh move' "$menu"
+grep -Fq 'mode-panel.sh resize' "$menu"
+grep -Fq 'move-left' "$scripts_dir/mode-panel.sh"
+grep -Fq 'resize-right' "$scripts_dir/mode-panel.sh"
+grep -Fq 'command-error' "$tmux_config"
+grep -Fq 'hook_arguments' "$tmux_config"
+grep -Fq 'locked-status.sh' "$scripts_dir/bind-status.sh"
+grep -Fq 'tab-new)' "$scripts_dir/status-action.sh"
 
 if grep -Fq 'which-key-delay.sh' "$tmux_config" || grep -Fq 'switch-client -T which-root' "$tmux_config"; then
     printf 'Ctrl+B must use the native prefix and must not launch the F1 menu.
