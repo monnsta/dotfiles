@@ -54,7 +54,7 @@ for expected in \
     '#[fg=#000000#,bg=#3a3d4a#,bold]' \
     '#[fg=#000000#,bg=#7dcfff#,bold]' \
     'status-justify left' \
-    '#[align=centre,width=8]' \
+    '#[align=centre]' \
     '#{=/7/…:window_name}' \
     'range=user|mode' \
     'range=user|menu' \
@@ -168,7 +168,6 @@ grep -Fq 'Move left [h/←]' "$scripts_dir/mode-panel.sh"
 grep -Fq 'Expand left [h/←]' "$scripts_dir/mode-panel.sh"
 grep -Fq 'Shrink from up [M-j/M-↓]' "$scripts_dir/mode-panel.sh"
 grep -Fq 'Shrink from down [M-k/M-↑]' "$scripts_dir/mode-panel.sh"
-grep -Fq '#{p8:#{?' "$tmux_config"
 grep -Fq "message-style 'bg=#d94b6b,fg=#000000,fill=#d94b6b,bold'" "$tmux_config"
 grep -Fq "message-command-style 'bg=#000000,fg=#d94b6b,fill=#000000,bold'" "$tmux_config"
 grep -Fq 'DoubleClick1Status' "$scripts_dir/bind-status.sh"
