@@ -220,6 +220,10 @@ case "$1" in
                 "${TMUX_TEST_AT_BOTTOM:-0}" \
                 "${TMUX_TEST_AT_TOP:-0}" \
                 "${TMUX_TEST_AT_RIGHT:-0}" ;;
+            *pane_at_left*) printf '%s\n' "${TMUX_TEST_AT_LEFT:-0}" ;;
+            *pane_at_bottom*) printf '%s\n' "${TMUX_TEST_AT_BOTTOM:-0}" ;;
+            *pane_at_top*) printf '%s\n' "${TMUX_TEST_AT_TOP:-0}" ;;
+            *pane_at_right*) printf '%s\n' "${TMUX_TEST_AT_RIGHT:-0}" ;;
             *session_windows*pane_current_path*) printf 'session|4|/tmp\n' ;;
             *session_name*) printf 'session\n' ;;
             *client_width*session_windows*) printf 'session|%s|3|10\n' "${TMUX_WIDTH:-80}" ;;
@@ -270,6 +274,13 @@ grep -Fq 'swap-pane -s %7 -t {right-of}' "$log"
 TMUX_TEST_AT_BOTTOM=1 "$HOME/.config/tmux/scripts/move-pane.sh" down 1 client
 if grep -Fq 'swap-pane' "$log"; then
     printf 'Moving toward the window edge should be a no-op.\n' >&2
+    exit 1
+fi
+
+: > "$log"
+TMUX_TEST_AT_LEFT=1 "$HOME/.config/tmux/scripts/panel-action.sh" resize-left client resize
+if grep -Fq 'resize-pane' "$log"; then
+    printf 'Resizing toward the window edge should be a no-op.\n' >&2
     exit 1
 fi
 

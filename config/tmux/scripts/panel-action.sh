@@ -7,6 +7,16 @@ client="${2:-}"
 mode="${3:-}"
 script_dir="$HOME/.config/tmux/scripts"
 
+resize_pane() {
+    direction="$1"
+    amount="$2"
+    edge_format="$3"
+    at_edge="$("$tmux_bin" display-message -p -t "$pane" "$edge_format")"
+
+    [ "$at_edge" != 1 ] || return 0
+    "$tmux_bin" resize-pane "$direction" "$amount" -t "$pane"
+}
+
 if [ -z "$client" ]; then
     client="$("$tmux_bin" display-message -p '#{client_name}')"
 fi
@@ -20,14 +30,14 @@ case "$action" in
         step=1
         "$script_dir/move-pane.sh" "$direction" "$step" "$client"
         ;;
-    resize-left) "$tmux_bin" resize-pane -L 1 -t "$pane" ;;
-    resize-down) "$tmux_bin" resize-pane -D 1 -t "$pane" ;;
-    resize-up) "$tmux_bin" resize-pane -U 1 -t "$pane" ;;
-    resize-right) "$tmux_bin" resize-pane -R 1 -t "$pane" ;;
-    shrink-right) "$tmux_bin" resize-pane -R -1 -t "$pane" ;;
-    shrink-top) "$tmux_bin" resize-pane -U -1 -t "$pane" ;;
-    shrink-bottom) "$tmux_bin" resize-pane -D -1 -t "$pane" ;;
-    shrink-left) "$tmux_bin" resize-pane -L -1 -t "$pane" ;;
+    resize-left) resize_pane -L 1 '#{pane_at_left}' ;;
+    resize-down) resize_pane -D 1 '#{pane_at_bottom}' ;;
+    resize-up) resize_pane -U 1 '#{pane_at_top}' ;;
+    resize-right) resize_pane -R 1 '#{pane_at_right}' ;;
+    shrink-right) resize_pane -R -1 '#{pane_at_right}' ;;
+    shrink-top) resize_pane -U -1 '#{pane_at_top}' ;;
+    shrink-bottom) resize_pane -D -1 '#{pane_at_bottom}' ;;
+    shrink-left) resize_pane -L -1 '#{pane_at_left}' ;;
     pane-left) "$tmux_bin" select-pane -L -t "$pane" ;;
     pane-down) "$tmux_bin" select-pane -D -t "$pane" ;;
     pane-up) "$tmux_bin" select-pane -U -t "$pane" ;;
