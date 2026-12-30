@@ -57,5 +57,6 @@ case "$action" in
 esac
 
 "$tmux_bin" set-option -t "$session_id" @tab-page-size "$page_size"
+"$tmux_bin" set-option -t "$session_id" @tab-max-offset "$max_offset"
 "$tmux_bin" set-option -t "$session_id" @tab-offset "$offset"
 "$tmux_bin" refresh-client -S -t "$client"
