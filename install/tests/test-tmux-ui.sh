@@ -476,7 +476,7 @@ grep -Fq 'set-buffer -w -t client -b tmux-notice-error' "$log"
 
 : > "$log"
 TMUX_FAIL_FIRST_MENU="$fake_dir/menu-failed" "$HOME/.config/tmux/scripts/status-action.sh" menu client
-grep -Fq 'set-option -t client @tmux-notice-message test menu failure' "$log"
+grep -Fq 'set-option -t session @tmux-notice-message test menu failure' "$log"
 grep -Fq 'display-menu -c client -M -x R -y 0' "$log"
 
 printf 'tmux UI tests passed.\n'
