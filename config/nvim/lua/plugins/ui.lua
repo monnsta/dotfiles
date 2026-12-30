@@ -68,47 +68,35 @@ return {
 			})
 
 			local function get_dynamic_theme()
-				local function get_hl(name, fallback_fg, fallback_bg)
-					local hl = vim.api.nvim_get_hl(0, { name = name, link = false })
-					if not hl or (not hl.fg and not hl.bg) then
-						hl = vim.api.nvim_get_hl(0, { name = name })
-					end
-					return {
-						fg = hl.fg and string.format("#%06x", hl.fg) or fallback_fg,
-						bg = hl.bg and string.format("#%06x", hl.bg) or fallback_bg,
-					}
+				local function section(bg, fg)
+					return { fg = fg, bg = bg, bold = true }
 				end
 
-				local normal = get_hl("Normal", "#c5c5c5", "#1c1c1c")
-				local status = get_hl("StatusLine", "#858585", "#262626")
-
-				local blue = get_hl("Function", "#569cd6", normal.bg).fg
-				local green = get_hl("String", "#6a9955", normal.bg).fg
-				local purple = get_hl("Statement", "#c586c0", normal.bg).fg
-				local red = get_hl("Error", "#f44747", normal.bg).fg
+				local primary = { fg = theme.foreground, bg = theme.surface }
+				local inactive = { fg = theme.muted, bg = theme.background }
 
 				return {
 					normal = {
-						a = { fg = normal.bg, bg = blue, bold = true },
-						b = { fg = normal.fg, bg = status.bg },
-						c = { fg = normal.fg, bg = status.bg },
+						a = section(theme.accent, theme.background),
+						b = primary,
+						c = primary,
 					},
 					insert = {
-						a = { fg = normal.bg, bg = green, bold = true },
-						b = { fg = normal.fg, bg = status.bg },
+						a = section(theme.success, theme.background),
+						b = primary,
 					},
 					visual = {
-						a = { fg = normal.bg, bg = purple, bold = true },
-						b = { fg = normal.fg, bg = status.bg },
+						a = section(theme.purple, theme.background),
+						b = primary,
 					},
 					command = {
-						a = { fg = normal.bg, bg = red, bold = true },
-						b = { fg = normal.fg, bg = status.bg },
+						a = section(theme.danger, theme.background),
+						b = primary,
 					},
 					inactive = {
-						a = { fg = status.fg, bg = status.bg },
-						b = { fg = status.fg, bg = status.bg },
-						c = { fg = status.fg, bg = status.bg },
+						a = inactive,
+						b = inactive,
+						c = inactive,
 					},
 				}
 			end
