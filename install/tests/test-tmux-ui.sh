@@ -105,6 +105,8 @@ grep -Fq 'pane-border-status top' "$tmux_config"
 grep -Fq 'pane_status=off' "$scripts_dir/pane-topbar.sh"
 grep -Fq 'pane-border-status "$pane_status"' "$scripts_dir/pane-topbar.sh"
 grep -Fq 'set-hook -g client-session-changed' "$tmux_config"
+grep -Fq 'set-hook -g pane-mode-changed' "$tmux_config"
+grep -Fq 'mode-action.sh pane-mode-changed #{hook_pane} #{hook_mode_entered}' "$tmux_config"
 grep -Eq 'set-hook -g client-attached .*tab-page[.]sh focus' "$tmux_config"
 grep -Eq 'set-hook -g client-resized .*tab-page[.]sh focus' "$tmux_config"
 grep -Eq 'set-hook -g client-session-changed .*tab-page[.]sh focus' "$tmux_config"
@@ -312,6 +314,11 @@ for argument do
     last=$argument
 done
 case "$1" in
+    list-clients)
+        printf 'client|%s|%s\n' \
+            "${TMUX_TEST_CLIENT_PANE:-%7}" \
+            "${TMUX_TEST_KEY_TABLE:-mode-scroll}"
+        ;;
     new-window)
         printf '@5\n'
         ;;
@@ -516,6 +523,25 @@ grep -Fq 'rename-window -t @5 "%%%" ; switch-client -c client -T mode-locked' "$
 : > "$log"
 "$HOME/.config/tmux/scripts/mode-action.sh" resize client
 grep -Fq 'switch-client -c client -T mode-resize' "$log"
+
+: > "$log"
+TMUX_TEST_KEY_TABLE=mode-search "$HOME/.config/tmux/scripts/mode-action.sh" pane-mode-changed %7 0
+grep -Fq 'list-clients -F #{client_name}|#{pane_id}|#{client_key_table}' "$log"
+grep -Fq 'switch-client -c client -T root' "$log"
+
+: > "$log"
+TMUX_TEST_KEY_TABLE=mode-scroll TMUX_TEST_CLIENT_PANE=%8 "$HOME/.config/tmux/scripts/mode-action.sh" pane-mode-changed %7 0
+if grep -Fq 'switch-client -c client -T root' "$log"; then
+    printf 'A different pane must not reset this client key table.\n' >&2
+    exit 1
+fi
+
+: > "$log"
+TMUX_TEST_KEY_TABLE=mode-scroll "$HOME/.config/tmux/scripts/mode-action.sh" pane-mode-changed %7 1
+if grep -Fq 'switch-client -c client -T root' "$log"; then
+    printf 'Entering copy mode must not reset the client key table.\n' >&2
+    exit 1
+fi
 
 : > "$log"
 "$HOME/.config/tmux/scripts/mode-action.sh" rename-tab client
