@@ -517,7 +517,7 @@ grep -Fq 'switch-client -c client -T mode-locked' "$log"
 "$HOME/.config/tmux/scripts/rename-tab.sh" client mode-locked
 grep -Fq 'switch-client -c client -T mode-rename-tab' "$log"
 grep -Fq 'switch-client -c "client" -T mode-locked' "$log"
-grep -Fq 'rename-window -t @5 "%%%"' "$log"
+grep -Fq 'rename-window -t "@5" "%%%"' "$log"
 grep -Fq 'command-prompt -t client -p Rename tab:' "$log"
 grep -Fq 'rename-window -t "@5" "%%%" ; switch-client -c "client" -T mode-locked' "$log"
 
@@ -547,7 +547,7 @@ fi
 : > "$log"
 "$HOME/.config/tmux/scripts/mode-action.sh" rename-tab client
 grep -Fq 'switch-client -c client -T mode-rename-tab' "$log"
-grep -Fq 'rename-window -t @5 "%%%"' "$log"
+grep -Fq 'rename-window -t "@5" "%%%"' "$log"
 grep -Fq 'command-prompt -t client -p Rename tab:' "$log"
 grep -Fq 'rename-window -t "@5" "%%%" ; switch-client -c "client" -T root' "$log"
 
