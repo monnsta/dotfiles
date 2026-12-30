@@ -4,22 +4,33 @@ set -eu
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
 repo_root=$(CDPATH= cd -- "$script_dir/../.." && pwd -P)
 
+temporary_dir=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-theme-test.XXXXXX")
+trap 'rm -rf "$temporary_dir"' EXIT HUP INT TERM
+
+generated_files='
+platform/termux/home/.termux/colors.properties
+config/nvim/lua/config/theme.lua
+config/tmux/theme.conf
+config/fish/conf.d/theme.fish
+config/kew/themes/shared.theme
+'
+
+index=0
+for file in $generated_files; do
+    index=$((index + 1))
+    cp "$repo_root/$file" "$temporary_dir/$index"
+done
+
 sh "$repo_root/tools/theme/generate.sh"
 
-check_generated() {
-    file=$1
-
-    if ! git -C "$repo_root" show "HEAD:$file" | cmp - "$repo_root/$file" >/dev/null 2>&1; then
+index=0
+for file in $generated_files; do
+    index=$((index + 1))
+    if ! cmp "$temporary_dir/$index" "$repo_root/$file" >/dev/null 2>&1; then
         printf 'Generated theme file is out of date: %s\n' "$file" >&2
-        return 1
+        exit 1
     fi
-}
-
-check_generated platform/termux/home/.termux/colors.properties
-check_generated config/nvim/lua/config/theme.lua
-check_generated config/tmux/theme.conf
-check_generated config/fish/conf.d/theme.fish
-check_generated config/kew/themes/shared.theme
+done
 
 grep -Fq 'require("config.theme")' "$repo_root/config/nvim/lua/config/colors.lua"
 grep -Fq 'Normal = { fg = theme.foreground, bg = theme.background }' "$repo_root/config/nvim/lua/config/colors.lua"
