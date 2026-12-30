@@ -280,8 +280,8 @@ grep -Fq 'mode-panel.sh move' "$menu"
 grep -Fq 'mode-panel.sh resize' "$menu"
 grep -Fq 'move-left' "$scripts_dir/mode-panel.sh"
 grep -Fq 'resize-right' "$scripts_dir/mode-panel.sh"
-grep -Fq "message-style "bg=#d94b6b,fg=#000000,fill=#d94b6b,bold"" "$tmux_config"
-grep -Fq "message-command-style "bg=#000000,fg=#d94b6b,fill=#000000,bold"" "$tmux_config"
+grep -Fq 'message-style "bg=#d94b6b,fg=#000000,fill=#d94b6b,bold"' "$tmux_dir/theme.conf"
+grep -Fq 'message-command-style "bg=#000000,fg=#d94b6b,fill=#000000,bold"' "$tmux_dir/theme.conf"
 if grep -Fq 'set-hook -g command-error' "$tmux_config"; then
     printf 'Custom command-error hook should use native tmux message styling.\n' >&2
     exit 1
