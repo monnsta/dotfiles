@@ -88,7 +88,7 @@ for expected in \
 done
 
 if grep -Fq 'align=centre,width=8' "$tmux_config"; then
-    printf 'Tab alignment must not constrain the status segment to a fixed width.\\n' >&2
+    printf 'Tab alignment must not constrain the status segment to a fixed width.\n' >&2
     exit 1
 fi
 
@@ -251,7 +251,7 @@ case "$1" in
         printf '@5\n'
         ;;
     list-panes)
-        printf '%%1|1|0\\n%%2|2|0\\n%%3|3|1\\n'
+        printf '%%1|1|0\n%%2|2|0\n%%3|3|1\n'
         ;;
     list-commands)
         printf 'move-pane [-bdfhMv] [-D lines] [-l size] [-L columns] [-P position] [-R columns] [-s src-pane] [-t dst-pane] [-U lines] [-X x-position] [-Y y-position] [-z z-index]\n'
