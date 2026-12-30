@@ -46,6 +46,11 @@ grep -Fq 'progress.duration=' "$repo_root/config/kew/themes/shared.theme"
 grep -Fq 'set -g fish_color_normal' "$repo_root/config/fish/conf.d/theme.fish"
 grep -Fq 'set -gx XDG_CONFIG_HOME "$HOME/.config"' "$repo_root/config/fish/conf.d/environment.fish"
 grep -Fq 'or test -z "$XDG_CONFIG_HOME"' "$repo_root/config/fish/conf.d/environment.fish"
+grep -Fq 'local theme = require("config.theme")' "$repo_root/config/nvim/lua/plugins/ui.lua"
+grep -Fq 'BlinkCmpMenu = "Pmenu"' "$repo_root/config/nvim/lua/config/colors.lua"
+grep -Fq 'FlashCurrent = "IncSearch"' "$repo_root/config/nvim/lua/config/colors.lua"
+grep -Fq 'GrugFarResultsAddIndicator = { fg = theme.success }' "$repo_root/config/nvim/lua/config/colors.lua"
+grep -Fq 'TodoBgFIX = { fg = theme.background, bg = theme.danger, bold = true }' "$repo_root/config/nvim/lua/config/colors.lua"
 grep -Fq 'section(theme.accent, theme.background)' "$repo_root/config/nvim/lua/plugins/ui.lua"
 if grep -Eq '#[[:xdigit:]]{6}' "$repo_root/config/nvim/lua/plugins/ui.lua"; then
     printf 'Lualine contains a hard-coded color. Use config.theme instead.\n' >&2

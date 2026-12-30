@@ -1,3 +1,5 @@
+local theme = require("config.theme")
+
 return {
 	{
 		"folke/noice.nvim",
