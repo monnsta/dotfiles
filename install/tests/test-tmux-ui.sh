@@ -127,7 +127,7 @@ grep -Fq 'command-error' "$tmux_config"
 grep -Fq 'hook_arguments' "$tmux_config"
 grep -Fq 'locked-status.sh' "$scripts_dir/bind-status.sh"
 grep -Fq 'tab-new)' "$scripts_dir/status-action.sh"
-grep -Fq "switch-client -T \\$return_table" "$scripts_dir/rename-tab.sh"
+grep -Fq 'switch-client -T $return_table' "$scripts_dir/rename-tab.sh"
 grep -Fq 'return_table="${2:-root}"' "$scripts_dir/new-tab.sh"
 grep -Fq 'mode-locked' "$scripts_dir/locked-status.sh"
 
@@ -225,6 +225,11 @@ grep -Fq 'switch-client -c client -T root' "$log"
 : > "$log"
 "$HOME/.config/tmux/scripts/locked-status.sh" tab-new client
 grep -Fq 'switch-client -c client -T mode-locked' "$log"
+
+: > "$log"
+"$HOME/.config/tmux/scripts/rename-tab.sh" client mode-locked
+grep -Fq 'switch-client -c client -T mode-rename-tab' "$log"
+grep -Fq 'switch-client -T mode-locked' "$log"
 
 : > "$log"
 "$HOME/.config/tmux/scripts/mode-action.sh" resize client
