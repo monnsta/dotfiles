@@ -51,6 +51,11 @@ grep -Fq 'padding=$((30 - ${#name} - ${#shortcut}))' "$repo_root/config/tmux/scr
 grep -Fq "#[fg=colour7]%s#[default]%*s#[fg=colour6]%s#[default]" "$repo_root/config/tmux/scripts/mode-menu.sh"
 grep -Fq "menu_label 'Enter Search' 'Enter'" "$repo_root/config/tmux/scripts/mode-menu.sh"
 grep -Fq "menu_label 'Rename Session' 'S'" "$repo_root/config/tmux/scripts/mode-menu.sh"
+grep -Fq "'NoKey' 'run-shell" "$repo_root/config/tmux/scripts/mode-menu.sh"
+if grep -Fq "'' 'run-shell" "$repo_root/config/tmux/scripts/mode-menu.sh"; then
+    printf 'F1 menu contains empty key arguments.\\n' >&2
+    exit 1
+fi
 if grep -Fq '#{@theme_' "$repo_root/config/tmux/scripts/mode-menu.sh" "$repo_root/config/tmux/scripts/mode-panel.sh"; then
     printf 'Menu scripts contain unresolved theme formats.\n' >&2
     exit 1
