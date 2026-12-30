@@ -81,11 +81,11 @@ for expected in \
 done
 
 if grep -Fq 'C-s copy-mode' "$tmux_config"; then
-    printf 'Ctrl+S must remain available to applications.\\n' >&2
+    printf 'Ctrl+S must remain available to applications.\n' >&2
     exit 1
 fi
 if grep -Eq 'bind-key -T copy-mode-vi (v|V|y) ' "$tmux_config" "$modes"; then
-    printf 'Copy mode must retain tmux native selection and copy keys.\\n' >&2
+    printf 'Copy mode must retain tmux native selection and copy keys.\n' >&2
     exit 1
 fi
 grep -Fq 'set-option -s set-clipboard external' "$tmux_config"
@@ -205,7 +205,7 @@ grep -Fq 'resize-right' "$scripts_dir/mode-panel.sh"
 grep -Fq "message-style 'bg=#d94b6b,fg=#000000,fill=#d94b6b,bold'" "$tmux_config"
 grep -Fq "message-command-style 'bg=#000000,fg=#d94b6b,fill=#000000,bold'" "$tmux_config"
 if grep -Fq 'set-hook -g command-error' "$tmux_config"; then
-    printf 'Custom command-error hook should use native tmux message styling.\\n' >&2
+    printf 'Custom command-error hook should use native tmux message styling.\n' >&2
     exit 1
 fi
 grep -Fq 'locked-status.sh' "$scripts_dir/bind-status.sh"
