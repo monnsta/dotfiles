@@ -127,6 +127,9 @@ grep -Fq 'command-error' "$tmux_config"
 grep -Fq 'hook_arguments' "$tmux_config"
 grep -Fq 'locked-status.sh' "$scripts_dir/bind-status.sh"
 grep -Fq 'tab-new)' "$scripts_dir/status-action.sh"
+grep -Fq "switch-client -T \\$return_table" "$scripts_dir/rename-tab.sh"
+grep -Fq 'return_table="${2:-root}"' "$scripts_dir/new-tab.sh"
+grep -Fq 'mode-locked' "$scripts_dir/locked-status.sh"
 
 if grep -Fq 'which-key-delay.sh' "$tmux_config" || grep -Fq 'switch-client -T which-root' "$tmux_config"; then
     printf 'Ctrl+B must use the native prefix and must not launch the F1 menu.
@@ -206,6 +209,22 @@ grep -Fq 'move-pane -L 5 -t %7' "$log"
 : > "$log"
 TMUX_TEST_FLOATING=0 "$HOME/.config/tmux/scripts/move-pane.sh" right 1 client
 grep -Fq 'swap-pane -s %7 -t {right-of}' "$log"
+
+
+: > "$log"
+"$HOME/.config/tmux/scripts/mode-panel.sh" move client
+grep -Fq 'switch-client -c client -T mode-move' "$log"
+grep -Fq 'display-menu -c client -M -x R -y S -T MOVE PANE' "$log"
+grep -Fq 'bg=#000000,fg=#000000' "$log"
+
+: > "$log"
+"$HOME/.config/tmux/scripts/menu-action.sh" next client
+grep -Fq 'next-window -t session' "$log"
+grep -Fq 'switch-client -c client -T root' "$log"
+
+: > "$log"
+"$HOME/.config/tmux/scripts/locked-status.sh" tab-new client
+grep -Fq 'switch-client -c client -T mode-locked' "$log"
 
 : > "$log"
 "$HOME/.config/tmux/scripts/mode-action.sh" resize client

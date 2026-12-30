@@ -44,7 +44,10 @@ case "$action" in
     search-forward) "$tmux_bin" command-prompt -t "$client" -p 'Search forward:' 'send-keys -X search-forward "%%"' ;;
     search-backward) "$tmux_bin" command-prompt -t "$client" -p 'Search backward:' 'send-keys -X search-backward "%%"' ;;
     choose-session) "$tmux_bin" choose-tree -Zs ;;
-    new-session) "$tmux_bin" new-session -d ;;
+    new-session)
+        new_session="$("$tmux_bin" new-session -d -P -F '#{session_name}')"
+        "$tmux_bin" switch-client -c "$client" -t "$new_session"
+        ;;
     detach) "$tmux_bin" detach-client -t "$client" ;;
     rename-tab) "$script_dir/rename-tab.sh" "$client" ;;
     rename-pane) "$tmux_bin" command-prompt -t "$client" -p 'Rename pane:' 'select-pane -T "%%"' ;;
