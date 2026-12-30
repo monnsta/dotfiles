@@ -121,7 +121,7 @@ grep -Fq '#{=/6/…:window_name} #[norange default] #[default],}}' "$status_tabs
 grep -Fq '#[range=user|tab-prev]' "$status_tabs"
 grep -Fq '#[range=user|tab-next]' "$status_tabs"
 grep -Fq '#[norange default],}}' "$status_tabs"
-grep -Fq 'bg=#202020' "$status_tabs"
+grep -Fq 'bg=#252525' "$status_tabs"
 
 if sed -n '/pane-border-format/,/remain-on-exit/p' "$tmux_config" | grep -Eq 'pwd[.]sh|pane_current_path|T:%'; then
     printf 'Pane borders must not duplicate the path or clock from the second status line.\n' >&2
