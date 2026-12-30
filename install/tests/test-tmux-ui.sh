@@ -110,7 +110,7 @@ grep -Fq 'source-file "$HOME/.config/tmux/scripts/status-tabs.conf"' "$status_fo
 grep -Fq '#[align=left]#{E:@status-tab-prev}' "$status_format"
 grep -Fq '#[align=centre]#{E:@status-tab-list}' "$status_format"
 grep -Fq '#[align=right]#{E:@status-tab-next}' "$status_format"
-grep -Fq '#[norange]#[fg=#c8cdd6,bg=#000000]' "$status_format"
+grep -Fq '#[norange]#[fg=#c8cdd6,bg=#000000,nobold]' "$status_format"
 grep -Fq ' +1 ,    }' "$status_tabs"
 grep -Fq '#[range=user|tab-prev]' "$status_tabs"
 grep -Fq '#[range=user|tab-next]' "$status_tabs"
