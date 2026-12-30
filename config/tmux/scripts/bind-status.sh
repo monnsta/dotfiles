@@ -25,8 +25,9 @@ for table in $interactive_tables; do
 done
 
 "$tmux_bin" bind-key -T mode-locked 'M-`' switch-client -T root
-"$tmux_bin" bind-key -T mode-locked MouseUp1Status if-shell -F \
-    '#{==:#{mouse_status_range},mode}' \
-    "run-shell -b '$mode_action normal #{client_name}'" \
+"$tmux_bin" bind-key -T mode-locked MouseUp1Status run-shell -b \
+    "'$script_dir/locked-status.sh' '#{mouse_status_range}' '#{client_name}'"
+"$tmux_bin" bind-key -T mode-locked DoubleClick1Status if-shell -F \
+    '#{==:#{mouse_status_range},window}' \
+    'select-window \\; run-shell -b "$script_dir/rename-tab.sh #{client_name}"' \
     'run-shell -b true'
-"$tmux_bin" bind-key -T mode-locked DoubleClick1Status run-shell -b true
