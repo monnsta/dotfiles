@@ -66,8 +66,8 @@ for expected in \
     '@tab-offset' \
     '@tab-page-size' \
     '@tab-max-offset' \
-    '#[fg=#f7768e#,bg=#3a3d4a#,bold]' \
-    '#[fg=#000000#,bg=#7dcfff#,bold]' \
+    '#[fg=#{@theme_danger}#,bg=#{@theme_surface_alt}#,bold]' \
+    '#[fg=#{@theme_background}#,bg=#{@theme_accent_alt}#,bold]' \
     'status-justify left' \
     'pane-border-format' \
     'P#{pane_index} · #{pane_current_command}' \
@@ -113,7 +113,7 @@ grep -Eq 'set-hook -g client-session-changed .*tab-page[.]sh focus' "$tmux_confi
 grep -Fq 'source-file "$HOME/.config/tmux/scripts/status-format.conf"' "$tmux_config"
 grep -Fq 'source-file "$HOME/.config/tmux/scripts/status-mode.conf"' "$status_format"
 grep -Fq 'source-file "$HOME/.config/tmux/scripts/status-tabs.conf"' "$status_format"
-grep -Fq '#[fg=#c8cdd6,bg=#000000,nobold]#{E:@status-tab-list}#[align=right]#{E:@status-tab-prev}' "$tmux_config"
+grep -Fq '#[fg=#{@theme_muted},bg=#{@theme_background},nobold]#{E:@status-tab-list}#[align=right]#{E:@status-tab-prev}' "$tmux_config"
 grep -Fq '#{E:@status-tab-counter} #{E:@status-tab-next}' "$tmux_config"
 grep -Fq '#[range=user|tab-new]' "$tmux_config"
 grep -Fq '#[range=user|menu]' "$status_format"
@@ -123,13 +123,13 @@ grep -Fq ',#[default]   #[default]}' "$status_tabs"
 grep -Fq "@status-tab-counter '#{?#{@tab-offset},#{@tab-offset},1}/#{?#{@tab-max-offset},#{@tab-max-offset},1}'" "$status_tabs"
 grep -Fq 'bold] + #[default,norange]' "$tmux_config"
 grep -Fq 'F1 Menu #[default,norange]' "$status_format"
-grep -Fq '#[range=user|tab-new]#[fg=#000000,bg=#9ece6a,bold] + #[default,norange]' "$tmux_config"
+grep -Fq '#[range=user|tab-new]#[fg=#{@theme_background},bg=#{@theme_success},bold] + #[default,norange]' "$tmux_config"
 grep -Fq '#[norange default]' "$status_tabs"
 grep -Fq '#{=/5/…:window_name},#{p6:window_name}} #[norange default] #[default],}}' "$status_tabs"
 grep -Fq '#[range=user|tab-prev]' "$status_tabs"
 grep -Fq '#[range=user|tab-next]' "$status_tabs"
 grep -Fq '#[norange default],#[default]   #[default]}' "$status_tabs"
-grep -Fq 'fg=#c8cdd6#,bg=colour236' "$status_tabs"
+grep -Fq 'fg=#{@theme_muted}#,bg=#{@theme_surface}' "$status_tabs"
 
 grep -Fq 'pwd.sh #{q/s:pane_current_path}' "$tmux_config"
 
@@ -242,8 +242,8 @@ grep -Fq 'Move left [h/←]' "$scripts_dir/mode-panel.sh"
 grep -Fq 'Expand left [h/←]' "$scripts_dir/mode-panel.sh"
 grep -Fq 'Shrink from up [M-j/M-↓]' "$scripts_dir/mode-panel.sh"
 grep -Fq 'Shrink from down [M-k/M-↑]' "$scripts_dir/mode-panel.sh"
-grep -Fq "message-style 'bg=#d94b6b,fg=#000000,fill=#d94b6b,bold'" "$tmux_config"
-grep -Fq "message-command-style 'bg=#000000,fg=#d94b6b,fill=#000000,bold'" "$tmux_config"
+grep -Fq "message-style "bg=#d94b6b,fg=#000000,fill=#d94b6b,bold"" "$tmux_config"
+grep -Fq "message-command-style "bg=#000000,fg=#d94b6b,fill=#000000,bold"" "$tmux_config"
 grep -Fq 'DoubleClick1Status' "$scripts_dir/bind-status.sh"
 grep -Fq 'mouse_status_range' "$scripts_dir/bind-status.sh"
 grep -Fq "'select-window -t ='" "$scripts_dir/bind-status.sh"
@@ -273,15 +273,15 @@ if grep -Fq 'after-kill-window' "$tmux_config"; then
 fi
 
 grep -Fq 'bind-status.sh' "$tmux_config"
-grep -Fq 'bg=#3a3d4a#,bold]' "$status_mode"
+grep -Fq 'bg=#{@theme_surface_alt}#,bold]' "$status_mode"
 grep -Fq 'range=user|tab-new' "$tmux_config"
-grep -Fq 'border=bg=#000000' "$menu" || grep -Fq "border='bg=#000000" "$menu"
+grep -Fq 'border=bg=#{@theme_background}' "$menu" || grep -Fq "border='bg=#000000" "$menu"
 grep -Fq 'mode-panel.sh move' "$menu"
 grep -Fq 'mode-panel.sh resize' "$menu"
 grep -Fq 'move-left' "$scripts_dir/mode-panel.sh"
 grep -Fq 'resize-right' "$scripts_dir/mode-panel.sh"
-grep -Fq "message-style 'bg=#d94b6b,fg=#000000,fill=#d94b6b,bold'" "$tmux_config"
-grep -Fq "message-command-style 'bg=#000000,fg=#d94b6b,fill=#000000,bold'" "$tmux_config"
+grep -Fq "message-style "bg=#d94b6b,fg=#000000,fill=#d94b6b,bold"" "$tmux_config"
+grep -Fq "message-command-style "bg=#000000,fg=#d94b6b,fill=#000000,bold"" "$tmux_config"
 if grep -Fq 'set-hook -g command-error' "$tmux_config"; then
     printf 'Custom command-error hook should use native tmux message styling.\n' >&2
     exit 1
@@ -502,7 +502,7 @@ grep -Fq 'switch-client -c client -T mode-pane' "$log"
 "$HOME/.config/tmux/scripts/mode-panel.sh" move client
 grep -Fq 'switch-client -c client -T mode-move' "$log"
 grep -Fq 'display-menu -c client -M -x R -y S -T MOVE PANE' "$log"
-grep -Fq 'bg=#000000,fg=#000000' "$log"
+grep -Fq 'bg=#{@theme_background},fg=#{@theme_background}' "$log"
 
 : > "$log"
 "$HOME/.config/tmux/scripts/menu-action.sh" next client
