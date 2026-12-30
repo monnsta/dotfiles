@@ -350,7 +350,9 @@ cp "$scripts_dir"/*.sh "$HOME/.config/tmux/scripts/"
 grep -Fq 'rename-window -t @5 Tab #4' "$log"
 
 short_path="$("$HOME/.config/tmux/scripts/pwd.sh" "$HOME/Project Name/Sub Folder/file [1].txt")"
-[ "$short_path" = '~/P/S/file [1].txt' ] || {
+expected_path=$(printf '~')
+expected_path="$expected_path/P/S/file [1].txt"
+[ "$short_path" = "$expected_path" ] || {
     printf 'Unexpected shortened home path: %s\n' "$short_path" >&2
     exit 1
 }
