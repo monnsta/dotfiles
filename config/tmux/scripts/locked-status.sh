@@ -17,7 +17,7 @@ case "$range" in
         "$tmux_bin" select-window -t =
         ;;
     tab-new)
-        "$script_dir/new-tab.sh" "$client"
+        "$script_dir/new-tab.sh" "$client" mode-locked
         ;;
     tab-next)
         "$script_dir/tab-page.sh" next "$client"

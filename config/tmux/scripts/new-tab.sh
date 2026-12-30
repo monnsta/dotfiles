@@ -4,6 +4,7 @@ set -eu
 tmux_bin="${TMUX_BIN:-tmux}"
 script_dir="$HOME/.config/tmux/scripts"
 client="${1:-}"
+return_table="${2:-root}"
 
 if [ -z "$client" ]; then
     client="$("$tmux_bin" display-message -p '#{client_name}')"
@@ -26,5 +27,5 @@ new_window="$("$tmux_bin" new-window -a -P -F '#{window_id}' \
 }
 
 "$tmux_bin" select-window -t "$new_window"
-"$tmux_bin" switch-client -c "$client" -T root
+"$tmux_bin" switch-client -c "$client" -T "$return_table"
 "$script_dir/tab-page.sh" focus "$client"

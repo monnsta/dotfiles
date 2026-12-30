@@ -3,6 +3,7 @@ set -eu
 
 tmux_bin="${TMUX_BIN:-tmux}"
 client="${1:-}"
+return_table="${2:-root}"
 
 if [ -z "$client" ]; then
     client="$($tmux_bin display-message -p '#{client_name}')"
