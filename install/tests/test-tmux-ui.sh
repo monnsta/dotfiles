@@ -84,6 +84,11 @@ grep -Fq 'bind-key -T mode-move l swap-pane -s' "$modes"
 grep -Fq "'{right-of}'" "$modes"
 grep -Fq 'DoubleClick1Status' "$scripts_dir/bind-status.sh"
 grep -Fq 'rename-window -t "#{window_id}" "%%"' "$scripts_dir/rename-tab.sh"
+if grep -Fq 'after-kill-window' "$tmux_config"; then
+    printf 'tmux has no after-kill-window hook.\n' >&2
+    exit 1
+fi
+
 grep -Fq 'bind-status.sh' "$tmux_config"
 
 if grep -Fq 'which-key-delay.sh' "$tmux_config" || grep -Fq 'switch-client -T which-root' "$tmux_config"; then
