@@ -48,7 +48,11 @@ grep -Fq 'set-option -g menu-selected-style' "$repo_root/config/tmux/theme.conf"
 grep -Fq 'set-option -g popup-style' "$repo_root/config/tmux/theme.conf"
 grep -Fq 'sh "$script_dir/mode-menu.sh" modes #{client_name}' "$repo_root/config/tmux/scripts/bind-status.sh"
 grep -Fq 'padding=$((30 - ${#name} - ${#shortcut}))' "$repo_root/config/tmux/scripts/mode-menu.sh"
-grep -Fq "#[fg=colour7]%s#[default]%*s#[fg=colour6]%s#[default]" "$repo_root/config/tmux/scripts/mode-menu.sh"
+grep -Fq "printf '%s%*s%s'" "$repo_root/config/tmux/scripts/mode-menu.sh"
+if grep -Fq '#[fg=colour7]' "$repo_root/config/tmux/scripts/mode-menu.sh"; then
+    printf 'F1 menu labels contain inline styles that trigger tmux truncation.\n' >&2
+    exit 1
+fi
 grep -Fq "menu_label 'Enter Search' 'Enter'" "$repo_root/config/tmux/scripts/mode-menu.sh"
 grep -Fq "menu_label 'Rename Session' 'S'" "$repo_root/config/tmux/scripts/mode-menu.sh"
 grep -Fq "'NoKey' 'run-shell" "$repo_root/config/tmux/scripts/mode-menu.sh"
