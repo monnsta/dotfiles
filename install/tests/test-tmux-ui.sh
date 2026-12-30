@@ -75,7 +75,7 @@ for expected in \
     'pane-topbar.sh #{hook_window}' \
     'pane-topbar.sh #{window_id}' \
     'pane-topbar.sh' \
-    '#{=/6/…:window_name}' \
+    '#{=/5/…:window_name}' \
     'range=user|mode' \
     'range=user|menu' \
     'range=user|tab-prev' \
@@ -119,7 +119,7 @@ grep -Fq 'bold] + #[default,norange]' "$status_format"
 grep -Fq 'F1 Menu #[default,norange]' "$status_format"
 grep -Fq 'bold] + #[default,norange] #[range=user|menu]' "$status_format"
 grep -Fq '#[norange default]' "$status_tabs"
-grep -Fq '#{=/6/…:window_name} #[norange default] #[default],}}' "$status_tabs"
+grep -Fq '#{=/5/…:window_name} #[norange default] #[default],}}' "$status_tabs"
 grep -Fq '#[range=user|tab-prev]' "$status_tabs"
 grep -Fq '#[range=user|tab-next]' "$status_tabs"
 grep -Fq '#[norange default],}}' "$status_tabs"
