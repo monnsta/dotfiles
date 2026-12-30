@@ -82,7 +82,7 @@ for expected in \
     'range=user|tab-next' \
     'range=user|tab-new' \
     '#[align=left]' \
-    '#[align=right range=user|menu]' \
+    '#[align=right]' \
     'F1 Menu' \
     'client_key_table' \
     'name-window.sh #{window_id}' \
@@ -107,10 +107,11 @@ grep -Fq 'pane-border-status "$pane_status"' "$scripts_dir/pane-topbar.sh"
 grep -Fq 'source-file "$HOME/.config/tmux/scripts/status-format.conf"' "$tmux_config"
 grep -Fq 'source-file "$HOME/.config/tmux/scripts/status-mode.conf"' "$status_format"
 grep -Fq 'source-file "$HOME/.config/tmux/scripts/status-tabs.conf"' "$status_format"
-grep -Fq '#[fg=#c8cdd6,bg=#000000,nobold]#{E:@status-tab-prev} ' "$status_format"
-grep -Fq '#[fg=#c8cdd6,bg=#000000,nobold]#{E:@status-tab-list} ' "$status_format"
+grep -Fq '#[fg=#c8cdd6,bg=#000000,nobold]#{E:@status-tab-list}#[align=right] ' "$status_format"
+grep -Fq '#[align=right] #[fg=#c8cdd6,bg=#000000,nobold]#{E:@status-tab-prev} ' "$status_format"
 grep -Fq '#[fg=#c8cdd6,bg=#000000,nobold]#{E:@status-tab-next} ' "$status_format"
-grep -Fq '#[align=right,range=user|menu]' "$status_format"
+grep -Fq '#[range=user|tab-new]' "$status_format"
+grep -Fq '#[range=user|menu]' "$status_format"
 grep -Fq 'bold] +1 #[norange default],}' "$status_tabs"
 grep -Fq 'bold] + #[default,norange]' "$status_format"
 grep -Fq 'F1 Menu #[default,norange]' "$status_format"
