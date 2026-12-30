@@ -124,7 +124,7 @@ grep -Fq '#[norange default]' "$status_tabs"
 grep -Fq '#{=/5/…:window_name},#{p6:window_name}} #[norange default] #[default],}}' "$status_tabs"
 grep -Fq '#[range=user|tab-prev]' "$status_tabs"
 grep -Fq '#[range=user|tab-next]' "$status_tabs"
-grep -Fq '#[norange default],}}' "$status_tabs"
+grep -Fq '#[norange default],#[default]   #[default]}' "$status_tabs"
 grep -Fq 'fg=#c8cdd6#,bg=colour236' "$status_tabs"
 
 if sed -n '/pane-border-format/,/remain-on-exit/p' "$tmux_config" | grep -Eq 'pwd[.]sh|pane_current_path|T:%'; then
