@@ -143,7 +143,7 @@ for argument do
 done
 case "$1" in
     new-window)
-        printf '@5\\n'
+        printf '@5\n'
         ;;
     display-menu)
         if [ -n "${TMUX_FAIL_FIRST_MENU:-}" ] && [ ! -e "$TMUX_FAIL_FIRST_MENU" ]; then

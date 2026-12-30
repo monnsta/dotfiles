@@ -21,7 +21,7 @@ name="Tab #$((index + 1))"
 new_window="$("$tmux_bin" new-window -a -P -F '#{window_id}' \
     -n "$name" -c "$pane_path" -t "$session")"
 [ -n "$new_window" ] || {
-    printf 'tmux did not return the new window ID.\\n' >&2
+    printf 'tmux did not return the new window ID.\n' >&2
     exit 1
 }
 
