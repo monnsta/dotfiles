@@ -11,7 +11,7 @@ interactive_tables='root prefix mode-resize mode-pane mode-move mode-tab mode-sc
 
 for table in $interactive_tables; do
     "$tmux_bin" bind-key -T "$table" F1 run-shell -b \
-        "$mode_menu modes #{client_name}"
+        "$status_action menu #{client_name}"
     "$tmux_bin" bind-key -T "$table" 'M-`' run-shell -b \
         "$mode_action locked #{client_name}"
     "$tmux_bin" bind-key -T "$table" MouseUp1Status if-shell -F \

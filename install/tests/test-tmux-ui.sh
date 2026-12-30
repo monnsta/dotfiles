@@ -97,7 +97,7 @@ fi
 grep -Fq -- '-x R -y S' "$menu"
 grep -Fq 'Copy to clipboard' "$scripts_dir/notify.sh"
 grep -Fq '× Close' "$scripts_dir/notify.sh"
-grep -Fq 'set-buffer -w' "$scripts_dir/notify.sh"
+grep -Fq 'set-buffer -w -t "$client" -b tmux-notice-error' "$scripts_dir/notify.sh"
 grep -Fq 'rename-window -t "#{window_id}" "%%"' "$scripts_dir/rename-tab.sh"
 if grep -Fq 'after-kill-window' "$tmux_config"; then
     printf 'tmux has no after-kill-window hook.\n' >&2
