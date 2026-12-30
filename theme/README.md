@@ -18,7 +18,7 @@ The POSIX `awk` generator writes:
 
 Neovim uses the generated Lua module for its editor, floating windows, statusline, diagnostics, completion menus, and plugin interfaces. TrueColor rendering is enabled explicitly. The theme is reapplied after colorscheme changes, Neovim startup, LazyVim's startup event, and later lazy-loaded plugins.
 
-Fish loads its generated theme from `conf.d`; its prompt and Git status colors use the same palette. Kew is configured to use the generated `shared` theme in TrueColor mode. Termux and tmux consume the same source palette through their native configuration formats.
+Fish loads its generated theme from `conf.d`; its prompt and Git status colors use the same palette. When `XDG_CONFIG_HOME` is unset or empty, Fish exports the installer's default `$HOME/.config` path so Kew resolves its config and theme there on macOS as well. Kew is configured to use the generated `shared` theme in TrueColor mode. Termux and tmux consume the same source palette through their native configuration formats.
 
 Generated files are committed so installations do not need an extra runtime dependency. The generator is used when the palette changes.
 
