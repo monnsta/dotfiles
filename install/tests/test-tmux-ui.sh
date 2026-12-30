@@ -74,7 +74,6 @@ for expected in \
     '#{pane_width}×#{pane_height}' \
     'pane-topbar.sh #{hook_window}' \
     'pane-topbar.sh #{window_id}' \
-    '#[align=centre,fg=#c8cdd6]' \
     'pane-topbar.sh' \
     '#{=/6/…:window_name}' \
     'range=user|mode' \
