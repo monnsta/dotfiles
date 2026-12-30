@@ -109,6 +109,7 @@ The installer records ownership information to distinguish its own links from un
 ### tmux
 
 - Store the main configuration at `config/tmux/tmux.conf`; key tables and helper scripts live under `config/tmux/scripts/`.
+- Keep the first status row in three editable fragments: `status-mode.conf` maps mode tables to badges, `status-tabs.conf` renders the paged window strip, and `status-format.conf` assembles them.
 - The bottom status line shows the active mode on the left, a centered window strip, and a clickable **F1 Menu** control on the right. The old time display and tab-padding scripts are removed.
 - The center strip reserves space for the mode label, menu control, and paging controls. It shows at least two tabs at narrow terminal widths where the rest of the status line fits; the `+1` controls move the visible window range one tab at a time.
 - New windows created through the configured new-tab action are named `Tab #n`. Double-click a tab to rename it; the manually entered name replaces the default completely and remains unchanged.
