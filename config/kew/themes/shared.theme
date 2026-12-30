@@ -35,6 +35,7 @@ search.playing=#6ec478
 progress.filled=#47c2cc
 progress.empty=#3a3d4a
 progress.elapsed=#6c7185
+progress.duration=#c8cdd6
 status.info=#69b8d4
 status.warning=#d99b8c
 status.error=#d94b6b

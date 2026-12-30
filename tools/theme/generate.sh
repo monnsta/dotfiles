@@ -147,6 +147,7 @@ awk -v output="$temporary_dir" -F '\t' '
         print "progress.filled=" value["accent"] >> kew
         print "progress.empty=" value["surface_alt"] >> kew
         print "progress.elapsed=" value["color8"] >> kew
+        print "progress.duration=" value["muted"] >> kew
         print "status.info=" value["info"] >> kew
         print "status.warning=" value["warning"] >> kew
         print "status.error=" value["danger"] >> kew
