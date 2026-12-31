@@ -261,7 +261,7 @@ grep -Fq 'DoubleClick1Status' "$scripts_dir/bind-status.sh"
 grep -Fq 'MouseDown1Status' "$scripts_dir/bind-status.sh"
 grep -Fq 'set-option -w -t = @status-pressed 1' "$scripts_dir/bind-status.sh"
 grep -Fq 'set-option -u -w -q -t = @status-pressed' "$scripts_dir/bind-status.sh"
-grep -Fq 'status-feedback.sh press' "$scripts_dir/bind-status.sh'
+grep -Fq 'press #{client_name} #{mouse_status_range}' "$scripts_dir/bind-status.sh"
 grep -Fq 'set_feedback release' "$scripts_dir/status-action.sh"
 grep -Fq 'status-action.sh" release "$client"' "$scripts_dir/locked-status.sh"
 grep -Fq '#{==:#{@status-pressed},1}' "$status_tabs"
