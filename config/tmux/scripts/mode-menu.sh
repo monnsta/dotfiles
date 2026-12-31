@@ -9,33 +9,29 @@ if [ -z "$client" ]; then
     client="$("$tmux_bin" display-message -p '#{client_name}')"
 fi
 
-style='bg=#000000,fg=#c8cdd6'
-border='bg=#000000,fg=#47c2cc'
-selected='bg=#47c2cc,fg=#000000,bold'
-
 case "$page" in
     modes)
         exec "$tmux_bin" display-menu -c "$client" -M -x R -y S \
-            -T 'MODES' -s "$style" -S "$border" -H "$selected" \
-            'Normal  [Esc]' 'Escape' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh normal #{client_name}"' \
-            'Locked  [M-`]' 'M-`' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh locked #{client_name}"' \
-            'Resize  [C-n]' 'C-n' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh resize #{client_name}"' \
-            'Pane  [C-p]' 'C-p' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh pane #{client_name}"' \
-            'Move  [C-h]' 'C-h' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh move #{client_name}"' \
-            'Tab  [C-t]' 'C-t' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh tab #{client_name}"' \
-            'Scroll  [C-b []' '[' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh scroll #{client_name}"' \
-            'Search  [C-f]' 'C-f' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh search #{client_name}"' \
-            'Enter Search  [Enter]' 'Enter' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh enter-search #{client_name}"' \
-            'Rename Tab  [C-t r]' 'T' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh rename-tab #{client_name}"' \
-            'Rename Pane  [C-p r]' 'P' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh rename-pane #{client_name}"' \
-            'Rename Session  [C-o r]' 'S' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh rename-session #{client_name}"' \
-            'Session  [C-o]' 'C-o' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh session #{client_name}"' \
-            'Tmux  [C-b]' 'C-b' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh tmux #{client_name}"' \
-            'Keybinds  →' 'b' 'run-shell -b "$HOME/.config/tmux/scripts/mode-menu.sh keybinds #{client_name}"'
+            -T '#[fg=colour6]MODES#[default]' \
+            "Normal" 'Escape' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh normal #{client_name}"' \
+            "Locked" 'M-`' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh locked #{client_name}"' \
+            "Resize" 'C-n' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh resize #{client_name}"' \
+            "Pane" 'C-p' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh pane #{client_name}"' \
+            "Move" 'C-h' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh move #{client_name}"' \
+            "Tab" 'C-t' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh tab #{client_name}"' \
+            "Scroll" '[' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh scroll #{client_name}"' \
+            "Search" 'f' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh search #{client_name}"' \
+            "Enter Search" 'NoKey' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh enter-search #{client_name}"' \
+            "Rename Tab" 'T' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh rename-tab #{client_name}"' \
+            "Rename Pane" 'P' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh rename-pane #{client_name}"' \
+            "Rename Session" 'S' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh rename-session #{client_name}"' \
+            "Session" 'C-o' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh session #{client_name}"' \
+            "Tmux" 'C-b' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh tmux #{client_name}"' \
+            "Keybinds  →" 'b' 'run-shell -b "$HOME/.config/tmux/scripts/mode-menu.sh keybinds #{client_name}"'
         ;;
     keybinds)
         exec "$tmux_bin" display-menu -c "$client" -M -x R -y S \
-            -T 'TMUX KEYBINDS' -s "$style" -S "$border" -H "$selected" \
+            -T 'TMUX KEYBINDS' \
             'New tab  [C-b c]' 'c' 'run-shell -b "$HOME/.config/tmux/scripts/new-tab.sh #{client_name}"' \
             'Split below  [C-b "]' '"' 'split-window -v \; switch-client -T root' \
             'Split right  [C-b %]' '%' 'split-window -h \; switch-client -T root' \

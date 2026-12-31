@@ -19,9 +19,6 @@ case "$mode" in
         ;;
 esac
 
-style='bg=#000000,fg=#c8cdd6'
-border='bg=#000000,fg=#000000'
-selected='bg=#7dcfff,fg=#000000,bold'
 run="$script_dir/panel-action.sh"
 
 case "$mode" in
@@ -109,4 +106,4 @@ case "$mode" in
 esac
 
 exec "$tmux_bin" display-menu -c "$client" -M -x R -y S \
-    -T "$title" -s "$style" -S "$border" -H "$selected" "$@"
+    -T "$title" "$@"

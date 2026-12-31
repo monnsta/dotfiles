@@ -1,3 +1,5 @@
+local theme = require("config.theme")
+
 return {
 	{
 		"folke/noice.nvim",
@@ -30,6 +32,30 @@ return {
 			{ "<leader>bl", "<cmd>BufferLineCloseLeft<cr>", desc = "Close Buffers to the Left" },
 		},
 		opts = {
+			highlights = {
+				fill = { fg = theme.muted, bg = theme.background },
+				background = { fg = theme.muted, bg = theme.background },
+				buffer = { fg = theme.muted, bg = theme.background },
+				buffer_visible = { fg = theme.muted, bg = theme.surface },
+				buffer_selected = { fg = theme.foreground, bg = theme.surface_alt, bold = true },
+				tab = { fg = theme.muted, bg = theme.background },
+				tab_selected = { fg = theme.background, bg = theme.accent, bold = true },
+				tab_close = { fg = theme.danger, bg = theme.background },
+				close_button = { fg = theme.muted, bg = theme.background },
+				close_button_visible = { fg = theme.muted, bg = theme.surface },
+				close_button_selected = { fg = theme.danger, bg = theme.surface_alt },
+				indicator_selected = { fg = theme.accent, bg = theme.surface_alt },
+				modified = { fg = theme.warning, bg = theme.background },
+				modified_visible = { fg = theme.warning, bg = theme.surface },
+				modified_selected = { fg = theme.success, bg = theme.surface_alt },
+				separator = { fg = theme.background, bg = theme.background },
+				separator_visible = { fg = theme.surface, bg = theme.surface },
+				separator_selected = { fg = theme.surface_alt, bg = theme.surface_alt },
+				offset_separator = { fg = theme.surface_alt, bg = theme.background },
+				duplicate = { fg = theme.muted, bg = theme.background, italic = true },
+				duplicate_visible = { fg = theme.muted, bg = theme.surface, italic = true },
+				duplicate_selected = { fg = theme.accent_alt, bg = theme.surface_alt, italic = true },
+			},
 			options = {
 				mode = "buffers",
 				always_show_bufferline = true,
@@ -68,47 +94,35 @@ return {
 			})
 
 			local function get_dynamic_theme()
-				local function get_hl(name, fallback_fg, fallback_bg)
-					local hl = vim.api.nvim_get_hl(0, { name = name, link = false })
-					if not hl or (not hl.fg and not hl.bg) then
-						hl = vim.api.nvim_get_hl(0, { name = name })
-					end
-					return {
-						fg = hl.fg and string.format("#%06x", hl.fg) or fallback_fg,
-						bg = hl.bg and string.format("#%06x", hl.bg) or fallback_bg,
-					}
+				local function section(bg, fg)
+					return { fg = fg, bg = bg, bold = true }
 				end
 
-				local normal = get_hl("Normal", "#c5c5c5", "#1c1c1c")
-				local status = get_hl("StatusLine", "#858585", "#262626")
-
-				local blue = get_hl("Function", "#569cd6", normal.bg).fg
-				local green = get_hl("String", "#6a9955", normal.bg).fg
-				local purple = get_hl("Statement", "#c586c0", normal.bg).fg
-				local red = get_hl("Error", "#f44747", normal.bg).fg
+				local primary = { fg = theme.foreground, bg = theme.surface }
+				local inactive = { fg = theme.muted, bg = theme.background }
 
 				return {
 					normal = {
-						a = { fg = normal.bg, bg = blue, bold = true },
-						b = { fg = normal.fg, bg = status.bg },
-						c = { fg = normal.fg, bg = status.bg },
+						a = section(theme.accent, theme.background),
+						b = primary,
+						c = primary,
 					},
 					insert = {
-						a = { fg = normal.bg, bg = green, bold = true },
-						b = { fg = normal.fg, bg = status.bg },
+						a = section(theme.success, theme.background),
+						b = primary,
 					},
 					visual = {
-						a = { fg = normal.bg, bg = purple, bold = true },
-						b = { fg = normal.fg, bg = status.bg },
+						a = section(theme.purple, theme.background),
+						b = primary,
 					},
 					command = {
-						a = { fg = normal.bg, bg = red, bold = true },
-						b = { fg = normal.fg, bg = status.bg },
+						a = section(theme.danger, theme.background),
+						b = primary,
 					},
 					inactive = {
-						a = { fg = status.fg, bg = status.bg },
-						b = { fg = status.fg, bg = status.bg },
-						c = { fg = status.fg, bg = status.bg },
+						a = inactive,
+						b = inactive,
+						c = inactive,
 					},
 				}
 			end

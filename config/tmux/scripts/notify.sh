@@ -23,9 +23,9 @@ case "$action" in
         close_command="run-shell -b '$script_dir/notify.sh close #{client_name}'"
         exec "$tmux_bin" display-menu -c "$client" -M -x R -y 0 \
             -T 'COMMAND ERROR' \
-            -s 'bg=#000000,fg=#c8cdd6' \
-            -S 'bg=#000000,fg=#d94b6b' \
-            -H 'bg=#d94b6b,fg=#000000,bold' \
+            -s 'bg=#{@theme_background},fg=#{@theme_muted}' \
+            -S 'bg=#{@theme_background},fg=#{@theme_danger}' \
+            -H 'bg=#{@theme_danger},fg=#{@theme_background},bold' \
             '-#{q/h:@tmux-notice-display}' '' '' \
             'Copy to clipboard' 'c' "$copy_command" \
             '× Close' 'x' "$close_command"
