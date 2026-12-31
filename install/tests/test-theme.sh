@@ -46,7 +46,7 @@ grep -Fq 'offset_separator = { fg = theme.surface_alt, bg = theme.background }' 
 grep -Fq 'set-option -g menu-style' "$repo_root/config/tmux/theme.conf"
 grep -Fq 'set-option -g menu-selected-style' "$repo_root/config/tmux/theme.conf"
 grep -Fq 'set-option -g popup-style' "$repo_root/config/tmux/theme.conf"
-grep -Fq 'sh "$script_dir/mode-menu.sh" modes #{client_name}' "$repo_root/config/tmux/scripts/bind-status.sh"
+grep -Fq 'mode-menu.sh\" modes #{client_name}' "$repo_root/config/tmux/scripts/bind-status.sh"
 mode_menu="$repo_root/config/tmux/scripts/mode-menu.sh"
 grep -Fq '"Tab" '\''C-t'\'' ' "$mode_menu"
 grep -Fq '"Resize" '\''C-n'\'' ' "$mode_menu"
