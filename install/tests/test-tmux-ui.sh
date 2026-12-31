@@ -279,7 +279,7 @@ grep -Fq 'DoubleClick1Status' "$scripts_dir/bind-status.sh"
 grep -Fq 'MouseDown1Status' "$scripts_dir/bind-status.sh"
 grep -Fq "set-option -F -q @status-press-token '#{e|+|:#{@status-press-token},1}'" "$scripts_dir/bind-status.sh"
 grep -Fq "set-option -F -q @status-pressed" "$scripts_dir/bind-status.sh"
-grep -Fq "run-shell -b \"'$status_action' click '#{client_name}' '#{mouse_status_range}' '#{window_id}'\"" "$scripts_dir/bind-status.sh"
+grep -Fq "run-shell -b \"'\$status_action' click '#{client_name}' '#{mouse_status_range}' '#{window_id}'\"" "$scripts_dir/bind-status.sh"
 grep -Fq "expire '#{session_id}' '#{client_name}' '#{@status-press-token}'" "$scripts_dir/bind-status.sh"
 grep -Fq 'MouseUp1Status' "$scripts_dir/bind-status.sh"
 if sed -n '/MouseUp1Status/,/DoubleClick1Status/p' "$scripts_dir/bind-status.sh" | grep -Fq 'click'; then
