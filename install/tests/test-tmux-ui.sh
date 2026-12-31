@@ -117,8 +117,8 @@ grep -Fq 'pane-border-status top' "$tmux_config"
 grep -Fq 'pane_status=top' "$scripts_dir/pane-topbar.sh"
 grep -Fq 'if [ "$floating" = 1 ]' "$scripts_dir/pane-topbar.sh"
 grep -Fq 'pane-border-status "$pane_status"' "$scripts_dir/pane-topbar.sh"
-grep -Fq "set-window-option -g pane-status-style 'bg=#000000,fg=#ffffff'" "$tmux_config"
-grep -Fq "set-window-option -g pane-status-current-style 'bg=#000000,fg=#ffffff'" "$tmux_config"
+grep -Fq "set-window-option -g pane-border-style 'bg=#000000,fg=#ffffff'" "$tmux_config"
+grep -Fq "set-window-option -g pane-active-border-style 'bg=#000000,fg=#ffffff'" "$tmux_config"
 pane_status_format=$(sed -n '/^set-option -g pane-border-format/,/^set-window-option -g remain-on-exit/p' "$tmux_config")
 if printf '%s\n' "$pane_status_format" | grep -Eq 'bg=|·'; then
     printf 'Pane information blocks must not define backgrounds or bullet separators.\n' >&2
