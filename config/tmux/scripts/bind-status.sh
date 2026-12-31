@@ -21,14 +21,8 @@ for table in $interactive_tables; do
             ;;
     esac
 
-    case "$table" in
-        copy-mode|copy-mode-vi)
-            "$tmux_bin" bind-key -T "$table" 'M-\;' send-keys -X cancel \; switch-client -T mode-locked
-            ;;
-        *)
-            "$tmux_bin" bind-key -T "$table" 'M-\;' switch-client -T mode-locked
-            ;;
-    esac
+    "$tmux_bin" bind-key -T "$table" 'M-\;' run-shell -b \
+        "'$script_dir/mode-action.sh' locked '#{client_name}'"
 done
 
 for table in $mouse_tables; do
@@ -47,4 +41,5 @@ for table in $mouse_tables; do
         'run-shell -b true'
 done
 
-"$tmux_bin" bind-key -T mode-locked 'M-\;' switch-client -T root
+"$tmux_bin" bind-key -T mode-locked 'M-\;' run-shell -b \
+    "'$script_dir/mode-action.sh' normal '#{client_name}'"
