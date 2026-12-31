@@ -49,6 +49,18 @@ case "$action" in
         exit 0
         ;;
     click)
+        resolve_session || exit 0
+
+        press_token=$("$tmux_bin" show-options -qv -t "$session_id" @status-press-token 2>/dev/null || true)
+        case "$press_token" in
+            ''|*[!0-9]*) press_token=0 ;;
+        esac
+        press_token=$((press_token + 1))
+
+        "$tmux_bin" set-option -q -t "$session_id" @status-press-token "$press_token"
+        "$tmux_bin" set-option -q -t "$session_id" @status-pressed "$range"
+        "$tmux_bin" refresh-client -S -t "$client"
+
         case "$range" in
             window)
                 [ -n "$target_window" ] || exit 0
@@ -70,6 +82,9 @@ case "$action" in
                 run_action "$script_dir/tab-page.sh" next "$client"
                 ;;
         esac
+
+        "$script_dir/status-action.sh" expire "$session_id" "$client" "$press_token" \
+            >/dev/null 2>&1 &
         exit 0
         ;;
     clear)
