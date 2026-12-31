@@ -19,8 +19,6 @@ done
 for table in $mouse_tables; do
     "$tmux_bin" bind-key -T "$table" MouseDown1Status run-shell -b \
         "'$status_action' click '#{client_name}' '#{mouse_status_range}' '#{window_id}'"
-    "$tmux_bin" bind-key -T "$table" MouseUp1Status run-shell -b \
-        "'$status_action' clear '#{client_name}'"
 
     rename_return_table=root
     case "$table" in
