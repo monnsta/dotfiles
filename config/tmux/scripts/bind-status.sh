@@ -16,7 +16,7 @@ for table in $interactive_tables; do
     "$tmux_bin" bind-key -T "$table" MouseDown1Status if-shell -F \
         '#{==:#{mouse_status_range},window}' \
         'set-option -w -t = @status-pressed 1 \; refresh-client -S' \
-        "run-shell -b '$script_dir/status-feedback.sh press #{client_name} #{mouse_status_range}'"
+        "run-shell -b '$status_action press #{client_name} #{mouse_status_range}'"
     "$tmux_bin" bind-key -T "$table" MouseUp1Status if-shell -F \
         '#{==:#{mouse_status_range},window}' \
         'set-option -u -w -q -t = @status-pressed \; select-window -t = \; refresh-client -S' \
@@ -31,7 +31,7 @@ done
 "$tmux_bin" bind-key -T mode-locked MouseDown1Status if-shell -F \
     '#{==:#{mouse_status_range},window}' \
     'set-option -w -t = @status-pressed 1 \; refresh-client -S' \
-    "run-shell -b '$script_dir/status-feedback.sh press #{client_name} #{mouse_status_range}'"
+    "run-shell -b '$status_action press #{client_name} #{mouse_status_range}'"
 "$tmux_bin" bind-key -T mode-locked MouseUp1Status if-shell -F \
     '#{==:#{mouse_status_range},window}' \
     'set-option -u -w -q -t = @status-pressed \; select-window -t = \; refresh-client -S' \
