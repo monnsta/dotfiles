@@ -13,6 +13,15 @@ for table in $interactive_tables; do
         "sh \"$script_dir/mode-menu.sh\" modes #{client_name}"
 
     case "$table" in
+        prefix)
+            "$tmux_bin" bind-key -T "$table" C-b send-keys C-b
+            ;;
+        *)
+            "$tmux_bin" bind-key -T "$table" C-b switch-client -T prefix
+            ;;
+    esac
+
+    case "$table" in
         copy-mode|copy-mode-vi)
             "$tmux_bin" bind-key -T "$table" 'M-\;' send-keys -X cancel \; switch-client -T mode-locked
             ;;
@@ -24,7 +33,7 @@ done
 
 for table in $mouse_tables; do
     "$tmux_bin" bind-key -T "$table" MouseDown1Status run-shell -b \
-        "'$status_action' click '#{client_name}' '#{mouse_status_range}' '#{window_id}'"
+        "'$status_action' click '#{client_name}' '#{mouse_status_range}' '#{window_id}' '#{client_key_table}'"
 
     rename_return_table=root
     if [ "$table" = mode-locked ]; then
