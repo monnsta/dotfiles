@@ -2,11 +2,11 @@
 set -eu
 
 script_dir="$HOME/.config/tmux/scripts"
-tmux_bin="\${TMUX_BIN:-tmux}"
-action="$1"
-client="\${2:-}"
-range="\${3:-}"
-target_window="\${4:-}"
+tmux_bin="${TMUX_BIN:-tmux}"
+action="${1:-}"
+client="${2:-}"
+range="${3:-}"
+target_window="${4:-}"
 
 resolve_session() {
     if [ -z "$client" ]; then
@@ -29,7 +29,7 @@ refresh_status() {
 }
 
 run_action() {
-    error_file=$(mktemp "\${TMPDIR:-/tmp}/tmux-status-action.XXXXXX")
+    error_file=$(mktemp "${TMPDIR:-/tmp}/tmux-status-action.XXXXXX")
     trap 'rm -f "$error_file"' EXIT HUP INT TERM
     if "$@" 2>"$error_file"; then
         return 0
@@ -66,7 +66,7 @@ case "$action" in
         "$tmux_bin" set-option -t "$session_id" @status-press-action "$pressed"
         refresh_status
 
-        timeout="\${TMUX_STATUS_FEEDBACK_TIMEOUT:-2}"
+        timeout="${TMUX_STATUS_FEEDBACK_TIMEOUT:-2}"
         case "$timeout" in
             ''|0) ;;
             *[!0-9]*) ;;
@@ -97,7 +97,7 @@ case "$action" in
         case "$pressed" in
             window:*)
                 [ "$range" = window ] || exit 0
-                pressed_window="\${pressed#window:}"
+                pressed_window="${pressed#window:}"
                 [ -n "$target_window" ] && [ "$target_window" = "$pressed_window" ] || exit 0
                 run_action "$tmux_bin" select-window -t "$pressed_window"
                 ;;
