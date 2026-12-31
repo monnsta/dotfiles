@@ -41,7 +41,7 @@ done
     exit 1
 }
 
-if find "$scripts_dir" -maxdepth 1 -type f -name '*.conf' | grep -q .; then
+if find "$scripts_dir" -type f -name '*.conf' | grep -q .; then
     printf 'tmux configuration fragments must not live in scripts/.\n' >&2
     exit 1
 fi
@@ -135,6 +135,7 @@ grep -Fq ',#[default]   #[default]}' "$status_tabs"
 grep -Fq "@status-tab-counter '#{?#{@tab-offset},#{@tab-offset},1}/#{?#{@tab-max-offset},#{@tab-max-offset},1}'" "$status_tabs"
 grep -Fq 'bg=#{@theme_success},bold]} + #[default,norange]' "$tmux_config"
 grep -Fq 'F1 Menu #[default,norange]' "$status_format"
+grep -Fq '#{==:#{@status-pressed},menu}' "$status_format"
 grep -Fq '#[range=user|tab-new]#{?#{==:#{@status-pressed},tab-new}' "$tmux_config"
 grep -Fq '#[norange default]' "$status_tabs"
 grep -Fq '#{=/5/…:window_name},#{p6:window_name}} #[norange default] #[default],}}' "$status_tabs"
