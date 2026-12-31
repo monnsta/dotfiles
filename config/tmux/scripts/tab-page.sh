@@ -57,14 +57,14 @@ case "$action" in
     prev)
         [ "$offset" -gt 1 ] && offset=$((offset - 1))
         ;;
-    focus)
+    focus|focus-index)
         if [ "$active" -lt "$offset" ]; then
             offset=$active
         elif [ "$active" -ge $((offset + page_size)) ]; then
             offset=$((active - page_size + 1))
         fi
         ;;
-    sync|sync-session|normalize|focus-index)
+    sync|sync-session|normalize)
         [ "$offset" -gt "$max_offset" ] && offset=$max_offset
         ;;
     *)
