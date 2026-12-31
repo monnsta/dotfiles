@@ -38,6 +38,7 @@ context="$("$tmux_bin" display-message -p -c "$client" '#{pane_id}|#{pane_in_mod
 IFS='|' read -r pane in_mode key_table <<EOF_CONTEXT
 $context
 EOF_CONTEXT
+session_id="$("$tmux_bin" display-message -p -c "$client" '#{session_id}')"
 
 if [ "$action" = toggle ]; then
     if [ "$key_table" = root ] && [ "$in_mode" != 1 ]; then
@@ -81,6 +82,12 @@ case "$action" in
     tmux) table=prefix ;;
 esac
 
+default_table=root
+if [ "$action" = locked ]; then
+    default_table=mode-locked
+fi
+
+"$tmux_bin" set-option -t "$session_id" key-table "$default_table"
 "$tmux_bin" switch-client -c "$client" -T "$table"
 
 case "$action" in
