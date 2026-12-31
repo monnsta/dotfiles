@@ -49,7 +49,11 @@ dispatch() {
             run_action "$script_dir/mode-menu.sh" modes "$client"
             ;;
         tab-new)
-            run_action "$script_dir/new-tab.sh" "$client"
+            if [ "$key_table" = mode-locked ]; then
+                run_action "$script_dir/new-tab.sh" "$client" mode-locked
+            else
+                run_action "$script_dir/new-tab.sh" "$client"
+            fi
             ;;
         tab-prev)
             run_action "$script_dir/tab-page.sh" prev "$client"
