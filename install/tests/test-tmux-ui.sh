@@ -474,7 +474,7 @@ grep -Fq 'set-option -t session @tab-page-size 3' "$log"
 
 : > "$log"
 TMUX_WIDTH=51 TMUX_TEST_PATH='/tmp/path|with spaces' "$HOME/.config/tmux/scripts/new-tab.sh" client
-grep -Fq 'new-window -a -P -F #{window_id} -n Tab #5 -c /tmp/path|with spaces -t session:4' "$log"
+grep -Fq 'new-window -d -a -P -F #{window_id} -n Tab #5 -c /tmp/path|with spaces -t session:4' "$log"
 grep -Fq 'select-window -t @5' "$log"
 grep -Fq 'switch-client -c client -T root' "$log"
 grep -Fq 'set-option -t session @tab-page-size 3' "$log"
