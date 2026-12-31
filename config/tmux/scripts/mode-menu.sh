@@ -20,7 +20,7 @@ case "$page" in
             "Move" 'C-h' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh move #{client_name}"' \
             "Tab" 'C-t' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh tab #{client_name}"' \
             "Scroll" '[' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh scroll #{client_name}"' \
-            "Search" 'C-f' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh search #{client_name}"' \
+            "Search" 'f' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh search #{client_name}"' \
             "Enter Search" 'NoKey' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh enter-search #{client_name}"' \
             "Rename Tab" 'T' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh rename-tab #{client_name}"' \
             "Rename Pane" 'P' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh rename-pane #{client_name}"' \
