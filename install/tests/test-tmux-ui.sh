@@ -280,8 +280,8 @@ grep -Fq 'MouseDown1Status' "$scripts_dir/bind-status.sh"
 grep -Fq "MouseDown1Status run-shell -b" "$scripts_dir/bind-status.sh"
 grep -Fq "MouseUp1Status run-shell -b" "$scripts_dir/bind-status.sh"
 grep -Fq "clear '#{client_name}'" "$scripts_dir/bind-status.sh"
-if sed -n '/MouseDown1Status/,/MouseUp1Status/p' "$scripts_dir/bind-status.sh" | grep -Fq '\\;'; then
-    printf 'Mouse-down must use one run-shell dispatcher command.\\n' >&2
+if sed -n '/MouseDown1Status/,/MouseUp1Status/p' "$scripts_dir/bind-status.sh" | grep -Fq '\;' then
+    printf 'Mouse-down must use one run-shell dispatcher command.\n' >&2
     exit 1
 fi
 grep -Fq 'set-option -q -t "$session_id" @status-press-token "$press_token"' "$scripts_dir/status-action.sh"
