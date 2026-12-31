@@ -16,14 +16,12 @@ panes="$("$tmux_bin" list-panes -t "$window" \
     -F '#{pane_id}|#{pane_floating_flag}' 2>/dev/null || true)"
 [ -n "$panes" ] || exit 0
 
-topbar_assigned=0
 while IFS='|' read -r pane_id floating; do
     [ -n "$pane_id" ] || continue
 
-    pane_status=off
-    if [ "$floating" = 0 ] && [ "$topbar_assigned" -eq 0 ]; then
-        pane_status=top
-        topbar_assigned=1
+    pane_status=top
+    if [ "$floating" = 1 ]; then
+        pane_status=off
     fi
 
     "$tmux_bin" set-option -p -t "$pane_id" pane-border-status "$pane_status"
