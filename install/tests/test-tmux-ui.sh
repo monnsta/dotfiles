@@ -297,7 +297,7 @@ grep -Fq 'status-action.sh" clear "$client"' "$scripts_dir/locked-status.sh"
 grep -Fq 'window:#{window_id}' "$status_tabs"
 grep -Fq '#{==:#{@status-pressed},tab-new}' "$tmux_config"
 grep -Fq 'mouse_status_range' "$scripts_dir/bind-status.sh"
-grep -Fq 'select-window -t "$pressed_window"' "$scripts_dir/status-action.sh"
+grep -Fq 'select-window -t "$target_window"' "$scripts_dir/status-action.sh"
 if grep -Fq 'select-window \; run-shell -b' "$scripts_dir/bind-status.sh"; then
     printf 'Double-click handler must not chain select-window with the rename helper.\n' >&2
     exit 1
