@@ -275,7 +275,7 @@ fi
 grep -Fq 'bind-status.sh' "$tmux_config"
 grep -Fq 'bg=#{@theme_surface_alt}#,bold]' "$status_mode"
 grep -Fq 'range=user|tab-new' "$tmux_config"
-grep -Fq 'border=bg=#{@theme_background}' "$menu" || grep -Fq "border='bg=#{@theme_background}" "$menu"
+grep -Fq 'menu-border-style "bg=#000000,fg=#47c2cc"' "$tmux_dir/theme.conf"
 grep -Fq 'mode-panel.sh move' "$menu"
 grep -Fq 'mode-panel.sh resize' "$menu"
 grep -Fq 'move-left' "$scripts_dir/mode-panel.sh"
