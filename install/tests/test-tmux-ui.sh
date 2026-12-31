@@ -504,7 +504,11 @@ fi
 
 : > "$log"
 TMUX_TEST_AT_RIGHT=1 "$HOME/.config/tmux/scripts/panel-action.sh" shrink-right client resize
-grep -Fq 'resize-pane -R -1 -t %7' "$log"
+if ! grep -Fq 'resize-pane -R -1 -t %7' "$log"; then
+    printf 'Expected the shrink-right action to resize pane %s. tmux log:\\n' '%7' >&2
+    cat "$log" >&2
+    exit 1
+fi
 
 
 : > "$log"
