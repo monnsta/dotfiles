@@ -478,6 +478,7 @@ grep -Fq 'new-window -d -a -P -F #{window_id} -n Tab #5 -c /tmp/path|with spaces
 grep -Fq 'select-window -t @5' "$log"
 grep -Fq 'switch-client -c client -T root' "$log"
 grep -Fq 'set-option -t session @tab-page-size 3' "$log"
+grep -Fq 'set-option -t session @tab-offset 2' "$log"
 
 : > "$log"
 TMUX_TEST_FLOATING=1 "$HOME/.config/tmux/scripts/move-pane.sh" left 1 client
