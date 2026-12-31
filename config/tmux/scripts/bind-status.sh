@@ -17,17 +17,10 @@ for table in $interactive_tables; do
 done
 
 for table in $mouse_tables; do
-    "$tmux_bin" bind-key -T "$table" MouseDown1Status \
-        set-option -F -q @status-press-token '#{e|+|:#{@status-press-token},1}' \; \
-        set-option -F -q @status-pressed \
-        '#{?#{==:#{mouse_status_range},window},window:#{window_id},#{mouse_status_range}}' \; \
-        refresh-client -S \; \
-        if-shell -F '#{==:#{mouse_status_range},window}' 'select-window -t =' \
-            "run-shell -b \"'$status_action' click '#{client_name}' '#{mouse_status_range}' '#{window_id}'\"" \; \
-        run-shell -b "'$status_action' expire '#{session_id}' '#{client_name}' '#{@status-press-token}'"
-    "$tmux_bin" bind-key -T "$table" MouseUp1Status \
-        set-option -u -q @status-pressed \; \
-        refresh-client -S
+    "$tmux_bin" bind-key -T "$table" MouseDown1Status run-shell -b \
+        "'$status_action' click '#{client_name}' '#{mouse_status_range}' '#{window_id}'"
+    "$tmux_bin" bind-key -T "$table" MouseUp1Status run-shell -b \
+        "'$status_action' clear '#{client_name}'"
 
     rename_return_table=root
     case "$table" in
