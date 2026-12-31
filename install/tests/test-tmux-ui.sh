@@ -127,13 +127,13 @@ grep -Fq 'source-file "$HOME/.config/tmux/status/mode.conf"' "$status_format"
 grep -Fq 'source-file "$HOME/.config/tmux/status/tabs.conf"' "$status_format"
 grep -Fq '#[fg=#{@theme_muted},bg=#{@theme_background},nobold]#{E:@status-tab-list}#[align=right]#{E:@status-tab-prev}' "$tmux_config"
 grep -Fq '#{E:@status-tab-counter} #{E:@status-tab-next}' "$tmux_config"
-grep -Fq '#[range=user|tab-new]' "$tmux_config"
+grep -Fq '#[range=user|tab-new]' "$status_format"
 grep -Fq '#[range=user|menu]' "$status_format"
 grep -Fq 'bold] < #[norange default]' "$status_tabs"
 grep -Fq 'bold] > #[norange default]' "$status_tabs"
 grep -Fq ',#[default]   #[default]}' "$status_tabs"
 grep -Fq "@status-tab-counter '#{?#{@tab-offset},#{@tab-offset},1}/#{?#{@tab-max-offset},#{@tab-max-offset},1}'" "$status_tabs"
-grep -Fq 'bg=#{@theme_success}#,bold]} + #[default,norange]' "$tmux_config"
+grep -Fq 'bg=#{@theme_success}#,bold]} + Tab #[default,norange]' "$status_format"
 grep -Fq 'F1 Menu #[default,norange]' "$status_format"
 grep -Fq '#{==:#{@status-pressed},menu}' "$status_format"
 grep -Fq '#[range=user|tab-new]#{?#{==:#{@status-pressed},tab-new}' "$tmux_config"
@@ -259,15 +259,15 @@ grep -Fq 'message-style "bg=#d94b6b,fg=#000000,fill=#d94b6b,bold"' "$tmux_dir/th
 grep -Fq 'message-command-style "bg=#000000,fg=#d94b6b,fill=#000000,bold"' "$tmux_dir/theme.conf"
 grep -Fq 'DoubleClick1Status' "$scripts_dir/bind-status.sh"
 grep -Fq 'MouseDown1Status' "$scripts_dir/bind-status.sh"
-grep -Fq 'MouseDown1Status run-shell -b' "$scripts_dir/bind-status.sh"
-grep -Fq 'MouseUp1Status run-shell -b' "$scripts_dir/bind-status.sh"
-grep -Fq 'press #{client_name} #{mouse_status_range}' "$scripts_dir/bind-status.sh"
-grep -Fq 'set_feedback release' "$scripts_dir/status-action.sh"
+grep -Fq 'MouseDown1Status run-shell ' "$scripts_dir/bind-status.sh"
+grep -Fq 'MouseUp1Status run-shell ' "$scripts_dir/bind-status.sh"
+grep -Fq "press '#{client_name}' '#{mouse_status_range}'" "$scripts_dir/bind-status.sh"
+grep -Fq '@status-press-action' "$scripts_dir/status-action.sh"
 grep -Fq 'status-action.sh" release "$client"' "$scripts_dir/locked-status.sh"
-grep -Fq '#{==:#{@status-pressed},1}' "$status_tabs"
-grep -Fq '#{==:#{@status-pressed},tab-new}' "$tmux_config"
+grep -Fq 'window:#{window_id}' "$status_tabs"
+grep -Fq '#{==:#{@status-pressed},tab-new}' "$status_format"
 grep -Fq 'mouse_status_range' "$scripts_dir/bind-status.sh"
-grep -Fq 'select-window -t =' "$scripts_dir/bind-status.sh"
+grep -Fq 'select-window -t "$pressed_window"' "$scripts_dir/status-action.sh"
 if grep -Fq 'select-window \; run-shell -b' "$scripts_dir/bind-status.sh"; then
     printf 'Double-click handler must not chain select-window with the rename helper.\n' >&2
     exit 1
@@ -295,7 +295,7 @@ fi
 
 grep -Fq 'bind-status.sh' "$tmux_config"
 grep -Fq 'bg=#{@theme_surface_alt}#,bold]' "$status_mode"
-grep -Fq 'range=user|tab-new' "$tmux_config"
+grep -Fq 'range=user|tab-new' "$status_format"
 grep -Fq 'menu-border-style "bg=#000000,fg=#47c2cc"' "$tmux_dir/theme.conf"
 grep -Fq 'mode-panel.sh move' "$menu"
 grep -Fq 'mode-panel.sh resize' "$menu"
@@ -391,7 +391,12 @@ case "$1" in
         esac
         ;;
     show-options)
-        printf '1\n'
+        case "$last" in
+            @status-press-action) printf '%s\n' "${TMUX_TEST_PRESS_ACTION:-}" ;;
+            @status-press-client) printf '%s\n' "${TMUX_TEST_PRESS_CLIENT:-}" ;;
+            @status-press-id) printf '%s\n' "${TMUX_TEST_PRESS_ID:-}" ;;
+            *) printf '1\n' ;;
+        esac
         ;;
 esac
 FAKE
@@ -399,6 +404,7 @@ chmod 755 "$fake_tmux"
 
 export TMUX_BIN=$fake_tmux
 export TMUX_TEST_LOG=$log
+export TMUX_STATUS_FEEDBACK_TIMEOUT=0
 export HOME=$fake_dir
 mkdir -p "$HOME/.config/tmux/scripts"
 cp "$scripts_dir"/*.sh "$HOME/.config/tmux/scripts/"
@@ -614,19 +620,29 @@ grep -Fq 'display-menu -c client -M -x R -y 0' "$log"
 : > "$log"
 "$HOME/.config/tmux/scripts/status-action.sh" press client menu
 grep -Fq 'set-option -t session @status-pressed menu' "$log"
+grep -Fq 'set-option -t session @status-press-action menu' "$log"
 grep -Fq 'refresh-client -S -t client' "$log"
+
+for range in mode menu tab-new tab-prev tab-next; do
+    : > "$log"
+    "$HOME/.config/tmux/scripts/status-action.sh" press client "$range"
+    grep -Fq "set-option -t session @status-pressed $range" "$log"
+done
 
 : > "$log"
 "$HOME/.config/tmux/scripts/status-action.sh" press client window @1
-grep -Fq 'set-window-option -t @1 @status-pressed 1' "$log"
+grep -Fq 'set-option -t session @status-pressed window:@1' "$log"
 
 : > "$log"
-"$HOME/.config/tmux/scripts/status-action.sh" release client window @1
-grep -Fq 'set-window-option -u -q -t @1 @status-pressed' "$log"
+TMUX_TEST_PRESS_ACTION='window:@1' TMUX_TEST_PRESS_CLIENT=client \
+    "$HOME/.config/tmux/scripts/status-action.sh" release client window @1
+grep -Fq 'set-option -u -q -t session @status-pressed' "$log"
 grep -Fq 'select-window -t @1' "$log"
 
 : > "$log"
-"$HOME/.config/tmux/scripts/status-action.sh" release client menu
-grep -Fq 'set-option -u -q -t session @status-pressed' "$log"
+TMUX_TEST_PRESS_ACTION=menu TMUX_TEST_PRESS_CLIENT=client \
+    "$HOME/.config/tmux/scripts/status-action.sh" release client menu
+grep -Fq 'set-option -u -q -t session @status-press-action' "$log"
+grep -Fq 'display-menu -c client -M -x R -y S' "$log"
 
 printf 'tmux UI tests passed.\n'
