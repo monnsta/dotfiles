@@ -33,6 +33,22 @@ run_action() {
 }
 
 case "$action" in
+    expire)
+        session_id="$client"
+        target_client="$range"
+        press_token="$target_window"
+        [ -n "$session_id" ] && [ -n "$press_token" ] || exit 0
+
+        sleep "${TMUX_STATUS_PRESS_TIMEOUT:-1}"
+        current_token="$("$tmux_bin" show-options -qv -t "$session_id" @status-press-token 2>/dev/null || true)"
+        [ "$current_token" = "$press_token" ] || exit 0
+
+        "$tmux_bin" set-option -u -q -t "$session_id" @status-pressed 2>/dev/null || exit 0
+        if [ -n "$target_client" ]; then
+            "$tmux_bin" refresh-client -S -t "$target_client" 2>/dev/null || true
+        fi
+        exit 0
+        ;;
     click)
         case "$pressed" in
             window:*)
@@ -67,6 +83,7 @@ case "$action" in
     clear)
         resolve_session || exit 0
         "$tmux_bin" set-option -u -q -t "$session_id" @status-pressed \; \
+            set-option -u -q -t "$session_id" @status-pressed-action \; \
             refresh-client -S -t "$client"
         exit 0
         ;;
