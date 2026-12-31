@@ -277,11 +277,15 @@ grep -Fq 'message-style "bg=#d94b6b,fg=#000000,fill=#d94b6b,bold"' "$tmux_dir/th
 grep -Fq 'message-command-style "bg=#000000,fg=#d94b6b,fill=#000000,bold"' "$tmux_dir/theme.conf"
 grep -Fq 'DoubleClick1Status' "$scripts_dir/bind-status.sh"
 grep -Fq 'MouseDown1Status' "$scripts_dir/bind-status.sh"
-grep -Fq "set-option -F -q @status-press-token '#{e|+|:#{@status-press-token},1}'" "$scripts_dir/bind-status.sh"
-grep -Fq "set-option -F -q @status-pressed" "$scripts_dir/bind-status.sh"
-grep -Fq "if-shell -F '#{==:#{mouse_status_range},window}' 'select-window -t ='" "$scripts_dir/bind-status.sh"
-grep -Fq "expire '#{session_id}' '#{client_name}' '#{@status-press-token}'" "$scripts_dir/bind-status.sh"
-grep -Fq 'MouseUp1Status' "$scripts_dir/bind-status.sh"
+grep -Fq "MouseDown1Status run-shell -b" "$scripts_dir/bind-status.sh"
+grep -Fq "MouseUp1Status run-shell -b" "$scripts_dir/bind-status.sh"
+grep -Fq "clear '#{client_name}'" "$scripts_dir/bind-status.sh"
+if sed -n '/MouseDown1Status/,/MouseUp1Status/p' "$scripts_dir/bind-status.sh" | grep -Fq '\\;'; then
+    printf 'Mouse-down must use one run-shell dispatcher command.\\n' >&2
+    exit 1
+fi
+grep -Fq 'set-option -q -t "$session_id" @status-press-token "$press_token"' "$scripts_dir/status-action.sh"
+grep -Fq 'set-option -q -t "$session_id" @status-pressed "$range"' "$scripts_dir/status-action.sh"
 if sed -n '/MouseUp1Status/,/DoubleClick1Status/p' "$scripts_dir/bind-status.sh" | grep -Fq 'click'; then
     printf 'Mouse-up must only clear pressed feedback; clicks dispatch on mouse-down.\n' >&2
     exit 1
