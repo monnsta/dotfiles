@@ -7,6 +7,7 @@ action="${1:-}"
 client="${2:-}"
 range="${3:-}"
 target_window="${4:-}"
+pressed="${5:-}"
 
 resolve_session() {
     if [ -z "$client" ]; then
@@ -15,17 +16,6 @@ resolve_session() {
     [ -n "$client" ] || return 1
     session_id="$("$tmux_bin" display-message -p -c "$client" '#{session_id}')"
     [ -n "$session_id" ]
-}
-
-clear_pressed() {
-    "$tmux_bin" set-option -u -q -t "$session_id" @status-pressed 2>/dev/null || true
-    "$tmux_bin" set-option -u -q -t "$session_id" @status-press-id 2>/dev/null || true
-    "$tmux_bin" set-option -u -q -t "$session_id" @status-press-client 2>/dev/null || true
-    "$tmux_bin" set-option -u -q -t "$session_id" @status-press-action 2>/dev/null || true
-}
-
-refresh_status() {
-    "$tmux_bin" refresh-client -S -t "$client"
 }
 
 run_action() {
@@ -43,56 +33,7 @@ run_action() {
 }
 
 case "$action" in
-    press)
-        resolve_session || exit 0
-        case "$range" in
-            window)
-                [ -n "$target_window" ] || exit 0
-                pressed="window:$target_window"
-                ;;
-            mode|menu|tab-prev|tab-next|tab-new)
-                pressed="$range"
-                ;;
-            *)
-                exit 0
-                ;;
-        esac
-
-        # Keep mouse-down/up ordering deterministic and recover from a missed release.
-        press_id="$client:$$:$(date +%s)"
-        "$tmux_bin" set-option -t "$session_id" @status-pressed "$pressed"
-        "$tmux_bin" set-option -t "$session_id" @status-press-id "$press_id"
-        "$tmux_bin" set-option -t "$session_id" @status-press-client "$client"
-        "$tmux_bin" set-option -t "$session_id" @status-press-action "$pressed"
-        refresh_status
-
-        timeout="${TMUX_STATUS_FEEDBACK_TIMEOUT:-2}"
-        case "$timeout" in
-            ''|0) ;;
-            *[!0-9]*) ;;
-            *)
-                (
-                    sleep "$timeout"
-                    current_id=$("$tmux_bin" show-options -qv -t "$session_id" @status-press-id 2>/dev/null || true)
-                    if [ "$current_id" = "$press_id" ]; then
-                        "$tmux_bin" set-option -u -q -t "$session_id" @status-pressed 2>/dev/null || true
-                        "$tmux_bin" set-option -u -q -t "$session_id" @status-press-id 2>/dev/null || true
-                        "$tmux_bin" refresh-client -S -t "$client" 2>/dev/null || true
-                    fi
-                ) >/dev/null 2>&1 </dev/null &
-                ;;
-        esac
-        exit 0
-        ;;
-    release)
-        resolve_session || exit 0
-        press_client=$("$tmux_bin" show-options -qv -t "$session_id" @status-press-client 2>/dev/null || true)
-        [ "$press_client" = "$client" ] || exit 0
-
-        pressed=$("$tmux_bin" show-options -qv -t "$session_id" @status-press-action 2>/dev/null || true)
-        clear_pressed
-        refresh_status
-
+    click)
         case "$pressed" in
             window:*)
                 [ "$range" = window ] || exit 0
@@ -123,9 +64,15 @@ case "$action" in
         esac
         exit 0
         ;;
+    clear)
+        resolve_session || exit 0
+        "$tmux_bin" set-option -u -q -t "$session_id" @status-pressed \; \
+            refresh-client -S -t "$client"
+        exit 0
+        ;;
 esac
 
-# Keep the legacy range-only entry point for helpers that invoke actions directly.
+# Preserve the direct range-based entry point for internal callers.
 range="$action"
 resolve_session || exit 0
 case "$range" in
