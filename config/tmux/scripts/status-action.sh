@@ -7,6 +7,7 @@ action="${1:-}"
 client="${2:-}"
 range="${3:-}"
 target_window="${4:-}"
+key_table="${5:-}"
 
 resolve_client() {
     if [ -z "$client" ]; then
@@ -37,7 +38,12 @@ dispatch() {
             fi
             ;;
         mode)
-            run_action "$script_dir/mode-action.sh" toggle "$client"
+            case "$key_table" in
+                mode-locked) mode_action=normal ;;
+                "") mode_action=toggle ;;
+                *) mode_action=locked ;;
+            esac
+            run_action "$script_dir/mode-action.sh" "$mode_action" "$client"
             ;;
         menu)
             run_action "$script_dir/mode-menu.sh" modes "$client"
