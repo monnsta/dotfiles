@@ -273,7 +273,7 @@ grep -Fq 'message-command-style "bg=#000000,fg=#d94b6b,fill=#000000,bold"' "$tmu
 grep -Fq 'DoubleClick1Status' "$scripts_dir/bind-status.sh"
 grep -Fq 'MouseDown1Status' "$scripts_dir/bind-status.sh"
 grep -Fq "MouseDown1Status run-shell -b" "$scripts_dir/bind-status.sh"
-if grep -Eq 'MouseUp1Status|@status-pressed|@status-press-token|status-action.sh.*(clear|expire)' "$scripts_dir/bind-status.sh" "$scripts_dir/status-action.sh" "$scripts_dir/locked-status.sh" "$status_format" "$status_tabs"; then
+if grep -Eq 'MouseUp1Status|@status-pressed|@status-press-token|status-action.sh.*(clear|expire)' "$scripts_dir/bind-status.sh" "$scripts_dir/status-action.sh" "$scripts_dir/locked-status.sh" "$tmux_config" "$status_format" "$status_tabs"; then
     printf 'Status click visual feedback must be removed.\n' >&2
     exit 1
 fi
