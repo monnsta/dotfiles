@@ -285,6 +285,10 @@ grep -Fq "set-option -F -q @status-pressed" "$scripts_dir/bind-status.sh"
 grep -Fq "@status-pressed-action" "$scripts_dir/bind-status.sh"
 grep -Fq "expire '#{session_id}' '#{client_name}' '#{@status-press-token}'" "$scripts_dir/bind-status.sh"
 grep -Fq 'MouseUp1Status' "$scripts_dir/bind-status.sh"
+if sed -n '/MouseUp1Status/,/refresh-client -S/p' "$scripts_dir/bind-status.sh" | grep -Fq 'set-option -u -q @status-pressed-action'; then
+    printf 'Mouse-up must preserve the saved action until its background handler reads it.\n' >&2
+    exit 1
+fi
 grep -Fq "click '#{client_name}' '#{mouse_status_range}' '#{window_id}' '#{@status-pressed-action}'" "$scripts_dir/bind-status.sh"
 grep -Fq 'sleep "${TMUX_STATUS_PRESS_TIMEOUT:-1}"' "$scripts_dir/status-action.sh"
 if sed -n '/MouseDown1Status/,/refresh-client -S/p' "$scripts_dir/bind-status.sh" | grep -Fq 'run-shell'; then
