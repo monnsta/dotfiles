@@ -14,7 +14,7 @@ for table in $interactive_tables; do
     "$tmux_bin" bind-key -T "$table" 'M-`' run-shell -b \
         "$mode_action locked #{client_name}"
     "$tmux_bin" bind-key -T "$table" MouseDown1Status \
-        set-option -q -t '#{session_id}' @status-pressed \
+        set-option -F -q -t '#{session_id}' @status-pressed \
         '#{?#{==:#{mouse_status_range},window},window:#{window_id},#{mouse_status_range}}' \; \
         refresh-client -S -t '#{client_name}'
     "$tmux_bin" bind-key -T "$table" MouseUp1Status \
@@ -29,7 +29,7 @@ done
 
 "$tmux_bin" bind-key -T mode-locked 'M-`' switch-client -T root
 "$tmux_bin" bind-key -T mode-locked MouseDown1Status \
-    set-option -q -t '#{session_id}' @status-pressed \
+    set-option -F -q -t '#{session_id}' @status-pressed \
     '#{?#{==:#{mouse_status_range},window},window:#{window_id},#{mouse_status_range}}' \; \
     refresh-client -S -t '#{client_name}'
 "$tmux_bin" bind-key -T mode-locked MouseUp1Status \
