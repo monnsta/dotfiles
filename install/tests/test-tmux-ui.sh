@@ -336,7 +336,7 @@ fi
 grep -Fq 'tab-new)' "$scripts_dir/status-action.sh"
 grep -Fq 'prompt_command=' "$scripts_dir/rename-tab.sh"
 grep -Fq ' -T $return_table' "$scripts_dir/rename-tab.sh"
-grep -Fq 'rename-tab.sh "#{client_name}" mode-locked' "$modes"
+grep -Fq 'rename-tab.sh #{client_name} $rename_return_table' "$scripts_dir/bind-status.sh"
 grep -Fq 'rename_return_table=mode-locked' "$scripts_dir/bind-status.sh"
 grep -Fq "bind-key -T prefix ',' run-shell" "$modes"
 grep -Fq 'return_table="${2:-root}"' "$scripts_dir/new-tab.sh"
