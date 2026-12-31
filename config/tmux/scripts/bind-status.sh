@@ -33,7 +33,7 @@ done
 
 for table in $mouse_tables; do
     "$tmux_bin" bind-key -T "$table" MouseDown1Status run-shell -b \
-        "'$status_action' click '#{client_name}' '#{mouse_status_range}' '#{window_id}' '#{client_key_table}'"
+        "'$status_action' click '#{client_name}' '#{mouse_status_range}' '#{window_id}' '$table'"
 
     rename_return_table=root
     if [ "$table" = mode-locked ]; then
