@@ -136,7 +136,7 @@ grep -Fq "@status-tab-counter '#{?#{@tab-offset},#{@tab-offset},1}/#{?#{@tab-max
 grep -Fq 'bg=#{@theme_success}#,bold]} + Tab #[default,norange]' "$status_format"
 grep -Fq 'F1 Menu #[default,norange]' "$status_format"
 grep -Fq '#{==:#{@status-pressed},menu}' "$status_format"
-grep -Fq '#[range=user|tab-new]#{?#{==:#{@status-pressed},tab-new}' "$tmux_config"
+grep -Fq '#[range=user|tab-new]#{?#{==:#{@status-pressed},tab-new}' "$status_format"
 grep -Fq '#[norange default]' "$status_tabs"
 grep -Fq '#{=/5/…:window_name},#{p6:window_name}} #[norange default] #[default],}}' "$status_tabs"
 grep -Fq '#[range=user|tab-prev]' "$status_tabs"
