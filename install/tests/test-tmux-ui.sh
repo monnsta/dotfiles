@@ -211,6 +211,9 @@ fi
 grep -Fq "bind-key -T mode-locked 'M-\\;' switch-client -T root" "$scripts_dir/bind-status.sh"
 grep -Fq "'M-\\;' switch-client -T mode-locked" "$scripts_dir/bind-status.sh"
 grep -Fq "'M-\\;' send-keys -X cancel" "$scripts_dir/bind-status.sh"
+grep -Fq 'bind-key -T prefix C-b send-keys C-b' "$scripts_dir/bind-status.sh"
+grep -Fq 'bind-key -T root C-b switch-client -T prefix' "$scripts_dir/bind-status.sh"
+grep -Fq 'set-option -g prefix None' "$tmux_config"
 grep -Fq 'M-\;' "$scripts_dir/mode-menu.sh"
 grep -Fq 'new-tab.sh "#{client_name}" mode-locked' "$modes"
 grep -Fq 'next-window \; switch-client -T mode-locked' "$modes"
@@ -667,12 +670,12 @@ grep -Fq 'select-window -t @1' "$log"
 grep -Fq 'display-menu -c client -M -x R -y S' "$log"
 
 : > "$log"
-"$HOME/.config/tmux/scripts/status-action.sh" click client mode @5
-grep -Fq 'switch-client -c client -T mode-locked' "$log"
+"$HOME/.config/tmux/scripts/status-action.sh" click client mode @5 mode-locked
+grep -Fq 'switch-client -c client -T root' "$log"
 
 : > "$log"
-TMUX_TEST_KEY_TABLE=mode-tab "$HOME/.config/tmux/scripts/status-action.sh" click client mode @5
-grep -Fq 'switch-client -c client -T root' "$log"
+TMUX_TEST_KEY_TABLE=mode-tab "$HOME/.config/tmux/scripts/status-action.sh" click client mode @5 mode-tab
+grep -Fq 'switch-client -c client -T mode-locked' "$log"
 
 : > "$log"
 TMUX_WIDTH=51 "$HOME/.config/tmux/scripts/status-action.sh" click client tab-next @5
