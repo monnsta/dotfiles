@@ -6,7 +6,7 @@ script_dir="$HOME/.config/tmux/scripts"
 range="${1:-}"
 client="${2:-}"
 
-"$script_dir/status-feedback.sh" release "$client"
+"$script_dir/status-action.sh" release "$client"
 
 case "$range" in
     mode)
