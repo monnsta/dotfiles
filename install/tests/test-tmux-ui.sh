@@ -95,7 +95,7 @@ for expected in \
     'F1 Menu' \
     'client_key_table' \
     'name-window.sh #{window_id}' \
-    'prefix C-b' \
+    'prefix None' \
     'C-h switch-client -T mode-move' \
     'C-n switch-client -T mode-resize' \
     'C-p switch-client -T mode-pane' \
