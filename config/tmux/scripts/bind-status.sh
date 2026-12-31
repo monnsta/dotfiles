@@ -24,7 +24,6 @@ for table in $interactive_tables; do
     "$tmux_bin" bind-key -T "$table" MouseUp1Status \
         run-shell -b "'$status_action' click '#{client_name}' '#{mouse_status_range}' '#{window_id}' '#{@status-pressed-action}'" \; \
         set-option -u -q @status-pressed \; \
-        set-option -u -q @status-pressed-action \; \
         refresh-client -S
     "$tmux_bin" bind-key -T "$table" DoubleClick1Status if-shell -F \
         '#{==:#{mouse_status_range},window}' \
@@ -44,7 +43,6 @@ done
 "$tmux_bin" bind-key -T mode-locked MouseUp1Status \
     run-shell -b "'$status_action' click '#{client_name}' '#{mouse_status_range}' '#{window_id}' '#{@status-pressed-action}'" \; \
     set-option -u -q @status-pressed \; \
-    set-option -u -q @status-pressed-action \; \
     refresh-client -S
 "$tmux_bin" bind-key -T mode-locked DoubleClick1Status if-shell -F \
     '#{==:#{mouse_status_range},window}' \
