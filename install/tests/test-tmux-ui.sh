@@ -259,8 +259,8 @@ grep -Fq 'message-style "bg=#d94b6b,fg=#000000,fill=#d94b6b,bold"' "$tmux_dir/th
 grep -Fq 'message-command-style "bg=#000000,fg=#d94b6b,fill=#000000,bold"' "$tmux_dir/theme.conf"
 grep -Fq 'DoubleClick1Status' "$scripts_dir/bind-status.sh"
 grep -Fq 'MouseDown1Status' "$scripts_dir/bind-status.sh"
-grep -Fq 'set-option -w -t = @status-pressed 1' "$scripts_dir/bind-status.sh"
-grep -Fq 'set-option -u -w -q -t = @status-pressed' "$scripts_dir/bind-status.sh"
+grep -Fq 'MouseDown1Status run-shell -b' "$scripts_dir/bind-status.sh"
+grep -Fq 'MouseUp1Status run-shell -b' "$scripts_dir/bind-status.sh"
 grep -Fq 'press #{client_name} #{mouse_status_range}' "$scripts_dir/bind-status.sh"
 grep -Fq 'set_feedback release' "$scripts_dir/status-action.sh"
 grep -Fq 'status-action.sh" release "$client"' "$scripts_dir/locked-status.sh"
@@ -617,7 +617,16 @@ grep -Fq 'set-option -t session @status-pressed menu' "$log"
 grep -Fq 'refresh-client -S -t client' "$log"
 
 : > "$log"
-"$HOME/.config/tmux/scripts/status-action.sh" release client
+"$HOME/.config/tmux/scripts/status-action.sh" press client window @1
+grep -Fq 'set-window-option -t @1 @status-pressed 1' "$log"
+
+: > "$log"
+"$HOME/.config/tmux/scripts/status-action.sh" release client window @1
+grep -Fq 'set-window-option -u -q -t @1 @status-pressed' "$log"
+grep -Fq 'select-window -t @1' "$log"
+
+: > "$log"
+"$HOME/.config/tmux/scripts/status-action.sh" release client menu
 grep -Fq 'set-option -u -q -t session @status-pressed' "$log"
 
 printf 'tmux UI tests passed.\n'
