@@ -114,8 +114,16 @@ for expected in \
 done
 
 grep -Fq 'pane-border-status top' "$tmux_config"
-grep -Fq 'pane_status=off' "$scripts_dir/pane-topbar.sh"
+grep -Fq 'pane_status=top' "$scripts_dir/pane-topbar.sh"
+grep -Fq 'if [ "$floating" = 1 ]' "$scripts_dir/pane-topbar.sh"
 grep -Fq 'pane-border-status "$pane_status"' "$scripts_dir/pane-topbar.sh"
+grep -Fq "set-window-option -g pane-status-style 'bg=#000000,fg=#ffffff'" "$tmux_config"
+grep -Fq "set-window-option -g pane-status-current-style 'bg=#000000,fg=#ffffff'" "$tmux_config"
+pane_status_format=$(sed -n '/^set-option -g pane-border-format/,/^set-window-option -g remain-on-exit/p' "$tmux_config")
+if printf '%s\n' "$pane_status_format" | grep -Eq 'bg=|·'; then
+    printf 'Pane information blocks must not define backgrounds or bullet separators.\n' >&2
+    exit 1
+fi
 grep -Fq 'set-hook -g client-session-changed' "$tmux_config"
 grep -Fq 'set-hook -g window-linked' "$tmux_config"
 grep -Fq 'set-hook -g window-unlinked' "$tmux_config"
@@ -272,9 +280,13 @@ grep -Fq 'message-command-style "bg=#000000,fg=#d94b6b,fill=#000000,bold"' "$tmu
 grep -Fq 'DoubleClick1Status' "$scripts_dir/bind-status.sh"
 grep -Fq 'MouseDown1Status' "$scripts_dir/bind-status.sh"
 grep -Fq 'MouseDown1Status' "$scripts_dir/bind-status.sh"
+grep -Fq "set-option -F -q @status-press-token '#{e|+|:#{@status-press-token},1}'" "$scripts_dir/bind-status.sh"
 grep -Fq "set-option -F -q @status-pressed" "$scripts_dir/bind-status.sh"
+grep -Fq "@status-pressed-action" "$scripts_dir/bind-status.sh"
+grep -Fq "expire '#{session_id}' '#{client_name}' '#{@status-press-token}'" "$scripts_dir/bind-status.sh"
 grep -Fq 'MouseUp1Status' "$scripts_dir/bind-status.sh"
-grep -Fq "click '#{client_name}' '#{mouse_status_range}' '#{window_id}' '#{@status-pressed}'" "$scripts_dir/bind-status.sh"
+grep -Fq "click '#{client_name}' '#{mouse_status_range}' '#{window_id}' '#{@status-pressed-action}'" "$scripts_dir/bind-status.sh"
+grep -Fq 'sleep "${TMUX_STATUS_PRESS_TIMEOUT:-1}"' "$scripts_dir/status-action.sh"
 if sed -n '/MouseDown1Status/,/refresh-client -S/p' "$scripts_dir/bind-status.sh" | grep -Fq 'run-shell'; then
     printf 'Mouse-down feedback must not spawn a shell process.\n' >&2
     exit 1
@@ -413,6 +425,7 @@ case "$1" in
         ;;
     show-options)
         case "$last" in
+            @status-press-token) printf '%s\n' "${TMUX_TEST_PRESS_TOKEN:-0}" ;;
             @status-press-action) printf '%s\n' "${TMUX_TEST_PRESS_ACTION:-}" ;;
             @status-press-client) printf '%s\n' "${TMUX_TEST_PRESS_CLIENT:-}" ;;
             @status-press-id) printf '%s\n' "${TMUX_TEST_PRESS_ID:-}" ;;
@@ -449,7 +462,7 @@ short_path="$("$HOME/.config/tmux/scripts/pwd.sh" '/tmp/with spaces/file * [1].t
 : > "$log"
 "$HOME/.config/tmux/scripts/pane-topbar.sh" @1
 grep -Fq 'set-option -p -t %1 pane-border-status top' "$log"
-grep -Fq 'set-option -p -t %2 pane-border-status off' "$log"
+grep -Fq 'set-option -p -t %2 pane-border-status top' "$log"
 grep -Fq 'set-option -p -t %3 pane-border-status off' "$log"
 
 : > "$log"
@@ -650,7 +663,23 @@ grep -Fq 'display-menu -c client -M -x R -y 0' "$log"
 : > "$log"
 "$HOME/.config/tmux/scripts/status-action.sh" clear client
 grep -Fq 'set-option -u -q -t session @status-pressed' "$log"
+grep -Fq 'set-option -u -q -t session @status-pressed-action' "$log"
 grep -Fq 'refresh-client -S -t client' "$log"
+
+: > "$log"
+TMUX_TEST_PRESS_TOKEN=7 TMUX_STATUS_PRESS_TIMEOUT=0 \
+    "$HOME/.config/tmux/scripts/status-action.sh" expire session client 7
+grep -Fq 'show-options -qv -t session @status-press-token' "$log"
+grep -Fq 'set-option -u -q -t session @status-pressed' "$log"
+grep -Fq 'refresh-client -S -t client' "$log"
+
+: > "$log"
+TMUX_TEST_PRESS_TOKEN=8 TMUX_STATUS_PRESS_TIMEOUT=0 \
+    "$HOME/.config/tmux/scripts/status-action.sh" expire session client 7
+if grep -Fq 'set-option -u -q -t session @status-pressed' "$log"; then
+    printf 'An old press timeout must not clear a newer press.\n' >&2
+    exit 1
+fi
 
 : > "$log"
 "$HOME/.config/tmux/scripts/status-action.sh" click client window @1 window:@1
