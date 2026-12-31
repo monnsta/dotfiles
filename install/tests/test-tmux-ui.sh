@@ -29,7 +29,7 @@ for helper in "$status_format" "$status_mode" "$status_tabs"; do
     }
 done
 
-for required in bind-status.sh locked-status.sh menu-action.sh mode-action.sh mode-menu.sh mode-panel.sh panel-action.sh move-pane.sh notify.sh status-feedback.sh name-window.sh new-tab.sh pane-topbar.sh rename-tab.sh status-action.sh tab-page.sh pwd.sh; do
+for required in bind-status.sh locked-status.sh menu-action.sh mode-action.sh mode-menu.sh mode-panel.sh panel-action.sh move-pane.sh notify.sh name-window.sh new-tab.sh pane-topbar.sh rename-tab.sh status-action.sh tab-page.sh pwd.sh; do
     [ -f "$scripts_dir/$required" ] || {
         printf 'Missing tmux UI file: %s\n' "$required" >&2
         exit 1
@@ -262,7 +262,8 @@ grep -Fq 'MouseDown1Status' "$scripts_dir/bind-status.sh"
 grep -Fq 'set-option -w -t = @status-pressed 1' "$scripts_dir/bind-status.sh"
 grep -Fq 'set-option -u -w -q -t = @status-pressed' "$scripts_dir/bind-status.sh"
 grep -Fq 'status-feedback.sh press' "$scripts_dir/bind-status.sh'
-grep -Fq 'status-feedback.sh release' "$scripts_dir/status-action.sh" "$scripts_dir/locked-status.sh"
+grep -Fq 'set_feedback release' "$scripts_dir/status-action.sh"
+grep -Fq 'status-action.sh" release "$client"' "$scripts_dir/locked-status.sh"
 grep -Fq '#{==:#{@status-pressed},1}' "$status_tabs"
 grep -Fq '#{==:#{@status-pressed},tab-new}' "$tmux_config"
 grep -Fq 'mouse_status_range' "$scripts_dir/bind-status.sh"
