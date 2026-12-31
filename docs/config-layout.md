@@ -20,7 +20,15 @@ dotfiles/
 │   │   ├── stylua.toml
 │   │   └── lua/
 │   ├── tmux/
-│   │   └── tmux.conf
+│   │   ├── tmux.conf
+│   │   ├── theme.conf
+│   │   ├── keymaps/
+│   │   │   └── modes.conf
+│   │   ├── status/
+│   │   │   ├── format.conf
+│   │   │   ├── mode.conf
+│   │   │   └── tabs.conf
+│   │   └── scripts/               # Executable helpers only
 │   ├── browsh/
 │   │   └── config.toml
 │   ├── kew/
