@@ -4,6 +4,8 @@ set -eu
 script_dir="$HOME/.config/tmux/scripts"
 range="${1:-}"
 client="${2:-}"
+
+"$script_dir/status-feedback.sh" release "$client"
 error_file=$(mktemp "${TMPDIR:-/tmp}/tmux-status-action.XXXXXX")
 trap 'rm -f "$error_file"' EXIT HUP INT TERM
 
