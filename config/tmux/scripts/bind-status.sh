@@ -22,7 +22,8 @@ for table in $mouse_tables; do
         set-option -F -q @status-pressed \
         '#{?#{==:#{mouse_status_range},window},window:#{window_id},#{mouse_status_range}}' \; \
         refresh-client -S \; \
-        run-shell -b "'$status_action' click '#{client_name}' '#{mouse_status_range}' '#{window_id}'" \; \
+        if-shell -F '#{==:#{mouse_status_range},window}' 'select-window -t =' \
+            "run-shell -b \"'$status_action' click '#{client_name}' '#{mouse_status_range}' '#{window_id}'\"" \; \
         run-shell -b "'$status_action' expire '#{session_id}' '#{client_name}' '#{@status-press-token}'"
     "$tmux_bin" bind-key -T "$table" MouseUp1Status \
         set-option -u -q @status-pressed \; \
