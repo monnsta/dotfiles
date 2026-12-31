@@ -696,6 +696,14 @@ grep -Fq 'select-window -t @1' "$log"
 grep -Fq 'display-menu -c client -M -x R -y S' "$log"
 
 : > "$log"
+"$HOME/.config/tmux/scripts/status-action.sh" click client mode @5
+grep -Fq 'switch-client -c client -T mode-locked' "$log"
+
+: > "$log"
+TMUX_TEST_KEY_TABLE=mode-tab "$HOME/.config/tmux/scripts/status-action.sh" click client mode @5
+grep -Fq 'switch-client -c client -T root' "$log"
+
+: > "$log"
 TMUX_WIDTH=51 "$HOME/.config/tmux/scripts/status-action.sh" click client tab-next @5
 grep -Fq 'set-option -t session @tab-offset' "$log"
 
