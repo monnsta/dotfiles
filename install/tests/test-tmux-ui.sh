@@ -269,7 +269,7 @@ grep -Fq 'message-command-style "bg=#000000,fg=#d94b6b,fill=#000000,bold"' "$tmu
 grep -Fq 'DoubleClick1Status' "$scripts_dir/bind-status.sh"
 grep -Fq 'MouseDown1Status' "$scripts_dir/bind-status.sh"
 grep -Fq 'MouseDown1Status' "$scripts_dir/bind-status.sh"
-grep -Fq "set-option -F -q -t '#{session_id}' @status-pressed" "$scripts_dir/bind-status.sh"
+grep -Fq "set-option -F -q @status-pressed" "$scripts_dir/bind-status.sh"
 grep -Fq 'MouseUp1Status' "$scripts_dir/bind-status.sh"
 grep -Fq "click '#{client_name}' '#{mouse_status_range}' '#{window_id}' '#{@status-pressed}'" "$scripts_dir/bind-status.sh"
 if sed -n '/MouseDown1Status/,/refresh-client -S/p' "$scripts_dir/bind-status.sh" | grep -Fq 'run-shell'; then
