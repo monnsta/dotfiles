@@ -6,8 +6,6 @@ script_dir="$HOME/.config/tmux/scripts"
 range="${1:-}"
 client="${2:-}"
 
-"$script_dir/status-action.sh" clear "$client"
-
 case "$range" in
     mode)
         "$script_dir/mode-action.sh" normal "$client"
@@ -16,7 +14,6 @@ case "$range" in
         "$script_dir/mode-menu.sh" modes "$client"
         ;;
     window)
-        "$tmux_bin" set-option -u -w -q -t = @status-pressed
         "$tmux_bin" select-window -t =
         ;;
     tab-new)
