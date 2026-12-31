@@ -14,12 +14,17 @@ for table in $interactive_tables; do
     "$tmux_bin" bind-key -T "$table" 'M-`' run-shell -b \
         "$mode_action locked #{client_name}"
     "$tmux_bin" bind-key -T "$table" MouseDown1Status \
+        set-option -F -q @status-press-token '#{e|+|:#{@status-press-token},1}' \; \
         set-option -F -q @status-pressed \
         '#{?#{==:#{mouse_status_range},window},window:#{window_id},#{mouse_status_range}}' \; \
-        refresh-client -S
+        set-option -F -q @status-pressed-action \
+        '#{?#{==:#{mouse_status_range},window},window:#{window_id},#{mouse_status_range}}' \; \
+        refresh-client -S \; \
+        run-shell -b "'$status_action' expire '#{session_id}' '#{client_name}' '#{@status-press-token}'"
     "$tmux_bin" bind-key -T "$table" MouseUp1Status \
-        run-shell -b "'$status_action' click '#{client_name}' '#{mouse_status_range}' '#{window_id}' '#{@status-pressed}'" \; \
+        run-shell -b "'$status_action' click '#{client_name}' '#{mouse_status_range}' '#{window_id}' '#{@status-pressed-action}'" \; \
         set-option -u -q @status-pressed \; \
+        set-option -u -q @status-pressed-action \; \
         refresh-client -S
     "$tmux_bin" bind-key -T "$table" DoubleClick1Status if-shell -F \
         '#{==:#{mouse_status_range},window}' \
@@ -29,12 +34,17 @@ done
 
 "$tmux_bin" bind-key -T mode-locked 'M-`' switch-client -T root
 "$tmux_bin" bind-key -T mode-locked MouseDown1Status \
+    set-option -F -q @status-press-token '#{e|+|:#{@status-press-token},1}' \; \
     set-option -F -q @status-pressed \
     '#{?#{==:#{mouse_status_range},window},window:#{window_id},#{mouse_status_range}}' \; \
-    refresh-client -S
+    set-option -F -q @status-pressed-action \
+    '#{?#{==:#{mouse_status_range},window},window:#{window_id},#{mouse_status_range}}' \; \
+    refresh-client -S \; \
+    run-shell -b "'$status_action' expire '#{session_id}' '#{client_name}' '#{@status-press-token}'"
 "$tmux_bin" bind-key -T mode-locked MouseUp1Status \
-    run-shell -b "'$status_action' click '#{client_name}' '#{mouse_status_range}' '#{window_id}' '#{@status-pressed}'" \; \
+    run-shell -b "'$status_action' click '#{client_name}' '#{mouse_status_range}' '#{window_id}' '#{@status-pressed-action}'" \; \
     set-option -u -q @status-pressed \; \
+    set-option -u -q @status-pressed-action \; \
     refresh-client -S
 "$tmux_bin" bind-key -T mode-locked DoubleClick1Status if-shell -F \
     '#{==:#{mouse_status_range},window}' \
