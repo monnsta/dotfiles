@@ -82,7 +82,7 @@ for expected in \
     '#[fg=#{@theme_background}#,bg=#{@theme_accent_alt}#,bold]' \
     'status-justify left' \
     'pane-border-format' \
-    'P#{pane_index} · #{pane_current_command}' \
+    'P#{pane_index} #{pane_current_command}' \
     '#{pane_width}×#{pane_height}' \
     'pane-topbar.sh #{hook_window}' \
     'pane-topbar.sh #{window_id}' \
