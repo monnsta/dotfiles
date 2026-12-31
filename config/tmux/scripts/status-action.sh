@@ -7,7 +7,6 @@ action="${1:-}"
 client="${2:-}"
 range="${3:-}"
 target_window="${4:-}"
-pressed="${5:-}"
 
 resolve_session() {
     if [ -z "$client" ]; then
@@ -50,31 +49,24 @@ case "$action" in
         exit 0
         ;;
     click)
-        case "$pressed" in
-            window:*)
-                [ "$range" = window ] || exit 0
-                pressed_window="${pressed#window:}"
-                [ -n "$target_window" ] && [ "$target_window" = "$pressed_window" ] || exit 0
-                run_action "$tmux_bin" select-window -t "$pressed_window"
+        case "$range" in
+            window)
+                [ -n "$target_window" ] || exit 0
+                run_action "$tmux_bin" select-window -t "$target_window"
                 ;;
             mode)
-                [ "$range" = mode ] || exit 0
-                run_action "$script_dir/mode-action.sh" normal "$client"
+                run_action "$script_dir/mode-action.sh" toggle "$client"
                 ;;
             menu)
-                [ "$range" = menu ] || exit 0
                 run_action "$script_dir/mode-menu.sh" modes "$client"
                 ;;
             tab-new)
-                [ "$range" = tab-new ] || exit 0
                 run_action "$script_dir/new-tab.sh" "$client"
                 ;;
             tab-prev)
-                [ "$range" = tab-prev ] || exit 0
                 run_action "$script_dir/tab-page.sh" prev "$client"
                 ;;
             tab-next)
-                [ "$range" = tab-next ] || exit 0
                 run_action "$script_dir/tab-page.sh" next "$client"
                 ;;
         esac
@@ -83,7 +75,6 @@ case "$action" in
     clear)
         resolve_session || exit 0
         "$tmux_bin" set-option -u -q -t "$session_id" @status-pressed \; \
-            set-option -u -q -t "$session_id" @status-pressed-action \; \
             refresh-client -S -t "$client"
         exit 0
         ;;
@@ -94,7 +85,7 @@ range="$action"
 resolve_session || exit 0
 case "$range" in
     mode)
-        run_action "$script_dir/mode-action.sh" normal "$client"
+        run_action "$script_dir/mode-action.sh" toggle "$client"
         ;;
     tab-prev)
         run_action "$script_dir/tab-page.sh" prev "$client"
