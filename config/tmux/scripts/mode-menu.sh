@@ -14,7 +14,7 @@ case "$page" in
         exec "$tmux_bin" display-menu -c "$client" -M -x R -y S \
             -T '#[fg=colour6]MODES#[default]' \
             "Normal" 'Escape' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh normal #{client_name}"' \
-            "Locked" 'M-`' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh locked #{client_name}"' \
+            "Locked" 'M-;' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh locked #{client_name}"' \
             "Resize" 'C-n' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh resize #{client_name}"' \
             "Pane" 'C-p' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh pane #{client_name}"' \
             "Move" 'C-h' 'run-shell -b "$HOME/.config/tmux/scripts/mode-panel.sh move #{client_name}"' \
