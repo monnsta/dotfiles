@@ -37,12 +37,12 @@ for required in bind-status.sh locked-status.sh menu-action.sh mode-action.sh mo
 done
 
 [ -f "$modes" ] || {
-    printf 'Missing tmux keymap file: %s\\n' "$modes" >&2
+    printf 'Missing tmux keymap file: %s\n' "$modes" >&2
     exit 1
 }
 
 if find "$scripts_dir" -maxdepth 1 -type f -name '*.conf' | grep -q .; then
-    printf 'tmux configuration fragments must not live in scripts/.\\n' >&2
+    printf 'tmux configuration fragments must not live in scripts/.\n' >&2
     exit 1
 fi
 
