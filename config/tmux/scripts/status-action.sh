@@ -77,7 +77,6 @@ case "$action" in
                     if [ "$current_id" = "$press_id" ]; then
                         "$tmux_bin" set-option -u -q -t "$session_id" @status-pressed 2>/dev/null || true
                         "$tmux_bin" set-option -u -q -t "$session_id" @status-press-id 2>/dev/null || true
-                        "$tmux_bin" set-option -u -q -t "$session_id" @status-press-client 2>/dev/null || true
                         "$tmux_bin" refresh-client -S -t "$client" 2>/dev/null || true
                     fi
                 ) >/dev/null 2>&1 </dev/null &
