@@ -355,10 +355,10 @@ done
 case "$1" in
     list-clients)
         if [ "$last" = '#{client_name}' ]; then
-            printf 'client\\n'
+            printf 'client\n'
         else
-            printf 'client|%s|%s\\n' \\
-                "${TMUX_TEST_CLIENT_PANE:-%7}" \\
+            printf 'client|%s|%s\n' \
+                "${TMUX_TEST_CLIENT_PANE:-%7}" \
                 "${TMUX_TEST_KEY_TABLE:-mode-scroll}"
         fi
         ;;
