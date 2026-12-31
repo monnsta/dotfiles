@@ -15,11 +15,11 @@ for table in $interactive_tables; do
         "$mode_action locked #{client_name}"
     "$tmux_bin" bind-key -T "$table" MouseDown1Status if-shell -F \
         '#{==:#{mouse_status_range},window}' \
-        'set-option -w -t = @status-pressed 1 \\; refresh-client -S' \
+        'set-option -w -t = @status-pressed 1 \; refresh-client -S' \
         "run-shell -b '$script_dir/status-feedback.sh press #{client_name} #{mouse_status_range}'"
     "$tmux_bin" bind-key -T "$table" MouseUp1Status if-shell -F \
         '#{==:#{mouse_status_range},window}' \
-        'set-option -u -w -q -t = @status-pressed \\; select-window -t = \\; refresh-client -S' \
+        'set-option -u -w -q -t = @status-pressed \; select-window -t = \; refresh-client -S' \
         "run-shell -b '$status_action #{mouse_status_range} #{client_name}'"
     "$tmux_bin" bind-key -T "$table" DoubleClick1Status if-shell -F \
         '#{==:#{mouse_status_range},window}' \
@@ -30,11 +30,11 @@ done
 "$tmux_bin" bind-key -T mode-locked 'M-`' switch-client -T root
 "$tmux_bin" bind-key -T mode-locked MouseDown1Status if-shell -F \
     '#{==:#{mouse_status_range},window}' \
-    'set-option -w -t = @status-pressed 1 \\; refresh-client -S' \
+    'set-option -w -t = @status-pressed 1 \; refresh-client -S' \
     "run-shell -b '$script_dir/status-feedback.sh press #{client_name} #{mouse_status_range}'"
 "$tmux_bin" bind-key -T mode-locked MouseUp1Status if-shell -F \
     '#{==:#{mouse_status_range},window}' \
-    'set-option -u -w -q -t = @status-pressed \\; select-window -t = \\; refresh-client -S' \
+    'set-option -u -w -q -t = @status-pressed \; select-window -t = \; refresh-client -S' \
     "run-shell -b \"$script_dir/locked-status.sh #{mouse_status_range} #{client_name}\""
 "$tmux_bin" bind-key -T mode-locked DoubleClick1Status if-shell -F \
     '#{==:#{mouse_status_range},window}' \
