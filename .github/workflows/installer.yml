@@ -146,5 +146,5 @@ jobs:
           profile: pixel_2
           ram-size: 4096M
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -prop dalvik.vm.heapgrowthlimit=256m -prop dalvik.vm.heapsize=512m
           script: sh .github/scripts/termux-ci.sh
