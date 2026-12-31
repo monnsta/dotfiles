@@ -13,9 +13,9 @@ for table in $interactive_tables; do
         "sh \"$script_dir/mode-menu.sh\" modes #{client_name}"
     "$tmux_bin" bind-key -T "$table" 'M-`' run-shell -b \
         "$mode_action locked #{client_name}"
-    "$tmux_bin" bind-key -T "$table" MouseDown1Status run-shell -b \
+    "$tmux_bin" bind-key -T "$table" MouseDown1Status run-shell \
         "'$status_action' press '#{client_name}' '#{mouse_status_range}' '#{window_id}'"
-    "$tmux_bin" bind-key -T "$table" MouseUp1Status run-shell -b \
+    "$tmux_bin" bind-key -T "$table" MouseUp1Status run-shell \
         "'$status_action' release '#{client_name}' '#{mouse_status_range}' '#{window_id}'"
     "$tmux_bin" bind-key -T "$table" DoubleClick1Status if-shell -F \
         '#{==:#{mouse_status_range},window}' \
@@ -24,9 +24,9 @@ for table in $interactive_tables; do
 done
 
 "$tmux_bin" bind-key -T mode-locked 'M-`' switch-client -T root
-"$tmux_bin" bind-key -T mode-locked MouseDown1Status run-shell -b \
+"$tmux_bin" bind-key -T mode-locked MouseDown1Status run-shell \
     "'$status_action' press '#{client_name}' '#{mouse_status_range}' '#{window_id}'"
-"$tmux_bin" bind-key -T mode-locked MouseUp1Status run-shell -b \
+"$tmux_bin" bind-key -T mode-locked MouseUp1Status run-shell \
     "'$status_action' release '#{client_name}' '#{mouse_status_range}' '#{window_id}'"
 "$tmux_bin" bind-key -T mode-locked DoubleClick1Status if-shell -F \
     '#{==:#{mouse_status_range},window}' \
