@@ -269,11 +269,11 @@ grep -Fq 'message-command-style "bg=#000000,fg=#d94b6b,fill=#000000,bold"' "$tmu
 grep -Fq 'DoubleClick1Status' "$scripts_dir/bind-status.sh"
 grep -Fq 'MouseDown1Status' "$scripts_dir/bind-status.sh"
 grep -Fq 'MouseDown1Status' "$scripts_dir/bind-status.sh"
-grep -Fq 'set-option -q -t #{session_id} @status-pressed' "$scripts_dir/bind-status.sh"
+grep -Fq "set-option -q -t '#{session_id}' @status-pressed" "$scripts_dir/bind-status.sh"
 grep -Fq 'MouseUp1Status' "$scripts_dir/bind-status.sh"
 grep -Fq "click '#{client_name}' '#{mouse_status_range}' '#{window_id}' '#{@status-pressed}'" "$scripts_dir/bind-status.sh"
 if sed -n '/MouseDown1Status/,/refresh-client -S/p' "$scripts_dir/bind-status.sh" | grep -Fq 'run-shell'; then
-    printf 'Mouse-down feedback must not spawn a shell process.\\n' >&2
+    printf 'Mouse-down feedback must not spawn a shell process.\n' >&2
     exit 1
 fi
 grep -Fq 'status-action.sh" clear "$client"' "$scripts_dir/locked-status.sh"
@@ -650,7 +650,7 @@ grep -Fq 'set-option -t session @tab-offset' "$log"
 : > "$log"
 "$HOME/.config/tmux/scripts/status-action.sh" click client tab-next @5 tab-prev
 if grep -Fq 'set-option -t session @tab-offset' "$log"; then
-    printf 'A status control must not activate when released over a different range.\\n' >&2
+    printf 'A status control must not activate when released over a different range.\n' >&2
     exit 1
 fi
 
