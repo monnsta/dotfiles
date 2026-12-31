@@ -311,7 +311,8 @@ if grep -Fq 'set-hook -g command-error' "$tmux_config"; then
     printf 'Custom command-error hook should use native tmux message styling.\n' >&2
     exit 1
 fi
-grep -Fq 'locked-status.sh' "$scripts_dir/bind-status.sh"
+grep -Fq 'bind-key -T mode-locked MouseDown1Status run-shell' "$scripts_dir/bind-status.sh"
+grep -Fq 'bind-key -T mode-locked MouseUp1Status run-shell' "$scripts_dir/bind-status.sh"
 grep -Fq 'tab-new)' "$scripts_dir/status-action.sh"
 grep -Fq 'prompt_command=' "$scripts_dir/rename-tab.sh"
 grep -Fq ' -T $return_table' "$scripts_dir/rename-tab.sh"
