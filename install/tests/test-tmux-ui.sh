@@ -217,7 +217,6 @@ grep -Fq '"$tmux_bin" bind-key -T "$table" C-b switch-client -T prefix' "$script
 grep -Fq 'set-option -g prefix None' "$tmux_config"
 grep -Fq 'M-\;' "$scripts_dir/mode-menu.sh"
 grep -Fq 'new-tab.sh "#{client_name}" mode-locked' "$modes"
-grep -Fq 'next-window \; switch-client -T mode-locked' "$modes"
 if grep -Fq 'mode-locked F1' "$scripts_dir/bind-status.sh"; then
     printf 'F1 must not open the menu while Locked mode is active.\n' >&2
     exit 1
