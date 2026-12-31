@@ -2,10 +2,47 @@
 set -eu
 
 script_dir="$HOME/.config/tmux/scripts"
-range="${1:-}"
+tmux_bin="${TMUX_BIN:-tmux}"
+action="${1:-}"
 client="${2:-}"
+range="${3:-}"
 
-"$script_dir/status-feedback.sh" release "$client"
+set_feedback() {
+    feedback_action=$1
+    feedback_client=$2
+    feedback_range="${3:-}"
+
+    if [ -z "$feedback_client" ]; then
+        feedback_client="$("$tmux_bin" display-message -p '#{client_name}')"
+    fi
+
+    feedback_session="$("$tmux_bin" display-message -p -c "$feedback_client" '#{session_id}')"
+    case "$feedback_action" in
+        press)
+            case "$feedback_range" in
+                ''|window)
+                    return 0
+                    ;;
+            esac
+            "$tmux_bin" set-option -t "$feedback_session" @status-pressed "$feedback_range"
+            ;;
+        release)
+            "$tmux_bin" set-option -u -q -t "$feedback_session" @status-pressed
+            ;;
+    esac
+
+    "$tmux_bin" refresh-client -S -t "$feedback_client"
+}
+
+case "$action" in
+    press|release)
+        set_feedback "$action" "$client" "$range"
+        exit 0
+        ;;
+esac
+
+range="$action"
+set_feedback release "$client"
 error_file=$(mktemp "${TMPDIR:-/tmp}/tmux-status-action.XXXXXX")
 trap 'rm -f "$error_file"' EXIT HUP INT TERM
 
