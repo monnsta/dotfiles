@@ -290,6 +290,7 @@ if grep -Eq 'MouseUp1Status|@status-pressed|@status-press-token|status-action.sh
     exit 1
 fi
 grep -Fq "click '#{client_name}' '#{mouse_status_range}' '#{window_id}'" "$scripts_dir/bind-status.sh"
+grep -Fq "'#{window_id}' '$table'" "$scripts_dir/bind-status.sh"
 grep -Fq 'window:#{window_id}' "$status_tabs"
 grep -Fq 'mouse_status_range' "$scripts_dir/bind-status.sh"
 grep -Fq 'select-window -t "$target_window"' "$scripts_dir/status-action.sh"
