@@ -4,6 +4,7 @@ set -eu
 tmux_bin="${TMUX_BIN:-tmux}"
 action="${1:-sync}"
 client="${2:-}"
+focus_index="${3:-}"
 session_id=""
 
 if [ "$action" = sync-session ]; then
@@ -30,6 +31,11 @@ $context
 EOF_CONTEXT
 
 case "$width" in ''|*[!0-9]*) width=80 ;; esac
+if [ "$action" = focus-index ]; then
+    case "$focus_index" in ''|*[!0-9]*) focus_index="$active" ;; esac
+    active="$focus_index"
+fi
+
 case "$active" in ''|*[!0-9]*) active=1 ;; esac
 case "$count" in ''|*[!0-9]*) count=1 ;; esac
 
@@ -58,7 +64,7 @@ case "$action" in
             offset=$((active - page_size + 1))
         fi
         ;;
-    sync|sync-session|normalize)
+    sync|sync-session|normalize|focus-index)
         [ "$offset" -gt "$max_offset" ] && offset=$max_offset
         ;;
     *)
