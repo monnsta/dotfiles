@@ -279,7 +279,6 @@ if grep -Eq 'MouseUp1Status|@status-pressed|@status-press-token|status-action.sh
 fi
 grep -Fq "click '#{client_name}' '#{mouse_status_range}' '#{window_id}'" "$scripts_dir/bind-status.sh"
 grep -Fq 'window:#{window_id}' "$status_tabs"
-grep -Fq '#{==:#{@status-pressed},tab-new}' "$tmux_config"
 grep -Fq 'mouse_status_range' "$scripts_dir/bind-status.sh"
 grep -Fq 'select-window -t "$target_window"' "$scripts_dir/status-action.sh"
 if grep -Fq 'select-window \; run-shell -b' "$scripts_dir/bind-status.sh"; then
@@ -411,7 +410,6 @@ case "$1" in
         ;;
     show-options)
         case "$last" in
-            @status-press-token) printf '%s\n' "${TMUX_TEST_PRESS_TOKEN:-0}" ;;
             @status-press-action) printf '%s\n' "${TMUX_TEST_PRESS_ACTION:-}" ;;
             @status-press-client) printf '%s\n' "${TMUX_TEST_PRESS_CLIENT:-}" ;;
             @status-press-id) printf '%s\n' "${TMUX_TEST_PRESS_ID:-}" ;;
