@@ -145,7 +145,7 @@ grep -Fq '#{==:#{@status-pressed},tab-prev}' "$status_tabs"
 grep -Fq '#{==:#{@status-pressed},tab-next}' "$status_tabs"
 grep -Fq 'window:#{window_id}' "$status_tabs"
 grep -Fq '#{==:#{@status-pressed},mode}' "$status_format"
-grep -Fq '#[norange default],#[default]   #[default]}' "$status_tabs"
+grep -Fq '#[default,norange],#[default]   #[default]}' "$status_tabs"
 grep -Fq 'fg=#{@theme_muted}#,bg=#{@theme_surface}' "$status_tabs"
 
 grep -Fq 'pwd.sh #{q/s:pane_current_path}' "$tmux_config"
