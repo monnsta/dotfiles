@@ -5,11 +5,13 @@ script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
 repo_root=$(CDPATH= cd -- "$script_dir/../.." && pwd -P)
 tmux_dir=$repo_root/config/tmux
 scripts_dir=$tmux_dir/scripts
+status_dir=$tmux_dir/status
+keymaps_dir=$tmux_dir/keymaps
 tmux_config=$tmux_dir/tmux.conf
-status_format=$scripts_dir/status-format.conf
-status_mode=$scripts_dir/status-mode.conf
-status_tabs=$scripts_dir/status-tabs.conf
-modes=$scripts_dir/modes.conf
+status_format=$status_dir/format.conf
+status_mode=$status_dir/mode.conf
+status_tabs=$status_dir/tabs.conf
+modes=$keymaps_dir/modes.conf
 menu=$scripts_dir/mode-menu.sh
 
 for script in "$scripts_dir"/*.sh; do
@@ -27,12 +29,22 @@ for helper in "$status_format" "$status_mode" "$status_tabs"; do
     }
 done
 
-for required in bind-status.sh locked-status.sh menu-action.sh mode-action.sh mode-menu.sh mode-panel.sh panel-action.sh move-pane.sh notify.sh modes.conf name-window.sh new-tab.sh pane-topbar.sh rename-tab.sh status-action.sh tab-page.sh pwd.sh; do
+for required in bind-status.sh locked-status.sh menu-action.sh mode-action.sh mode-menu.sh mode-panel.sh panel-action.sh move-pane.sh notify.sh status-feedback.sh name-window.sh new-tab.sh pane-topbar.sh rename-tab.sh status-action.sh tab-page.sh pwd.sh; do
     [ -f "$scripts_dir/$required" ] || {
         printf 'Missing tmux UI file: %s\n' "$required" >&2
         exit 1
     }
 done
+
+[ -f "$modes" ] || {
+    printf 'Missing tmux keymap file: %s\\n' "$modes" >&2
+    exit 1
+}
+
+if find "$scripts_dir" -maxdepth 1 -type f -name '*.conf' | grep -q .; then
+    printf 'tmux configuration fragments must not live in scripts/.\\n' >&2
+    exit 1
+fi
 
 if [ -e "$tmux_dir/tab-pad.sh" ] || [ -e "$scripts_dir/tab-pad.sh" ]; then
     printf 'Obsolete tmux helper remains: tab-pad.sh\n' >&2
@@ -110,9 +122,9 @@ grep -Fq 'mode-action.sh pane-mode-changed #{hook_pane} #{hook_mode_entered}' "$
 grep -Eq 'set-hook -g client-attached .*tab-page[.]sh focus' "$tmux_config"
 grep -Eq 'set-hook -g client-resized .*tab-page[.]sh focus' "$tmux_config"
 grep -Eq 'set-hook -g client-session-changed .*tab-page[.]sh focus' "$tmux_config"
-grep -Fq 'source-file "$HOME/.config/tmux/scripts/status-format.conf"' "$tmux_config"
-grep -Fq 'source-file "$HOME/.config/tmux/scripts/status-mode.conf"' "$status_format"
-grep -Fq 'source-file "$HOME/.config/tmux/scripts/status-tabs.conf"' "$status_format"
+grep -Fq 'source-file "$HOME/.config/tmux/status/format.conf"' "$tmux_config"
+grep -Fq 'source-file "$HOME/.config/tmux/status/mode.conf"' "$status_format"
+grep -Fq 'source-file "$HOME/.config/tmux/status/tabs.conf"' "$status_format"
 grep -Fq '#[fg=#{@theme_muted},bg=#{@theme_background},nobold]#{E:@status-tab-list}#[align=right]#{E:@status-tab-prev}' "$tmux_config"
 grep -Fq '#{E:@status-tab-counter} #{E:@status-tab-next}' "$tmux_config"
 grep -Fq '#[range=user|tab-new]' "$tmux_config"
@@ -121,9 +133,9 @@ grep -Fq 'bold] < #[norange default]' "$status_tabs"
 grep -Fq 'bold] > #[norange default]' "$status_tabs"
 grep -Fq ',#[default]   #[default]}' "$status_tabs"
 grep -Fq "@status-tab-counter '#{?#{@tab-offset},#{@tab-offset},1}/#{?#{@tab-max-offset},#{@tab-max-offset},1}'" "$status_tabs"
-grep -Fq 'bold] + #[default,norange]' "$tmux_config"
+grep -Fq 'bg=#{@theme_success},bold]} + #[default,norange]' "$tmux_config"
 grep -Fq 'F1 Menu #[default,norange]' "$status_format"
-grep -Fq '#[range=user|tab-new]#[fg=#{@theme_background},bg=#{@theme_success},bold] + #[default,norange]' "$tmux_config"
+grep -Fq '#[range=user|tab-new]#{?#{==:#{@status-pressed},tab-new}' "$tmux_config"
 grep -Fq '#[norange default]' "$status_tabs"
 grep -Fq '#{=/5/…:window_name},#{p6:window_name}} #[norange default] #[default],}}' "$status_tabs"
 grep -Fq '#[range=user|tab-prev]' "$status_tabs"
@@ -245,6 +257,13 @@ grep -Fq 'Shrink from down [M-k/M-↑]' "$scripts_dir/mode-panel.sh"
 grep -Fq 'message-style "bg=#d94b6b,fg=#000000,fill=#d94b6b,bold"' "$tmux_dir/theme.conf"
 grep -Fq 'message-command-style "bg=#000000,fg=#d94b6b,fill=#000000,bold"' "$tmux_dir/theme.conf"
 grep -Fq 'DoubleClick1Status' "$scripts_dir/bind-status.sh"
+grep -Fq 'MouseDown1Status' "$scripts_dir/bind-status.sh"
+grep -Fq 'set-option -w -t = @status-pressed 1' "$scripts_dir/bind-status.sh"
+grep -Fq 'set-option -u -w -q -t = @status-pressed' "$scripts_dir/bind-status.sh"
+grep -Fq 'status-feedback.sh press' "$scripts_dir/bind-status.sh'
+grep -Fq 'status-feedback.sh release' "$scripts_dir/status-action.sh" "$scripts_dir/locked-status.sh"
+grep -Fq '#{==:#{@status-pressed},1}' "$status_tabs"
+grep -Fq '#{==:#{@status-pressed},tab-new}' "$tmux_config"
 grep -Fq 'mouse_status_range' "$scripts_dir/bind-status.sh"
 grep -Fq "'select-window -t ='" "$scripts_dir/bind-status.sh"
 if grep -Fq 'select-window \; run-shell -b' "$scripts_dir/bind-status.sh"; then
@@ -589,5 +608,14 @@ grep -Fq 'set-buffer -w -t client -b tmux-notice-error' "$log"
 TMUX_FAIL_FIRST_MENU="$fake_dir/menu-failed" "$HOME/.config/tmux/scripts/status-action.sh" menu client
 grep -Fq 'set-option -t session @tmux-notice-message test menu failure' "$log"
 grep -Fq 'display-menu -c client -M -x R -y 0' "$log"
+
+: > "$log"
+"$HOME/.config/tmux/scripts/status-feedback.sh" press client menu
+grep -Fq 'set-option -t session @status-pressed menu' "$log"
+grep -Fq 'refresh-client -S -t client' "$log"
+
+: > "$log"
+"$HOME/.config/tmux/scripts/status-feedback.sh" release client
+grep -Fq 'set-option -u -q -t session @status-pressed' "$log"
 
 printf 'tmux UI tests passed.\n'
