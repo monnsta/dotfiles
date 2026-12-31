@@ -199,6 +199,11 @@ for mode in \
 done
 
 grep -Fq 'bind-key -T mode-locked Any send-keys \; switch-client -T mode-locked' "$modes"
+locked_bindings=$(grep -F 'bind-key -T mode-locked ' "$modes")
+if [ "$locked_bindings" != 'bind-key -T mode-locked Any send-keys \; switch-client -T mode-locked' ]; then
+    printf 'Locked mode must only define its catch-all forwarding binding.\n' >&2
+    exit 1
+fi
 if grep -Fq 'mode-locked-prefix' "$modes" "$scripts_dir/bind-status.sh"; then
     printf 'Locked mode must not expose a tmux prefix table.\n' >&2
     exit 1
