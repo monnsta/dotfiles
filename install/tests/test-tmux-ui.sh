@@ -612,12 +612,12 @@ grep -Fq 'set-option -t session @tmux-notice-message test menu failure' "$log"
 grep -Fq 'display-menu -c client -M -x R -y 0' "$log"
 
 : > "$log"
-"$HOME/.config/tmux/scripts/status-feedback.sh" press client menu
+"$HOME/.config/tmux/scripts/status-action.sh" press client menu
 grep -Fq 'set-option -t session @status-pressed menu' "$log"
 grep -Fq 'refresh-client -S -t client' "$log"
 
 : > "$log"
-"$HOME/.config/tmux/scripts/status-feedback.sh" release client
+"$HOME/.config/tmux/scripts/status-action.sh" release client
 grep -Fq 'set-option -u -q -t session @status-pressed' "$log"
 
 printf 'tmux UI tests passed.\n'
