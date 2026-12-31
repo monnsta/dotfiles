@@ -29,7 +29,7 @@ for helper in "$status_format" "$status_mode" "$status_tabs"; do
     }
 done
 
-for required in bind-status.sh locked-status.sh menu-action.sh mode-action.sh mode-menu.sh mode-panel.sh panel-action.sh move-pane.sh notify.sh name-window.sh new-tab.sh pane-topbar.sh rename-tab.sh status-action.sh tab-page.sh pwd.sh; do
+for required in bind-status.sh locked-status.sh menu-action.sh mode-action.sh mode-menu.sh mode-panel.sh panel-action.sh move-pane.sh notify.sh name-window.sh new-tab.sh rename-tab.sh status-action.sh tab-page.sh pwd.sh; do
     [ -f "$scripts_dir/$required" ] || {
         printf 'Missing tmux UI file: %s\n' "$required" >&2
         exit 1
@@ -84,9 +84,6 @@ for expected in \
     'pane-border-format' \
     'P#{pane_index} #{pane_current_command}' \
     '#{pane_width}×#{pane_height}' \
-    'pane-topbar.sh #{hook_window}' \
-    'pane-topbar.sh #{window_id}' \
-    'pane-topbar.sh' \
     '#{=/5/…:window_name}' \
     'range=user|mode' \
     'range=user|menu' \
@@ -113,13 +110,14 @@ for expected in \
     }
 done
 
-grep -Fq 'pane-border-status off' "$tmux_config"
-grep -Fq 'pane_status=top' "$scripts_dir/pane-topbar.sh"
-grep -Fq 'if [ "$floating" = 1 ]' "$scripts_dir/pane-topbar.sh"
-grep -Fq 'pane-border-status "$pane_status"' "$scripts_dir/pane-topbar.sh"
+grep -Fq 'set-window-option -g pane-border-status top' "$tmux_config"
+if grep -Fq 'pane-topbar.sh' "$tmux_config" || [ -e "$scripts_dir/pane-topbar.sh" ]; then
+    printf 'Pane status must not depend on a per-pane helper.\n' >&2
+    exit 1
+fi
 grep -Fq "set-window-option -g pane-border-style 'bg=#000000,fg=#ffffff'" "$tmux_config"
 grep -Fq "set-window-option -g pane-active-border-style 'bg=#000000,fg=#ffffff'" "$tmux_config"
-pane_status_format=$(sed -n '/^set-option -g pane-border-format/,/^set-window-option -g remain-on-exit/p' "$tmux_config")
+pane_status_format=$(sed -n '/^set-window-option -g pane-border-format/,/^set-window-option -g remain-on-exit/p' "$tmux_config")
 if printf '%s\n' "$pane_status_format" | grep -Eq 'bg=|·'; then
     printf 'Pane information blocks must not define backgrounds or bullet separators.\n' >&2
     exit 1
@@ -279,26 +277,22 @@ grep -Fq 'message-style "bg=#d94b6b,fg=#000000,fill=#d94b6b,bold"' "$tmux_dir/th
 grep -Fq 'message-command-style "bg=#000000,fg=#d94b6b,fill=#000000,bold"' "$tmux_dir/theme.conf"
 grep -Fq 'DoubleClick1Status' "$scripts_dir/bind-status.sh"
 grep -Fq 'MouseDown1Status' "$scripts_dir/bind-status.sh"
-grep -Fq 'MouseDown1Status' "$scripts_dir/bind-status.sh"
 grep -Fq "set-option -F -q @status-press-token '#{e|+|:#{@status-press-token},1}'" "$scripts_dir/bind-status.sh"
 grep -Fq "set-option -F -q @status-pressed" "$scripts_dir/bind-status.sh"
-grep -Fq "@status-pressed-action" "$scripts_dir/bind-status.sh"
+grep -Fq "run-shell -b \"'$status_action' click '#{client_name}' '#{mouse_status_range}' '#{window_id}'\"" "$scripts_dir/bind-status.sh"
 grep -Fq "expire '#{session_id}' '#{client_name}' '#{@status-press-token}'" "$scripts_dir/bind-status.sh"
 grep -Fq 'MouseUp1Status' "$scripts_dir/bind-status.sh"
-if sed -n '/MouseUp1Status/,/refresh-client -S/p' "$scripts_dir/bind-status.sh" | grep -Fq 'run-shell -b'; then
-    printf 'Mouse-up must dispatch the click before clearing the pressed state.\\n' >&2
+if sed -n '/MouseUp1Status/,/DoubleClick1Status/p' "$scripts_dir/bind-status.sh" | grep -Fq 'click'; then
+    printf 'Mouse-up must only clear pressed feedback; clicks dispatch on mouse-down.\n' >&2
     exit 1
 fi
-if sed -n '/MouseUp1Status/,/refresh-client -S/p' "$scripts_dir/bind-status.sh" | grep -Fq 'set-option -u -q @status-pressed-action'; then
-    printf 'Mouse-up must preserve the saved action until its background handler reads it.\n' >&2
+if grep -Fq '@status-pressed-action' "$scripts_dir/bind-status.sh" "$scripts_dir/status-action.sh"; then
+    printf 'Click dispatch must not depend on saved pressed-action state.\n' >&2
     exit 1
 fi
-grep -Fq "click '#{client_name}' '#{mouse_status_range}' '#{window_id}' '#{@status-pressed-action}'" "$scripts_dir/bind-status.sh"
+grep -Fq "click '#{client_name}' '#{mouse_status_range}' '#{window_id}'" "$scripts_dir/bind-status.sh"
 grep -Fq 'sleep "${TMUX_STATUS_PRESS_TIMEOUT:-1}"' "$scripts_dir/status-action.sh"
-if sed -n '/MouseDown1Status/,/refresh-client -S/p' "$scripts_dir/bind-status.sh" | grep -Fq 'run-shell'; then
-    printf 'Mouse-down feedback must not spawn a shell process.\n' >&2
-    exit 1
-fi
+grep -Fq 'mouse_tables="$interactive_tables mode-locked mode-locked-prefix"' "$scripts_dir/bind-status.sh"
 grep -Fq 'status-action.sh" clear "$client"' "$scripts_dir/locked-status.sh"
 grep -Fq 'window:#{window_id}' "$status_tabs"
 grep -Fq '#{==:#{@status-pressed},tab-new}' "$tmux_config"
@@ -343,13 +337,11 @@ if grep -Fq 'set-hook -g command-error' "$tmux_config"; then
     printf 'Custom command-error hook should use native tmux message styling.\n' >&2
     exit 1
 fi
-grep -Fq 'bind-key -T mode-locked MouseDown1Status' "$scripts_dir/bind-status.sh"
-grep -Fq 'bind-key -T mode-locked MouseUp1Status' "$scripts_dir/bind-status.sh"
 grep -Fq 'tab-new)' "$scripts_dir/status-action.sh"
 grep -Fq 'prompt_command=' "$scripts_dir/rename-tab.sh"
 grep -Fq ' -T $return_table' "$scripts_dir/rename-tab.sh"
 grep -Fq 'rename-tab.sh "#{client_name}" mode-locked' "$modes"
-grep -Fq 'rename-tab.sh #{client_name} mode-locked' "$scripts_dir/bind-status.sh"
+grep -Fq 'rename_return_table=mode-locked' "$scripts_dir/bind-status.sh"
 grep -Fq "bind-key -T prefix ',' run-shell" "$modes"
 grep -Fq 'return_table="${2:-root}"' "$scripts_dir/new-tab.sh"
 grep -Fq 'mode-locked' "$scripts_dir/locked-status.sh"
@@ -422,6 +414,8 @@ case "$1" in
             *session_id*) printf 'session\n' ;;
             *session_windows*) printf '4\n' ;;
             *pane_current_path*) printf '%s\n' "${TMUX_TEST_PATH:-/tmp}" ;;
+            *pane_id*pane_in_mode*client_key_table*) printf '%%7|%s|%s\n' \
+                "${TMUX_TEST_PANE_IN_MODE:-0}" "${TMUX_TEST_KEY_TABLE:-root}" ;;
             *pane_id*pane_in_mode*) printf '%%7|0\n' ;;
             *pane_id*) printf '%%7\n' ;;
             *window_id*) printf '@5\n' ;;
@@ -466,17 +460,6 @@ short_path="$("$HOME/.config/tmux/scripts/pwd.sh" '/tmp/with spaces/file * [1].t
     printf 'Unexpected shortened absolute path: %s\n' "$short_path" >&2
     exit 1
 }
-
-: > "$log"
-"$HOME/.config/tmux/scripts/pane-topbar.sh" @1
-grep -Fq 'set-option -p -t %1 pane-border-status top' "$log"
-grep -Fq 'set-option -p -t %2 pane-border-status top' "$log"
-grep -Fq 'set-option -p -t %3 pane-border-status off' "$log"
-
-: > "$log"
-TMUX_TEST_FIRST_FLOATING=1 "$HOME/.config/tmux/scripts/pane-topbar.sh" @1
-grep -Fq 'set-option -p -t %3 pane-border-status off' "$log"
-grep -Fq 'set-option -p -t %2 pane-border-status top' "$log"
 
 TMUX_WIDTH=51 "$HOME/.config/tmux/scripts/tab-page.sh" next client
 grep -Fq 'set-option -t session @tab-page-size 3' "$log"
@@ -605,6 +588,18 @@ grep -Fq 'rename-window -t "@5" "%%%" ; switch-client -c "client" -T mode-locked
 grep -Fq 'switch-client -c client -T mode-resize' "$log"
 
 : > "$log"
+TMUX_TEST_KEY_TABLE=root "$HOME/.config/tmux/scripts/mode-action.sh" toggle client
+grep -Fq 'switch-client -c client -T mode-locked' "$log"
+
+: > "$log"
+TMUX_TEST_KEY_TABLE=mode-pane "$HOME/.config/tmux/scripts/mode-action.sh" toggle client
+grep -Fq 'switch-client -c client -T root' "$log"
+
+: > "$log"
+TMUX_TEST_KEY_TABLE=root TMUX_TEST_PANE_IN_MODE=1 "$HOME/.config/tmux/scripts/mode-action.sh" toggle client
+grep -Fq 'switch-client -c client -T root' "$log"
+
+: > "$log"
 TMUX_TEST_KEY_TABLE=mode-search "$HOME/.config/tmux/scripts/mode-action.sh" pane-mode-changed %7 0
 grep -Fq 'list-clients -F #{client_name}|#{pane_id}|#{client_key_table}' "$log"
 grep -Fq 'switch-client -c client -T root' "$log"
@@ -632,6 +627,10 @@ grep -Fq 'rename-window -t "@5" "%%%" ; switch-client -c "client" -T root' "$log
 
 : > "$log"
 "$HOME/.config/tmux/scripts/status-action.sh" mode client
+grep -Fq 'switch-client -c client -T mode-locked' "$log"
+
+: > "$log"
+TMUX_TEST_KEY_TABLE=mode-tab "$HOME/.config/tmux/scripts/status-action.sh" mode client
 grep -Fq 'switch-client -c client -T root' "$log"
 
 : > "$log"
@@ -671,7 +670,6 @@ grep -Fq 'display-menu -c client -M -x R -y 0' "$log"
 : > "$log"
 "$HOME/.config/tmux/scripts/status-action.sh" clear client
 grep -Fq 'set-option -u -q -t session @status-pressed' "$log"
-grep -Fq 'set-option -u -q -t session @status-pressed-action' "$log"
 grep -Fq 'refresh-client -S -t client' "$log"
 
 : > "$log"
@@ -690,22 +688,15 @@ if grep -Fq 'set-option -u -q -t session @status-pressed' "$log"; then
 fi
 
 : > "$log"
-"$HOME/.config/tmux/scripts/status-action.sh" click client window @1 window:@1
+"$HOME/.config/tmux/scripts/status-action.sh" click client window @1
 grep -Fq 'select-window -t @1' "$log"
 
 : > "$log"
-"$HOME/.config/tmux/scripts/status-action.sh" click client menu @5 menu
+"$HOME/.config/tmux/scripts/status-action.sh" click client menu @5
 grep -Fq 'display-menu -c client -M -x R -y S' "$log"
 
 : > "$log"
-TMUX_WIDTH=51 "$HOME/.config/tmux/scripts/status-action.sh" click client tab-next @5 tab-next
+TMUX_WIDTH=51 "$HOME/.config/tmux/scripts/status-action.sh" click client tab-next @5
 grep -Fq 'set-option -t session @tab-offset' "$log"
-
-: > "$log"
-"$HOME/.config/tmux/scripts/status-action.sh" click client tab-next @5 tab-prev
-if grep -Fq 'set-option -t session @tab-offset' "$log"; then
-    printf 'A status control must not activate when released over a different range.\n' >&2
-    exit 1
-fi
 
 printf 'tmux UI tests passed.\n'
