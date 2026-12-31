@@ -63,8 +63,9 @@ case "$action" in
 
         case "$range" in
             window)
-                [ -n "$target_window" ] || exit 0
-                run_action "$tmux_bin" select-window -t "$target_window"
+                if [ -n "$target_window" ]; then
+                    run_action "$tmux_bin" select-window -t "$target_window"
+                fi
                 ;;
             mode)
                 run_action "$script_dir/mode-action.sh" toggle "$client"
