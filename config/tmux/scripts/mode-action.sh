@@ -82,12 +82,8 @@ case "$action" in
     tmux) table=prefix ;;
 esac
 
-default_table=root
-if [ "$action" = locked ]; then
-    default_table=mode-locked
-fi
-
-"$tmux_bin" set-option -t "$session_id" key-table "$default_table"
+"$tmux_bin" set-option -t "$session_id" prefix None
+"$tmux_bin" set-option -t "$session_id" prefix2 None
 "$tmux_bin" switch-client -c "$client" -T "$table"
 
 case "$action" in
