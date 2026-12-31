@@ -150,16 +150,11 @@ grep -Fq '#[fg=#{@theme_background}#,bg=#{@theme_accent}#,bold]' "$status_format
 grep -Fq '#[fg=#{@theme_background}#,bg=#{@theme_accent_alt}#,bold]' "$status_format"
 grep -Fq '#[fg=#{@theme_background}#,bg=#{@theme_accent}#,bold]' "$tmux_config"
 grep -Fq '#[fg=#{@theme_background}#,bg=#{@theme_success}#,bold]' "$tmux_config"
-grep -Fq '#{==:#{@status-pressed},menu}' "$status_format"
-grep -Fq '#[range=user|tab-new]#{?#{==:#{@status-pressed},tab-new}' "$tmux_config"
 grep -Fq '#[norange default]' "$status_tabs"
 grep -Fq '#{=/5/…:window_name},#{p6:window_name}} #[norange default] #[default],}}' "$status_tabs"
 grep -Fq '#[range=user|tab-prev]' "$status_tabs"
 grep -Fq '#[range=user|tab-next]' "$status_tabs"
-grep -Fq '#{==:#{@status-pressed},tab-prev}' "$status_tabs"
-grep -Fq '#{==:#{@status-pressed},tab-next}' "$status_tabs"
 grep -Fq 'window:#{window_id}' "$status_tabs"
-grep -Fq '#{==:#{@status-pressed},mode}' "$status_format"
 grep -Fq 'fg=#{@theme_muted}#,bg=#{@theme_surface}' "$status_tabs"
 
 grep -Fq 'pwd.sh #{q/s:pane_current_path}' "$tmux_config"
@@ -278,26 +273,11 @@ grep -Fq 'message-command-style "bg=#000000,fg=#d94b6b,fill=#000000,bold"' "$tmu
 grep -Fq 'DoubleClick1Status' "$scripts_dir/bind-status.sh"
 grep -Fq 'MouseDown1Status' "$scripts_dir/bind-status.sh"
 grep -Fq "MouseDown1Status run-shell -b" "$scripts_dir/bind-status.sh"
-grep -Fq "MouseUp1Status run-shell -b" "$scripts_dir/bind-status.sh"
-grep -Fq "clear '#{client_name}'" "$scripts_dir/bind-status.sh"
-if sed -n '/MouseDown1Status/,/MouseUp1Status/p' "$scripts_dir/bind-status.sh" | grep -Fq '\;' then
-    printf 'Mouse-down must use one run-shell dispatcher command.\n' >&2
-    exit 1
-fi
-grep -Fq 'set-option -q -t "$session_id" @status-press-token "$press_token"' "$scripts_dir/status-action.sh"
-grep -Fq 'set-option -q -t "$session_id" @status-pressed "$range"' "$scripts_dir/status-action.sh"
-if sed -n '/MouseUp1Status/,/DoubleClick1Status/p' "$scripts_dir/bind-status.sh" | grep -Fq 'click'; then
-    printf 'Mouse-up must only clear pressed feedback; clicks dispatch on mouse-down.\n' >&2
-    exit 1
-fi
-if grep -Fq '@status-pressed-action' "$scripts_dir/bind-status.sh" "$scripts_dir/status-action.sh"; then
-    printf 'Click dispatch must not depend on saved pressed-action state.\n' >&2
+if grep -Eq 'MouseUp1Status|@status-pressed|@status-press-token|status-action.sh.*(clear|expire)' "$scripts_dir/bind-status.sh" "$scripts_dir/status-action.sh" "$scripts_dir/locked-status.sh" "$status_format" "$status_tabs"; then
+    printf 'Status click visual feedback must be removed.\n' >&2
     exit 1
 fi
 grep -Fq "click '#{client_name}' '#{mouse_status_range}' '#{window_id}'" "$scripts_dir/bind-status.sh"
-grep -Fq 'sleep "${TMUX_STATUS_PRESS_TIMEOUT:-1}"' "$scripts_dir/status-action.sh"
-grep -Fq 'mouse_tables="$interactive_tables mode-locked mode-locked-prefix"' "$scripts_dir/bind-status.sh"
-grep -Fq 'status-action.sh" clear "$client"' "$scripts_dir/locked-status.sh"
 grep -Fq 'window:#{window_id}' "$status_tabs"
 grep -Fq '#{==:#{@status-pressed},tab-new}' "$tmux_config"
 grep -Fq 'mouse_status_range' "$scripts_dir/bind-status.sh"
@@ -396,7 +376,7 @@ case "$1" in
         ;;
     display-menu)
         if [ -n "${TMUX_FAIL_FIRST_MENU:-}" ] && [ ! -e "$TMUX_FAIL_FIRST_MENU" ]; then
-            : > "$TMUX_FAIL_FIRST_MENU"
+            > "$TMUX_FAIL_FIRST_MENU"
             printf 'test menu failure\n' >&2
             exit 1
         fi
@@ -670,26 +650,6 @@ grep -Fq 'set-buffer -w -t client -b tmux-notice-error' "$log"
 TMUX_FAIL_FIRST_MENU="$fake_dir/menu-failed" "$HOME/.config/tmux/scripts/status-action.sh" menu client
 grep -Fq 'set-option -t session @tmux-notice-message test menu failure' "$log"
 grep -Fq 'display-menu -c client -M -x R -y 0' "$log"
-
-: > "$log"
-"$HOME/.config/tmux/scripts/status-action.sh" clear client
-grep -Fq 'set-option -u -q -t session @status-pressed' "$log"
-grep -Fq 'refresh-client -S -t client' "$log"
-
-: > "$log"
-TMUX_TEST_PRESS_TOKEN=7 TMUX_STATUS_PRESS_TIMEOUT=0 \
-    "$HOME/.config/tmux/scripts/status-action.sh" expire session client 7
-grep -Fq 'show-options -qv -t session @status-press-token' "$log"
-grep -Fq 'set-option -u -q -t session @status-pressed' "$log"
-grep -Fq 'refresh-client -S -t client' "$log"
-
-: > "$log"
-TMUX_TEST_PRESS_TOKEN=8 TMUX_STATUS_PRESS_TIMEOUT=0 \
-    "$HOME/.config/tmux/scripts/status-action.sh" expire session client 7
-if grep -Fq 'set-option -u -q -t session @status-pressed' "$log"; then
-    printf 'An old press timeout must not clear a newer press.\n' >&2
-    exit 1
-fi
 
 : > "$log"
 "$HOME/.config/tmux/scripts/status-action.sh" click client window @1
