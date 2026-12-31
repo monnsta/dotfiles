@@ -52,12 +52,13 @@ grep -Fq '"Tab" '\''C-t'\'' ' "$mode_menu"
 grep -Fq '"Resize" '\''C-n'\'' ' "$mode_menu"
 grep -Fq '"Pane" '\''C-p'\'' ' "$mode_menu"
 grep -Fq '"Move" '\''C-h'\'' ' "$mode_menu"
-grep -Fq '"Search" '\''C-f'\'' ' "$mode_menu"
+grep -Fq '"Search" '\''f'\'' ' "$mode_menu"
 grep -Fq '"Session" '\''C-o'\'' ' "$mode_menu"
 grep -Fq '"Tmux" '\''C-b'\'' ' "$mode_menu"
 grep -Fq '"Enter Search" '\''NoKey'\'' ' "$mode_menu"
-if grep -Fq "'NoKey' 'run-shell" "$mode_menu"; then
-    printf 'F1 mode menu actions are missing native key bindings.\\n' >&2
+no_key_count=$(grep -Fc "'NoKey' 'run-shell" "$mode_menu" || true)
+if [ "$no_key_count" -ne 1 ] || ! grep -Fq '"Enter Search" '\''NoKey'\'' ' "$mode_menu"; then
+    printf 'Only Enter Search may omit a native menu shortcut.\\n' >&2
     exit 1
 fi
 if grep -Fq '#[fg=colour7]' "$mode_menu"; then
