@@ -4,14 +4,25 @@ set -eu
 tmux_bin="${TMUX_BIN:-tmux}"
 action="${1:-sync}"
 client="${2:-}"
+session_id=""
 
-if [ -z "$client" ]; then
+if [ "$action" = sync-session ]; then
+    session_id="$client"
+    [ -n "$session_id" ] || exit 0
+    client="$("$tmux_bin" list-clients -t "$session_id" -F '#{client_name}' 2>/dev/null | sed -n '1p')"
+elif [ -z "$client" ]; then
     client="$("$tmux_bin" display-message -p '#{client_name}' 2>/dev/null || true)"
 fi
-[ -n "$client" ] || exit 0
 
-context="$("$tmux_bin" display-message -p -c "$client" \
-    '#{session_id}|#{client_width}|#{window_index}|#{session_windows}' 2>/dev/null || true)"
+if [ -n "$client" ]; then
+    context="$("$tmux_bin" display-message -p -c "$client" \
+        '#{session_id}|#{client_width}|#{window_index}|#{session_windows}' 2>/dev/null || true)"
+elif [ -n "$session_id" ]; then
+    context="$("$tmux_bin" display-message -p -t "$session_id" \
+        '#{session_id}|80|1|#{session_windows}' 2>/dev/null || true)"
+else
+    exit 0
+fi
 [ -n "$context" ] || exit 0
 
 IFS='|' read -r session_id width active count <<EOF_CONTEXT
@@ -47,7 +58,7 @@ case "$action" in
             offset=$((active - page_size + 1))
         fi
         ;;
-    sync|normalize)
+    sync|sync-session|normalize)
         [ "$offset" -gt "$max_offset" ] && offset=$max_offset
         ;;
     *)
