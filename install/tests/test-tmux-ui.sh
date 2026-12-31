@@ -271,7 +271,7 @@ grep -Fq "press '#{client_name}' '#{mouse_status_range}'" "$scripts_dir/bind-sta
 grep -Fq '@status-press-action' "$scripts_dir/status-action.sh"
 grep -Fq 'status-action.sh" release "$client"' "$scripts_dir/locked-status.sh"
 grep -Fq 'window:#{window_id}' "$status_tabs"
-grep -Fq '#{==:#{@status-pressed},tab-new}' "$status_format"
+grep -Fq '#{==:#{@status-pressed},tab-new}' "$tmux_config"
 grep -Fq 'mouse_status_range' "$scripts_dir/bind-status.sh"
 grep -Fq 'select-window -t "$pressed_window"' "$scripts_dir/status-action.sh"
 if grep -Fq 'select-window \; run-shell -b' "$scripts_dir/bind-status.sh"; then
