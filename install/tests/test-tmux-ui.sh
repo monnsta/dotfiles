@@ -502,7 +502,8 @@ grep -Fq 'switch-client -c client -T mode-pane' "$log"
 "$HOME/.config/tmux/scripts/mode-panel.sh" move client
 grep -Fq 'switch-client -c client -T mode-move' "$log"
 grep -Fq 'display-menu -c client -M -x R -y S -T MOVE PANE' "$log"
-grep -Fq 'bg=#{@theme_background},fg=#{@theme_background}' "$log"
+grep -Fq 'set-option -g menu-style "bg=#1a1a1a,fg=#ffffff"' "$tmux_dir/theme.conf"
+grep -Fq 'set-option -g menu-selected-style "bg=#47c2cc,fg=#000000,bold"' "$tmux_dir/theme.conf"
 
 : > "$log"
 "$HOME/.config/tmux/scripts/menu-action.sh" next client
