@@ -198,9 +198,9 @@ for mode in \
     }
 done
 
-grep -Fq 'bind-key -T mode-locked Any send-keys' "$modes"
+grep -Fq 'bind-key -T mode-locked Any send-keys \; switch-client -T mode-locked' "$modes"
 locked_bindings=$(grep -F 'bind-key -T mode-locked ' "$modes")
-if [ "$locked_bindings" != 'bind-key -T mode-locked Any send-keys' ]; then
+if [ "$locked_bindings" != 'bind-key -T mode-locked Any send-keys \; switch-client -T mode-locked' ]; then
     printf 'Locked mode must only define its catch-all forwarding binding.\n' >&2
     exit 1
 fi
@@ -208,10 +208,9 @@ if grep -Fq 'mode-locked-prefix' "$modes" "$scripts_dir/bind-status.sh"; then
     printf 'Locked mode must not expose a tmux prefix table.\n' >&2
     exit 1
 fi
-grep -Fq "bind-key -T mode-locked 'M-\\;' run-shell -b" "$scripts_dir/bind-status.sh"
-grep -Fq "'M-\\;' run-shell -b" "$scripts_dir/bind-status.sh"
-grep -Fq "mode-action.sh' locked '#{client_name}'" "$scripts_dir/bind-status.sh"
-grep -Fq "mode-action.sh' normal '#{client_name}'" "$scripts_dir/bind-status.sh"
+grep -Fq "bind-key -T mode-locked 'M-\\;' switch-client -T root" "$scripts_dir/bind-status.sh"
+grep -Fq "'M-\\;' switch-client -T mode-locked" "$scripts_dir/bind-status.sh"
+grep -Fq "'M-\\;' send-keys -X cancel" "$scripts_dir/bind-status.sh"
 grep -Fq 'bind-key -T prefix C-b send-keys C-b' "$scripts_dir/bind-status.sh"
 grep -Fq 'bind-key -T root C-b switch-client -T prefix' "$scripts_dir/bind-status.sh"
 grep -Fq 'set-option -g prefix None' "$tmux_config"
@@ -585,13 +584,15 @@ grep -Fq 'switch-client -c client -T mode-resize' "$log"
 
 : > "$log"
 TMUX_TEST_KEY_TABLE=root "$HOME/.config/tmux/scripts/mode-action.sh" toggle client
-grep -Fq 'set-option -t session key-table mode-locked' "$log"
+grep -Fq 'set-option -t session prefix None' "$log"
+grep -Fq 'set-option -t session prefix2 None' "$log"
 grep -Fq 'switch-client -c client -T mode-locked' "$log"
 
 : > "$log"
 TMUX_TEST_KEY_TABLE=mode-pane "$HOME/.config/tmux/scripts/mode-action.sh" toggle client
+grep -Fq 'set-option -t session prefix None' "$log"
+grep -Fq 'set-option -t session prefix2 None' "$log"
 grep -Fq 'switch-client -c client -T root' "$log"
-grep -Fq 'set-option -t session key-table root' "$log"
 
 : > "$log"
 TMUX_TEST_KEY_TABLE=root TMUX_TEST_PANE_IN_MODE=1 "$HOME/.config/tmux/scripts/mode-action.sh" toggle client
