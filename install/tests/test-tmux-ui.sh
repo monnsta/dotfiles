@@ -585,6 +585,7 @@ grep -Fq 'switch-client -c client -T mode-resize' "$log"
 
 : > "$log"
 TMUX_TEST_KEY_TABLE=root "$HOME/.config/tmux/scripts/mode-action.sh" toggle client
+grep -Fq 'set-option -t session key-table mode-locked' "$log"
 grep -Fq 'switch-client -c client -T mode-locked' "$log"
 
 : > "$log"
@@ -594,6 +595,7 @@ grep -Fq 'set-option -t session key-table root' "$log"
 
 : > "$log"
 TMUX_TEST_KEY_TABLE=root TMUX_TEST_PANE_IN_MODE=1 "$HOME/.config/tmux/scripts/mode-action.sh" toggle client
+grep -Fq 'set-option -t session key-table root' "$log"
 grep -Fq 'switch-client -c client -T root' "$log"
 
 : > "$log"
