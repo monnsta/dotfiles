@@ -117,6 +117,9 @@ grep -Fq 'pane-border-status top' "$tmux_config"
 grep -Fq 'pane_status=off' "$scripts_dir/pane-topbar.sh"
 grep -Fq 'pane-border-status "$pane_status"' "$scripts_dir/pane-topbar.sh"
 grep -Fq 'set-hook -g client-session-changed' "$tmux_config"
+grep -Fq 'set-hook -g window-linked' "$tmux_config"
+grep -Fq 'set-hook -g window-unlinked' "$tmux_config"
+grep -Fq 'sync-session #{hook_session}' "$tmux_config"
 grep -Fq 'set-hook -g pane-mode-changed' "$tmux_config"
 grep -Fq 'mode-action.sh pane-mode-changed #{hook_pane} #{hook_mode_entered}' "$tmux_config"
 grep -Eq 'set-hook -g client-attached .*tab-page[.]sh focus' "$tmux_config"
@@ -351,9 +354,13 @@ for argument do
 done
 case "$1" in
     list-clients)
-        printf 'client|%s|%s\n' \
-            "${TMUX_TEST_CLIENT_PANE:-%7}" \
-            "${TMUX_TEST_KEY_TABLE:-mode-scroll}"
+        if [ "$last" = '#{client_name}' ]; then
+            printf 'client\\n'
+        else
+            printf 'client|%s|%s\\n' \\
+                "${TMUX_TEST_CLIENT_PANE:-%7}" \\
+                "${TMUX_TEST_KEY_TABLE:-mode-scroll}"
+        fi
         ;;
     new-window)
         printf '@5\n'
@@ -459,6 +466,11 @@ grep -Fq 'refresh-client -S -t client' "$log"
 : > "$log"
 TMUX_WIDTH=43 "$HOME/.config/tmux/scripts/tab-page.sh" sync client
 grep -Fq 'set-option -t session @tab-page-size 2' "$log"
+
+: > "$log"
+TMUX_WIDTH=51 "$HOME/.config/tmux/scripts/tab-page.sh" sync-session session
+grep -Fq 'list-clients -t session -F #{client_name}' "$log"
+grep -Fq 'set-option -t session @tab-page-size 3' "$log"
 
 : > "$log"
 TMUX_WIDTH=51 TMUX_TEST_PATH='/tmp/path|with spaces' "$HOME/.config/tmux/scripts/new-tab.sh" client
