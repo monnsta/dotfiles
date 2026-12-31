@@ -22,7 +22,7 @@ for table in $interactive_tables; do
         refresh-client -S \; \
         run-shell -b "'$status_action' expire '#{session_id}' '#{client_name}' '#{@status-press-token}'"
     "$tmux_bin" bind-key -T "$table" MouseUp1Status \
-        run-shell -b "'$status_action' click '#{client_name}' '#{mouse_status_range}' '#{window_id}' '#{@status-pressed-action}'" \; \
+        run-shell "'$status_action' click '#{client_name}' '#{mouse_status_range}' '#{window_id}' '#{@status-pressed-action}'" \; \
         set-option -u -q @status-pressed \; \
         refresh-client -S
     "$tmux_bin" bind-key -T "$table" DoubleClick1Status if-shell -F \
@@ -41,7 +41,7 @@ done
     refresh-client -S \; \
     run-shell -b "'$status_action' expire '#{session_id}' '#{client_name}' '#{@status-press-token}'"
 "$tmux_bin" bind-key -T mode-locked MouseUp1Status \
-    run-shell -b "'$status_action' click '#{client_name}' '#{mouse_status_range}' '#{window_id}' '#{@status-pressed-action}'" \; \
+    run-shell "'$status_action' click '#{client_name}' '#{mouse_status_range}' '#{window_id}' '#{@status-pressed-action}'" \; \
     set-option -u -q @status-pressed \; \
     refresh-client -S
 "$tmux_bin" bind-key -T mode-locked DoubleClick1Status if-shell -F \
