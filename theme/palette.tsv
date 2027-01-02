@@ -3,6 +3,7 @@
 background	#000000
 foreground	#ffffff
 cursor	#ffffff
+
 color0	#3a3d4a
 color1	#d94b6b
 color2	#6ec478
@@ -19,16 +20,19 @@ color12	#a6e4f7
 color13	#d6dcff
 color14	#9cf4fc
 color15	#eef2f7
+
 surface	#1a1a1a
 surface_alt	#3a3d4a
 muted	#c8cdd6
 accent	#47c2cc
 accent_alt	#69b8d4
+
 danger	#d94b6b
 success	#6ec478
 warning	#d99b8c
 info	#69b8d4
 purple	#98a3db
+
 syntax_function	#b5cce8
 syntax_type	#bce3e3
 syntax_keyword	#e8c2b8
