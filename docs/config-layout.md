@@ -20,7 +20,15 @@ dotfiles/
 │   │   ├── stylua.toml
 │   │   └── lua/
 │   ├── tmux/
-│   │   └── tmux.conf
+│   │   ├── tmux.conf
+│   │   ├── theme.conf
+│   │   ├── keymaps/
+│   │   │   └── modes.conf
+│   │   ├── status/
+│   │   │   ├── format.conf
+│   │   │   ├── mode.conf
+│   │   │   └── tabs.conf
+│   │   └── scripts/               # Executable helpers only
 │   ├── browsh/
 │   │   └── config.toml
 │   ├── kew/
@@ -108,13 +116,14 @@ The installer records ownership information to distinguish its own links from un
 
 ### tmux
 
-- Store the main configuration at `config/tmux/tmux.conf`; key tables and helper scripts live under `config/tmux/scripts/`.
-- Keep the first status row in three editable fragments: `status-mode.conf` maps mode tables to badges, `status-tabs.conf` renders the paged window strip, and `status-format.conf` assembles them.
-- The bottom status line shows the active mode on the left, a centered window strip, and a clickable **F1 Menu** control on the right. The old time display and tab-padding scripts are removed.
-- The first status row keeps the mode badge, paging controls, window strip, new-tab control, and menu in their compact left-to-right flow. Components are separated by a single black character of spacing; hidden paging controls take no space. Every window tab resets its mouse range and style before the next entry, preventing click targets and colours from bleeding into adjacent tabs. Inactive tabs use a subtly raised background.
+- Store the main configuration at `config/tmux/tmux.conf`. Keep shared theme settings in the generated `theme.conf` file at the tmux config root.
+- Keep mode key tables in `config/tmux/keymaps/`, status-format fragments in `config/tmux/status/`, and executable helpers in `config/tmux/scripts/`. The scripts directory contains only runnable `.sh` helpers; it does not contain tmux configuration fragments.
+- Split status rendering by responsibility: `status/mode.conf` maps key tables to mode badges, `status/tabs.conf` renders the paged window strip, and `status/format.conf` assembles the first status row and its menu control. The keymap file groups the mode bindings and is sourced by the main configuration.
+- The bottom status line shows the active mode on the left, a centered window strip, and a clickable **F1 Menu** control on the right. The first status row keeps the mode badge, paging controls, window strip, new-tab control, and menu in their compact left-to-right flow. Components are separated by a single black character of spacing; hidden paging controls take no space. Every window tab resets its mouse range and style before the next entry, preventing click targets and colours from bleeding into adjacent tabs. Inactive tabs use a subtly raised background.
+- Clicking a tab, the **+** new-tab control, or **F1 Menu** gives immediate pressed-state feedback while the mouse button is held. The pressed state uses the shared theme accent and clears on release; tabs track their pressed state per window.
 - New windows created through the configured new-tab action are named `Tab #n`. Double-click a tab to rename it; the manually entered name replaces the default completely and remains unchanged.
 - Clicking the mode indicator returns the client to Normal mode. The F1 menu opens at the bottom-right and has two pages: all Zellij-style modes, followed by the tmux keybindings. Clicking a menu item invokes the same action as its keyboard binding. tmux's native menu shortcuts are single keys, so the displayed multi-key chords identify the real tmux binding while menu navigation uses a one-key mnemonic.
-- The mode list is Normal, Locked, Resize, Pane, Move, Tab, Scroll, Search, Enter Search, Rename Tab, Rename Pane, Rename Session, Session, and Tmux. Locked mode passes ordinary key presses through to the active pane and unlocks with `Alt+``.
+- The mode list is Normal, Locked, Resize, Pane, Move, Tab, Scroll, Search, Enter Search, Rename Tab, Rename Pane, Rename Session, Session, and Tmux. Locked mode passes ordinary key presses through to the active pane and unlocks with Alt+backtick.
 - `Ctrl+h` enters Move mode, where `h/j/k/l` swap the active pane with its nearest directional neighbour. `Ctrl+n` enters Resize mode. `Ctrl+b` remains the native tmux prefix; it never opens the menu. Only F1 or the status-line F1 Menu control opens the popup.
 - Keep TPM under `~/.config/tmux/plugins/`; the installer checks out a reviewed, pinned commit. The primary config conditionally sources `platform.conf` when present, and the Termux overlay supplies its Fish shell and clipboard integration.
 - Do not deploy the unused Catppuccin checkouts.

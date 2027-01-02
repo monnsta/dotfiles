@@ -34,13 +34,22 @@ if [ -z "$client" ]; then
     client="$("$tmux_bin" display-message -p '#{client_name}')"
 fi
 
-context="$("$tmux_bin" display-message -p -c "$client" '#{pane_id}|#{pane_in_mode}')"
-IFS='|' read -r pane in_mode <<EOF_CONTEXT
+context="$("$tmux_bin" display-message -p -c "$client" '#{pane_id}|#{pane_in_mode}|#{client_key_table}')"
+IFS='|' read -r pane in_mode key_table <<EOF_CONTEXT
 $context
 EOF_CONTEXT
+session_id="$("$tmux_bin" display-message -p -c "$client" '#{session_id}')"
+
+if [ "$action" = toggle ]; then
+    if [ "$key_table" = root ] && [ "$in_mode" != 1 ]; then
+        action=locked
+    else
+        action=normal
+    fi
+fi
 
 case "$action" in
-    normal|locked|resize|pane|move|tab|session|tmux|rename-tab|rename-pane|rename-session)
+    toggle|normal|locked|resize|pane|move|tab|session|tmux|rename-tab|rename-pane|rename-session)
         if [ "$in_mode" = 1 ]; then
             "$tmux_bin" send-keys -t "$pane" -X cancel
         fi
@@ -73,6 +82,8 @@ case "$action" in
     tmux) table=prefix ;;
 esac
 
+"$tmux_bin" set-option -t "$session_id" prefix None
+"$tmux_bin" set-option -t "$session_id" prefix2 None
 "$tmux_bin" switch-client -c "$client" -T "$table"
 
 case "$action" in
